@@ -1,10 +1,12 @@
 "use strict";
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.CHARSET = void 0;
+exports.convertBits = convertBits;
 exports.bech32Encode = bech32Encode;
 exports.bech32Decode = bech32Decode;
-const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
-const CHARSET_REV = Object.fromEntries(CHARSET.split('').map((c, i) => [c, i]));
+exports.CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+const CHARSET_REV = Object.fromEntries(exports.CHARSET.split('').map((c, i) => [c, i]));
 function bech32Polymod(values) {
     const GENERATOR = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
     let chk = 1;
@@ -35,7 +37,7 @@ function bech32VerifyChecksum(hrp, data) {
 }
 function baseBech32Encode(hrp, data) {
     const combined = [...data, ...bech32CreateChecksum(hrp, data)];
-    return hrp + '1' + combined.map(d => CHARSET[d]).join('');
+    return hrp + '1' + combined.map(d => exports.CHARSET[d]).join('');
 }
 function baseBech32Decode(bech) {
     if ([...bech].some(c => c.charCodeAt(0) < 33 || c.charCodeAt(0) > 126) ||

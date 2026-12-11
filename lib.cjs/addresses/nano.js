@@ -15,6 +15,7 @@ const address_1 = require("./address");
  */
 class NanoAddress extends address_1.Address {
     static addressPrefix = cryptocurrencies_1.Nano.PARAMS.ADDRESS_PREFIX;
+    static legacyAddressPrefix = cryptocurrencies_1.Nano.PARAMS.LEGACY_ADDRESS_PREFIX;
     static alphabet = cryptocurrencies_1.Nano.PARAMS.ALPHABET;
     static payloadPaddingDecoded = (0, utils_1.getBytes)(cryptocurrencies_1.Nano.PARAMS.PAYLOAD_PADDING_DECODED);
     static payloadPaddingEncoded = cryptocurrencies_1.Nano.PARAMS.PAYLOAD_PADDING_ENCODED;
@@ -52,23 +53,38 @@ class NanoAddress extends address_1.Address {
     }
     /**
      * Decodes a Nano address back into the public key bytes.
-     * Verifies the address prefix, Base32 decoding, and checksum.
+     * Verifies the address prefix, Base32 decoding, padding and checksum. The legacy "xrb_"
+     * prefix is accepted, as the Nano node accepts it for the same accounts.
      *
      * @param {string} address - The Nano address to decode.
      * @returns {string} The public key bytes as a string.
      * @throws {AddressError} If the address is invalid or checksum verification fails.
      */
     static decode(address) {
-        const prefix = address.slice(0, this.addressPrefix.length);
-        if (prefix !== this.addressPrefix) {
-            throw new exceptions_1.AddressError('Invalid prefix', { expected: this.addressPrefix, got: prefix });
+        let body;
+        // The legacy "xrb_" prefix is still accepted by the Nano node for the same accounts
+        if (address.startsWith(this.legacyAddressPrefix)) {
+            body = address.slice(this.legacyAddressPrefix.length);
         }
-        const body = address.slice(this.addressPrefix.length);
+        else {
+            const prefix = address.slice(0, this.addressPrefix.length);
+            if (prefix !== this.addressPrefix) {
+                throw new exceptions_1.AddressError('Invalid prefix', { expected: this.addressPrefix, got: prefix });
+            }
+            body = address.slice(this.addressPrefix.length);
+        }
         const fullEncoded = this.payloadPaddingEncoded + body;
         const decoded = (0, utils_1.getBytes)((0, base32_1.decode)(fullEncoded, this.alphabet));
         const expectedLen = this.payloadPaddingDecoded.length + eccs_1.SLIP10Ed25519Blake2bPublicKey.getCompressedLength() - 1 + 5;
         if (decoded.length !== expectedLen) {
             throw new exceptions_1.AddressError('Invalid decoded length', { expected: expectedLen, got: decoded.length });
+        }
+        // The first character only carries 1 bit of the public key; its 4 high bits must be zero
+        const paddingGot = decoded.subarray(0, this.payloadPaddingDecoded.length);
+        if (!(0, utils_1.equalBytes)(paddingGot, this.payloadPaddingDecoded)) {
+            throw new exceptions_1.AddressError('Invalid padding', {
+                expected: (0, utils_1.bytesToString)(this.payloadPaddingDecoded), got: (0, utils_1.bytesToString)(paddingGot)
+            });
         }
         const data = decoded.subarray(this.payloadPaddingDecoded.length);
         const pubkey = data.subarray(0, data.length - 5);

@@ -7,7 +7,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     // SPDX-License-Identifier: MIT
     const __name__ = 'hdwallet';
-    const __version__ = '1.0.0-beta.11';
+    const __version__ = '1.0.0-beta.12';
     const __license__ = 'MIT';
     const __author__ = 'Meheret Tesfaye Batu';
     const __email__ = 'meherett.batu@gmail.com';
@@ -105,45 +105,45 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     class DerivationError extends BaseError {
     }
 
-    const crypto$2 = typeof globalThis === 'object' && 'crypto' in globalThis ? globalThis.crypto : undefined;
+    const crypto$3 = typeof globalThis === 'object' && 'crypto' in globalThis ? globalThis.crypto : undefined;
 
     /**
      * Utilities for hex, bytes, CSPRNG.
      * @module
      */
     /** Checks if something is Uint8Array. Be careful: nodejs Buffer will return true. */
-    function isBytes(a) {
+    function isBytes$1(a) {
         return a instanceof Uint8Array || (ArrayBuffer.isView(a) && a.constructor.name === 'Uint8Array');
     }
     /** Asserts something is positive integer. */
-    function anumber(n) {
+    function anumber$1(n) {
         if (!Number.isSafeInteger(n) || n < 0)
             throw new Error('positive integer expected, got ' + n);
     }
     /** Asserts something is Uint8Array. */
-    function abytes(b, ...lengths) {
-        if (!isBytes(b))
+    function abytes$1(b, ...lengths) {
+        if (!isBytes$1(b))
             throw new Error('Uint8Array expected');
         if (lengths.length > 0 && !lengths.includes(b.length))
             throw new Error('Uint8Array expected of length ' + lengths + ', got length=' + b.length);
     }
     /** Asserts something is hash */
-    function ahash(h) {
+    function ahash$1(h) {
         if (typeof h !== 'function' || typeof h.create !== 'function')
             throw new Error('Hash should be wrapped by utils.createHasher');
-        anumber(h.outputLen);
-        anumber(h.blockLen);
+        anumber$1(h.outputLen);
+        anumber$1(h.blockLen);
     }
     /** Asserts a hash instance has not been destroyed / finished */
-    function aexists(instance, checkFinished = true) {
+    function aexists$1(instance, checkFinished = true) {
         if (instance.destroyed)
             throw new Error('Hash instance has been destroyed');
         if (checkFinished && instance.finished)
             throw new Error('Hash#digest() has already been called');
     }
     /** Asserts output is properly-sized byte array */
-    function aoutput(out, instance) {
-        abytes(out);
+    function aoutput$1(out, instance) {
+        abytes$1(out);
         const min = instance.outputLen;
         if (out.length < min) {
             throw new Error('digestInto() expects output buffer of length at least ' + min);
@@ -154,17 +154,17 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         return new Uint32Array(arr.buffer, arr.byteOffset, Math.floor(arr.byteLength / 4));
     }
     /** Zeroize a byte array. Warning: JS provides no guarantees. */
-    function clean(...arrays) {
+    function clean$1(...arrays) {
         for (let i = 0; i < arrays.length; i++) {
             arrays[i].fill(0);
         }
     }
     /** Create DataView of an array for easy byte-level manipulation. */
-    function createView(arr) {
+    function createView$1(arr) {
         return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);
     }
     /** The rotate right (circular right shift) operation for uint32 */
-    function rotr(word, shift) {
+    function rotr$1(word, shift) {
         return (word << (32 - shift)) | (word >>> shift);
     }
     /** The rotate left (circular left shift) operation for uint32 */
@@ -194,70 +194,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const swap32IfBE = isLE
         ? (u) => u
         : byteSwap32;
-    // Built-in hex conversion https://caniuse.com/mdn-javascript_builtins_uint8array_fromhex
-    const hasHexBuiltin = /* @__PURE__ */ (() => 
-    // @ts-ignore
-    typeof Uint8Array.from([]).toHex === 'function' && typeof Uint8Array.fromHex === 'function')();
-    // Array where index 0xf0 (240) is mapped to string 'f0'
-    const hexes = /* @__PURE__ */ Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
-    /**
-     * Convert byte array to hex string. Uses built-in function, when available.
-     * @example bytesToHex(Uint8Array.from([0xca, 0xfe, 0x01, 0x23])) // 'cafe0123'
-     */
-    function bytesToHex$1(bytes) {
-        abytes(bytes);
-        // @ts-ignore
-        if (hasHexBuiltin)
-            return bytes.toHex();
-        // pre-caching improves the speed 6x
-        let hex = '';
-        for (let i = 0; i < bytes.length; i++) {
-            hex += hexes[bytes[i]];
-        }
-        return hex;
-    }
-    // We use optimized technique to convert hex string to byte array
-    const asciis = { _0: 48, _9: 57, A: 65, F: 70, a: 97, f: 102 };
-    function asciiToBase16(ch) {
-        if (ch >= asciis._0 && ch <= asciis._9)
-            return ch - asciis._0; // '2' => 50-48
-        if (ch >= asciis.A && ch <= asciis.F)
-            return ch - (asciis.A - 10); // 'B' => 66-(65-10)
-        if (ch >= asciis.a && ch <= asciis.f)
-            return ch - (asciis.a - 10); // 'b' => 98-(97-10)
-        return;
-    }
-    /**
-     * Convert hex string to byte array. Uses built-in function, when available.
-     * @example hexToBytes('cafe0123') // Uint8Array.from([0xca, 0xfe, 0x01, 0x23])
-     */
-    function hexToBytes$1(hex) {
-        if (typeof hex !== 'string')
-            throw new Error('hex string expected, got ' + typeof hex);
-        // @ts-ignore
-        if (hasHexBuiltin)
-            return Uint8Array.fromHex(hex);
-        const hl = hex.length;
-        const al = hl / 2;
-        if (hl % 2)
-            throw new Error('hex string expected, got unpadded hex of length ' + hl);
-        const array = new Uint8Array(al);
-        for (let ai = 0, hi = 0; ai < al; ai++, hi += 2) {
-            const n1 = asciiToBase16(hex.charCodeAt(hi));
-            const n2 = asciiToBase16(hex.charCodeAt(hi + 1));
-            if (n1 === undefined || n2 === undefined) {
-                const char = hex[hi] + hex[hi + 1];
-                throw new Error('hex string expected, got non-hex character "' + char + '" at index ' + hi);
-            }
-            array[ai] = n1 * 16 + n2; // multiply first octet, e.g. 'a3' => 10*16+3 => 160 + 3 => 163
-        }
-        return array;
-    }
     /**
      * Converts string to bytes using UTF8 encoding.
      * @example utf8ToBytes('abc') // Uint8Array.from([97, 98, 99])
      */
-    function utf8ToBytes(str) {
+    function utf8ToBytes$1(str) {
         if (typeof str !== 'string')
             throw new Error('string expected');
         return new Uint8Array(new TextEncoder().encode(str)); // https://bugzil.la/1681809
@@ -267,10 +208,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * Warning: when Uint8Array is passed, it would NOT get copied.
      * Keep in mind for future mutable operations.
      */
-    function toBytes(data) {
+    function toBytes$1(data) {
         if (typeof data === 'string')
-            data = utf8ToBytes(data);
-        abytes(data);
+            data = utf8ToBytes$1(data);
+        abytes$1(data);
         return data;
     }
     /**
@@ -279,25 +220,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      */
     function kdfInputToBytes(data) {
         if (typeof data === 'string')
-            data = utf8ToBytes(data);
-        abytes(data);
+            data = utf8ToBytes$1(data);
+        abytes$1(data);
         return data;
-    }
-    /** Copies several Uint8Arrays into one. */
-    function concatBytes$1(...arrays) {
-        let sum = 0;
-        for (let i = 0; i < arrays.length; i++) {
-            const a = arrays[i];
-            abytes(a);
-            sum += a.length;
-        }
-        const res = new Uint8Array(sum);
-        for (let i = 0, pad = 0; i < arrays.length; i++) {
-            const a = arrays[i];
-            res.set(a, pad);
-            pad += a.length;
-        }
-        return res;
     }
     function checkOpts(defaults, opts) {
         if (opts !== undefined && {}.toString.call(opts) !== '[object Object]')
@@ -306,11 +231,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         return merged;
     }
     /** For runtime check if class implements interface */
-    class Hash {
+    class Hash$1 {
     }
     /** Wraps hash function, creating an interface on top of it */
-    function createHasher(hashCons) {
-        const hashC = (msg) => hashCons().update(toBytes(msg)).digest();
+    function createHasher$1(hashCons) {
+        const hashC = (msg) => hashCons().update(toBytes$1(msg)).digest();
         const tmp = hashCons();
         hashC.outputLen = tmp.outputLen;
         hashC.blockLen = tmp.blockLen;
@@ -318,7 +243,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         return hashC;
     }
     function createOptHasher(hashCons) {
-        const hashC = (msg, opts) => hashCons(opts).update(toBytes(msg)).digest();
+        const hashC = (msg, opts) => hashCons(opts).update(toBytes$1(msg)).digest();
         const tmp = hashCons({});
         hashC.outputLen = tmp.outputLen;
         hashC.blockLen = tmp.blockLen;
@@ -326,13 +251,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         return hashC;
     }
     /** Cryptographically secure PRNG. Uses internal OS-level `crypto.getRandomValues`. */
-    function randomBytes$1(bytesLength = 32) {
-        if (crypto$2 && typeof crypto$2.getRandomValues === 'function') {
-            return crypto$2.getRandomValues(new Uint8Array(bytesLength));
+    function randomBytes$2(bytesLength = 32) {
+        if (crypto$3 && typeof crypto$3.getRandomValues === 'function') {
+            return crypto$3.getRandomValues(new Uint8Array(bytesLength));
         }
         // Legacy Node.js compatibility
-        if (crypto$2 && typeof crypto$2.randomBytes === 'function') {
-            return Uint8Array.from(crypto$2.randomBytes(bytesLength));
+        if (crypto$3 && typeof crypto$3.randomBytes === 'function') {
+            return Uint8Array.from(crypto$3.randomBytes(bytesLength));
         }
         throw new Error('crypto.getRandomValues must be defined');
     }
@@ -415,7 +340,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @returns Uint8Array representing the hex string.
      * @throws Error if hex string length is not even.
      */
-    function hexToBytes(hex) {
+    function hexToBytes$1(hex) {
         const normalized = hex.startsWith('0x') ? hex.slice(2) : hex;
         if (normalized.length % 2 !== 0) {
             throw new Error(`Invalid hex string length: ${normalized.length}`);
@@ -432,7 +357,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @param prefix - Whether to add '0x' prefix. Default is false.
      * @returns Hexadecimal string.
      */
-    function bytesToHex(bytes, prefix = false) {
+    function bytesToHex$1(bytes, prefix = false) {
         const hex = Array.from(bytes)
             .map(b => b.toString(16).padStart(2, '0'))
             .join('');
@@ -457,10 +382,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             // Otherwise treat `data` as UTF-8 text: encode to Uint8Array then to hex
             const encoder = new TextEncoder();
             const bytes = encoder.encode(data);
-            return bytesToHex(bytes);
+            return bytesToHex$1(bytes);
         }
         // Uint8Array case: just convert those bytes to hex
-        return bytesToHex(data);
+        return bytesToHex$1(data);
     }
     /**
      * Generates cryptographically secure random bytes.
@@ -468,11 +393,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @returns Uint8Array of random bytes.
      * @throws Error if length is not a positive integer.
      */
-    function randomBytes(len) {
+    function randomBytes$1(len) {
         if (!Number.isInteger(len) || len <= 0) {
             throw new Error('randomBytes: length must be a positive integer');
         }
-        return randomBytes$1(len);
+        return randomBytes$2(len);
     }
     /**
      * Converts a Uint8Array to a bigint.
@@ -511,7 +436,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         let buf;
         if (typeof data === 'string') {
             // treat string as hex (even-length hex string)
-            buf = hexToBytes(data);
+            buf = hexToBytes$1(data);
         }
         else {
             buf = data;
@@ -528,7 +453,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @param b - Second array.
      * @returns true if arrays are equal, false otherwise.
      */
-    function equalBytes(a, b) {
+    function equalBytes$1(a, b) {
         if (a.length !== b.length)
             return false;
         for (let i = 0; i < a.length; i++) {
@@ -581,7 +506,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @param chunks - Arrays to concatenate.
      * @returns Concatenated Uint8Array.
      */
-    function concatBytes(...chunks) {
+    function concatBytes$1(...chunks) {
         const totalLength = chunks.reduce((sum, arr) => sum + arr.length, 0);
         const result = new Uint8Array(totalLength);
         let offset = 0;
@@ -651,7 +576,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         if (hex.length < expectedHexLen) {
             hex = hex.padStart(expectedHexLen, '0');
         }
-        return hexToBytes(hex);
+        return hexToBytes$1(hex);
     }
     /**
      * Checks if all inputs are equal.
@@ -737,7 +662,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @returns Randomly generated passphrase string.
      */
     function generatePassphrase(length = 32, chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789') {
-        const bytes = randomBytes(length);
+        const bytes = randomBytes$1(length);
         let result = '';
         for (let i = 0; i < length; i++) {
             result += chars[bytes[i] % chars.length];
@@ -1143,16 +1068,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         __proto__: null,
         getBytes: getBytes,
         toBuffer: toBuffer,
-        hexToBytes: hexToBytes,
-        bytesToHex: bytesToHex,
+        hexToBytes: hexToBytes$1,
+        bytesToHex: bytesToHex$1,
         bytesToString: bytesToString,
-        randomBytes: randomBytes,
+        randomBytes: randomBytes$1,
         bytesToInteger: bytesToInteger,
         ensureString: ensureString,
         stringToInteger: stringToInteger,
-        equalBytes: equalBytes,
+        equalBytes: equalBytes$1,
         integerToBytes: integerToBytes,
-        concatBytes: concatBytes,
+        concatBytes: concatBytes$1,
         bytesToBinaryString: bytesToBinaryString,
         binaryStringToInteger: binaryStringToInteger,
         integerToBinaryString: integerToBinaryString,
@@ -1583,13 +1508,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * HMAC: RFC2104 message authentication code.
      * @module
      */
-    class HMAC extends Hash {
+    class HMAC$1 extends Hash$1 {
         constructor(hash, _key) {
             super();
             this.finished = false;
             this.destroyed = false;
-            ahash(hash);
-            const key = toBytes(_key);
+            ahash$1(hash);
+            const key = toBytes$1(_key);
             this.iHash = hash.create();
             if (typeof this.iHash.update !== 'function')
                 throw new Error('Expected instance of class which extends utils.Hash');
@@ -1608,16 +1533,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             for (let i = 0; i < pad.length; i++)
                 pad[i] ^= 0x36 ^ 0x5c;
             this.oHash.update(pad);
-            clean(pad);
+            clean$1(pad);
         }
         update(buf) {
-            aexists(this);
+            aexists$1(this);
             this.iHash.update(buf);
             return this;
         }
         digestInto(out) {
-            aexists(this);
-            abytes(out, this.outputLen);
+            aexists$1(this);
+            abytes$1(out, this.outputLen);
             this.finished = true;
             this.iHash.digestInto(out);
             this.oHash.update(out);
@@ -1661,19 +1586,19 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * import { sha256 } from '@noble/hashes/sha2';
      * const mac1 = hmac(sha256, 'key', 'message');
      */
-    const hmac = (hash, key, message) => new HMAC(hash, key).update(message).digest();
-    hmac.create = (hash, key) => new HMAC(hash, key);
+    const hmac$1 = (hash, key, message) => new HMAC$1(hash, key).update(message).digest();
+    hmac$1.create = (hash, key) => new HMAC$1(hash, key);
 
-    var D$1=new Uint32Array(1);var n$1=new Uint32Array([0,1996959894,3993919788,2567524794,124634137,1886057615,3915621685,2657392035,249268274,2044508324,3772115230,2547177864,162941995,2125561021,3887607047,2428444049,498536548,1789927666,4089016648,2227061214,450548861,1843258603,4107580753,2211677639,325883990,1684777152,4251122042,2321926636,335633487,1661365465,4195302755,2366115317,997073096,1281953886,3579855332,2724688242,1006888145,1258607687,3524101629,2768942443,901097722,1119000684,3686517206,2898065728,853044451,1172266101,3705015759,2882616665,651767980,1373503546,3369554304,3218104598,565507253,1454621731,3485111705,3099436303,671266974,1594198024,3322730930,2970347812,795835527,1483230225,3244367275,3060149565,1994146192,31158534,2563907772,4023717930,1907459465,112637215,2680153253,3904427059,2013776290,251722036,2517215374,3775830040,2137656763,141376813,2439277719,3865271297,1802195444,476864866,2238001368,4066508878,1812370925,453092731,2181625025,4111451223,1706088902,314042704,2344532202,4240017532,1658658271,366619977,2362670323,4224994405,1303535960,984961486,2747007092,3569037538,1256170817,1037604311,2765210733,3554079995,1131014506,879679996,2909243462,3663771856,1141124467,855842277,2852801631,3708648649,1342533948,654459306,3188396048,3373015174,1466479909,544179635,3110523913,3462522015,1591671054,702138776,2966460450,3352799412,1504918807,783551873,3082640443,3233442989,3988292384,2596254646,62317068,1957810842,3939845945,2647816111,81470997,1943803523,3814918930,2489596804,225274430,2053790376,3826175755,2466906013,167816743,2097651377,4027552580,2265490386,503444072,1762050814,4150417245,2154129355,426522225,1852507879,4275313526,2312317920,282753626,1742555852,4189708143,2394877945,397917763,1622183637,3604390888,2714866558,953729732,1340076626,3518719985,2797360999,1068828381,1219638859,3624741850,2936675148,906185462,1090812512,3747672003,2825379669,829329135,1181335161,3412177804,3160834842,628085408,1382605366,3423369109,3138078467,570562233,1426400815,3317316542,2998733608,733239954,1555261956,3268935591,3050360625,752459403,1541320221,2607071920,3965973030,1969922972,40735498,2617837225,3943577151,1913087877,83908371,2512341634,3803740692,2075208622,213261112,2463272603,3855990285,2094854071,198958881,2262029012,4057260610,1759359992,534414190,2176718541,4139329115,1873836001,414664567,2282248934,4279200368,1711684554,285281116,2405801727,4167216745,1634467795,376229701,2685067896,3608007406,1308918612,956543938,2808555105,3495958263,1231636301,1047427035,2932959818,3654703836,1088359270,936918e3,2847714899,3736837829,1202900863,817233897,3183342108,3401237130,1404277552,615818150,3134207493,3453421203,1423857449,601450431,3009837614,3294710456,1567103746,711928724,3020668471,3272380065,1510334235,755167117]);function t$2(x=new Uint8Array,B=0){D$1[0]=B^4294967295;for(let A of x)D$1[0]=n$1[(D$1[0]^A)&255]^D$1[0]>>>8;return (D$1[0]^4294967295)>>>0}
+    var D=new Uint32Array(1);var n$1=new Uint32Array([0,1996959894,3993919788,2567524794,124634137,1886057615,3915621685,2657392035,249268274,2044508324,3772115230,2547177864,162941995,2125561021,3887607047,2428444049,498536548,1789927666,4089016648,2227061214,450548861,1843258603,4107580753,2211677639,325883990,1684777152,4251122042,2321926636,335633487,1661365465,4195302755,2366115317,997073096,1281953886,3579855332,2724688242,1006888145,1258607687,3524101629,2768942443,901097722,1119000684,3686517206,2898065728,853044451,1172266101,3705015759,2882616665,651767980,1373503546,3369554304,3218104598,565507253,1454621731,3485111705,3099436303,671266974,1594198024,3322730930,2970347812,795835527,1483230225,3244367275,3060149565,1994146192,31158534,2563907772,4023717930,1907459465,112637215,2680153253,3904427059,2013776290,251722036,2517215374,3775830040,2137656763,141376813,2439277719,3865271297,1802195444,476864866,2238001368,4066508878,1812370925,453092731,2181625025,4111451223,1706088902,314042704,2344532202,4240017532,1658658271,366619977,2362670323,4224994405,1303535960,984961486,2747007092,3569037538,1256170817,1037604311,2765210733,3554079995,1131014506,879679996,2909243462,3663771856,1141124467,855842277,2852801631,3708648649,1342533948,654459306,3188396048,3373015174,1466479909,544179635,3110523913,3462522015,1591671054,702138776,2966460450,3352799412,1504918807,783551873,3082640443,3233442989,3988292384,2596254646,62317068,1957810842,3939845945,2647816111,81470997,1943803523,3814918930,2489596804,225274430,2053790376,3826175755,2466906013,167816743,2097651377,4027552580,2265490386,503444072,1762050814,4150417245,2154129355,426522225,1852507879,4275313526,2312317920,282753626,1742555852,4189708143,2394877945,397917763,1622183637,3604390888,2714866558,953729732,1340076626,3518719985,2797360999,1068828381,1219638859,3624741850,2936675148,906185462,1090812512,3747672003,2825379669,829329135,1181335161,3412177804,3160834842,628085408,1382605366,3423369109,3138078467,570562233,1426400815,3317316542,2998733608,733239954,1555261956,3268935591,3050360625,752459403,1541320221,2607071920,3965973030,1969922972,40735498,2617837225,3943577151,1913087877,83908371,2512341634,3803740692,2075208622,213261112,2463272603,3855990285,2094854071,198958881,2262029012,4057260610,1759359992,534414190,2176718541,4139329115,1873836001,414664567,2282248934,4279200368,1711684554,285281116,2405801727,4167216745,1634467795,376229701,2685067896,3608007406,1308918612,956543938,2808555105,3495958263,1231636301,1047427035,2932959818,3654703836,1088359270,936918e3,2847714899,3736837829,1202900863,817233897,3183342108,3401237130,1404277552,615818150,3134207493,3453421203,1423857449,601450431,3009837614,3294710456,1567103746,711928724,3020668471,3272380065,1510334235,755167117]);function t$1(x=new Uint8Array,B=0){D[0]=B^4294967295;for(let A of x)D[0]=n$1[(D[0]^A)&255]^D[0]>>>8;return (D[0]^4294967295)>>>0}
 
-    var B$1=new Uint16Array(1);var n=new Uint16Array([0,4129,8258,12387,16516,20645,24774,28903,33032,37161,41290,45419,49548,53677,57806,61935,4657,528,12915,8786,21173,17044,29431,25302,37689,33560,45947,41818,54205,50076,62463,58334,9314,13379,1056,5121,25830,29895,17572,21637,42346,46411,34088,38153,58862,62927,50604,54669,13907,9842,5649,1584,30423,26358,22165,18100,46939,42874,38681,34616,63455,59390,55197,51132,18628,22757,26758,30887,2112,6241,10242,14371,51660,55789,59790,63919,35144,39273,43274,47403,23285,19156,31415,27286,6769,2640,14899,10770,56317,52188,64447,60318,39801,35672,47931,43802,27814,31879,19684,23749,11298,15363,3168,7233,60846,64911,52716,56781,44330,48395,36200,40265,32407,28342,24277,20212,15891,11826,7761,3696,65439,61374,57309,53244,48923,44858,40793,36728,37256,33193,45514,41451,53516,49453,61774,57711,4224,161,12482,8419,20484,16421,28742,24679,33721,37784,41979,46042,49981,54044,58239,62302,689,4752,8947,13010,16949,21012,25207,29270,46570,42443,38312,34185,62830,58703,54572,50445,13538,9411,5280,1153,29798,25671,21540,17413,42971,47098,34713,38840,59231,63358,50973,55100,9939,14066,1681,5808,26199,30326,17941,22068,55628,51565,63758,59695,39368,35305,47498,43435,22596,18533,30726,26663,6336,2273,14466,10403,52093,56156,60223,64286,35833,39896,43963,48026,19061,23124,27191,31254,2801,6864,10931,14994,64814,60687,56684,52557,48554,44427,40424,36297,31782,27655,23652,19525,15522,11395,7392,3265,61215,65342,53085,57212,44955,49082,36825,40952,28183,32310,20053,24180,11923,16050,3793,7920]);function t$1(x=new Uint8Array,A=0){B$1[0]=A;for(let C of x)B$1[0]=n[B$1[0]>>>8^C]^B$1[0]<<8;return B$1[0]}
+    var B=new Uint16Array(1);var n=new Uint16Array([0,4129,8258,12387,16516,20645,24774,28903,33032,37161,41290,45419,49548,53677,57806,61935,4657,528,12915,8786,21173,17044,29431,25302,37689,33560,45947,41818,54205,50076,62463,58334,9314,13379,1056,5121,25830,29895,17572,21637,42346,46411,34088,38153,58862,62927,50604,54669,13907,9842,5649,1584,30423,26358,22165,18100,46939,42874,38681,34616,63455,59390,55197,51132,18628,22757,26758,30887,2112,6241,10242,14371,51660,55789,59790,63919,35144,39273,43274,47403,23285,19156,31415,27286,6769,2640,14899,10770,56317,52188,64447,60318,39801,35672,47931,43802,27814,31879,19684,23749,11298,15363,3168,7233,60846,64911,52716,56781,44330,48395,36200,40265,32407,28342,24277,20212,15891,11826,7761,3696,65439,61374,57309,53244,48923,44858,40793,36728,37256,33193,45514,41451,53516,49453,61774,57711,4224,161,12482,8419,20484,16421,28742,24679,33721,37784,41979,46042,49981,54044,58239,62302,689,4752,8947,13010,16949,21012,25207,29270,46570,42443,38312,34185,62830,58703,54572,50445,13538,9411,5280,1153,29798,25671,21540,17413,42971,47098,34713,38840,59231,63358,50973,55100,9939,14066,1681,5808,26199,30326,17941,22068,55628,51565,63758,59695,39368,35305,47498,43435,22596,18533,30726,26663,6336,2273,14466,10403,52093,56156,60223,64286,35833,39896,43963,48026,19061,23124,27191,31254,2801,6864,10931,14994,64814,60687,56684,52557,48554,44427,40424,36297,31782,27655,23652,19525,15522,11395,7392,3265,61215,65342,53085,57212,44955,49082,36825,40952,28183,32310,20053,24180,11923,16050,3793,7920]);function t(x=new Uint8Array,A=0){B[0]=A;for(let C of x)B[0]=n[B[0]>>>8^C]^B[0]<<8;return B[0]}
 
     /**
      * Internal Merkle-Damgard hash utils.
      * @module
      */
     /** Polyfill for Safari 14. https://caniuse.com/mdn-javascript_builtins_dataview_setbiguint64 */
-    function setBigUint64(view, byteOffset, value, isLE) {
+    function setBigUint64$1(view, byteOffset, value, isLE) {
         if (typeof view.setBigUint64 === 'function')
             return view.setBigUint64(byteOffset, value, isLE);
         const _32n = BigInt(32);
@@ -1686,18 +1611,18 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         view.setUint32(byteOffset + l, wl, isLE);
     }
     /** Choice: a ? b : c */
-    function Chi(a, b, c) {
+    function Chi$1(a, b, c) {
         return (a & b) ^ (~a & c);
     }
     /** Majority function, true if any two inputs is true. */
-    function Maj(a, b, c) {
+    function Maj$1(a, b, c) {
         return (a & b) ^ (a & c) ^ (b & c);
     }
     /**
      * Merkle-Damgard hash construction base class.
      * Could be used to create MD5, RIPEMD, SHA1, SHA2.
      */
-    class HashMD extends Hash {
+    class HashMD$1 extends Hash$1 {
         constructor(blockLen, outputLen, padOffset, isLE) {
             super();
             this.finished = false;
@@ -1709,19 +1634,19 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             this.padOffset = padOffset;
             this.isLE = isLE;
             this.buffer = new Uint8Array(blockLen);
-            this.view = createView(this.buffer);
+            this.view = createView$1(this.buffer);
         }
         update(data) {
-            aexists(this);
-            data = toBytes(data);
-            abytes(data);
+            aexists$1(this);
+            data = toBytes$1(data);
+            abytes$1(data);
             const { view, buffer, blockLen } = this;
             const len = data.length;
             for (let pos = 0; pos < len;) {
                 const take = Math.min(blockLen - this.pos, len - pos);
                 // Fast path: we have at least one block in input, cast it to view and process
                 if (take === blockLen) {
-                    const dataView = createView(data);
+                    const dataView = createView$1(data);
                     for (; blockLen <= len - pos; pos += blockLen)
                         this.process(dataView, pos);
                     continue;
@@ -1739,8 +1664,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             return this;
         }
         digestInto(out) {
-            aexists(this);
-            aoutput(out, this);
+            aexists$1(this);
+            aoutput$1(out, this);
             this.finished = true;
             // Padding
             // We can avoid allocation of buffer for padding completely if it
@@ -1749,7 +1674,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             let { pos } = this;
             // append the bit '1' to the message
             buffer[pos++] = 0b10000000;
-            clean(this.buffer.subarray(pos));
+            clean$1(this.buffer.subarray(pos));
             // we have less than padOffset left in buffer, so we cannot put length in
             // current block, need process it and pad again
             if (this.padOffset > blockLen - pos) {
@@ -1762,9 +1687,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             // Note: sha512 requires length to be 128bit integer, but length in JS will overflow before that
             // You need to write around 2 exabytes (u64_max / 8 / (1024**6)) for this to happen.
             // So we just write lowest 64 bits of that value.
-            setBigUint64(view, blockLen - 8, BigInt(this.length * 8), isLE);
+            setBigUint64$1(view, blockLen - 8, BigInt(this.length * 8), isLE);
             this.process(view, 0);
-            const oview = createView(out);
+            const oview = createView$1(out);
             const len = this.outputLen;
             // NOTE: we do division by 4 later, which should be fused in single op with modulo by JIT
             if (len % 4)
@@ -1804,16 +1729,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * Check out `test/misc/sha2-gen-iv.js` for recomputation guide.
      */
     /** Initial SHA256 state. Bits 0..32 of frac part of sqrt of primes 2..19 */
-    const SHA256_IV = /* @__PURE__ */ Uint32Array.from([
+    const SHA256_IV$1 = /* @__PURE__ */ Uint32Array.from([
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
     ]);
-    /** Initial SHA384 state. Bits 0..64 of frac part of sqrt of primes 23..53 */
-    const SHA384_IV = /* @__PURE__ */ Uint32Array.from([
-        0xcbbb9d5d, 0xc1059ed8, 0x629a292a, 0x367cd507, 0x9159015a, 0x3070dd17, 0x152fecd8, 0xf70e5939,
-        0x67332667, 0xffc00b31, 0x8eb44a87, 0x68581511, 0xdb0c2e0d, 0x64f98fa7, 0x47b5481d, 0xbefa4fa4,
-    ]);
     /** Initial SHA512 state. Bits 0..64 of frac part of sqrt of primes 2..19 */
-    const SHA512_IV = /* @__PURE__ */ Uint32Array.from([
+    const SHA512_IV$1 = /* @__PURE__ */ Uint32Array.from([
         0x6a09e667, 0xf3bcc908, 0xbb67ae85, 0x84caa73b, 0x3c6ef372, 0xfe94f82b, 0xa54ff53a, 0x5f1d36f1,
         0x510e527f, 0xade682d1, 0x9b05688c, 0x2b3e6c1f, 0x1f83d9ab, 0xfb41bd6b, 0x5be0cd19, 0x137e2179,
     ]);
@@ -1823,32 +1743,32 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @todo re-check https://issues.chromium.org/issues/42212588
      * @module
      */
-    const U32_MASK64 = /* @__PURE__ */ BigInt(2 ** 32 - 1);
-    const _32n = /* @__PURE__ */ BigInt(32);
-    function fromBig(n, le = false) {
+    const U32_MASK64$1 = /* @__PURE__ */ BigInt(2 ** 32 - 1);
+    const _32n$1 = /* @__PURE__ */ BigInt(32);
+    function fromBig$1(n, le = false) {
         if (le)
-            return { h: Number(n & U32_MASK64), l: Number((n >> _32n) & U32_MASK64) };
-        return { h: Number((n >> _32n) & U32_MASK64) | 0, l: Number(n & U32_MASK64) | 0 };
+            return { h: Number(n & U32_MASK64$1), l: Number((n >> _32n$1) & U32_MASK64$1) };
+        return { h: Number((n >> _32n$1) & U32_MASK64$1) | 0, l: Number(n & U32_MASK64$1) | 0 };
     }
-    function split(lst, le = false) {
+    function split$1(lst, le = false) {
         const len = lst.length;
         let Ah = new Uint32Array(len);
         let Al = new Uint32Array(len);
         for (let i = 0; i < len; i++) {
-            const { h, l } = fromBig(lst[i], le);
+            const { h, l } = fromBig$1(lst[i], le);
             [Ah[i], Al[i]] = [h, l];
         }
         return [Ah, Al];
     }
     // for Shift in [0, 32)
-    const shrSH = (h, _l, s) => h >>> s;
-    const shrSL = (h, l, s) => (h << (32 - s)) | (l >>> s);
+    const shrSH$1 = (h, _l, s) => h >>> s;
+    const shrSL$1 = (h, l, s) => (h << (32 - s)) | (l >>> s);
     // Right rotate for Shift in [1, 32)
-    const rotrSH = (h, l, s) => (h >>> s) | (l << (32 - s));
-    const rotrSL = (h, l, s) => (h << (32 - s)) | (l >>> s);
+    const rotrSH$1 = (h, l, s) => (h >>> s) | (l << (32 - s));
+    const rotrSL$1 = (h, l, s) => (h << (32 - s)) | (l >>> s);
     // Right rotate for Shift in (32, 64), NOTE: 32 is special case.
-    const rotrBH = (h, l, s) => (h << (64 - s)) | (l >>> (s - 32));
-    const rotrBL = (h, l, s) => (h >>> (s - 32)) | (l << (64 - s));
+    const rotrBH$1 = (h, l, s) => (h << (64 - s)) | (l >>> (s - 32));
+    const rotrBL$1 = (h, l, s) => (h >>> (s - 32)) | (l << (64 - s));
     // Right rotate for shift===32 (just swaps l&h)
     const rotr32H = (_h, l) => l;
     const rotr32L = (h, _l) => h;
@@ -1860,17 +1780,17 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const rotlBL = (h, l, s) => (h << (s - 32)) | (l >>> (64 - s));
     // JS uses 32-bit signed integers for bitwise operations which means we cannot
     // simple take carry out of low bit sum by shift, we need to use division.
-    function add(Ah, Al, Bh, Bl) {
+    function add$1(Ah, Al, Bh, Bl) {
         const l = (Al >>> 0) + (Bl >>> 0);
         return { h: (Ah + Bh + ((l / 2 ** 32) | 0)) | 0, l: l | 0 };
     }
     // Addition with more than 2 elements
-    const add3L = (Al, Bl, Cl) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0);
-    const add3H = (low, Ah, Bh, Ch) => (Ah + Bh + Ch + ((low / 2 ** 32) | 0)) | 0;
-    const add4L = (Al, Bl, Cl, Dl) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0) + (Dl >>> 0);
-    const add4H = (low, Ah, Bh, Ch, Dh) => (Ah + Bh + Ch + Dh + ((low / 2 ** 32) | 0)) | 0;
-    const add5L = (Al, Bl, Cl, Dl, El) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0) + (Dl >>> 0) + (El >>> 0);
-    const add5H = (low, Ah, Bh, Ch, Dh, Eh) => (Ah + Bh + Ch + Dh + Eh + ((low / 2 ** 32) | 0)) | 0;
+    const add3L$1 = (Al, Bl, Cl) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0);
+    const add3H$1 = (low, Ah, Bh, Ch) => (Ah + Bh + Ch + ((low / 2 ** 32) | 0)) | 0;
+    const add4L$1 = (Al, Bl, Cl, Dl) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0) + (Dl >>> 0);
+    const add4H$1 = (low, Ah, Bh, Ch, Dh) => (Ah + Bh + Ch + Dh + ((low / 2 ** 32) | 0)) | 0;
+    const add5L$1 = (Al, Bl, Cl, Dl, El) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0) + (Dl >>> 0) + (El >>> 0);
+    const add5H$1 = (low, Ah, Bh, Ch, Dh, Eh) => (Ah + Bh + Ch + Dh + Eh + ((low / 2 ** 32) | 0)) | 0;
 
     /**
      * SHA2 hash function. A.k.a. sha256, sha384, sha512, sha512_224, sha512_256.
@@ -1884,7 +1804,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * First 32 bits of fractional parts of the cube roots of the first 64 primes 2..311)
      */
     // prettier-ignore
-    const SHA256_K = /* @__PURE__ */ Uint32Array.from([
+    const SHA256_K$1 = /* @__PURE__ */ Uint32Array.from([
         0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
         0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
         0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
@@ -1895,20 +1815,20 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
     ]);
     /** Reusable temporary buffer. "W" comes straight from spec. */
-    const SHA256_W = /* @__PURE__ */ new Uint32Array(64);
-    class SHA256 extends HashMD {
+    const SHA256_W$1 = /* @__PURE__ */ new Uint32Array(64);
+    class SHA256$1 extends HashMD$1 {
         constructor(outputLen = 32) {
             super(64, outputLen, 8, false);
             // We cannot use array here since array allows indexing by variable
             // which means optimizer/compiler cannot use registers.
-            this.A = SHA256_IV[0] | 0;
-            this.B = SHA256_IV[1] | 0;
-            this.C = SHA256_IV[2] | 0;
-            this.D = SHA256_IV[3] | 0;
-            this.E = SHA256_IV[4] | 0;
-            this.F = SHA256_IV[5] | 0;
-            this.G = SHA256_IV[6] | 0;
-            this.H = SHA256_IV[7] | 0;
+            this.A = SHA256_IV$1[0] | 0;
+            this.B = SHA256_IV$1[1] | 0;
+            this.C = SHA256_IV$1[2] | 0;
+            this.D = SHA256_IV$1[3] | 0;
+            this.E = SHA256_IV$1[4] | 0;
+            this.F = SHA256_IV$1[5] | 0;
+            this.G = SHA256_IV$1[6] | 0;
+            this.H = SHA256_IV$1[7] | 0;
         }
         get() {
             const { A, B, C, D, E, F, G, H } = this;
@@ -1928,21 +1848,21 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         process(view, offset) {
             // Extend the first 16 words into the remaining 48 words w[16..63] of the message schedule array
             for (let i = 0; i < 16; i++, offset += 4)
-                SHA256_W[i] = view.getUint32(offset, false);
+                SHA256_W$1[i] = view.getUint32(offset, false);
             for (let i = 16; i < 64; i++) {
-                const W15 = SHA256_W[i - 15];
-                const W2 = SHA256_W[i - 2];
-                const s0 = rotr(W15, 7) ^ rotr(W15, 18) ^ (W15 >>> 3);
-                const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ (W2 >>> 10);
-                SHA256_W[i] = (s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16]) | 0;
+                const W15 = SHA256_W$1[i - 15];
+                const W2 = SHA256_W$1[i - 2];
+                const s0 = rotr$1(W15, 7) ^ rotr$1(W15, 18) ^ (W15 >>> 3);
+                const s1 = rotr$1(W2, 17) ^ rotr$1(W2, 19) ^ (W2 >>> 10);
+                SHA256_W$1[i] = (s1 + SHA256_W$1[i - 7] + s0 + SHA256_W$1[i - 16]) | 0;
             }
             // Compression function main loop, 64 rounds
             let { A, B, C, D, E, F, G, H } = this;
             for (let i = 0; i < 64; i++) {
-                const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);
-                const T1 = (H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i]) | 0;
-                const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);
-                const T2 = (sigma0 + Maj(A, B, C)) | 0;
+                const sigma1 = rotr$1(E, 6) ^ rotr$1(E, 11) ^ rotr$1(E, 25);
+                const T1 = (H + sigma1 + Chi$1(E, F, G) + SHA256_K$1[i] + SHA256_W$1[i]) | 0;
+                const sigma0 = rotr$1(A, 2) ^ rotr$1(A, 13) ^ rotr$1(A, 22);
+                const T2 = (sigma0 + Maj$1(A, B, C)) | 0;
                 H = G;
                 G = F;
                 F = E;
@@ -1964,18 +1884,18 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             this.set(A, B, C, D, E, F, G, H);
         }
         roundClean() {
-            clean(SHA256_W);
+            clean$1(SHA256_W$1);
         }
         destroy() {
             this.set(0, 0, 0, 0, 0, 0, 0, 0);
-            clean(this.buffer);
+            clean$1(this.buffer);
         }
     }
     // SHA2-512 is slower than sha256 in js because u64 operations are slow.
     // Round contants
     // First 32 bits of the fractional parts of the cube roots of the first 80 primes 2..409
     // prettier-ignore
-    const K512 = /* @__PURE__ */ (() => split([
+    const K512$1 = /* @__PURE__ */ (() => split$1([
         '0x428a2f98d728ae22', '0x7137449123ef65cd', '0xb5c0fbcfec4d3b2f', '0xe9b5dba58189dbbc',
         '0x3956c25bf348b538', '0x59f111f1b605d019', '0x923f82a4af194f9b', '0xab1c5ed5da6d8118',
         '0xd807aa98a3030242', '0x12835b0145706fbe', '0x243185be4ee4b28c', '0x550c7dc3d5ffb4e2',
@@ -1997,33 +1917,33 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         '0x28db77f523047d84', '0x32caab7b40c72493', '0x3c9ebe0a15c9bebc', '0x431d67c49c100d4c',
         '0x4cc5d4becb3e42b6', '0x597f299cfc657e2a', '0x5fcb6fab3ad6faec', '0x6c44198c4a475817'
     ].map(n => BigInt(n))))();
-    const SHA512_Kh = /* @__PURE__ */ (() => K512[0])();
-    const SHA512_Kl = /* @__PURE__ */ (() => K512[1])();
+    const SHA512_Kh$1 = /* @__PURE__ */ (() => K512$1[0])();
+    const SHA512_Kl$1 = /* @__PURE__ */ (() => K512$1[1])();
     // Reusable temporary buffers
-    const SHA512_W_H = /* @__PURE__ */ new Uint32Array(80);
-    const SHA512_W_L = /* @__PURE__ */ new Uint32Array(80);
-    class SHA512 extends HashMD {
+    const SHA512_W_H$1 = /* @__PURE__ */ new Uint32Array(80);
+    const SHA512_W_L$1 = /* @__PURE__ */ new Uint32Array(80);
+    class SHA512$1 extends HashMD$1 {
         constructor(outputLen = 64) {
             super(128, outputLen, 16, false);
             // We cannot use array here since array allows indexing by variable
             // which means optimizer/compiler cannot use registers.
             // h -- high 32 bits, l -- low 32 bits
-            this.Ah = SHA512_IV[0] | 0;
-            this.Al = SHA512_IV[1] | 0;
-            this.Bh = SHA512_IV[2] | 0;
-            this.Bl = SHA512_IV[3] | 0;
-            this.Ch = SHA512_IV[4] | 0;
-            this.Cl = SHA512_IV[5] | 0;
-            this.Dh = SHA512_IV[6] | 0;
-            this.Dl = SHA512_IV[7] | 0;
-            this.Eh = SHA512_IV[8] | 0;
-            this.El = SHA512_IV[9] | 0;
-            this.Fh = SHA512_IV[10] | 0;
-            this.Fl = SHA512_IV[11] | 0;
-            this.Gh = SHA512_IV[12] | 0;
-            this.Gl = SHA512_IV[13] | 0;
-            this.Hh = SHA512_IV[14] | 0;
-            this.Hl = SHA512_IV[15] | 0;
+            this.Ah = SHA512_IV$1[0] | 0;
+            this.Al = SHA512_IV$1[1] | 0;
+            this.Bh = SHA512_IV$1[2] | 0;
+            this.Bl = SHA512_IV$1[3] | 0;
+            this.Ch = SHA512_IV$1[4] | 0;
+            this.Cl = SHA512_IV$1[5] | 0;
+            this.Dh = SHA512_IV$1[6] | 0;
+            this.Dl = SHA512_IV$1[7] | 0;
+            this.Eh = SHA512_IV$1[8] | 0;
+            this.El = SHA512_IV$1[9] | 0;
+            this.Fh = SHA512_IV$1[10] | 0;
+            this.Fl = SHA512_IV$1[11] | 0;
+            this.Gh = SHA512_IV$1[12] | 0;
+            this.Gl = SHA512_IV$1[13] | 0;
+            this.Hh = SHA512_IV$1[14] | 0;
+            this.Hl = SHA512_IV$1[15] | 0;
         }
         // prettier-ignore
         get() {
@@ -2052,43 +1972,43 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         process(view, offset) {
             // Extend the first 16 words into the remaining 64 words w[16..79] of the message schedule array
             for (let i = 0; i < 16; i++, offset += 4) {
-                SHA512_W_H[i] = view.getUint32(offset);
-                SHA512_W_L[i] = view.getUint32((offset += 4));
+                SHA512_W_H$1[i] = view.getUint32(offset);
+                SHA512_W_L$1[i] = view.getUint32((offset += 4));
             }
             for (let i = 16; i < 80; i++) {
                 // s0 := (w[i-15] rightrotate 1) xor (w[i-15] rightrotate 8) xor (w[i-15] rightshift 7)
-                const W15h = SHA512_W_H[i - 15] | 0;
-                const W15l = SHA512_W_L[i - 15] | 0;
-                const s0h = rotrSH(W15h, W15l, 1) ^ rotrSH(W15h, W15l, 8) ^ shrSH(W15h, W15l, 7);
-                const s0l = rotrSL(W15h, W15l, 1) ^ rotrSL(W15h, W15l, 8) ^ shrSL(W15h, W15l, 7);
+                const W15h = SHA512_W_H$1[i - 15] | 0;
+                const W15l = SHA512_W_L$1[i - 15] | 0;
+                const s0h = rotrSH$1(W15h, W15l, 1) ^ rotrSH$1(W15h, W15l, 8) ^ shrSH$1(W15h, W15l, 7);
+                const s0l = rotrSL$1(W15h, W15l, 1) ^ rotrSL$1(W15h, W15l, 8) ^ shrSL$1(W15h, W15l, 7);
                 // s1 := (w[i-2] rightrotate 19) xor (w[i-2] rightrotate 61) xor (w[i-2] rightshift 6)
-                const W2h = SHA512_W_H[i - 2] | 0;
-                const W2l = SHA512_W_L[i - 2] | 0;
-                const s1h = rotrSH(W2h, W2l, 19) ^ rotrBH(W2h, W2l, 61) ^ shrSH(W2h, W2l, 6);
-                const s1l = rotrSL(W2h, W2l, 19) ^ rotrBL(W2h, W2l, 61) ^ shrSL(W2h, W2l, 6);
+                const W2h = SHA512_W_H$1[i - 2] | 0;
+                const W2l = SHA512_W_L$1[i - 2] | 0;
+                const s1h = rotrSH$1(W2h, W2l, 19) ^ rotrBH$1(W2h, W2l, 61) ^ shrSH$1(W2h, W2l, 6);
+                const s1l = rotrSL$1(W2h, W2l, 19) ^ rotrBL$1(W2h, W2l, 61) ^ shrSL$1(W2h, W2l, 6);
                 // SHA256_W[i] = s0 + s1 + SHA256_W[i - 7] + SHA256_W[i - 16];
-                const SUMl = add4L(s0l, s1l, SHA512_W_L[i - 7], SHA512_W_L[i - 16]);
-                const SUMh = add4H(SUMl, s0h, s1h, SHA512_W_H[i - 7], SHA512_W_H[i - 16]);
-                SHA512_W_H[i] = SUMh | 0;
-                SHA512_W_L[i] = SUMl | 0;
+                const SUMl = add4L$1(s0l, s1l, SHA512_W_L$1[i - 7], SHA512_W_L$1[i - 16]);
+                const SUMh = add4H$1(SUMl, s0h, s1h, SHA512_W_H$1[i - 7], SHA512_W_H$1[i - 16]);
+                SHA512_W_H$1[i] = SUMh | 0;
+                SHA512_W_L$1[i] = SUMl | 0;
             }
             let { Ah, Al, Bh, Bl, Ch, Cl, Dh, Dl, Eh, El, Fh, Fl, Gh, Gl, Hh, Hl } = this;
             // Compression function main loop, 80 rounds
             for (let i = 0; i < 80; i++) {
                 // S1 := (e rightrotate 14) xor (e rightrotate 18) xor (e rightrotate 41)
-                const sigma1h = rotrSH(Eh, El, 14) ^ rotrSH(Eh, El, 18) ^ rotrBH(Eh, El, 41);
-                const sigma1l = rotrSL(Eh, El, 14) ^ rotrSL(Eh, El, 18) ^ rotrBL(Eh, El, 41);
+                const sigma1h = rotrSH$1(Eh, El, 14) ^ rotrSH$1(Eh, El, 18) ^ rotrBH$1(Eh, El, 41);
+                const sigma1l = rotrSL$1(Eh, El, 14) ^ rotrSL$1(Eh, El, 18) ^ rotrBL$1(Eh, El, 41);
                 //const T1 = (H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i]) | 0;
                 const CHIh = (Eh & Fh) ^ (~Eh & Gh);
                 const CHIl = (El & Fl) ^ (~El & Gl);
                 // T1 = H + sigma1 + Chi(E, F, G) + SHA512_K[i] + SHA512_W[i]
                 // prettier-ignore
-                const T1ll = add5L(Hl, sigma1l, CHIl, SHA512_Kl[i], SHA512_W_L[i]);
-                const T1h = add5H(T1ll, Hh, sigma1h, CHIh, SHA512_Kh[i], SHA512_W_H[i]);
+                const T1ll = add5L$1(Hl, sigma1l, CHIl, SHA512_Kl$1[i], SHA512_W_L$1[i]);
+                const T1h = add5H$1(T1ll, Hh, sigma1h, CHIh, SHA512_Kh$1[i], SHA512_W_H$1[i]);
                 const T1l = T1ll | 0;
                 // S0 := (a rightrotate 28) xor (a rightrotate 34) xor (a rightrotate 39)
-                const sigma0h = rotrSH(Ah, Al, 28) ^ rotrBH(Ah, Al, 34) ^ rotrBH(Ah, Al, 39);
-                const sigma0l = rotrSL(Ah, Al, 28) ^ rotrBL(Ah, Al, 34) ^ rotrBL(Ah, Al, 39);
+                const sigma0h = rotrSH$1(Ah, Al, 28) ^ rotrBH$1(Ah, Al, 34) ^ rotrBH$1(Ah, Al, 39);
+                const sigma0l = rotrSL$1(Ah, Al, 28) ^ rotrBL$1(Ah, Al, 34) ^ rotrBL$1(Ah, Al, 39);
                 const MAJh = (Ah & Bh) ^ (Ah & Ch) ^ (Bh & Ch);
                 const MAJl = (Al & Bl) ^ (Al & Cl) ^ (Bl & Cl);
                 Hh = Gh | 0;
@@ -2097,55 +2017,34 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 Gl = Fl | 0;
                 Fh = Eh | 0;
                 Fl = El | 0;
-                ({ h: Eh, l: El } = add(Dh | 0, Dl | 0, T1h | 0, T1l | 0));
+                ({ h: Eh, l: El } = add$1(Dh | 0, Dl | 0, T1h | 0, T1l | 0));
                 Dh = Ch | 0;
                 Dl = Cl | 0;
                 Ch = Bh | 0;
                 Cl = Bl | 0;
                 Bh = Ah | 0;
                 Bl = Al | 0;
-                const All = add3L(T1l, sigma0l, MAJl);
-                Ah = add3H(All, T1h, sigma0h, MAJh);
+                const All = add3L$1(T1l, sigma0l, MAJl);
+                Ah = add3H$1(All, T1h, sigma0h, MAJh);
                 Al = All | 0;
             }
             // Add the compressed chunk to the current hash value
-            ({ h: Ah, l: Al } = add(this.Ah | 0, this.Al | 0, Ah | 0, Al | 0));
-            ({ h: Bh, l: Bl } = add(this.Bh | 0, this.Bl | 0, Bh | 0, Bl | 0));
-            ({ h: Ch, l: Cl } = add(this.Ch | 0, this.Cl | 0, Ch | 0, Cl | 0));
-            ({ h: Dh, l: Dl } = add(this.Dh | 0, this.Dl | 0, Dh | 0, Dl | 0));
-            ({ h: Eh, l: El } = add(this.Eh | 0, this.El | 0, Eh | 0, El | 0));
-            ({ h: Fh, l: Fl } = add(this.Fh | 0, this.Fl | 0, Fh | 0, Fl | 0));
-            ({ h: Gh, l: Gl } = add(this.Gh | 0, this.Gl | 0, Gh | 0, Gl | 0));
-            ({ h: Hh, l: Hl } = add(this.Hh | 0, this.Hl | 0, Hh | 0, Hl | 0));
+            ({ h: Ah, l: Al } = add$1(this.Ah | 0, this.Al | 0, Ah | 0, Al | 0));
+            ({ h: Bh, l: Bl } = add$1(this.Bh | 0, this.Bl | 0, Bh | 0, Bl | 0));
+            ({ h: Ch, l: Cl } = add$1(this.Ch | 0, this.Cl | 0, Ch | 0, Cl | 0));
+            ({ h: Dh, l: Dl } = add$1(this.Dh | 0, this.Dl | 0, Dh | 0, Dl | 0));
+            ({ h: Eh, l: El } = add$1(this.Eh | 0, this.El | 0, Eh | 0, El | 0));
+            ({ h: Fh, l: Fl } = add$1(this.Fh | 0, this.Fl | 0, Fh | 0, Fl | 0));
+            ({ h: Gh, l: Gl } = add$1(this.Gh | 0, this.Gl | 0, Gh | 0, Gl | 0));
+            ({ h: Hh, l: Hl } = add$1(this.Hh | 0, this.Hl | 0, Hh | 0, Hl | 0));
             this.set(Ah, Al, Bh, Bl, Ch, Cl, Dh, Dl, Eh, El, Fh, Fl, Gh, Gl, Hh, Hl);
         }
         roundClean() {
-            clean(SHA512_W_H, SHA512_W_L);
+            clean$1(SHA512_W_H$1, SHA512_W_L$1);
         }
         destroy() {
-            clean(this.buffer);
+            clean$1(this.buffer);
             this.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        }
-    }
-    class SHA384 extends SHA512 {
-        constructor() {
-            super(48);
-            this.Ah = SHA384_IV[0] | 0;
-            this.Al = SHA384_IV[1] | 0;
-            this.Bh = SHA384_IV[2] | 0;
-            this.Bl = SHA384_IV[3] | 0;
-            this.Ch = SHA384_IV[4] | 0;
-            this.Cl = SHA384_IV[5] | 0;
-            this.Dh = SHA384_IV[6] | 0;
-            this.Dl = SHA384_IV[7] | 0;
-            this.Eh = SHA384_IV[8] | 0;
-            this.El = SHA384_IV[9] | 0;
-            this.Fh = SHA384_IV[10] | 0;
-            this.Fl = SHA384_IV[11] | 0;
-            this.Gh = SHA384_IV[12] | 0;
-            this.Gl = SHA384_IV[13] | 0;
-            this.Hh = SHA384_IV[14] | 0;
-            this.Hl = SHA384_IV[15] | 0;
         }
     }
     /** SHA512/256 IV */
@@ -2153,7 +2052,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         0x22312194, 0xfc2bf72c, 0x9f555fa3, 0xc84c64c2, 0x2393b86b, 0x6f53b151, 0x96387719, 0x5940eabd,
         0x96283ee2, 0xa88effe3, 0xbe5e1e25, 0x53863992, 0x2b0199fc, 0x2c85b8aa, 0x0eb72ddc, 0x81c52ca2,
     ]);
-    class SHA512_256 extends SHA512 {
+    class SHA512_256 extends SHA512$1 {
         constructor() {
             super(32);
             this.Ah = T256_IV[0] | 0;
@@ -2181,16 +2080,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * To break sha256 using birthday attack, attackers need to try 2^128 hashes.
      * BTC network is doing 2^70 hashes/sec (2^95 hashes/year) as per 2025.
      */
-    const sha256$1 = /* @__PURE__ */ createHasher(() => new SHA256());
+    const sha256$2 = /* @__PURE__ */ createHasher$1(() => new SHA256$1());
     /** SHA2-512 hash function from RFC 4634. */
-    const sha512$1 = /* @__PURE__ */ createHasher(() => new SHA512());
-    /** SHA2-384 hash function from RFC 4634. */
-    const sha384 = /* @__PURE__ */ createHasher(() => new SHA384());
+    const sha512$2 = /* @__PURE__ */ createHasher$1(() => new SHA512$1());
     /**
      * SHA2-512/256 "truncated" hash function, with improved resistance to length extension attacks.
      * See the paper on [truncated SHA512](https://eprint.iacr.org/2010/548.pdf).
      */
-    const sha512_256$1 = /* @__PURE__ */ createHasher(() => new SHA512_256());
+    const sha512_256$1 = /* @__PURE__ */ createHasher$1(() => new SHA512_256());
 
     /**
      * SHA3 (keccak) hash function, based on a new "Sponge function" design.
@@ -2206,31 +2103,31 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     // No __PURE__ annotations in sha3 header:
     // EVERYTHING is in fact used on every export.
     // Various per round constants calculations
-    const _0n$5 = BigInt(0);
-    const _1n$7 = BigInt(1);
+    const _0n$6 = BigInt(0);
+    const _1n$6 = BigInt(1);
     const _2n$5 = BigInt(2);
-    const _7n = BigInt(7);
+    const _7n$1 = BigInt(7);
     const _256n = BigInt(256);
     const _0x71n = BigInt(0x71);
     const SHA3_PI = [];
     const SHA3_ROTL = [];
     const _SHA3_IOTA = [];
-    for (let round = 0, R = _1n$7, x = 1, y = 0; round < 24; round++) {
+    for (let round = 0, R = _1n$6, x = 1, y = 0; round < 24; round++) {
         // Pi
         [x, y] = [y, (2 * x + 3 * y) % 5];
         SHA3_PI.push(2 * (5 * y + x));
         // Rotational
         SHA3_ROTL.push((((round + 1) * (round + 2)) / 2) % 64);
         // Iota
-        let t = _0n$5;
+        let t = _0n$6;
         for (let j = 0; j < 7; j++) {
-            R = ((R << _1n$7) ^ ((R >> _7n) * _0x71n)) % _256n;
+            R = ((R << _1n$6) ^ ((R >> _7n$1) * _0x71n)) % _256n;
             if (R & _2n$5)
-                t ^= _1n$7 << ((_1n$7 << /* @__PURE__ */ BigInt(j)) - _1n$7);
+                t ^= _1n$6 << ((_1n$6 << /* @__PURE__ */ BigInt(j)) - _1n$6);
         }
         _SHA3_IOTA.push(t);
     }
-    const IOTAS = split(_SHA3_IOTA, true);
+    const IOTAS = split$1(_SHA3_IOTA, true);
     const SHA3_IOTA_H = IOTAS[0];
     const SHA3_IOTA_L = IOTAS[1];
     // Left rotation (without 0, 32, 64)
@@ -2280,10 +2177,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             s[0] ^= SHA3_IOTA_H[round];
             s[1] ^= SHA3_IOTA_L[round];
         }
-        clean(B);
+        clean$1(B);
     }
     /** Keccak sponge function. */
-    class Keccak extends Hash {
+    class Keccak extends Hash$1 {
         // NOTE: we accept arguments in bytes instead of bits here.
         constructor(blockLen, suffix, outputLen, enableXOF = false, rounds = 24) {
             super();
@@ -2298,7 +2195,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             this.enableXOF = enableXOF;
             this.rounds = rounds;
             // Can be passed from user as dkLen
-            anumber(outputLen);
+            anumber$1(outputLen);
             // 1600 = 5x5 matrix of 64bit.  1600 bits === 200 bytes
             // 0 < blockLen < 200
             if (!(0 < blockLen && blockLen < 200))
@@ -2317,9 +2214,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             this.pos = 0;
         }
         update(data) {
-            aexists(this);
-            data = toBytes(data);
-            abytes(data);
+            aexists$1(this);
+            data = toBytes$1(data);
+            abytes$1(data);
             const { blockLen, state } = this;
             const len = data.length;
             for (let pos = 0; pos < len;) {
@@ -2344,8 +2241,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             this.keccak();
         }
         writeInto(out) {
-            aexists(this, false);
-            abytes(out);
+            aexists$1(this, false);
+            abytes$1(out);
             this.finish();
             const bufferOut = this.state;
             const { blockLen } = this;
@@ -2366,11 +2263,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             return this.writeInto(out);
         }
         xof(bytes) {
-            anumber(bytes);
+            anumber$1(bytes);
             return this.xofInto(new Uint8Array(bytes));
         }
         digestInto(out) {
-            aoutput(out, this);
+            aoutput$1(out, this);
             if (this.finished)
                 throw new Error('digest() was already called');
             this.writeInto(out);
@@ -2382,7 +2279,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
         destroy() {
             this.destroyed = true;
-            clean(this.state);
+            clean$1(this.state);
         }
         _cloneInto(to) {
             const { blockLen, suffix, outputLen, rounds, enableXOF } = this;
@@ -2400,7 +2297,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             return to;
         }
     }
-    const gen = (suffix, blockLen, outputLen) => createHasher(() => new Keccak(blockLen, suffix, outputLen));
+    const gen = (suffix, blockLen, outputLen) => createHasher$1(() => new Keccak(blockLen, suffix, outputLen));
     /** SHA3-256 hash function. Different from keccak-256. */
     const sha3_256$1 = /* @__PURE__ */ (() => gen(0x06, 136, 256 / 8))();
     /** keccak-256 hash function. Different from SHA3-256. */
@@ -2456,17 +2353,17 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         let Cl = BBUF[2 * c], Ch = BBUF[2 * c + 1]; // prettier-ignore
         let Dl = BBUF[2 * d], Dh = BBUF[2 * d + 1]; // prettier-ignore
         // v[a] = (v[a] + v[b] + x) | 0;
-        let ll = add3L(Al, Bl, Xl);
-        Ah = add3H(ll, Ah, Bh, Xh);
+        let ll = add3L$1(Al, Bl, Xl);
+        Ah = add3H$1(ll, Ah, Bh, Xh);
         Al = ll | 0;
         // v[d] = rotr(v[d] ^ v[a], 32)
         ({ Dh, Dl } = { Dh: Dh ^ Ah, Dl: Dl ^ Al });
         ({ Dh, Dl } = { Dh: rotr32H(Dh, Dl), Dl: rotr32L(Dh) });
         // v[c] = (v[c] + v[d]) | 0;
-        ({ h: Ch, l: Cl } = add(Ch, Cl, Dh, Dl));
+        ({ h: Ch, l: Cl } = add$1(Ch, Cl, Dh, Dl));
         // v[b] = rotr(v[b] ^ v[c], 24)
         ({ Bh, Bl } = { Bh: Bh ^ Ch, Bl: Bl ^ Cl });
-        ({ Bh, Bl } = { Bh: rotrSH(Bh, Bl, 24), Bl: rotrSL(Bh, Bl, 24) });
+        ({ Bh, Bl } = { Bh: rotrSH$1(Bh, Bl, 24), Bl: rotrSL$1(Bh, Bl, 24) });
         (BBUF[2 * a] = Al), (BBUF[2 * a + 1] = Ah);
         (BBUF[2 * b] = Bl), (BBUF[2 * b + 1] = Bh);
         (BBUF[2 * c] = Cl), (BBUF[2 * c + 1] = Ch);
@@ -2480,24 +2377,24 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         let Cl = BBUF[2 * c], Ch = BBUF[2 * c + 1]; // prettier-ignore
         let Dl = BBUF[2 * d], Dh = BBUF[2 * d + 1]; // prettier-ignore
         // v[a] = (v[a] + v[b] + x) | 0;
-        let ll = add3L(Al, Bl, Xl);
-        Ah = add3H(ll, Ah, Bh, Xh);
+        let ll = add3L$1(Al, Bl, Xl);
+        Ah = add3H$1(ll, Ah, Bh, Xh);
         Al = ll | 0;
         // v[d] = rotr(v[d] ^ v[a], 16)
         ({ Dh, Dl } = { Dh: Dh ^ Ah, Dl: Dl ^ Al });
-        ({ Dh, Dl } = { Dh: rotrSH(Dh, Dl, 16), Dl: rotrSL(Dh, Dl, 16) });
+        ({ Dh, Dl } = { Dh: rotrSH$1(Dh, Dl, 16), Dl: rotrSL$1(Dh, Dl, 16) });
         // v[c] = (v[c] + v[d]) | 0;
-        ({ h: Ch, l: Cl } = add(Ch, Cl, Dh, Dl));
+        ({ h: Ch, l: Cl } = add$1(Ch, Cl, Dh, Dl));
         // v[b] = rotr(v[b] ^ v[c], 63)
         ({ Bh, Bl } = { Bh: Bh ^ Ch, Bl: Bl ^ Cl });
-        ({ Bh, Bl } = { Bh: rotrBH(Bh, Bl, 63), Bl: rotrBL(Bh, Bl, 63) });
+        ({ Bh, Bl } = { Bh: rotrBH$1(Bh, Bl, 63), Bl: rotrBL$1(Bh, Bl, 63) });
         (BBUF[2 * a] = Al), (BBUF[2 * a + 1] = Ah);
         (BBUF[2 * b] = Bl), (BBUF[2 * b + 1] = Bh);
         (BBUF[2 * c] = Cl), (BBUF[2 * c + 1] = Ch);
         (BBUF[2 * d] = Dl), (BBUF[2 * d + 1] = Dh);
     }
     function checkBlake2Opts(outputLen, opts = {}, keyLen, saltLen, persLen) {
-        anumber(keyLen);
+        anumber$1(keyLen);
         if (outputLen < 0 || outputLen > keyLen)
             throw new Error('outputLen bigger than keyLen');
         const { key, salt, personalization } = opts;
@@ -2509,24 +2406,24 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             throw new Error('personalization must be undefined or ' + persLen);
     }
     /** Class, from which others are subclassed. */
-    class BLAKE2 extends Hash {
+    class BLAKE2 extends Hash$1 {
         constructor(blockLen, outputLen) {
             super();
             this.finished = false;
             this.destroyed = false;
             this.length = 0;
             this.pos = 0;
-            anumber(blockLen);
-            anumber(outputLen);
+            anumber$1(blockLen);
+            anumber$1(outputLen);
             this.blockLen = blockLen;
             this.outputLen = outputLen;
             this.buffer = new Uint8Array(blockLen);
             this.buffer32 = u32(this.buffer);
         }
         update(data) {
-            aexists(this);
-            data = toBytes(data);
-            abytes(data);
+            aexists$1(this);
+            data = toBytes$1(data);
+            abytes$1(data);
             // Main difference with other hashes: there is flag for last block,
             // so we cannot process current block before we know that there
             // is the next one. This significantly complicates logic and reduces ability
@@ -2564,12 +2461,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             return this;
         }
         digestInto(out) {
-            aexists(this);
-            aoutput(out, this);
+            aexists$1(this);
+            aoutput$1(out, this);
             const { pos, buffer32 } = this;
             this.finished = true;
             // Padding
-            clean(this.buffer.subarray(pos));
+            clean$1(this.buffer.subarray(pos));
             swap32IfBE(buffer32);
             this.compress(buffer32, 0, true);
             swap32IfBE(buffer32);
@@ -2625,12 +2522,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             let { key, personalization, salt } = opts;
             let keyLength = 0;
             if (key !== undefined) {
-                key = toBytes(key);
+                key = toBytes$1(key);
                 keyLength = key.length;
             }
             this.v0l ^= this.outputLen | (keyLength << 8) | (0x01 << 16) | (0x01 << 24);
             if (salt !== undefined) {
-                salt = toBytes(salt);
+                salt = toBytes$1(salt);
                 const slt = u32(salt);
                 this.v4l ^= swap8IfBE(slt[0]);
                 this.v4h ^= swap8IfBE(slt[1]);
@@ -2638,7 +2535,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 this.v5h ^= swap8IfBE(slt[3]);
             }
             if (personalization !== undefined) {
-                personalization = toBytes(personalization);
+                personalization = toBytes$1(personalization);
                 const pers = u32(personalization);
                 this.v6l ^= swap8IfBE(pers[0]);
                 this.v6h ^= swap8IfBE(pers[1]);
@@ -2679,7 +2576,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         compress(msg, offset, isLast) {
             this.get().forEach((v, i) => (BBUF[i] = v)); // First half from state.
             BBUF.set(B2B_IV, 16); // Second half from IV.
-            let { h, l } = fromBig(BigInt(this.length));
+            let { h, l } = fromBig$1(BigInt(this.length));
             BBUF[24] = B2B_IV[8] ^ l; // Low word of the offset.
             BBUF[25] = B2B_IV[9] ^ h; // High word.
             // Invert all bits for last block
@@ -2723,11 +2620,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             this.v6h ^= BBUF[13] ^ BBUF[29];
             this.v7l ^= BBUF[14] ^ BBUF[30];
             this.v7h ^= BBUF[15] ^ BBUF[31];
-            clean(BBUF);
+            clean$1(BBUF);
         }
         destroy() {
             this.destroyed = true;
-            clean(this.buffer32);
+            clean$1(this.buffer32);
             this.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
     }
@@ -2737,7 +2634,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @param opts - dkLen output length, key for MAC mode, salt, personalization
      */
     const blake2b$1 = /* @__PURE__ */ createOptHasher((opts) => new BLAKE2b(opts));
-    SHA256_IV;
+    SHA256_IV$1;
 
     /**
      * PBKDF (RFC 2898). Can be used to create a key from password and salt.
@@ -2745,12 +2642,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      */
     // Common prologue and epilogue for sync/async functions
     function pbkdf2Init(hash, _password, _salt, _opts) {
-        ahash(hash);
+        ahash$1(hash);
         const opts = checkOpts({ dkLen: 32, asyncTick: 10 }, _opts);
         const { c, dkLen, asyncTick } = opts;
-        anumber(c);
-        anumber(dkLen);
-        anumber(asyncTick);
+        anumber$1(c);
+        anumber$1(dkLen);
+        anumber$1(asyncTick);
         if (c < 1)
             throw new Error('iterations (c) should be >= 1');
         const password = kdfInputToBytes(_password);
@@ -2758,7 +2655,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         // DK = PBKDF2(PRF, Password, Salt, c, dkLen);
         const DK = new Uint8Array(dkLen);
         // U1 = PRF(Password, Salt + INT_32_BE(i))
-        const PRF = hmac.create(hash, password);
+        const PRF = hmac$1.create(hash, password);
         const PRFSalt = PRF._cloneInto().update(salt);
         return { c, dkLen, asyncTick, DK, PRF, PRFSalt };
     }
@@ -2767,7 +2664,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         PRFSalt.destroy();
         if (prfW)
             prfW.destroy();
-        clean(u);
+        clean$1(u);
         return DK;
     }
     /**
@@ -2783,7 +2680,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         const { c, dkLen, DK, PRF, PRFSalt } = pbkdf2Init(hash, password, salt, opts);
         let prfW; // Working copy
         const arr = new Uint8Array(4);
-        const view = createView(arr);
+        const view = createView$1(arr);
         const u = new Uint8Array(PRF.outputLen);
         // DK = T1 + T2 + ⋯ + Tdklen/hlen
         for (let ti = 1, pos = 0; pos < dkLen; ti++, pos += PRF.outputLen) {
@@ -2821,7 +2718,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     // Reusable temporary buffer
     const SHA1_W = /* @__PURE__ */ new Uint32Array(80);
     /** SHA1 legacy hash class. */
-    class SHA1 extends HashMD {
+    class SHA1 extends HashMD$1 {
         constructor() {
             super(64, 20, 8, false);
             this.A = SHA1_IV[0] | 0;
@@ -2851,7 +2748,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             for (let i = 0; i < 80; i++) {
                 let F, K;
                 if (i < 20) {
-                    F = Chi(B, C, D);
+                    F = Chi$1(B, C, D);
                     K = 0x5a827999;
                 }
                 else if (i < 40) {
@@ -2859,7 +2756,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     K = 0x6ed9eba1;
                 }
                 else if (i < 60) {
-                    F = Maj(B, C, D);
+                    F = Maj$1(B, C, D);
                     K = 0x8f1bbcdc;
                 }
                 else {
@@ -2882,22 +2779,22 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             this.set(A, B, C, D, E);
         }
         roundClean() {
-            clean(SHA1_W);
+            clean$1(SHA1_W);
         }
         destroy() {
             this.set(0, 0, 0, 0, 0);
-            clean(this.buffer);
+            clean$1(this.buffer);
         }
     }
     /** Per-round constants */
     const p32 = /* @__PURE__ */ Math.pow(2, 32);
-    const K$1 = /* @__PURE__ */ Array.from({ length: 64 }, (_, i) => Math.floor(p32 * Math.abs(Math.sin(i + 1))));
+    const K = /* @__PURE__ */ Array.from({ length: 64 }, (_, i) => Math.floor(p32 * Math.abs(Math.sin(i + 1))));
     /** md5 initial state: same as sha1, but 4 u32 instead of 5. */
     const MD5_IV = /* @__PURE__ */ SHA1_IV.slice(0, 4);
     // Reusable temporary buffer
     const MD5_W = /* @__PURE__ */ new Uint32Array(16);
     /** MD5 legacy hash class. */
-    class MD5 extends HashMD {
+    class MD5 extends HashMD$1 {
         constructor() {
             super(64, 16, 8, true);
             this.A = MD5_IV[0] | 0;
@@ -2923,12 +2820,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             for (let i = 0; i < 64; i++) {
                 let F, g, s;
                 if (i < 16) {
-                    F = Chi(B, C, D);
+                    F = Chi$1(B, C, D);
                     g = i;
                     s = [7, 12, 17, 22];
                 }
                 else if (i < 32) {
-                    F = Chi(D, B, C);
+                    F = Chi$1(D, B, C);
                     g = (5 * i + 1) % 16;
                     s = [5, 9, 14, 20];
                 }
@@ -2942,7 +2839,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     g = (7 * i) % 16;
                     s = [6, 10, 15, 21];
                 }
-                F = F + A + K$1[i] + MD5_W[g];
+                F = F + A + K[i] + MD5_W[g];
                 A = D;
                 D = C;
                 C = B;
@@ -2956,11 +2853,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             this.set(A, B, C, D);
         }
         roundClean() {
-            clean(MD5_W);
+            clean$1(MD5_W);
         }
         destroy() {
             this.set(0, 0, 0, 0);
-            clean(this.buffer);
+            clean$1(this.buffer);
         }
     }
     // RIPEMD-160
@@ -3010,7 +2907,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
     // Reusable temporary buffer
     const BUF_160 = /* @__PURE__ */ new Uint32Array(16);
-    class RIPEMD160 extends HashMD {
+    class RIPEMD160 extends HashMD$1 {
         constructor() {
             super(64, 20, 8, true);
             this.h0 = 0x67452301 | 0;
@@ -3056,11 +2953,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             this.set((this.h1 + cl + dr) | 0, (this.h2 + dl + er) | 0, (this.h3 + el + ar) | 0, (this.h4 + al + br) | 0, (this.h0 + bl + cr) | 0);
         }
         roundClean() {
-            clean(BUF_160);
+            clean$1(BUF_160);
         }
         destroy() {
             this.destroyed = true;
-            clean(this.buffer);
+            clean$1(this.buffer);
             this.set(0, 0, 0, 0, 0);
         }
     }
@@ -3069,7 +2966,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * * https://homes.esat.kuleuven.be/~bosselae/ripemd160.html
      * * https://homes.esat.kuleuven.be/~bosselae/ripemd160/pdf/AB-9601/AB-9601.pdf
      */
-    const ripemd160$1 = /* @__PURE__ */ createHasher(() => new RIPEMD160());
+    const ripemd160$1 = /* @__PURE__ */ createHasher$1(() => new RIPEMD160());
 
     // Copyright (C) 2016 Dmitry Chestnykh
     /**
@@ -3978,7 +3875,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @returns HMAC-SHA256 digest as Uint8Array.
      */
     function hmacSha256(key, data) {
-        const mac = hmac(sha256$1, toBuffer(key), toBuffer(data)); // ← key first!
+        const mac = hmac$1(sha256$2, toBuffer(key), toBuffer(data)); // ← key first!
         return getBytes(mac);
     }
     /**
@@ -3988,7 +3885,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @returns HMAC-SHA512 digest as Uint8Array.
      */
     function hmacSha512(key, data) {
-        const mac = hmac(sha512$1, toBuffer(key), toBuffer(data)); // ← key first!
+        const mac = hmac$1(sha512$2, toBuffer(key), toBuffer(data)); // ← key first!
         return getBytes(mac);
     }
     /**
@@ -4089,7 +3986,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      */
     function chacha20Poly1305Decrypt(key, nonce, aad, ciphertext, tag) {
         const aead = new ChaCha20Poly1305(getBytes(key));
-        const combined = concatBytes(getBytes(ciphertext), getBytes(tag));
+        const combined = concatBytes$1(getBytes(ciphertext), getBytes(tag));
         const pt = aead.open(getBytes(nonce), combined, getBytes(aad));
         if (!pt)
             throw new Error('ChaCha20-Poly1305: authentication failed');
@@ -4100,21 +3997,21 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @param data - Data to hash.
      * @returns SHA-256 digest as Uint8Array.
      */
-    function sha256(data) {
+    function sha256$1(data) {
         const bytes = getBytes(data);
-        const digestBytes = sha256$1(bytes);
+        const digestBytes = sha256$2(bytes);
         return getBytes(digestBytes);
     }
     /**
      * Computes double SHA-256 hash (SHA-256 of SHA-256).
      */
-    const doubleSha256 = (d) => sha256(sha256(d));
+    const doubleSha256 = (d) => sha256$1(sha256$1(d));
     /**
      * Computes SHA-512 hash.
      */
-    function sha512(data) {
+    function sha512$1(data) {
         const bytes = getBytes(data);
-        const digestBytes = sha512$1(bytes);
+        const digestBytes = sha512$2(bytes);
         return getBytes(digestBytes);
     }
     /**
@@ -4152,21 +4049,21 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * Computes HASH160 (RIPEMD-160 of SHA-256).
      */
     function hash160(data) {
-        const sha = sha256(data);
+        const sha = sha256$1(data);
         return ripemd160(sha);
     }
     /**
      * Computes CRC32 checksum.
      */
     function crc32(data) {
-        const num = t$2(toBuffer(data));
+        const num = t$1(toBuffer(data));
         return integerToBytes(num, 4);
     }
     /**
      * Computes XMODEM CRC16 checksum.
      */
     function xmodemCrc(data) {
-        const num = t$1(toBuffer(data));
+        const num = t(toBuffer(data));
         return integerToBytes(num, 2);
     }
     /**
@@ -4182,7 +4079,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             throw new RangeError('iterations must be a positive integer');
         if (keyLen <= 0)
             throw new RangeError('keyLen must be > 0');
-        const dk = pbkdf2(sha512$1, toBuffer(password), toBuffer(salt), { c: iterations, dkLen: keyLen });
+        const dk = pbkdf2(sha512$2, toBuffer(password), toBuffer(salt), { c: iterations, dkLen: keyLen });
         return getBytes(dk);
     }
     /**
@@ -4190,7 +4087,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      */
     const getChecksum = (d) => doubleSha256(d).slice(0, SLIP10_SECP256K1_CONST.CHECKSUM_BYTE_LENGTH);
 
-    var crypto$1 = /*#__PURE__*/Object.freeze({
+    var crypto$2 = /*#__PURE__*/Object.freeze({
         __proto__: null,
         hmacSha256: hmacSha256,
         hmacSha512: hmacSha512,
@@ -4203,9 +4100,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         blake2b512: blake2b512,
         chacha20Poly1305Encrypt: chacha20Poly1305Encrypt,
         chacha20Poly1305Decrypt: chacha20Poly1305Decrypt,
-        sha256: sha256,
+        sha256: sha256$1,
         doubleSha256: doubleSha256,
-        sha512: sha512,
+        sha512: sha512$1,
         sha512_256: sha512_256,
         keccak256: keccak256,
         sha3_256: sha3_256,
@@ -4294,6 +4191,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         BeetleCoin: 800,
         BelaCoin: 73,
         Binance: 714,
+        Bismuth: 209,
         BitCloud: 218,
         Bitcoin: 0,
         BitcoinAtom: 185,
@@ -4457,6 +4355,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         Syscoin: 57,
         Terra: 330,
         Tezos: 1729,
+        TheOpenNetwork: 607,
         Theta: 500,
         ThoughtAI: 502,
         TOACoin: 159,
@@ -4704,15 +4603,694 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static PRIVATE_KEY;
     }
 
+    const crypto$1 = typeof globalThis === 'object' && 'crypto' in globalThis ? globalThis.crypto : undefined;
+
+    /**
+     * Utilities for hex, bytes, CSPRNG.
+     * @module
+     */
+    /** Checks if something is Uint8Array. Be careful: nodejs Buffer will return true. */
+    function isBytes(a) {
+        return a instanceof Uint8Array || (ArrayBuffer.isView(a) && a.constructor.name === 'Uint8Array');
+    }
+    /** Asserts something is positive integer. */
+    function anumber(n) {
+        if (!Number.isSafeInteger(n) || n < 0)
+            throw new Error('positive integer expected, got ' + n);
+    }
+    /** Asserts something is Uint8Array. */
+    function abytes(b, ...lengths) {
+        if (!isBytes(b))
+            throw new Error('Uint8Array expected');
+        if (lengths.length > 0 && !lengths.includes(b.length))
+            throw new Error('Uint8Array expected of length ' + lengths + ', got length=' + b.length);
+    }
+    /** Asserts something is hash */
+    function ahash(h) {
+        if (typeof h !== 'function' || typeof h.create !== 'function')
+            throw new Error('Hash should be wrapped by utils.createHasher');
+        anumber(h.outputLen);
+        anumber(h.blockLen);
+    }
+    /** Asserts a hash instance has not been destroyed / finished */
+    function aexists(instance, checkFinished = true) {
+        if (instance.destroyed)
+            throw new Error('Hash instance has been destroyed');
+        if (checkFinished && instance.finished)
+            throw new Error('Hash#digest() has already been called');
+    }
+    /** Asserts output is properly-sized byte array */
+    function aoutput(out, instance) {
+        abytes(out);
+        const min = instance.outputLen;
+        if (out.length < min) {
+            throw new Error('digestInto() expects output buffer of length at least ' + min);
+        }
+    }
+    /** Zeroize a byte array. Warning: JS provides no guarantees. */
+    function clean(...arrays) {
+        for (let i = 0; i < arrays.length; i++) {
+            arrays[i].fill(0);
+        }
+    }
+    /** Create DataView of an array for easy byte-level manipulation. */
+    function createView(arr) {
+        return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);
+    }
+    /** The rotate right (circular right shift) operation for uint32 */
+    function rotr(word, shift) {
+        return (word << (32 - shift)) | (word >>> shift);
+    }
+    // Built-in hex conversion https://caniuse.com/mdn-javascript_builtins_uint8array_fromhex
+    const hasHexBuiltin = /* @__PURE__ */ (() => 
+    // @ts-ignore
+    typeof Uint8Array.from([]).toHex === 'function' && typeof Uint8Array.fromHex === 'function')();
+    // Array where index 0xf0 (240) is mapped to string 'f0'
+    const hexes = /* @__PURE__ */ Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
+    /**
+     * Convert byte array to hex string. Uses built-in function, when available.
+     * @example bytesToHex(Uint8Array.from([0xca, 0xfe, 0x01, 0x23])) // 'cafe0123'
+     */
+    function bytesToHex(bytes) {
+        abytes(bytes);
+        // @ts-ignore
+        if (hasHexBuiltin)
+            return bytes.toHex();
+        // pre-caching improves the speed 6x
+        let hex = '';
+        for (let i = 0; i < bytes.length; i++) {
+            hex += hexes[bytes[i]];
+        }
+        return hex;
+    }
+    // We use optimized technique to convert hex string to byte array
+    const asciis = { _0: 48, _9: 57, A: 65, F: 70, a: 97, f: 102 };
+    function asciiToBase16(ch) {
+        if (ch >= asciis._0 && ch <= asciis._9)
+            return ch - asciis._0; // '2' => 50-48
+        if (ch >= asciis.A && ch <= asciis.F)
+            return ch - (asciis.A - 10); // 'B' => 66-(65-10)
+        if (ch >= asciis.a && ch <= asciis.f)
+            return ch - (asciis.a - 10); // 'b' => 98-(97-10)
+        return;
+    }
+    /**
+     * Convert hex string to byte array. Uses built-in function, when available.
+     * @example hexToBytes('cafe0123') // Uint8Array.from([0xca, 0xfe, 0x01, 0x23])
+     */
+    function hexToBytes(hex) {
+        if (typeof hex !== 'string')
+            throw new Error('hex string expected, got ' + typeof hex);
+        // @ts-ignore
+        if (hasHexBuiltin)
+            return Uint8Array.fromHex(hex);
+        const hl = hex.length;
+        const al = hl / 2;
+        if (hl % 2)
+            throw new Error('hex string expected, got unpadded hex of length ' + hl);
+        const array = new Uint8Array(al);
+        for (let ai = 0, hi = 0; ai < al; ai++, hi += 2) {
+            const n1 = asciiToBase16(hex.charCodeAt(hi));
+            const n2 = asciiToBase16(hex.charCodeAt(hi + 1));
+            if (n1 === undefined || n2 === undefined) {
+                const char = hex[hi] + hex[hi + 1];
+                throw new Error('hex string expected, got non-hex character "' + char + '" at index ' + hi);
+            }
+            array[ai] = n1 * 16 + n2; // multiply first octet, e.g. 'a3' => 10*16+3 => 160 + 3 => 163
+        }
+        return array;
+    }
+    /**
+     * Converts string to bytes using UTF8 encoding.
+     * @example utf8ToBytes('abc') // Uint8Array.from([97, 98, 99])
+     */
+    function utf8ToBytes(str) {
+        if (typeof str !== 'string')
+            throw new Error('string expected');
+        return new Uint8Array(new TextEncoder().encode(str)); // https://bugzil.la/1681809
+    }
+    /**
+     * Normalizes (non-hex) string or Uint8Array to Uint8Array.
+     * Warning: when Uint8Array is passed, it would NOT get copied.
+     * Keep in mind for future mutable operations.
+     */
+    function toBytes(data) {
+        if (typeof data === 'string')
+            data = utf8ToBytes(data);
+        abytes(data);
+        return data;
+    }
+    /** Copies several Uint8Arrays into one. */
+    function concatBytes(...arrays) {
+        let sum = 0;
+        for (let i = 0; i < arrays.length; i++) {
+            const a = arrays[i];
+            abytes(a);
+            sum += a.length;
+        }
+        const res = new Uint8Array(sum);
+        for (let i = 0, pad = 0; i < arrays.length; i++) {
+            const a = arrays[i];
+            res.set(a, pad);
+            pad += a.length;
+        }
+        return res;
+    }
+    /** For runtime check if class implements interface */
+    class Hash {
+    }
+    /** Wraps hash function, creating an interface on top of it */
+    function createHasher(hashCons) {
+        const hashC = (msg) => hashCons().update(toBytes(msg)).digest();
+        const tmp = hashCons();
+        hashC.outputLen = tmp.outputLen;
+        hashC.blockLen = tmp.blockLen;
+        hashC.create = () => hashCons();
+        return hashC;
+    }
+    /** Cryptographically secure PRNG. Uses internal OS-level `crypto.getRandomValues`. */
+    function randomBytes(bytesLength = 32) {
+        if (crypto$1 && typeof crypto$1.getRandomValues === 'function') {
+            return crypto$1.getRandomValues(new Uint8Array(bytesLength));
+        }
+        // Legacy Node.js compatibility
+        if (crypto$1 && typeof crypto$1.randomBytes === 'function') {
+            return Uint8Array.from(crypto$1.randomBytes(bytesLength));
+        }
+        throw new Error('crypto.getRandomValues must be defined');
+    }
+
+    /**
+     * Internal Merkle-Damgard hash utils.
+     * @module
+     */
+    /** Polyfill for Safari 14. https://caniuse.com/mdn-javascript_builtins_dataview_setbiguint64 */
+    function setBigUint64(view, byteOffset, value, isLE) {
+        if (typeof view.setBigUint64 === 'function')
+            return view.setBigUint64(byteOffset, value, isLE);
+        const _32n = BigInt(32);
+        const _u32_max = BigInt(0xffffffff);
+        const wh = Number((value >> _32n) & _u32_max);
+        const wl = Number(value & _u32_max);
+        const h = isLE ? 4 : 0;
+        const l = isLE ? 0 : 4;
+        view.setUint32(byteOffset + h, wh, isLE);
+        view.setUint32(byteOffset + l, wl, isLE);
+    }
+    /** Choice: a ? b : c */
+    function Chi(a, b, c) {
+        return (a & b) ^ (~a & c);
+    }
+    /** Majority function, true if any two inputs is true. */
+    function Maj(a, b, c) {
+        return (a & b) ^ (a & c) ^ (b & c);
+    }
+    /**
+     * Merkle-Damgard hash construction base class.
+     * Could be used to create MD5, RIPEMD, SHA1, SHA2.
+     */
+    class HashMD extends Hash {
+        constructor(blockLen, outputLen, padOffset, isLE) {
+            super();
+            this.finished = false;
+            this.length = 0;
+            this.pos = 0;
+            this.destroyed = false;
+            this.blockLen = blockLen;
+            this.outputLen = outputLen;
+            this.padOffset = padOffset;
+            this.isLE = isLE;
+            this.buffer = new Uint8Array(blockLen);
+            this.view = createView(this.buffer);
+        }
+        update(data) {
+            aexists(this);
+            data = toBytes(data);
+            abytes(data);
+            const { view, buffer, blockLen } = this;
+            const len = data.length;
+            for (let pos = 0; pos < len;) {
+                const take = Math.min(blockLen - this.pos, len - pos);
+                // Fast path: we have at least one block in input, cast it to view and process
+                if (take === blockLen) {
+                    const dataView = createView(data);
+                    for (; blockLen <= len - pos; pos += blockLen)
+                        this.process(dataView, pos);
+                    continue;
+                }
+                buffer.set(data.subarray(pos, pos + take), this.pos);
+                this.pos += take;
+                pos += take;
+                if (this.pos === blockLen) {
+                    this.process(view, 0);
+                    this.pos = 0;
+                }
+            }
+            this.length += data.length;
+            this.roundClean();
+            return this;
+        }
+        digestInto(out) {
+            aexists(this);
+            aoutput(out, this);
+            this.finished = true;
+            // Padding
+            // We can avoid allocation of buffer for padding completely if it
+            // was previously not allocated here. But it won't change performance.
+            const { buffer, view, blockLen, isLE } = this;
+            let { pos } = this;
+            // append the bit '1' to the message
+            buffer[pos++] = 0b10000000;
+            clean(this.buffer.subarray(pos));
+            // we have less than padOffset left in buffer, so we cannot put length in
+            // current block, need process it and pad again
+            if (this.padOffset > blockLen - pos) {
+                this.process(view, 0);
+                pos = 0;
+            }
+            // Pad until full block byte with zeros
+            for (let i = pos; i < blockLen; i++)
+                buffer[i] = 0;
+            // Note: sha512 requires length to be 128bit integer, but length in JS will overflow before that
+            // You need to write around 2 exabytes (u64_max / 8 / (1024**6)) for this to happen.
+            // So we just write lowest 64 bits of that value.
+            setBigUint64(view, blockLen - 8, BigInt(this.length * 8), isLE);
+            this.process(view, 0);
+            const oview = createView(out);
+            const len = this.outputLen;
+            // NOTE: we do division by 4 later, which should be fused in single op with modulo by JIT
+            if (len % 4)
+                throw new Error('_sha2: outputLen should be aligned to 32bit');
+            const outLen = len / 4;
+            const state = this.get();
+            if (outLen > state.length)
+                throw new Error('_sha2: outputLen bigger than state');
+            for (let i = 0; i < outLen; i++)
+                oview.setUint32(4 * i, state[i], isLE);
+        }
+        digest() {
+            const { buffer, outputLen } = this;
+            this.digestInto(buffer);
+            const res = buffer.slice(0, outputLen);
+            this.destroy();
+            return res;
+        }
+        _cloneInto(to) {
+            to || (to = new this.constructor());
+            to.set(...this.get());
+            const { blockLen, buffer, length, finished, destroyed, pos } = this;
+            to.destroyed = destroyed;
+            to.finished = finished;
+            to.length = length;
+            to.pos = pos;
+            if (length % blockLen)
+                to.buffer.set(buffer);
+            return to;
+        }
+        clone() {
+            return this._cloneInto();
+        }
+    }
+    /**
+     * Initial SHA-2 state: fractional parts of square roots of first 16 primes 2..53.
+     * Check out `test/misc/sha2-gen-iv.js` for recomputation guide.
+     */
+    /** Initial SHA256 state. Bits 0..32 of frac part of sqrt of primes 2..19 */
+    const SHA256_IV = /* @__PURE__ */ Uint32Array.from([
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+    ]);
+    /** Initial SHA384 state. Bits 0..64 of frac part of sqrt of primes 23..53 */
+    const SHA384_IV = /* @__PURE__ */ Uint32Array.from([
+        0xcbbb9d5d, 0xc1059ed8, 0x629a292a, 0x367cd507, 0x9159015a, 0x3070dd17, 0x152fecd8, 0xf70e5939,
+        0x67332667, 0xffc00b31, 0x8eb44a87, 0x68581511, 0xdb0c2e0d, 0x64f98fa7, 0x47b5481d, 0xbefa4fa4,
+    ]);
+    /** Initial SHA512 state. Bits 0..64 of frac part of sqrt of primes 2..19 */
+    const SHA512_IV = /* @__PURE__ */ Uint32Array.from([
+        0x6a09e667, 0xf3bcc908, 0xbb67ae85, 0x84caa73b, 0x3c6ef372, 0xfe94f82b, 0xa54ff53a, 0x5f1d36f1,
+        0x510e527f, 0xade682d1, 0x9b05688c, 0x2b3e6c1f, 0x1f83d9ab, 0xfb41bd6b, 0x5be0cd19, 0x137e2179,
+    ]);
+
+    /**
+     * Internal helpers for u64. BigUint64Array is too slow as per 2025, so we implement it using Uint32Array.
+     * @todo re-check https://issues.chromium.org/issues/42212588
+     * @module
+     */
+    const U32_MASK64 = /* @__PURE__ */ BigInt(2 ** 32 - 1);
+    const _32n = /* @__PURE__ */ BigInt(32);
+    function fromBig(n, le = false) {
+        if (le)
+            return { h: Number(n & U32_MASK64), l: Number((n >> _32n) & U32_MASK64) };
+        return { h: Number((n >> _32n) & U32_MASK64) | 0, l: Number(n & U32_MASK64) | 0 };
+    }
+    function split(lst, le = false) {
+        const len = lst.length;
+        let Ah = new Uint32Array(len);
+        let Al = new Uint32Array(len);
+        for (let i = 0; i < len; i++) {
+            const { h, l } = fromBig(lst[i], le);
+            [Ah[i], Al[i]] = [h, l];
+        }
+        return [Ah, Al];
+    }
+    // for Shift in [0, 32)
+    const shrSH = (h, _l, s) => h >>> s;
+    const shrSL = (h, l, s) => (h << (32 - s)) | (l >>> s);
+    // Right rotate for Shift in [1, 32)
+    const rotrSH = (h, l, s) => (h >>> s) | (l << (32 - s));
+    const rotrSL = (h, l, s) => (h << (32 - s)) | (l >>> s);
+    // Right rotate for Shift in (32, 64), NOTE: 32 is special case.
+    const rotrBH = (h, l, s) => (h << (64 - s)) | (l >>> (s - 32));
+    const rotrBL = (h, l, s) => (h >>> (s - 32)) | (l << (64 - s));
+    // JS uses 32-bit signed integers for bitwise operations which means we cannot
+    // simple take carry out of low bit sum by shift, we need to use division.
+    function add(Ah, Al, Bh, Bl) {
+        const l = (Al >>> 0) + (Bl >>> 0);
+        return { h: (Ah + Bh + ((l / 2 ** 32) | 0)) | 0, l: l | 0 };
+    }
+    // Addition with more than 2 elements
+    const add3L = (Al, Bl, Cl) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0);
+    const add3H = (low, Ah, Bh, Ch) => (Ah + Bh + Ch + ((low / 2 ** 32) | 0)) | 0;
+    const add4L = (Al, Bl, Cl, Dl) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0) + (Dl >>> 0);
+    const add4H = (low, Ah, Bh, Ch, Dh) => (Ah + Bh + Ch + Dh + ((low / 2 ** 32) | 0)) | 0;
+    const add5L = (Al, Bl, Cl, Dl, El) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0) + (Dl >>> 0) + (El >>> 0);
+    const add5H = (low, Ah, Bh, Ch, Dh, Eh) => (Ah + Bh + Ch + Dh + Eh + ((low / 2 ** 32) | 0)) | 0;
+
+    /**
+     * SHA2 hash function. A.k.a. sha256, sha384, sha512, sha512_224, sha512_256.
+     * SHA256 is the fastest hash implementable in JS, even faster than Blake3.
+     * Check out [RFC 4634](https://datatracker.ietf.org/doc/html/rfc4634) and
+     * [FIPS 180-4](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf).
+     * @module
+     */
+    /**
+     * Round constants:
+     * First 32 bits of fractional parts of the cube roots of the first 64 primes 2..311)
+     */
+    // prettier-ignore
+    const SHA256_K = /* @__PURE__ */ Uint32Array.from([
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ]);
+    /** Reusable temporary buffer. "W" comes straight from spec. */
+    const SHA256_W = /* @__PURE__ */ new Uint32Array(64);
+    class SHA256 extends HashMD {
+        constructor(outputLen = 32) {
+            super(64, outputLen, 8, false);
+            // We cannot use array here since array allows indexing by variable
+            // which means optimizer/compiler cannot use registers.
+            this.A = SHA256_IV[0] | 0;
+            this.B = SHA256_IV[1] | 0;
+            this.C = SHA256_IV[2] | 0;
+            this.D = SHA256_IV[3] | 0;
+            this.E = SHA256_IV[4] | 0;
+            this.F = SHA256_IV[5] | 0;
+            this.G = SHA256_IV[6] | 0;
+            this.H = SHA256_IV[7] | 0;
+        }
+        get() {
+            const { A, B, C, D, E, F, G, H } = this;
+            return [A, B, C, D, E, F, G, H];
+        }
+        // prettier-ignore
+        set(A, B, C, D, E, F, G, H) {
+            this.A = A | 0;
+            this.B = B | 0;
+            this.C = C | 0;
+            this.D = D | 0;
+            this.E = E | 0;
+            this.F = F | 0;
+            this.G = G | 0;
+            this.H = H | 0;
+        }
+        process(view, offset) {
+            // Extend the first 16 words into the remaining 48 words w[16..63] of the message schedule array
+            for (let i = 0; i < 16; i++, offset += 4)
+                SHA256_W[i] = view.getUint32(offset, false);
+            for (let i = 16; i < 64; i++) {
+                const W15 = SHA256_W[i - 15];
+                const W2 = SHA256_W[i - 2];
+                const s0 = rotr(W15, 7) ^ rotr(W15, 18) ^ (W15 >>> 3);
+                const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ (W2 >>> 10);
+                SHA256_W[i] = (s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16]) | 0;
+            }
+            // Compression function main loop, 64 rounds
+            let { A, B, C, D, E, F, G, H } = this;
+            for (let i = 0; i < 64; i++) {
+                const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);
+                const T1 = (H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i]) | 0;
+                const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);
+                const T2 = (sigma0 + Maj(A, B, C)) | 0;
+                H = G;
+                G = F;
+                F = E;
+                E = (D + T1) | 0;
+                D = C;
+                C = B;
+                B = A;
+                A = (T1 + T2) | 0;
+            }
+            // Add the compressed chunk to the current hash value
+            A = (A + this.A) | 0;
+            B = (B + this.B) | 0;
+            C = (C + this.C) | 0;
+            D = (D + this.D) | 0;
+            E = (E + this.E) | 0;
+            F = (F + this.F) | 0;
+            G = (G + this.G) | 0;
+            H = (H + this.H) | 0;
+            this.set(A, B, C, D, E, F, G, H);
+        }
+        roundClean() {
+            clean(SHA256_W);
+        }
+        destroy() {
+            this.set(0, 0, 0, 0, 0, 0, 0, 0);
+            clean(this.buffer);
+        }
+    }
+    // SHA2-512 is slower than sha256 in js because u64 operations are slow.
+    // Round contants
+    // First 32 bits of the fractional parts of the cube roots of the first 80 primes 2..409
+    // prettier-ignore
+    const K512 = /* @__PURE__ */ (() => split([
+        '0x428a2f98d728ae22', '0x7137449123ef65cd', '0xb5c0fbcfec4d3b2f', '0xe9b5dba58189dbbc',
+        '0x3956c25bf348b538', '0x59f111f1b605d019', '0x923f82a4af194f9b', '0xab1c5ed5da6d8118',
+        '0xd807aa98a3030242', '0x12835b0145706fbe', '0x243185be4ee4b28c', '0x550c7dc3d5ffb4e2',
+        '0x72be5d74f27b896f', '0x80deb1fe3b1696b1', '0x9bdc06a725c71235', '0xc19bf174cf692694',
+        '0xe49b69c19ef14ad2', '0xefbe4786384f25e3', '0x0fc19dc68b8cd5b5', '0x240ca1cc77ac9c65',
+        '0x2de92c6f592b0275', '0x4a7484aa6ea6e483', '0x5cb0a9dcbd41fbd4', '0x76f988da831153b5',
+        '0x983e5152ee66dfab', '0xa831c66d2db43210', '0xb00327c898fb213f', '0xbf597fc7beef0ee4',
+        '0xc6e00bf33da88fc2', '0xd5a79147930aa725', '0x06ca6351e003826f', '0x142929670a0e6e70',
+        '0x27b70a8546d22ffc', '0x2e1b21385c26c926', '0x4d2c6dfc5ac42aed', '0x53380d139d95b3df',
+        '0x650a73548baf63de', '0x766a0abb3c77b2a8', '0x81c2c92e47edaee6', '0x92722c851482353b',
+        '0xa2bfe8a14cf10364', '0xa81a664bbc423001', '0xc24b8b70d0f89791', '0xc76c51a30654be30',
+        '0xd192e819d6ef5218', '0xd69906245565a910', '0xf40e35855771202a', '0x106aa07032bbd1b8',
+        '0x19a4c116b8d2d0c8', '0x1e376c085141ab53', '0x2748774cdf8eeb99', '0x34b0bcb5e19b48a8',
+        '0x391c0cb3c5c95a63', '0x4ed8aa4ae3418acb', '0x5b9cca4f7763e373', '0x682e6ff3d6b2b8a3',
+        '0x748f82ee5defb2fc', '0x78a5636f43172f60', '0x84c87814a1f0ab72', '0x8cc702081a6439ec',
+        '0x90befffa23631e28', '0xa4506cebde82bde9', '0xbef9a3f7b2c67915', '0xc67178f2e372532b',
+        '0xca273eceea26619c', '0xd186b8c721c0c207', '0xeada7dd6cde0eb1e', '0xf57d4f7fee6ed178',
+        '0x06f067aa72176fba', '0x0a637dc5a2c898a6', '0x113f9804bef90dae', '0x1b710b35131c471b',
+        '0x28db77f523047d84', '0x32caab7b40c72493', '0x3c9ebe0a15c9bebc', '0x431d67c49c100d4c',
+        '0x4cc5d4becb3e42b6', '0x597f299cfc657e2a', '0x5fcb6fab3ad6faec', '0x6c44198c4a475817'
+    ].map(n => BigInt(n))))();
+    const SHA512_Kh = /* @__PURE__ */ (() => K512[0])();
+    const SHA512_Kl = /* @__PURE__ */ (() => K512[1])();
+    // Reusable temporary buffers
+    const SHA512_W_H = /* @__PURE__ */ new Uint32Array(80);
+    const SHA512_W_L = /* @__PURE__ */ new Uint32Array(80);
+    class SHA512 extends HashMD {
+        constructor(outputLen = 64) {
+            super(128, outputLen, 16, false);
+            // We cannot use array here since array allows indexing by variable
+            // which means optimizer/compiler cannot use registers.
+            // h -- high 32 bits, l -- low 32 bits
+            this.Ah = SHA512_IV[0] | 0;
+            this.Al = SHA512_IV[1] | 0;
+            this.Bh = SHA512_IV[2] | 0;
+            this.Bl = SHA512_IV[3] | 0;
+            this.Ch = SHA512_IV[4] | 0;
+            this.Cl = SHA512_IV[5] | 0;
+            this.Dh = SHA512_IV[6] | 0;
+            this.Dl = SHA512_IV[7] | 0;
+            this.Eh = SHA512_IV[8] | 0;
+            this.El = SHA512_IV[9] | 0;
+            this.Fh = SHA512_IV[10] | 0;
+            this.Fl = SHA512_IV[11] | 0;
+            this.Gh = SHA512_IV[12] | 0;
+            this.Gl = SHA512_IV[13] | 0;
+            this.Hh = SHA512_IV[14] | 0;
+            this.Hl = SHA512_IV[15] | 0;
+        }
+        // prettier-ignore
+        get() {
+            const { Ah, Al, Bh, Bl, Ch, Cl, Dh, Dl, Eh, El, Fh, Fl, Gh, Gl, Hh, Hl } = this;
+            return [Ah, Al, Bh, Bl, Ch, Cl, Dh, Dl, Eh, El, Fh, Fl, Gh, Gl, Hh, Hl];
+        }
+        // prettier-ignore
+        set(Ah, Al, Bh, Bl, Ch, Cl, Dh, Dl, Eh, El, Fh, Fl, Gh, Gl, Hh, Hl) {
+            this.Ah = Ah | 0;
+            this.Al = Al | 0;
+            this.Bh = Bh | 0;
+            this.Bl = Bl | 0;
+            this.Ch = Ch | 0;
+            this.Cl = Cl | 0;
+            this.Dh = Dh | 0;
+            this.Dl = Dl | 0;
+            this.Eh = Eh | 0;
+            this.El = El | 0;
+            this.Fh = Fh | 0;
+            this.Fl = Fl | 0;
+            this.Gh = Gh | 0;
+            this.Gl = Gl | 0;
+            this.Hh = Hh | 0;
+            this.Hl = Hl | 0;
+        }
+        process(view, offset) {
+            // Extend the first 16 words into the remaining 64 words w[16..79] of the message schedule array
+            for (let i = 0; i < 16; i++, offset += 4) {
+                SHA512_W_H[i] = view.getUint32(offset);
+                SHA512_W_L[i] = view.getUint32((offset += 4));
+            }
+            for (let i = 16; i < 80; i++) {
+                // s0 := (w[i-15] rightrotate 1) xor (w[i-15] rightrotate 8) xor (w[i-15] rightshift 7)
+                const W15h = SHA512_W_H[i - 15] | 0;
+                const W15l = SHA512_W_L[i - 15] | 0;
+                const s0h = rotrSH(W15h, W15l, 1) ^ rotrSH(W15h, W15l, 8) ^ shrSH(W15h, W15l, 7);
+                const s0l = rotrSL(W15h, W15l, 1) ^ rotrSL(W15h, W15l, 8) ^ shrSL(W15h, W15l, 7);
+                // s1 := (w[i-2] rightrotate 19) xor (w[i-2] rightrotate 61) xor (w[i-2] rightshift 6)
+                const W2h = SHA512_W_H[i - 2] | 0;
+                const W2l = SHA512_W_L[i - 2] | 0;
+                const s1h = rotrSH(W2h, W2l, 19) ^ rotrBH(W2h, W2l, 61) ^ shrSH(W2h, W2l, 6);
+                const s1l = rotrSL(W2h, W2l, 19) ^ rotrBL(W2h, W2l, 61) ^ shrSL(W2h, W2l, 6);
+                // SHA256_W[i] = s0 + s1 + SHA256_W[i - 7] + SHA256_W[i - 16];
+                const SUMl = add4L(s0l, s1l, SHA512_W_L[i - 7], SHA512_W_L[i - 16]);
+                const SUMh = add4H(SUMl, s0h, s1h, SHA512_W_H[i - 7], SHA512_W_H[i - 16]);
+                SHA512_W_H[i] = SUMh | 0;
+                SHA512_W_L[i] = SUMl | 0;
+            }
+            let { Ah, Al, Bh, Bl, Ch, Cl, Dh, Dl, Eh, El, Fh, Fl, Gh, Gl, Hh, Hl } = this;
+            // Compression function main loop, 80 rounds
+            for (let i = 0; i < 80; i++) {
+                // S1 := (e rightrotate 14) xor (e rightrotate 18) xor (e rightrotate 41)
+                const sigma1h = rotrSH(Eh, El, 14) ^ rotrSH(Eh, El, 18) ^ rotrBH(Eh, El, 41);
+                const sigma1l = rotrSL(Eh, El, 14) ^ rotrSL(Eh, El, 18) ^ rotrBL(Eh, El, 41);
+                //const T1 = (H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i]) | 0;
+                const CHIh = (Eh & Fh) ^ (~Eh & Gh);
+                const CHIl = (El & Fl) ^ (~El & Gl);
+                // T1 = H + sigma1 + Chi(E, F, G) + SHA512_K[i] + SHA512_W[i]
+                // prettier-ignore
+                const T1ll = add5L(Hl, sigma1l, CHIl, SHA512_Kl[i], SHA512_W_L[i]);
+                const T1h = add5H(T1ll, Hh, sigma1h, CHIh, SHA512_Kh[i], SHA512_W_H[i]);
+                const T1l = T1ll | 0;
+                // S0 := (a rightrotate 28) xor (a rightrotate 34) xor (a rightrotate 39)
+                const sigma0h = rotrSH(Ah, Al, 28) ^ rotrBH(Ah, Al, 34) ^ rotrBH(Ah, Al, 39);
+                const sigma0l = rotrSL(Ah, Al, 28) ^ rotrBL(Ah, Al, 34) ^ rotrBL(Ah, Al, 39);
+                const MAJh = (Ah & Bh) ^ (Ah & Ch) ^ (Bh & Ch);
+                const MAJl = (Al & Bl) ^ (Al & Cl) ^ (Bl & Cl);
+                Hh = Gh | 0;
+                Hl = Gl | 0;
+                Gh = Fh | 0;
+                Gl = Fl | 0;
+                Fh = Eh | 0;
+                Fl = El | 0;
+                ({ h: Eh, l: El } = add(Dh | 0, Dl | 0, T1h | 0, T1l | 0));
+                Dh = Ch | 0;
+                Dl = Cl | 0;
+                Ch = Bh | 0;
+                Cl = Bl | 0;
+                Bh = Ah | 0;
+                Bl = Al | 0;
+                const All = add3L(T1l, sigma0l, MAJl);
+                Ah = add3H(All, T1h, sigma0h, MAJh);
+                Al = All | 0;
+            }
+            // Add the compressed chunk to the current hash value
+            ({ h: Ah, l: Al } = add(this.Ah | 0, this.Al | 0, Ah | 0, Al | 0));
+            ({ h: Bh, l: Bl } = add(this.Bh | 0, this.Bl | 0, Bh | 0, Bl | 0));
+            ({ h: Ch, l: Cl } = add(this.Ch | 0, this.Cl | 0, Ch | 0, Cl | 0));
+            ({ h: Dh, l: Dl } = add(this.Dh | 0, this.Dl | 0, Dh | 0, Dl | 0));
+            ({ h: Eh, l: El } = add(this.Eh | 0, this.El | 0, Eh | 0, El | 0));
+            ({ h: Fh, l: Fl } = add(this.Fh | 0, this.Fl | 0, Fh | 0, Fl | 0));
+            ({ h: Gh, l: Gl } = add(this.Gh | 0, this.Gl | 0, Gh | 0, Gl | 0));
+            ({ h: Hh, l: Hl } = add(this.Hh | 0, this.Hl | 0, Hh | 0, Hl | 0));
+            this.set(Ah, Al, Bh, Bl, Ch, Cl, Dh, Dl, Eh, El, Fh, Fl, Gh, Gl, Hh, Hl);
+        }
+        roundClean() {
+            clean(SHA512_W_H, SHA512_W_L);
+        }
+        destroy() {
+            clean(this.buffer);
+            this.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+    }
+    class SHA384 extends SHA512 {
+        constructor() {
+            super(48);
+            this.Ah = SHA384_IV[0] | 0;
+            this.Al = SHA384_IV[1] | 0;
+            this.Bh = SHA384_IV[2] | 0;
+            this.Bl = SHA384_IV[3] | 0;
+            this.Ch = SHA384_IV[4] | 0;
+            this.Cl = SHA384_IV[5] | 0;
+            this.Dh = SHA384_IV[6] | 0;
+            this.Dl = SHA384_IV[7] | 0;
+            this.Eh = SHA384_IV[8] | 0;
+            this.El = SHA384_IV[9] | 0;
+            this.Fh = SHA384_IV[10] | 0;
+            this.Fl = SHA384_IV[11] | 0;
+            this.Gh = SHA384_IV[12] | 0;
+            this.Gl = SHA384_IV[13] | 0;
+            this.Hh = SHA384_IV[14] | 0;
+            this.Hl = SHA384_IV[15] | 0;
+        }
+    }
+    /**
+     * SHA2-256 hash function from RFC 4634.
+     *
+     * It is the fastest JS hash, even faster than Blake3.
+     * To break sha256 using birthday attack, attackers need to try 2^128 hashes.
+     * BTC network is doing 2^70 hashes/sec (2^95 hashes/year) as per 2025.
+     */
+    const sha256 = /* @__PURE__ */ createHasher(() => new SHA256());
+    /** SHA2-512 hash function from RFC 4634. */
+    const sha512 = /* @__PURE__ */ createHasher(() => new SHA512());
+    /** SHA2-384 hash function from RFC 4634. */
+    const sha384 = /* @__PURE__ */ createHasher(() => new SHA384());
+
     /**
      * Hex, bytes and number utilities.
      * @module
      */
-    const _0n$4 = /* @__PURE__ */ BigInt(0);
-    const _1n$6 = /* @__PURE__ */ BigInt(1);
-    function abool(title, value) {
-        if (typeof value !== 'boolean')
-            throw new Error(title + ' boolean expected, got ' + value);
+    const _0n$5 = /* @__PURE__ */ BigInt(0);
+    const _1n$5 = /* @__PURE__ */ BigInt(1);
+    // tmp name until v2
+    function _abool2(value, title = '') {
+        if (typeof value !== 'boolean') {
+            const prefix = title && `"${title}"`;
+            throw new Error(prefix + 'expected boolean, got type=' + typeof value);
+        }
+        return value;
+    }
+    // tmp name until v2
+    /** Asserts something is Uint8Array. */
+    function _abytes2(value, length, title = '') {
+        const bytes = isBytes(value);
+        const len = value?.length;
+        const needsLen = length !== undefined;
+        if (!bytes || (needsLen && len !== length)) {
+            const prefix = title && `"${title}" `;
+            const ofLen = needsLen ? ` of length ${length}` : '';
+            const got = bytes ? `length=${len}` : `type=${typeof value}`;
+            throw new Error(prefix + 'expected Uint8Array' + ofLen + ', got ' + got);
+        }
+        return value;
     }
     // Used in weierstrass, der
     function numberToHexUnpadded(num) {
@@ -4722,27 +5300,27 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     function hexToNumber(hex) {
         if (typeof hex !== 'string')
             throw new Error('hex string expected, got ' + typeof hex);
-        return hex === '' ? _0n$4 : BigInt('0x' + hex); // Big Endian
+        return hex === '' ? _0n$5 : BigInt('0x' + hex); // Big Endian
     }
     // BE: Big Endian, LE: Little Endian
-    function bytesToNumberBE(bytes) {
-        return hexToNumber(bytesToHex$1(bytes));
+    function bytesToNumberBE$1(bytes) {
+        return hexToNumber(bytesToHex(bytes));
     }
-    function bytesToNumberLE(bytes) {
+    function bytesToNumberLE$1(bytes) {
         abytes(bytes);
-        return hexToNumber(bytesToHex$1(Uint8Array.from(bytes).reverse()));
+        return hexToNumber(bytesToHex(Uint8Array.from(bytes).reverse()));
     }
-    function numberToBytesBE(n, len) {
-        return hexToBytes$1(n.toString(16).padStart(len * 2, '0'));
+    function numberToBytesBE$1(n, len) {
+        return hexToBytes(n.toString(16).padStart(len * 2, '0'));
     }
     function numberToBytesLE(n, len) {
-        return numberToBytesBE(n, len).reverse();
+        return numberToBytesBE$1(n, len).reverse();
     }
     /**
      * Takes hex string or Uint8Array, converts to Uint8Array.
      * Validates output length.
      * Will throw error for other types.
-     * @param title descriptive title for an error e.g. 'private key'
+     * @param title descriptive title for an error e.g. 'secret key'
      * @param hex hex string or Uint8Array
      * @param expectedLength optional, will compare to result array's length
      * @returns
@@ -4751,7 +5329,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         let res;
         if (typeof hex === 'string') {
             try {
-                res = hexToBytes$1(hex);
+                res = hexToBytes(hex);
             }
             catch (e) {
                 throw new Error(title + ' must be hex string or Uint8Array, cause: ' + e);
@@ -4770,6 +5348,22 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             throw new Error(title + ' of length ' + expectedLength + ' expected, got ' + len);
         return res;
     }
+    // Compares 2 u8a-s in kinda constant time
+    function equalBytes(a, b) {
+        if (a.length !== b.length)
+            return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++)
+            diff |= a[i] ^ b[i];
+        return diff === 0;
+    }
+    /**
+     * Copies Uint8Array. We can't use u8a.slice(), because u8a can be Buffer,
+     * and Buffer#slice creates mutable copy. Never use Buffers!
+     */
+    function copyBytes(bytes) {
+        return Uint8Array.from(bytes);
+    }
     /**
      * @example utf8ToBytes('abc') // new Uint8Array([97, 98, 99])
      */
@@ -4780,7 +5374,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      */
     // export const bytesToUtf8: typeof bytesToUtf8_ = bytesToUtf8_;
     // Is positive bigint
-    const isPosBig = (n) => typeof n === 'bigint' && _0n$4 <= n;
+    const isPosBig = (n) => typeof n === 'bigint' && _0n$5 <= n;
     function inRange(n, min, max) {
         return isPosBig(n) && isPosBig(min) && isPosBig(max) && min <= n && n < max;
     }
@@ -4806,7 +5400,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      */
     function bitLen(n) {
         let len;
-        for (len = 0; n > _0n$4; n >>= _1n$6, len += 1)
+        for (len = 0; n > _0n$5; n >>= _1n$5, len += 1)
             ;
         return len;
     }
@@ -4814,7 +5408,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * Calculate mask for N bits. Not using ** operator with bigints because of old engines.
      * Same as BigInt(`0b${Array(i).fill('1').join('')}`)
      */
-    const bitMask = (n) => (_1n$6 << BigInt(n)) - _1n$6;
+    const bitMask = (n) => (_1n$5 << BigInt(n)) - _1n$5;
     /**
      * Minimal HMAC-DRBG from NIST 800-90 for RFC6979 sigs.
      * @returns function that will call DRBG until 2nd arg returns something meaningful
@@ -4862,7 +5456,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 out.push(sl);
                 len += v.length;
             }
-            return concatBytes$1(...out);
+            return concatBytes(...out);
         };
         const genUntil = (seed, pred) => {
             reset();
@@ -4890,6 +5484,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         Object.entries(optFields).forEach(([k, v]) => checkField(k, v, true));
     }
     /**
+     * throws not implemented error
+     */
+    const notImplemented = () => {
+        throw new Error('not implemented');
+    };
+    /**
      * Memoizes (caches) computation result.
      * Uses WeakMap: the value is going auto-cleaned by GC after last reference is removed.
      */
@@ -4912,19 +5512,20 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @module
      */
     // prettier-ignore
-    const _0n$3 = BigInt(0), _1n$5 = BigInt(1), _2n$4 = /* @__PURE__ */ BigInt(2), _3n$1 = /* @__PURE__ */ BigInt(3);
+    const _0n$4 = BigInt(0), _1n$4 = BigInt(1), _2n$4 = /* @__PURE__ */ BigInt(2), _3n$1 = /* @__PURE__ */ BigInt(3);
     // prettier-ignore
-    const _4n$1 = /* @__PURE__ */ BigInt(4), _5n$1 = /* @__PURE__ */ BigInt(5);
-    const _8n$2 = /* @__PURE__ */ BigInt(8);
+    const _4n$1 = /* @__PURE__ */ BigInt(4), _5n$1 = /* @__PURE__ */ BigInt(5), _7n = /* @__PURE__ */ BigInt(7);
+    // prettier-ignore
+    const _8n$2 = /* @__PURE__ */ BigInt(8), _9n = /* @__PURE__ */ BigInt(9), _16n = /* @__PURE__ */ BigInt(16);
     // Calculates a modulo b
     function mod(a, b) {
         const result = a % b;
-        return result >= _0n$3 ? result : b + result;
+        return result >= _0n$4 ? result : b + result;
     }
     /** Does `x^(2^power)` mod p. `pow2(30, 4)` == `30^(2^4)` */
     function pow2(x, power, modulo) {
         let res = x;
-        while (power-- > _0n$3) {
+        while (power-- > _0n$4) {
             res *= res;
             res %= modulo;
         }
@@ -4935,16 +5536,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * Implemented using [Euclidean GCD](https://brilliant.org/wiki/extended-euclidean-algorithm/).
      */
     function invert(number, modulo) {
-        if (number === _0n$3)
+        if (number === _0n$4)
             throw new Error('invert: expected non-zero number');
-        if (modulo <= _0n$3)
+        if (modulo <= _0n$4)
             throw new Error('invert: expected positive modulus, got ' + modulo);
         // Fermat's little theorem "CT-like" version inv(n) = n^(m-2) mod m is 30x slower.
         let a = mod(number, modulo);
         let b = modulo;
         // prettier-ignore
-        let x = _0n$3, u = _1n$5;
-        while (a !== _0n$3) {
+        let x = _0n$4, u = _1n$4;
+        while (a !== _0n$4) {
             // JIT applies optimization if those two lines follow each other
             const q = b / a;
             const r = b % a;
@@ -4953,20 +5554,22 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             b = a, a = r, x = u, u = m;
         }
         const gcd = b;
-        if (gcd !== _1n$5)
+        if (gcd !== _1n$4)
             throw new Error('invert: does not exist');
         return mod(x, modulo);
+    }
+    function assertIsSquare(Fp, root, n) {
+        if (!Fp.eql(Fp.sqr(root), n))
+            throw new Error('Cannot find square root');
     }
     // Not all roots are possible! Example which will throw:
     // const NUM =
     // n = 72057594037927816n;
     // Fp = Field(BigInt('0x1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab'));
     function sqrt3mod4(Fp, n) {
-        const p1div4 = (Fp.ORDER + _1n$5) / _4n$1;
+        const p1div4 = (Fp.ORDER + _1n$4) / _4n$1;
         const root = Fp.pow(n, p1div4);
-        // Throw if root^2 != n
-        if (!Fp.eql(Fp.sqr(root), n))
-            throw new Error('Cannot find square root');
+        assertIsSquare(Fp, root, n);
         return root;
     }
     function sqrt5mod8(Fp, n) {
@@ -4976,32 +5579,33 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         const nv = Fp.mul(n, v);
         const i = Fp.mul(Fp.mul(nv, _2n$4), v);
         const root = Fp.mul(nv, Fp.sub(i, Fp.ONE));
-        if (!Fp.eql(Fp.sqr(root), n))
-            throw new Error('Cannot find square root');
+        assertIsSquare(Fp, root, n);
         return root;
     }
-    // TODO: Commented-out for now. Provide test vectors.
-    // Tonelli is too slow for extension fields Fp2.
-    // That means we can't use sqrt (c1, c2...) even for initialization constants.
-    // if (P % _16n === _9n) return sqrt9mod16;
-    // // prettier-ignore
-    // function sqrt9mod16<T>(Fp: IField<T>, n: T, p7div16?: bigint) {
-    //   if (p7div16 === undefined) p7div16 = (Fp.ORDER + BigInt(7)) / _16n;
-    //   const c1 = Fp.sqrt(Fp.neg(Fp.ONE)); //  1. c1 = sqrt(-1) in F, i.e., (c1^2) == -1 in F
-    //   const c2 = Fp.sqrt(c1);             //  2. c2 = sqrt(c1) in F, i.e., (c2^2) == c1 in F
-    //   const c3 = Fp.sqrt(Fp.neg(c1));     //  3. c3 = sqrt(-c1) in F, i.e., (c3^2) == -c1 in F
-    //   const c4 = p7div16;                 //  4. c4 = (q + 7) / 16        # Integer arithmetic
-    //   let tv1 = Fp.pow(n, c4);            //  1. tv1 = x^c4
-    //   let tv2 = Fp.mul(c1, tv1);          //  2. tv2 = c1 * tv1
-    //   const tv3 = Fp.mul(c2, tv1);        //  3. tv3 = c2 * tv1
-    //   let tv4 = Fp.mul(c3, tv1);          //  4. tv4 = c3 * tv1
-    //   const e1 = Fp.eql(Fp.sqr(tv2), n);  //  5.  e1 = (tv2^2) == x
-    //   const e2 = Fp.eql(Fp.sqr(tv3), n);  //  6.  e2 = (tv3^2) == x
-    //   tv1 = Fp.cmov(tv1, tv2, e1); //  7. tv1 = CMOV(tv1, tv2, e1)  # Select tv2 if (tv2^2) == x
-    //   tv2 = Fp.cmov(tv4, tv3, e2); //  8. tv2 = CMOV(tv4, tv3, e2)  # Select tv3 if (tv3^2) == x
-    //   const e3 = Fp.eql(Fp.sqr(tv2), n);  //  9.  e3 = (tv2^2) == x
-    //   return Fp.cmov(tv1, tv2, e3); // 10.  z = CMOV(tv1, tv2, e3) # Select the sqrt from tv1 and tv2
-    // }
+    // Based on RFC9380, Kong algorithm
+    // prettier-ignore
+    function sqrt9mod16(P) {
+        const Fp_ = Field(P);
+        const tn = tonelliShanks(P);
+        const c1 = tn(Fp_, Fp_.neg(Fp_.ONE)); //  1. c1 = sqrt(-1) in F, i.e., (c1^2) == -1 in F
+        const c2 = tn(Fp_, c1); //  2. c2 = sqrt(c1) in F, i.e., (c2^2) == c1 in F
+        const c3 = tn(Fp_, Fp_.neg(c1)); //  3. c3 = sqrt(-c1) in F, i.e., (c3^2) == -c1 in F
+        const c4 = (P + _7n) / _16n; //  4. c4 = (q + 7) / 16        # Integer arithmetic
+        return (Fp, n) => {
+            let tv1 = Fp.pow(n, c4); //  1. tv1 = x^c4
+            let tv2 = Fp.mul(tv1, c1); //  2. tv2 = c1 * tv1
+            const tv3 = Fp.mul(tv1, c2); //  3. tv3 = c2 * tv1
+            const tv4 = Fp.mul(tv1, c3); //  4. tv4 = c3 * tv1
+            const e1 = Fp.eql(Fp.sqr(tv2), n); //  5.  e1 = (tv2^2) == x
+            const e2 = Fp.eql(Fp.sqr(tv3), n); //  6.  e2 = (tv3^2) == x
+            tv1 = Fp.cmov(tv1, tv2, e1); //  7. tv1 = CMOV(tv1, tv2, e1)  # Select tv2 if (tv2^2) == x
+            tv2 = Fp.cmov(tv4, tv3, e2); //  8. tv2 = CMOV(tv4, tv3, e2)  # Select tv3 if (tv3^2) == x
+            const e3 = Fp.eql(Fp.sqr(tv2), n); //  9.  e3 = (tv2^2) == x
+            const root = Fp.cmov(tv1, tv2, e3); // 10.  z = CMOV(tv1, tv2, e3)   # Select sqrt from tv1 & tv2
+            assertIsSquare(Fp, root, n);
+            return root;
+        };
+    }
     /**
      * Tonelli-Shanks square root search algorithm.
      * 1. https://eprint.iacr.org/2012/685.pdf (page 12)
@@ -5012,12 +5616,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     function tonelliShanks(P) {
         // Initialization (precomputation).
         // Caching initialization could boost perf by 7%.
-        if (P < BigInt(3))
+        if (P < _3n$1)
             throw new Error('sqrt is not defined for small field');
         // Factor P - 1 = Q * 2^S, where Q is odd
-        let Q = P - _1n$5;
+        let Q = P - _1n$4;
         let S = 0;
-        while (Q % _2n$4 === _0n$3) {
+        while (Q % _2n$4 === _0n$4) {
             Q /= _2n$4;
             S++;
         }
@@ -5036,7 +5640,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         // Slow-path
         // TODO: test on Fp2 and others
         let cc = _Fp.pow(Z, Q); // c = z^Q
-        const Q1div2 = (Q + _1n$5) / _2n$4;
+        const Q1div2 = (Q + _1n$4) / _2n$4;
         return function tonelliSlow(Fp, n) {
             if (Fp.is0(n))
                 return n;
@@ -5063,7 +5667,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                         throw new Error('Cannot find square root');
                 }
                 // Calculate the exponent for b: 2^(M - i - 1)
-                const exponent = _1n$5 << BigInt(M - i - 1); // bigint is important
+                const exponent = _1n$4 << BigInt(M - i - 1); // bigint is important
                 const b = Fp.pow(c, exponent); // b = 2^(M - i - 1)
                 // Update variables
                 M = i;
@@ -5079,7 +5683,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      *
      * 1. P ≡ 3 (mod 4)
      * 2. P ≡ 5 (mod 8)
-     * 3. Tonelli-Shanks algorithm
+     * 3. P ≡ 9 (mod 16)
+     * 4. Tonelli-Shanks algorithm
      *
      * Different algorithms can give different roots, it is up to user to decide which one they want.
      * For example there is FpSqrtOdd/FpSqrtEven to choice root based on oddness (used for hash-to-curve).
@@ -5091,12 +5696,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         // P ≡ 5 (mod 8) => Atkin algorithm, page 10 of https://eprint.iacr.org/2012/685.pdf
         if (P % _8n$2 === _5n$1)
             return sqrt5mod8;
-        // P ≡ 9 (mod 16) not implemented, see above
+        // P ≡ 9 (mod 16) => Kong algorithm, page 11 of https://eprint.iacr.org/2012/685.pdf (algorithm 4)
+        if (P % _16n === _9n)
+            return sqrt9mod16(P);
         // Tonelli-Shanks algorithm
         return tonelliShanks(P);
     }
     // Little-endian check for first LE bit (last BE bit);
-    const isNegativeLE = (num, modulo) => (mod(num, modulo) & _1n$5) === _1n$5;
+    const isNegativeLE = (num, modulo) => (mod(num, modulo) & _1n$4) === _1n$4;
     // prettier-ignore
     const FIELD_FIELDS = [
         'create', 'isValid', 'is0', 'neg', 'inv', 'sqrt', 'sqr',
@@ -5126,19 +5733,19 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * Unsafe in some contexts: uses ladder, so can expose bigint bits.
      */
     function FpPow(Fp, num, power) {
-        if (power < _0n$3)
+        if (power < _0n$4)
             throw new Error('invalid exponent, negatives unsupported');
-        if (power === _0n$3)
+        if (power === _0n$4)
             return Fp.ONE;
-        if (power === _1n$5)
+        if (power === _1n$4)
             return num;
         let p = Fp.ONE;
         let d = num;
-        while (power > _0n$3) {
-            if (power & _1n$5)
+        while (power > _0n$4) {
+            if (power & _1n$4)
                 p = Fp.mul(p, d);
             d = Fp.sqr(d);
-            power >>= _1n$5;
+            power >>= _1n$4;
         }
         return p;
     }
@@ -5179,7 +5786,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     function FpLegendre(Fp, n) {
         // We can use 3rd argument as optional cache of this value
         // but seems unneeded for now. The operation is very fast.
-        const p1mod2 = (Fp.ORDER - _1n$5) / _2n$4;
+        const p1mod2 = (Fp.ORDER - _1n$4) / _2n$4;
         const powered = Fp.pow(n, p1mod2);
         const yes = Fp.eql(powered, Fp.ONE);
         const zero = Fp.eql(powered, Fp.ZERO);
@@ -5216,11 +5823,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @param isLE (default: false) if encoding / decoding should be in little-endian
      * @param redef optional faster redefinitions of sqrt and other methods
      */
-    function Field(ORDER, bitLenOrOpts, isLE = false, opts = {}) {
-        if (ORDER <= _0n$3)
+    function Field(ORDER, bitLenOrOpts, // TODO: use opts only in v2?
+    isLE = false, opts = {}) {
+        if (ORDER <= _0n$4)
             throw new Error('invalid field: expected ORDER > 0, got ' + ORDER);
         let _nbitLength = undefined;
         let _sqrt = undefined;
+        let modFromBytes = false;
+        let allowedLengths = undefined;
         if (typeof bitLenOrOpts === 'object' && bitLenOrOpts != null) {
             if (opts.sqrt || isLE)
                 throw new Error('cannot specify opts in two arguments');
@@ -5231,6 +5841,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 _sqrt = _opts.sqrt;
             if (typeof _opts.isLE === 'boolean')
                 isLE = _opts.isLE;
+            if (typeof _opts.modFromBytes === 'boolean')
+                modFromBytes = _opts.modFromBytes;
+            allowedLengths = _opts.allowedLengths;
         }
         else {
             if (typeof bitLenOrOpts === 'number')
@@ -5248,18 +5861,19 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             BITS,
             BYTES,
             MASK: bitMask(BITS),
-            ZERO: _0n$3,
-            ONE: _1n$5,
+            ZERO: _0n$4,
+            ONE: _1n$4,
+            allowedLengths: allowedLengths,
             create: (num) => mod(num, ORDER),
             isValid: (num) => {
                 if (typeof num !== 'bigint')
                     throw new Error('invalid field element: expected bigint, got ' + typeof num);
-                return _0n$3 <= num && num < ORDER; // 0 is valid element, but it's not invertible
+                return _0n$4 <= num && num < ORDER; // 0 is valid element, but it's not invertible
             },
-            is0: (num) => num === _0n$3,
+            is0: (num) => num === _0n$4,
             // is valid and invertible
             isValidNot0: (num) => !f.is0(num) && f.isValid(num),
-            isOdd: (num) => (num & _1n$5) === _1n$5,
+            isOdd: (num) => (num & _1n$4) === _1n$4,
             neg: (num) => mod(-num, ORDER),
             eql: (lhs, rhs) => lhs === rhs,
             sqr: (num) => mod(num * num, ORDER),
@@ -5280,11 +5894,28 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                         sqrtP = FpSqrt(ORDER);
                     return sqrtP(f, n);
                 }),
-            toBytes: (num) => (isLE ? numberToBytesLE(num, BYTES) : numberToBytesBE(num, BYTES)),
-            fromBytes: (bytes) => {
+            toBytes: (num) => (isLE ? numberToBytesLE(num, BYTES) : numberToBytesBE$1(num, BYTES)),
+            fromBytes: (bytes, skipValidation = true) => {
+                if (allowedLengths) {
+                    if (!allowedLengths.includes(bytes.length) || bytes.length > BYTES) {
+                        throw new Error('Field.fromBytes: expected ' + allowedLengths + ' bytes, got ' + bytes.length);
+                    }
+                    const padded = new Uint8Array(BYTES);
+                    // isLE add 0 to right, !isLE to the left.
+                    padded.set(bytes, isLE ? 0 : padded.length - bytes.length);
+                    bytes = padded;
+                }
                 if (bytes.length !== BYTES)
                     throw new Error('Field.fromBytes: expected ' + BYTES + ' bytes, got ' + bytes.length);
-                return isLE ? bytesToNumberLE(bytes) : bytesToNumberBE(bytes);
+                let scalar = isLE ? bytesToNumberLE$1(bytes) : bytesToNumberBE$1(bytes);
+                if (modFromBytes)
+                    scalar = mod(scalar, ORDER);
+                if (!skipValidation)
+                    if (!f.isValid(scalar))
+                        throw new Error('invalid field element: outside of range 0..ORDER');
+                // NOTE: we don't validate scalar here, please use isValid. This done such way because some
+                // protocol may allow non-reduced scalar that reduced later or changed some other way.
+                return scalar;
             },
             // TODO: we don't need it here, move out to separate fn
             invertBatch: (lst) => FpInvertBatch(f, lst),
@@ -5337,19 +5968,19 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         // No small numbers: need to understand bias story. No huge numbers: easier to detect JS timings.
         if (len < 16 || len < minLen || len > 1024)
             throw new Error('expected ' + minLen + '-1024 bytes of input, got ' + len);
-        const num = isLE ? bytesToNumberLE(key) : bytesToNumberBE(key);
+        const num = isLE ? bytesToNumberLE$1(key) : bytesToNumberBE$1(key);
         // `mod(x, 11)` can sometimes produce 0. `mod(x, 10) + 1` is the same, but no 0
-        const reduced = mod(num, fieldOrder - _1n$5) + _1n$5;
-        return isLE ? numberToBytesLE(reduced, fieldLen) : numberToBytesBE(reduced, fieldLen);
+        const reduced = mod(num, fieldOrder - _1n$4) + _1n$4;
+        return isLE ? numberToBytesLE(reduced, fieldLen) : numberToBytesBE$1(reduced, fieldLen);
     }
 
     /**
      * Methods for elliptic curve multiplication by scalars.
-     * Contains wNAF, pippenger
+     * Contains wNAF, pippenger.
      * @module
      */
-    const _0n$2 = BigInt(0);
-    const _1n$4 = BigInt(1);
+    const _0n$3 = BigInt(0);
+    const _1n$3 = BigInt(1);
     function negateCt(condition, item) {
         const neg = item.negate();
         return condition ? neg : item;
@@ -5360,12 +5991,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * so this improves performance massively.
      * Optimization: converts a list of projective points to a list of identical points with Z=1.
      */
-    function normalizeZ(c, property, points) {
-        const getz = property === 'pz' ? (p) => p.pz : (p) => p.ez;
-        const toInv = FpInvertBatch(c.Fp, points.map(getz));
-        // @ts-ignore
-        const affined = points.map((p, i) => p.toAffine(toInv[i]));
-        return affined.map(c.fromAffine);
+    function normalizeZ(c, points) {
+        const invertedZs = FpInvertBatch(c.Fp, points.map((p) => p.Z));
+        return points.map((p, i) => c.fromAffine(p.toAffine(invertedZs[i])));
     }
     function validateW(W, bits) {
         if (!Number.isSafeInteger(W) || W <= 0 || W > bits)
@@ -5392,7 +6020,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         if (wbits > windowSize) {
             // we skip zero, which means instead of `>= size-1`, we do `> size`
             wbits -= maxNumber; // -32, can be maxNumber - wbits, but then we need to set isNeg here.
-            nextN += _1n$4; // +256 (carry)
+            nextN += _1n$3; // +256 (carry)
         }
         const offsetStart = window * windowSize;
         const offset = offsetStart + Math.abs(wbits) - 1; // -1 because we skip zero
@@ -5424,14 +6052,20 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const pointPrecomputes = new WeakMap();
     const pointWindowSizes = new WeakMap();
     function getW(P) {
+        // To disable precomputes:
+        // return 1;
         return pointWindowSizes.get(P) || 1;
     }
     function assert0(n) {
-        if (n !== _0n$2)
+        if (n !== _0n$3)
             throw new Error('invalid wNAF');
     }
     /**
      * Elliptic curve multiplication of Point by scalar. Fragile.
+     * Table generation takes **30MB of ram and 10ms on high-end CPU**,
+     * but may take much longer on slow devices. Actual generation will happen on
+     * first call of `multiply()`. By default, `BASE` point is precomputed.
+     *
      * Scalars should always be less than curve order: this should be checked inside of a curve itself.
      * Creates precomputation tables for fast multiplication:
      * - private scalar is split by fixed size windows of W bits
@@ -5444,172 +6078,170 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @todo Research returning 2d JS array of windows, instead of a single window.
      * This would allow windows to be in different memory locations
      */
-    function wNAF(c, bits) {
-        return {
-            constTimeNegate: negateCt,
-            hasPrecomputes(elm) {
-                return getW(elm) !== 1;
-            },
-            // non-const time multiplication ladder
-            unsafeLadder(elm, n, p = c.ZERO) {
-                let d = elm;
-                while (n > _0n$2) {
-                    if (n & _1n$4)
-                        p = p.add(d);
-                    d = d.double();
-                    n >>= _1n$4;
-                }
-                return p;
-            },
-            /**
-             * Creates a wNAF precomputation window. Used for caching.
-             * Default window size is set by `utils.precompute()` and is equal to 8.
-             * Number of precomputed points depends on the curve size:
-             * 2^(𝑊−1) * (Math.ceil(𝑛 / 𝑊) + 1), where:
-             * - 𝑊 is the window size
-             * - 𝑛 is the bitlength of the curve order.
-             * For a 256-bit curve and window size 8, the number of precomputed points is 128 * 33 = 4224.
-             * @param elm Point instance
-             * @param W window size
-             * @returns precomputed point tables flattened to a single array
-             */
-            precomputeWindow(elm, W) {
-                const { windows, windowSize } = calcWOpts(W, bits);
-                const points = [];
-                let p = elm;
-                let base = p;
-                for (let window = 0; window < windows; window++) {
-                    base = p;
+    class wNAF {
+        // Parametrized with a given Point class (not individual point)
+        constructor(Point, bits) {
+            this.BASE = Point.BASE;
+            this.ZERO = Point.ZERO;
+            this.Fn = Point.Fn;
+            this.bits = bits;
+        }
+        // non-const time multiplication ladder
+        _unsafeLadder(elm, n, p = this.ZERO) {
+            let d = elm;
+            while (n > _0n$3) {
+                if (n & _1n$3)
+                    p = p.add(d);
+                d = d.double();
+                n >>= _1n$3;
+            }
+            return p;
+        }
+        /**
+         * Creates a wNAF precomputation window. Used for caching.
+         * Default window size is set by `utils.precompute()` and is equal to 8.
+         * Number of precomputed points depends on the curve size:
+         * 2^(𝑊−1) * (Math.ceil(𝑛 / 𝑊) + 1), where:
+         * - 𝑊 is the window size
+         * - 𝑛 is the bitlength of the curve order.
+         * For a 256-bit curve and window size 8, the number of precomputed points is 128 * 33 = 4224.
+         * @param point Point instance
+         * @param W window size
+         * @returns precomputed point tables flattened to a single array
+         */
+        precomputeWindow(point, W) {
+            const { windows, windowSize } = calcWOpts(W, this.bits);
+            const points = [];
+            let p = point;
+            let base = p;
+            for (let window = 0; window < windows; window++) {
+                base = p;
+                points.push(base);
+                // i=1, bc we skip 0
+                for (let i = 1; i < windowSize; i++) {
+                    base = base.add(p);
                     points.push(base);
-                    // i=1, bc we skip 0
-                    for (let i = 1; i < windowSize; i++) {
-                        base = base.add(p);
-                        points.push(base);
-                    }
-                    p = base.double();
                 }
-                return points;
-            },
-            /**
-             * Implements ec multiplication using precomputed tables and w-ary non-adjacent form.
-             * @param W window size
-             * @param precomputes precomputed tables
-             * @param n scalar (we don't check here, but should be less than curve order)
-             * @returns real and fake (for const-time) points
-             */
-            wNAF(W, precomputes, n) {
-                // Smaller version:
-                // https://github.com/paulmillr/noble-secp256k1/blob/47cb1669b6e506ad66b35fe7d76132ae97465da2/index.ts#L502-L541
-                // TODO: check the scalar is less than group order?
-                // wNAF behavior is undefined otherwise. But have to carefully remove
-                // other checks before wNAF. ORDER == bits here.
-                // Accumulators
-                let p = c.ZERO;
-                let f = c.BASE;
-                // This code was first written with assumption that 'f' and 'p' will never be infinity point:
-                // since each addition is multiplied by 2 ** W, it cannot cancel each other. However,
-                // there is negate now: it is possible that negated element from low value
-                // would be the same as high element, which will create carry into next window.
-                // It's not obvious how this can fail, but still worth investigating later.
-                const wo = calcWOpts(W, bits);
-                for (let window = 0; window < wo.windows; window++) {
-                    // (n === _0n) is handled and not early-exited. isEven and offsetF are used for noise
-                    const { nextN, offset, isZero, isNeg, isNegF, offsetF } = calcOffsets(n, window, wo);
-                    n = nextN;
-                    if (isZero) {
-                        // bits are 0: add garbage to fake point
-                        // Important part for const-time getPublicKey: add random "noise" point to f.
-                        f = f.add(negateCt(isNegF, precomputes[offsetF]));
-                    }
-                    else {
-                        // bits are 1: add to result point
-                        p = p.add(negateCt(isNeg, precomputes[offset]));
-                    }
+                p = base.double();
+            }
+            return points;
+        }
+        /**
+         * Implements ec multiplication using precomputed tables and w-ary non-adjacent form.
+         * More compact implementation:
+         * https://github.com/paulmillr/noble-secp256k1/blob/47cb1669b6e506ad66b35fe7d76132ae97465da2/index.ts#L502-L541
+         * @returns real and fake (for const-time) points
+         */
+        wNAF(W, precomputes, n) {
+            // Scalar should be smaller than field order
+            if (!this.Fn.isValid(n))
+                throw new Error('invalid scalar');
+            // Accumulators
+            let p = this.ZERO;
+            let f = this.BASE;
+            // This code was first written with assumption that 'f' and 'p' will never be infinity point:
+            // since each addition is multiplied by 2 ** W, it cannot cancel each other. However,
+            // there is negate now: it is possible that negated element from low value
+            // would be the same as high element, which will create carry into next window.
+            // It's not obvious how this can fail, but still worth investigating later.
+            const wo = calcWOpts(W, this.bits);
+            for (let window = 0; window < wo.windows; window++) {
+                // (n === _0n) is handled and not early-exited. isEven and offsetF are used for noise
+                const { nextN, offset, isZero, isNeg, isNegF, offsetF } = calcOffsets(n, window, wo);
+                n = nextN;
+                if (isZero) {
+                    // bits are 0: add garbage to fake point
+                    // Important part for const-time getPublicKey: add random "noise" point to f.
+                    f = f.add(negateCt(isNegF, precomputes[offsetF]));
                 }
-                assert0(n);
-                // Return both real and fake points: JIT won't eliminate f.
-                // At this point there is a way to F be infinity-point even if p is not,
-                // which makes it less const-time: around 1 bigint multiply.
-                return { p, f };
-            },
-            /**
-             * Implements ec unsafe (non const-time) multiplication using precomputed tables and w-ary non-adjacent form.
-             * @param W window size
-             * @param precomputes precomputed tables
-             * @param n scalar (we don't check here, but should be less than curve order)
-             * @param acc accumulator point to add result of multiplication
-             * @returns point
-             */
-            wNAFUnsafe(W, precomputes, n, acc = c.ZERO) {
-                const wo = calcWOpts(W, bits);
-                for (let window = 0; window < wo.windows; window++) {
-                    if (n === _0n$2)
-                        break; // Early-exit, skip 0 value
-                    const { nextN, offset, isZero, isNeg } = calcOffsets(n, window, wo);
-                    n = nextN;
-                    if (isZero) {
-                        // Window bits are 0: skip processing.
-                        // Move to next window.
-                        continue;
-                    }
-                    else {
-                        const item = precomputes[offset];
-                        acc = acc.add(isNeg ? item.negate() : item); // Re-using acc allows to save adds in MSM
-                    }
+                else {
+                    // bits are 1: add to result point
+                    p = p.add(negateCt(isNeg, precomputes[offset]));
                 }
-                assert0(n);
-                return acc;
-            },
-            getPrecomputes(W, P, transform) {
-                // Calculate precomputes on a first run, reuse them after
-                let comp = pointPrecomputes.get(P);
-                if (!comp) {
-                    comp = this.precomputeWindow(P, W);
-                    if (W !== 1) {
-                        // Doing transform outside of if brings 15% perf hit
-                        if (typeof transform === 'function')
-                            comp = transform(comp);
-                        pointPrecomputes.set(P, comp);
-                    }
+            }
+            assert0(n);
+            // Return both real and fake points: JIT won't eliminate f.
+            // At this point there is a way to F be infinity-point even if p is not,
+            // which makes it less const-time: around 1 bigint multiply.
+            return { p, f };
+        }
+        /**
+         * Implements ec unsafe (non const-time) multiplication using precomputed tables and w-ary non-adjacent form.
+         * @param acc accumulator point to add result of multiplication
+         * @returns point
+         */
+        wNAFUnsafe(W, precomputes, n, acc = this.ZERO) {
+            const wo = calcWOpts(W, this.bits);
+            for (let window = 0; window < wo.windows; window++) {
+                if (n === _0n$3)
+                    break; // Early-exit, skip 0 value
+                const { nextN, offset, isZero, isNeg } = calcOffsets(n, window, wo);
+                n = nextN;
+                if (isZero) {
+                    // Window bits are 0: skip processing.
+                    // Move to next window.
+                    continue;
                 }
-                return comp;
-            },
-            wNAFCached(P, n, transform) {
-                const W = getW(P);
-                return this.wNAF(W, this.getPrecomputes(W, P, transform), n);
-            },
-            wNAFCachedUnsafe(P, n, transform, prev) {
-                const W = getW(P);
-                if (W === 1)
-                    return this.unsafeLadder(P, n, prev); // For W=1 ladder is ~x2 faster
-                return this.wNAFUnsafe(W, this.getPrecomputes(W, P, transform), n, prev);
-            },
-            // We calculate precomputes for elliptic curve point multiplication
-            // using windowed method. This specifies window size and
-            // stores precomputed values. Usually only base point would be precomputed.
-            setWindowSize(P, W) {
-                validateW(W, bits);
-                pointWindowSizes.set(P, W);
-                pointPrecomputes.delete(P);
-            },
-        };
+                else {
+                    const item = precomputes[offset];
+                    acc = acc.add(isNeg ? item.negate() : item); // Re-using acc allows to save adds in MSM
+                }
+            }
+            assert0(n);
+            return acc;
+        }
+        getPrecomputes(W, point, transform) {
+            // Calculate precomputes on a first run, reuse them after
+            let comp = pointPrecomputes.get(point);
+            if (!comp) {
+                comp = this.precomputeWindow(point, W);
+                if (W !== 1) {
+                    // Doing transform outside of if brings 15% perf hit
+                    if (typeof transform === 'function')
+                        comp = transform(comp);
+                    pointPrecomputes.set(point, comp);
+                }
+            }
+            return comp;
+        }
+        cached(point, scalar, transform) {
+            const W = getW(point);
+            return this.wNAF(W, this.getPrecomputes(W, point, transform), scalar);
+        }
+        unsafe(point, scalar, transform, prev) {
+            const W = getW(point);
+            if (W === 1)
+                return this._unsafeLadder(point, scalar, prev); // For W=1 ladder is ~x2 faster
+            return this.wNAFUnsafe(W, this.getPrecomputes(W, point, transform), scalar, prev);
+        }
+        // We calculate precomputes for elliptic curve point multiplication
+        // using windowed method. This specifies window size and
+        // stores precomputed values. Usually only base point would be precomputed.
+        createCache(P, W) {
+            validateW(W, this.bits);
+            pointWindowSizes.set(P, W);
+            pointPrecomputes.delete(P);
+        }
+        hasCache(elm) {
+            return getW(elm) !== 1;
+        }
     }
     /**
      * Endomorphism-specific multiplication for Koblitz curves.
      * Cost: 128 dbl, 0-256 adds.
      */
-    function mulEndoUnsafe(c, point, k1, k2) {
+    function mulEndoUnsafe(Point, point, k1, k2) {
         let acc = point;
-        let p1 = c.ZERO;
-        let p2 = c.ZERO;
-        while (k1 > _0n$2 || k2 > _0n$2) {
-            if (k1 & _1n$4)
+        let p1 = Point.ZERO;
+        let p2 = Point.ZERO;
+        while (k1 > _0n$3 || k2 > _0n$3) {
+            if (k1 & _1n$3)
                 p1 = p1.add(acc);
-            if (k2 & _1n$4)
+            if (k2 & _1n$3)
                 p2 = p2.add(acc);
             acc = acc.double();
-            k1 >>= _1n$4;
-            k2 >>= _1n$4;
+            k1 >>= _1n$3;
+            k2 >>= _1n$3;
         }
         return { p1, p2 };
     }
@@ -5621,7 +6253,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @param c Curve Point constructor
      * @param fieldN field over CURVE.N - important that it's not over CURVE.P
      * @param points array of L curve points
-     * @param scalars array of L scalars (aka private keys / bigints)
+     * @param scalars array of L scalars (aka secret keys / bigints)
      */
     function pippenger(c, fieldN, points, scalars) {
         // If we split scalars by some window (let's say 8 bits), every chunk will only
@@ -5670,7 +6302,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
         return sum;
     }
-    function createField(order, field) {
+    function createField(order, field, isLE) {
         if (field) {
             if (field.ORDER !== order)
                 throw new Error('Field.ORDER must match order: Fp == p, Fn == n');
@@ -5678,20 +6310,22 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             return field;
         }
         else {
-            return Field(order);
+            return Field(order, { isLE });
         }
     }
     /** Validates CURVE opts and creates fields */
-    function _createCurveFields(type, CURVE, curveOpts = {}) {
+    function _createCurveFields(type, CURVE, curveOpts = {}, FpFnLE) {
+        if (FpFnLE === undefined)
+            FpFnLE = type === 'edwards';
         if (!CURVE || typeof CURVE !== 'object')
             throw new Error(`expected valid ${type} CURVE object`);
         for (const p of ['p', 'n', 'h']) {
             const val = CURVE[p];
-            if (!(typeof val === 'bigint' && val > _0n$2))
+            if (!(typeof val === 'bigint' && val > _0n$3))
                 throw new Error(`CURVE.${p} must be positive bigint`);
         }
-        const Fp = createField(CURVE.p, curveOpts.Fp);
-        const Fn = createField(CURVE.n, curveOpts.Fn);
+        const Fp = createField(CURVE.p, curveOpts.Fp, FpFnLE);
+        const Fn = createField(CURVE.n, curveOpts.Fn, FpFnLE);
         const _b = type === 'weierstrass' ? 'b' : 'd';
         const params = ['Gx', 'Gy', 'a', _b];
         for (const p of params) {
@@ -5699,7 +6333,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             if (!Fp.isValid(CURVE[p]))
                 throw new Error(`CURVE.${p} must be valid field element of CURVE.Fp`);
         }
-        return { Fp, Fn };
+        CURVE = Object.freeze(Object.assign({}, CURVE));
+        return { CURVE, Fp, Fn };
     }
 
     /**
@@ -5710,9 +6345,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      */
     // Be friendly to bad ECMAScript parsers by not using bigint literals
     // prettier-ignore
-    const _0n$1 = BigInt(0), _1n$3 = BigInt(1), _2n$3 = BigInt(2), _8n$1 = BigInt(8);
-    // verification rule is either zip215 or rfc8032 / nist186-5. Consult fromHex:
-    const VERIFY_DEFAULT = { zip215: true };
+    const _0n$2 = BigInt(0), _1n$2 = BigInt(1), _2n$3 = BigInt(2), _8n$1 = BigInt(8);
     function isEdValidXY(Fp, CURVE, x, y) {
         const x2 = Fp.sqr(x);
         const y2 = Fp.sqr(y);
@@ -5720,24 +6353,26 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         const right = Fp.add(Fp.ONE, Fp.mul(CURVE.d, Fp.mul(x2, y2)));
         return Fp.eql(left, right);
     }
-    function edwards(CURVE, curveOpts = {}) {
-        const { Fp, Fn } = _createCurveFields('edwards', CURVE, curveOpts);
-        const { h: cofactor, n: CURVE_ORDER } = CURVE;
-        _validateObject(curveOpts, {}, { uvRatio: 'function' });
+    function edwards(params, extraOpts = {}) {
+        const validated = _createCurveFields('edwards', params, extraOpts, extraOpts.FpFnLE);
+        const { Fp, Fn } = validated;
+        let CURVE = validated.CURVE;
+        const { h: cofactor } = CURVE;
+        _validateObject(extraOpts, {}, { uvRatio: 'function' });
         // Important:
         // There are some places where Fp.BYTES is used instead of nByteLength.
         // So far, everything has been tested with curves of Fp.BYTES == nByteLength.
         // TODO: test and find curves which behave otherwise.
-        const MASK = _2n$3 << (BigInt(Fn.BYTES * 8) - _1n$3);
+        const MASK = _2n$3 << (BigInt(Fn.BYTES * 8) - _1n$2);
         const modP = (n) => Fp.create(n); // Function overrides
         // sqrt(u/v)
-        const uvRatio = curveOpts.uvRatio ||
+        const uvRatio = extraOpts.uvRatio ||
             ((u, v) => {
                 try {
                     return { isValid: true, value: Fp.sqrt(Fp.div(u, v)) };
                 }
                 catch (e) {
-                    return { isValid: false, value: _0n$1 };
+                    return { isValid: false, value: _0n$2 };
                 }
             });
         // Validate whether the passed curve params are valid.
@@ -5749,7 +6384,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * Coordinates >= Fp.ORDER are allowed for zip215.
          */
         function acoord(title, n, banZero = false) {
-            const min = banZero ? _1n$3 : _0n$1;
+            const min = banZero ? _1n$2 : _0n$2;
             aInRange('coordinate ' + title, n, min, MASK);
             return n;
         }
@@ -5760,18 +6395,18 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         // Converts Extended point to default (x, y) coordinates.
         // Can accept precomputed Z^-1 - for example, from invertBatch.
         const toAffineMemo = memoized((p, iz) => {
-            const { ex: x, ey: y, ez: z } = p;
+            const { X, Y, Z } = p;
             const is0 = p.is0();
             if (iz == null)
-                iz = is0 ? _8n$1 : Fp.inv(z); // 8 was chosen arbitrarily
-            const ax = modP(x * iz);
-            const ay = modP(y * iz);
-            const zz = modP(z * iz);
+                iz = is0 ? _8n$1 : Fp.inv(Z); // 8 was chosen arbitrarily
+            const x = modP(X * iz);
+            const y = modP(Y * iz);
+            const zz = Fp.mul(Z, iz);
             if (is0)
-                return { x: _0n$1, y: _1n$3 };
-            if (zz !== _1n$3)
+                return { x: _0n$2, y: _1n$2 };
+            if (zz !== _1n$2)
                 throw new Error('invZ was invalid');
-            return { x: ax, y: ay };
+            return { x, y };
         });
         const assertValidMemo = memoized((p) => {
             const { a, d } = CURVE;
@@ -5779,7 +6414,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new Error('bad point: ZERO'); // TODO: optimize, with vars below?
             // Equation in affine coordinates: ax² + y² = 1 + dx²y²
             // Equation in projective coordinates (X/Z, Y/Z, Z):  (aX² + Y²)Z² = Z⁴ + dX²Y²
-            const { ex: X, ey: Y, ez: Z, et: T } = p;
+            const { X, Y, Z, T } = p;
             const X2 = modP(X * X); // X²
             const Y2 = modP(Y * Y); // Y²
             const Z2 = modP(Z * Z); // Z²
@@ -5799,18 +6434,15 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         // Extended Point works in extended coordinates: (X, Y, Z, T) ∋ (x=X/Z, y=Y/Z, T=xy).
         // https://en.wikipedia.org/wiki/Twisted_Edwards_curve#Extended_coordinates
         class Point {
-            constructor(ex, ey, ez, et) {
-                this.ex = acoord('x', ex);
-                this.ey = acoord('y', ey);
-                this.ez = acoord('z', ez, true);
-                this.et = acoord('t', et);
+            constructor(X, Y, Z, T) {
+                this.X = acoord('x', X);
+                this.Y = acoord('y', Y);
+                this.Z = acoord('z', Z, true);
+                this.T = acoord('t', T);
                 Object.freeze(this);
             }
-            get x() {
-                return this.toAffine().x;
-            }
-            get y() {
-                return this.toAffine().y;
+            static CURVE() {
+                return CURVE;
             }
             static fromAffine(p) {
                 if (p instanceof Point)
@@ -5818,35 +6450,65 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 const { x, y } = p || {};
                 acoord('x', x);
                 acoord('y', y);
-                return new Point(x, y, _1n$3, modP(x * y));
+                return new Point(x, y, _1n$2, modP(x * y));
             }
-            static normalizeZ(points) {
-                return normalizeZ(Point, 'ez', points);
+            // Uses algo from RFC8032 5.1.3.
+            static fromBytes(bytes, zip215 = false) {
+                const len = Fp.BYTES;
+                const { a, d } = CURVE;
+                bytes = copyBytes(_abytes2(bytes, len, 'point'));
+                _abool2(zip215, 'zip215');
+                const normed = copyBytes(bytes); // copy again, we'll manipulate it
+                const lastByte = bytes[len - 1]; // select last byte
+                normed[len - 1] = lastByte & ~0x80; // clear last bit
+                const y = bytesToNumberLE$1(normed);
+                // zip215=true is good for consensus-critical apps. =false follows RFC8032 / NIST186-5.
+                // RFC8032 prohibits >= p, but ZIP215 doesn't
+                // zip215=true:  0 <= y < MASK (2^256 for ed25519)
+                // zip215=false: 0 <= y < P (2^255-19 for ed25519)
+                const max = zip215 ? MASK : Fp.ORDER;
+                aInRange('point.y', y, _0n$2, max);
+                // Ed25519: x² = (y²-1)/(dy²+1) mod p. Ed448: x² = (y²-1)/(dy²-1) mod p. Generic case:
+                // ax²+y²=1+dx²y² => y²-1=dx²y²-ax² => y²-1=x²(dy²-a) => x²=(y²-1)/(dy²-a)
+                const y2 = modP(y * y); // denominator is always non-0 mod p.
+                const u = modP(y2 - _1n$2); // u = y² - 1
+                const v = modP(d * y2 - a); // v = d y² + 1.
+                let { isValid, value: x } = uvRatio(u, v); // √(u/v)
+                if (!isValid)
+                    throw new Error('bad point: invalid y coordinate');
+                const isXOdd = (x & _1n$2) === _1n$2; // There are 2 square roots. Use x_0 bit to select proper
+                const isLastByteOdd = (lastByte & 0x80) !== 0; // x_0, last bit
+                if (!zip215 && x === _0n$2 && isLastByteOdd)
+                    // if x=0 and x_0 = 1, fail
+                    throw new Error('bad point: x=0 and x_0=1');
+                if (isLastByteOdd !== isXOdd)
+                    x = modP(-x); // if x_0 != x mod 2, set x = p-x
+                return Point.fromAffine({ x, y });
             }
-            // Multiscalar Multiplication
-            static msm(points, scalars) {
-                return pippenger(Point, Fn, points, scalars);
+            static fromHex(bytes, zip215 = false) {
+                return Point.fromBytes(ensureBytes('point', bytes), zip215);
             }
-            // "Private method", don't use it directly
-            _setWindowSize(windowSize) {
-                this.precompute(windowSize);
+            get x() {
+                return this.toAffine().x;
+            }
+            get y() {
+                return this.toAffine().y;
             }
             precompute(windowSize = 8, isLazy = true) {
-                wnaf.setWindowSize(this, windowSize);
+                wnaf.createCache(this, windowSize);
                 if (!isLazy)
                     this.multiply(_2n$3); // random number
                 return this;
             }
-            // Not required for fromHex(), which always creates valid points.
-            // Could be useful for fromAffine().
+            // Useful in fromAffine() - not for fromBytes(), which always created valid points.
             assertValidity() {
                 assertValidMemo(this);
             }
             // Compare one point to another.
             equals(other) {
                 aextpoint(other);
-                const { ex: X1, ey: Y1, ez: Z1 } = this;
-                const { ex: X2, ey: Y2, ez: Z2 } = other;
+                const { X: X1, Y: Y1, Z: Z1 } = this;
+                const { X: X2, Y: Y2, Z: Z2 } = other;
                 const X1Z2 = modP(X1 * Z2);
                 const X2Z1 = modP(X2 * Z1);
                 const Y1Z2 = modP(Y1 * Z2);
@@ -5858,14 +6520,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             negate() {
                 // Flips point sign to a negative one (-x, y in affine coords)
-                return new Point(modP(-this.ex), this.ey, this.ez, modP(-this.et));
+                return new Point(modP(-this.X), this.Y, this.Z, modP(-this.T));
             }
             // Fast algo for doubling Extended Point.
             // https://hyperelliptic.org/EFD/g1p/auto-twisted-extended.html#doubling-dbl-2008-hwcd
             // Cost: 4M + 4S + 1*a + 6add + 1*2.
             double() {
                 const { a } = CURVE;
-                const { ex: X1, ey: Y1, ez: Z1 } = this;
+                const { X: X1, Y: Y1, Z: Z1 } = this;
                 const A = modP(X1 * X1); // A = X12
                 const B = modP(Y1 * Y1); // B = Y12
                 const C = modP(_2n$3 * modP(Z1 * Z1)); // C = 2*Z12
@@ -5887,8 +6549,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             add(other) {
                 aextpoint(other);
                 const { a, d } = CURVE;
-                const { ex: X1, ey: Y1, ez: Z1, et: T1 } = this;
-                const { ex: X2, ey: Y2, ez: Z2, et: T2 } = other;
+                const { X: X1, Y: Y1, Z: Z1, T: T1 } = this;
+                const { X: X2, Y: Y2, Z: Z2, T: T2 } = other;
                 const A = modP(X1 * X2); // A = X1*X2
                 const B = modP(Y1 * Y2); // B = Y1*Y2
                 const C = modP(T1 * d * T2); // C = T1*d*T2
@@ -5908,10 +6570,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             // Constant-time multiplication.
             multiply(scalar) {
-                const n = scalar;
-                aInRange('scalar', n, _1n$3, CURVE_ORDER); // 1 <= scalar < L
-                const { p, f } = wnaf.wNAFCached(this, n, Point.normalizeZ);
-                return Point.normalizeZ([p, f])[0];
+                // 1 <= scalar < L
+                if (!Fn.isValidNot0(scalar))
+                    throw new Error('invalid scalar: expected 1 <= sc < curve.n');
+                const { p, f } = wnaf.cached(this, scalar, (p) => normalizeZ(Point, p));
+                return normalizeZ(Point, [p, f])[0];
             }
             // Non-constant-time multiplication. Uses double-and-add algorithm.
             // It's faster, but should only be used when you don't care about
@@ -5919,13 +6582,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             // Does NOT allow scalars higher than CURVE.n.
             // Accepts optional accumulator to merge with multiply (important for sparse scalars)
             multiplyUnsafe(scalar, acc = Point.ZERO) {
-                const n = scalar;
-                aInRange('scalar', n, _0n$1, CURVE_ORDER); // 0 <= scalar < L
-                if (n === _0n$1)
+                // 0 <= scalar < L
+                if (!Fn.isValid(scalar))
+                    throw new Error('invalid scalar: expected 0 <= sc < curve.n');
+                if (scalar === _0n$2)
                     return Point.ZERO;
-                if (this.is0() || n === _1n$3)
+                if (this.is0() || scalar === _1n$2)
                     return this;
-                return wnaf.wNAFCachedUnsafe(this, n, Point.normalizeZ, acc);
+                return wnaf.unsafe(this, scalar, (p) => normalizeZ(Point, p), acc);
             }
             // Checks if point is of small order.
             // If you add something to small order point, you will have "dirty"
@@ -5937,7 +6601,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             // Multiplies point by curve order and checks if the result is 0.
             // Returns `false` is the point is dirty.
             isTorsionFree() {
-                return wnaf.wNAFCachedUnsafe(this, CURVE_ORDER).is0();
+                return wnaf.unsafe(this, CURVE.n).is0();
             }
             // Converts Extended point to default (x, y) coordinates.
             // Can accept precomputed Z^-1 - for example, from invertBatch.
@@ -5945,114 +6609,167 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 return toAffineMemo(this, invertedZ);
             }
             clearCofactor() {
-                if (cofactor === _1n$3)
+                if (cofactor === _1n$2)
                     return this;
                 return this.multiplyUnsafe(cofactor);
             }
-            static fromBytes(bytes, zip215 = false) {
-                abytes(bytes);
-                return this.fromHex(bytes, zip215);
-            }
-            // Converts hash string or Uint8Array to Point.
-            // Uses algo from RFC8032 5.1.3.
-            static fromHex(hex, zip215 = false) {
-                const { d, a } = CURVE;
-                const len = Fp.BYTES;
-                hex = ensureBytes('pointHex', hex, len); // copy hex to a new array
-                abool('zip215', zip215);
-                const normed = hex.slice(); // copy again, we'll manipulate it
-                const lastByte = hex[len - 1]; // select last byte
-                normed[len - 1] = lastByte & ~0x80; // clear last bit
-                const y = bytesToNumberLE(normed);
-                // zip215=true is good for consensus-critical apps. =false follows RFC8032 / NIST186-5.
-                // RFC8032 prohibits >= p, but ZIP215 doesn't
-                // zip215=true:  0 <= y < MASK (2^256 for ed25519)
-                // zip215=false: 0 <= y < P (2^255-19 for ed25519)
-                const max = zip215 ? MASK : Fp.ORDER;
-                aInRange('pointHex.y', y, _0n$1, max);
-                // Ed25519: x² = (y²-1)/(dy²+1) mod p. Ed448: x² = (y²-1)/(dy²-1) mod p. Generic case:
-                // ax²+y²=1+dx²y² => y²-1=dx²y²-ax² => y²-1=x²(dy²-a) => x²=(y²-1)/(dy²-a)
-                const y2 = modP(y * y); // denominator is always non-0 mod p.
-                const u = modP(y2 - _1n$3); // u = y² - 1
-                const v = modP(d * y2 - a); // v = d y² + 1.
-                let { isValid, value: x } = uvRatio(u, v); // √(u/v)
-                if (!isValid)
-                    throw new Error('Point.fromHex: invalid y coordinate');
-                const isXOdd = (x & _1n$3) === _1n$3; // There are 2 square roots. Use x_0 bit to select proper
-                const isLastByteOdd = (lastByte & 0x80) !== 0; // x_0, last bit
-                if (!zip215 && x === _0n$1 && isLastByteOdd)
-                    // if x=0 and x_0 = 1, fail
-                    throw new Error('Point.fromHex: x=0 and x_0=1');
-                if (isLastByteOdd !== isXOdd)
-                    x = modP(-x); // if x_0 != x mod 2, set x = p-x
-                return Point.fromAffine({ x, y });
-            }
-            static fromPrivateScalar(scalar) {
-                return Point.BASE.multiply(scalar);
-            }
             toBytes() {
                 const { x, y } = this.toAffine();
-                const bytes = numberToBytesLE(y, Fp.BYTES); // each y has 2 x values (x, -y)
-                bytes[bytes.length - 1] |= x & _1n$3 ? 0x80 : 0; // when compressing, it's enough to store y
-                return bytes; // and use the last byte to encode sign of x
-            }
-            /** @deprecated use `toBytes` */
-            toRawBytes() {
-                return this.toBytes();
+                // Fp.toBytes() allows non-canonical encoding of y (>= p).
+                const bytes = Fp.toBytes(y);
+                // Each y has 2 valid points: (x, y), (x,-y).
+                // When compressing, it's enough to store y and use the last byte to encode sign of x
+                bytes[bytes.length - 1] |= x & _1n$2 ? 0x80 : 0;
+                return bytes;
             }
             toHex() {
-                return bytesToHex$1(this.toBytes());
+                return bytesToHex(this.toBytes());
             }
             toString() {
                 return `<Point ${this.is0() ? 'ZERO' : this.toHex()}>`;
             }
+            // TODO: remove
+            get ex() {
+                return this.X;
+            }
+            get ey() {
+                return this.Y;
+            }
+            get ez() {
+                return this.Z;
+            }
+            get et() {
+                return this.T;
+            }
+            static normalizeZ(points) {
+                return normalizeZ(Point, points);
+            }
+            static msm(points, scalars) {
+                return pippenger(Point, Fn, points, scalars);
+            }
+            _setWindowSize(windowSize) {
+                this.precompute(windowSize);
+            }
+            toRawBytes() {
+                return this.toBytes();
+            }
         }
         // base / generator point
-        Point.BASE = new Point(CURVE.Gx, CURVE.Gy, _1n$3, modP(CURVE.Gx * CURVE.Gy));
+        Point.BASE = new Point(CURVE.Gx, CURVE.Gy, _1n$2, modP(CURVE.Gx * CURVE.Gy));
         // zero / infinity / identity point
-        Point.ZERO = new Point(_0n$1, _1n$3, _1n$3, _0n$1); // 0, 1, 1, 0
-        // fields
+        Point.ZERO = new Point(_0n$2, _1n$2, _1n$2, _0n$2); // 0, 1, 1, 0
+        // math field
         Point.Fp = Fp;
+        // scalar field
         Point.Fn = Fn;
-        const wnaf = wNAF(Point, Fn.BYTES * 8); // Fn.BITS?
+        const wnaf = new wNAF(Point, Fn.BITS);
+        Point.BASE.precompute(8); // Enable precomputes. Slows down first publicKey computation by 20ms.
         return Point;
+    }
+    /**
+     * Base class for prime-order points like Ristretto255 and Decaf448.
+     * These points eliminate cofactor issues by representing equivalence classes
+     * of Edwards curve points.
+     */
+    class PrimeEdwardsPoint {
+        constructor(ep) {
+            this.ep = ep;
+        }
+        // Static methods that must be implemented by subclasses
+        static fromBytes(_bytes) {
+            notImplemented();
+        }
+        static fromHex(_hex) {
+            notImplemented();
+        }
+        get x() {
+            return this.toAffine().x;
+        }
+        get y() {
+            return this.toAffine().y;
+        }
+        // Common implementations
+        clearCofactor() {
+            // no-op for prime-order groups
+            return this;
+        }
+        assertValidity() {
+            this.ep.assertValidity();
+        }
+        toAffine(invertedZ) {
+            return this.ep.toAffine(invertedZ);
+        }
+        toHex() {
+            return bytesToHex(this.toBytes());
+        }
+        toString() {
+            return this.toHex();
+        }
+        isTorsionFree() {
+            return true;
+        }
+        isSmallOrder() {
+            return false;
+        }
+        add(other) {
+            this.assertSame(other);
+            return this.init(this.ep.add(other.ep));
+        }
+        subtract(other) {
+            this.assertSame(other);
+            return this.init(this.ep.subtract(other.ep));
+        }
+        multiply(scalar) {
+            return this.init(this.ep.multiply(scalar));
+        }
+        multiplyUnsafe(scalar) {
+            return this.init(this.ep.multiplyUnsafe(scalar));
+        }
+        double() {
+            return this.init(this.ep.double());
+        }
+        negate() {
+            return this.init(this.ep.negate());
+        }
+        precompute(windowSize, isLazy) {
+            return this.init(this.ep.precompute(windowSize, isLazy));
+        }
+        /** @deprecated use `toBytes` */
+        toRawBytes() {
+            return this.toBytes();
+        }
     }
     /**
      * Initializes EdDSA signatures over given Edwards curve.
      */
-    function eddsa(Point, eddsaOpts) {
-        _validateObject(eddsaOpts, {
-            hash: 'function',
-        }, {
+    function eddsa(Point, cHash, eddsaOpts = {}) {
+        if (typeof cHash !== 'function')
+            throw new Error('"hash" function param is required');
+        _validateObject(eddsaOpts, {}, {
             adjustScalarBytes: 'function',
             randomBytes: 'function',
             domain: 'function',
             prehash: 'function',
             mapToCurve: 'function',
         });
-        const { prehash, hash: cHash } = eddsaOpts;
-        const { BASE: G, Fp, Fn } = Point;
-        const CURVE_ORDER = Fn.ORDER;
-        const randomBytes_ = eddsaOpts.randomBytes || randomBytes$1;
-        const adjustScalarBytes = eddsaOpts.adjustScalarBytes || ((bytes) => bytes); // NOOP
+        const { prehash } = eddsaOpts;
+        const { BASE, Fp, Fn } = Point;
+        const randomBytes$1 = eddsaOpts.randomBytes || randomBytes;
+        const adjustScalarBytes = eddsaOpts.adjustScalarBytes || ((bytes) => bytes);
         const domain = eddsaOpts.domain ||
             ((data, ctx, phflag) => {
-                abool('phflag', phflag);
+                _abool2(phflag, 'phflag');
                 if (ctx.length || phflag)
                     throw new Error('Contexts/pre-hash are not supported');
                 return data;
             }); // NOOP
-        function modN(a) {
-            return Fn.create(a);
-        }
         // Little-endian SHA512 with modulo n
         function modN_LE(hash) {
-            // Not using Fn.fromBytes: hash can be 2*Fn.BYTES
-            return modN(bytesToNumberLE(hash));
+            return Fn.create(bytesToNumberLE$1(hash)); // Not Fn.fromBytes: it has length limit
         }
         // Get the hashed private scalar per RFC8032 5.1.5
         function getPrivateScalar(key) {
-            const len = Fp.BYTES;
+            const len = lengths.secretKey;
             key = ensureBytes('private key', key, len);
             // Hash private key with curve's hash function to produce uniformingly random input
             // Check byte lengths: ensure(64, h(ensure(32, key)))
@@ -6062,89 +6779,146 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const scalar = modN_LE(head); // The actual private scalar
             return { head, prefix, scalar };
         }
-        // Convenience method that creates public key from scalar. RFC8032 5.1.5
-        function getExtendedPublicKey(key) {
-            const { head, prefix, scalar } = getPrivateScalar(key);
-            const point = G.multiply(scalar); // Point on Edwards curve aka public key
+        /** Convenience method that creates public key from scalar. RFC8032 5.1.5 */
+        function getExtendedPublicKey(secretKey) {
+            const { head, prefix, scalar } = getPrivateScalar(secretKey);
+            const point = BASE.multiply(scalar); // Point on Edwards curve aka public key
             const pointBytes = point.toBytes();
             return { head, prefix, scalar, point, pointBytes };
         }
-        // Calculates EdDSA pub key. RFC8032 5.1.5. Privkey is hashed. Use first half with 3 bits cleared
-        function getPublicKey(privKey) {
-            return getExtendedPublicKey(privKey).pointBytes;
+        /** Calculates EdDSA pub key. RFC8032 5.1.5. */
+        function getPublicKey(secretKey) {
+            return getExtendedPublicKey(secretKey).pointBytes;
         }
         // int('LE', SHA512(dom2(F, C) || msgs)) mod N
         function hashDomainToScalar(context = Uint8Array.of(), ...msgs) {
-            const msg = concatBytes$1(...msgs);
+            const msg = concatBytes(...msgs);
             return modN_LE(cHash(domain(msg, ensureBytes('context', context), !!prehash)));
         }
         /** Signs message with privateKey. RFC8032 5.1.6 */
-        function sign(msg, privKey, options = {}) {
+        function sign(msg, secretKey, options = {}) {
             msg = ensureBytes('message', msg);
             if (prehash)
                 msg = prehash(msg); // for ed25519ph etc.
-            const { prefix, scalar, pointBytes } = getExtendedPublicKey(privKey);
+            const { prefix, scalar, pointBytes } = getExtendedPublicKey(secretKey);
             const r = hashDomainToScalar(options.context, prefix, msg); // r = dom2(F, C) || prefix || PH(M)
-            const R = G.multiply(r).toBytes(); // R = rG
+            const R = BASE.multiply(r).toBytes(); // R = rG
             const k = hashDomainToScalar(options.context, R, pointBytes, msg); // R || A || PH(M)
-            const s = modN(r + k * scalar); // S = (r + k * s) mod L
-            aInRange('signature.s', s, _0n$1, CURVE_ORDER); // 0 <= s < l
-            const L = Fp.BYTES;
-            const res = concatBytes$1(R, numberToBytesLE(s, L));
-            return ensureBytes('result', res, L * 2); // 64-byte signature
+            const s = Fn.create(r + k * scalar); // S = (r + k * s) mod L
+            if (!Fn.isValid(s))
+                throw new Error('sign failed: invalid s'); // 0 <= s < L
+            const rs = concatBytes(R, Fn.toBytes(s));
+            return _abytes2(rs, lengths.signature, 'result');
         }
-        const verifyOpts = VERIFY_DEFAULT;
+        // verification rule is either zip215 or rfc8032 / nist186-5. Consult fromHex:
+        const verifyOpts = { zip215: true };
         /**
          * Verifies EdDSA signature against message and public key. RFC8032 5.1.7.
          * An extended group equation is checked.
          */
         function verify(sig, msg, publicKey, options = verifyOpts) {
             const { context, zip215 } = options;
-            const len = Fp.BYTES; // Verifies EdDSA signature against message and public key. RFC8032 5.1.7.
-            sig = ensureBytes('signature', sig, 2 * len); // An extended group equation is checked.
+            const len = lengths.signature;
+            sig = ensureBytes('signature', sig, len);
             msg = ensureBytes('message', msg);
-            publicKey = ensureBytes('publicKey', publicKey, len);
+            publicKey = ensureBytes('publicKey', publicKey, lengths.publicKey);
             if (zip215 !== undefined)
-                abool('zip215', zip215);
+                _abool2(zip215, 'zip215');
             if (prehash)
                 msg = prehash(msg); // for ed25519ph, etc
-            const s = bytesToNumberLE(sig.slice(len, 2 * len));
+            const mid = len / 2;
+            const r = sig.subarray(0, mid);
+            const s = bytesToNumberLE$1(sig.subarray(mid, len));
             let A, R, SB;
             try {
                 // zip215=true is good for consensus-critical apps. =false follows RFC8032 / NIST186-5.
                 // zip215=true:  0 <= y < MASK (2^256 for ed25519)
                 // zip215=false: 0 <= y < P (2^255-19 for ed25519)
-                A = Point.fromHex(publicKey, zip215);
-                R = Point.fromHex(sig.slice(0, len), zip215);
-                SB = G.multiplyUnsafe(s); // 0 <= s < l is done inside
+                A = Point.fromBytes(publicKey, zip215);
+                R = Point.fromBytes(r, zip215);
+                SB = BASE.multiplyUnsafe(s); // 0 <= s < l is done inside
             }
             catch (error) {
                 return false;
             }
             if (!zip215 && A.isSmallOrder())
-                return false;
+                return false; // zip215 allows public keys of small order
             const k = hashDomainToScalar(context, R.toBytes(), A.toBytes(), msg);
             const RkA = R.add(A.multiplyUnsafe(k));
             // Extended group equation
             // [8][S]B = [8]R + [8][k]A'
             return RkA.subtract(SB).clearCofactor().is0();
         }
-        G.precompute(8); // Enable precomputes. Slows down first publicKey computation by 20ms.
+        const _size = Fp.BYTES; // 32 for ed25519, 57 for ed448
+        const lengths = {
+            secretKey: _size,
+            publicKey: _size,
+            signature: 2 * _size,
+            seed: _size,
+        };
+        function randomSecretKey(seed = randomBytes$1(lengths.seed)) {
+            return _abytes2(seed, lengths.seed, 'seed');
+        }
+        function keygen(seed) {
+            const secretKey = utils.randomSecretKey(seed);
+            return { secretKey, publicKey: getPublicKey(secretKey) };
+        }
+        function isValidSecretKey(key) {
+            return isBytes(key) && key.length === Fn.BYTES;
+        }
+        function isValidPublicKey(key, zip215) {
+            try {
+                return !!Point.fromBytes(key, zip215);
+            }
+            catch (error) {
+                return false;
+            }
+        }
         const utils = {
             getExtendedPublicKey,
-            /** ed25519 priv keys are uniform 32b. No need to check for modulo bias, like in secp256k1. */
-            randomPrivateKey: () => randomBytes_(Fp.BYTES),
+            randomSecretKey,
+            isValidSecretKey,
+            isValidPublicKey,
             /**
-             * We're doing scalar multiplication (used in getPublicKey etc) with precomputed BASE_POINT
-             * values. This slows down first getPublicKey() by milliseconds (see Speed section),
-             * but allows to speed-up subsequent getPublicKey() calls up to 20x.
-             * @param windowSize 2, 4, 8, 16
+             * Converts ed public key to x public key. Uses formula:
+             * - ed25519:
+             *   - `(u, v) = ((1+y)/(1-y), sqrt(-486664)*u/x)`
+             *   - `(x, y) = (sqrt(-486664)*u/v, (u-1)/(u+1))`
+             * - ed448:
+             *   - `(u, v) = ((y-1)/(y+1), sqrt(156324)*u/x)`
+             *   - `(x, y) = (sqrt(156324)*u/v, (1+u)/(1-u))`
              */
+            toMontgomery(publicKey) {
+                const { y } = Point.fromBytes(publicKey);
+                const size = lengths.publicKey;
+                const is25519 = size === 32;
+                if (!is25519 && size !== 57)
+                    throw new Error('only defined for 25519 and 448');
+                const u = is25519 ? Fp.div(_1n$2 + y, _1n$2 - y) : Fp.div(y - _1n$2, y + _1n$2);
+                return Fp.toBytes(u);
+            },
+            toMontgomerySecret(secretKey) {
+                const size = lengths.secretKey;
+                _abytes2(secretKey, size);
+                const hashed = cHash(secretKey.subarray(0, size));
+                return adjustScalarBytes(hashed).subarray(0, size);
+            },
+            /** @deprecated */
+            randomPrivateKey: randomSecretKey,
+            /** @deprecated */
             precompute(windowSize = 8, point = Point.BASE) {
                 return point.precompute(windowSize, false);
             },
         };
-        return { getPublicKey, sign, verify, utils, Point };
+        return Object.freeze({
+            keygen,
+            getPublicKey,
+            sign,
+            verify,
+            utils,
+            Point,
+            lengths,
+        });
     }
     function _eddsa_legacy_opts_to_new(c) {
         const CURVE = {
@@ -6160,24 +6934,29 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         const Fn = Field(CURVE.n, c.nBitLength, true);
         const curveOpts = { Fp, Fn, uvRatio: c.uvRatio };
         const eddsaOpts = {
-            hash: c.hash,
             randomBytes: c.randomBytes,
             adjustScalarBytes: c.adjustScalarBytes,
             domain: c.domain,
             prehash: c.prehash,
             mapToCurve: c.mapToCurve,
         };
-        return { CURVE, curveOpts, eddsaOpts };
+        return { CURVE, curveOpts, hash: c.hash, eddsaOpts };
     }
     function _eddsa_new_output_to_legacy(c, eddsa) {
-        const legacy = Object.assign({}, eddsa, { ExtendedPoint: eddsa.Point, CURVE: c });
+        const Point = eddsa.Point;
+        const legacy = Object.assign({}, eddsa, {
+            ExtendedPoint: Point,
+            CURVE: c,
+            nBitLength: Point.Fn.BITS,
+            nByteLength: Point.Fn.BYTES,
+        });
         return legacy;
     }
     // TODO: remove. Use eddsa
     function twistedEdwards(c) {
-        const { CURVE, curveOpts, eddsaOpts } = _eddsa_legacy_opts_to_new(c);
+        const { CURVE, curveOpts, hash, eddsaOpts } = _eddsa_legacy_opts_to_new(c);
         const Point = edwards(CURVE, curveOpts);
-        const EDDSA = eddsa(Point, eddsaOpts);
+        const EDDSA = eddsa(Point, hash, eddsaOpts);
         return _eddsa_new_output_to_legacy(c, EDDSA);
     }
 
@@ -6189,32 +6968,31 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @module
      */
     // prettier-ignore
-    BigInt(0); const _1n$2 = BigInt(1), _2n$2 = BigInt(2); BigInt(3);
+    const _0n$1 = /* @__PURE__ */ BigInt(0), _1n$1 = BigInt(1), _2n$2 = BigInt(2); BigInt(3);
     // prettier-ignore
     const _5n = BigInt(5), _8n = BigInt(8);
-    // 2n**255n - 19n
-    // Removing Fp.create() will still work, and is 10% faster on sign
-    //     a: Fp.create(BigInt(-1)),
-    // d is -121665/121666 a.k.a. Fp.neg(121665 * Fp.inv(121666))
-    // Finite field 2n**255n - 19n
-    // Subgroup order 2n**252n + 27742317777372353535851937790883648493n;
-    const ed25519_CURVE = {
-        p: BigInt('0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed'),
+    // P = 2n**255n-19n
+    const ed25519_CURVE_p = BigInt('0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed');
+    // N = 2n**252n + 27742317777372353535851937790883648493n
+    // a = Fp.create(BigInt(-1))
+    // d = -121665/121666 a.k.a. Fp.neg(121665 * Fp.inv(121666))
+    const ed25519_CURVE = /* @__PURE__ */ (() => ({
+        p: ed25519_CURVE_p,
         n: BigInt('0x1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed'),
         h: _8n,
         a: BigInt('0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffec'),
         d: BigInt('0x52036cee2b6ffe738cc740797779e89800700a4d4141d8ab75eb4dca135978a3'),
         Gx: BigInt('0x216936d3cd6e53fec0a4e231fdd6dc5c692cc7609525a7b2c9562d608f25d51a'),
         Gy: BigInt('0x6666666666666666666666666666666666666666666666666666666666666658'),
-    };
+    }))();
     function ed25519_pow_2_252_3(x) {
         // prettier-ignore
         const _10n = BigInt(10), _20n = BigInt(20), _40n = BigInt(40), _80n = BigInt(80);
-        const P = ed25519_CURVE.p;
+        const P = ed25519_CURVE_p;
         const x2 = (x * x) % P;
         const b2 = (x2 * x) % P; // x^3, 11
         const b4 = (pow2(b2, _2n$2, P) * b2) % P; // x^15, 1111
-        const b5 = (pow2(b4, _1n$2, P) * x) % P; // x^31
+        const b5 = (pow2(b4, _1n$1, P) * x) % P; // x^31
         const b10 = (pow2(b5, _5n, P) * b5) % P;
         const b20 = (pow2(b10, _10n, P) * b10) % P;
         const b40 = (pow2(b20, _20n, P) * b20) % P;
@@ -6241,7 +7019,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const ED25519_SQRT_M1 = /* @__PURE__ */ BigInt('19681161376707505956807079304988542015446066515923890162744021073123829784752');
     // sqrt(u/v)
     function uvRatio(u, v) {
-        const P = ed25519_CURVE.p;
+        const P = ed25519_CURVE_p;
         const v3 = mod(v * v * v, P); // v³
         const v7 = mod(v3 * v3 * v, P); // v⁷
         // (p+3)/8 and (p-5)/8
@@ -6261,11 +7039,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             x = mod(-x, P);
         return { isValid: useRoot1 || useRoot2, value: x };
     }
-    const Fp = /* @__PURE__ */ (() => Field(ed25519_CURVE.p, undefined, true))();
+    const Fp = /* @__PURE__ */ (() => Field(ed25519_CURVE.p, { isLE: true }))();
+    const Fn = /* @__PURE__ */ (() => Field(ed25519_CURVE.n, { isLE: true }))();
     const ed25519Defaults = /* @__PURE__ */ (() => ({
         ...ed25519_CURVE,
         Fp,
-        hash: sha512$1,
+        hash: sha512,
         adjustScalarBytes,
         // dom2
         // Ratio of u to v. Allows us to combine inversion and square root. Uses algo from RFC8032 5.1.3.
@@ -6276,14 +7055,196 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * ed25519 curve with EdDSA signatures.
      * @example
      * import { ed25519 } from '@noble/curves/ed25519';
-     * const priv = ed25519.utils.randomPrivateKey();
-     * const pub = ed25519.getPublicKey(priv);
+     * const { secretKey, publicKey } = ed25519.keygen();
      * const msg = new TextEncoder().encode('hello');
      * const sig = ed25519.sign(msg, priv);
      * ed25519.verify(sig, msg, pub); // Default mode: follows ZIP215
      * ed25519.verify(sig, msg, pub, { zip215: false }); // RFC8032 / FIPS 186-5
      */
     const ed25519 = /* @__PURE__ */ (() => twistedEdwards(ed25519Defaults))();
+    // √(-1) aka √(a) aka 2^((p-1)/4)
+    const SQRT_M1 = ED25519_SQRT_M1;
+    // √(ad - 1)
+    const SQRT_AD_MINUS_ONE = /* @__PURE__ */ BigInt('25063068953384623474111414158702152701244531502492656460079210482610430750235');
+    // 1 / √(a-d)
+    const INVSQRT_A_MINUS_D = /* @__PURE__ */ BigInt('54469307008909316920995813868745141605393597292927456921205312896311721017578');
+    // 1-d²
+    const ONE_MINUS_D_SQ = /* @__PURE__ */ BigInt('1159843021668779879193775521855586647937357759715417654439879720876111806838');
+    // (d-1)²
+    const D_MINUS_ONE_SQ = /* @__PURE__ */ BigInt('40440834346308536858101042469323190826248399146238708352240133220865137265952');
+    // Calculates 1/√(number)
+    const invertSqrt = (number) => uvRatio(_1n$1, number);
+    const MAX_255B = /* @__PURE__ */ BigInt('0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff');
+    const bytes255ToNumberLE = (bytes) => ed25519.Point.Fp.create(bytesToNumberLE$1(bytes) & MAX_255B);
+    /**
+     * Computes Elligator map for Ristretto255.
+     * Described in [RFC9380](https://www.rfc-editor.org/rfc/rfc9380#appendix-B) and on
+     * the [website](https://ristretto.group/formulas/elligator.html).
+     */
+    function calcElligatorRistrettoMap(r0) {
+        const { d } = ed25519_CURVE;
+        const P = ed25519_CURVE_p;
+        const mod = (n) => Fp.create(n);
+        const r = mod(SQRT_M1 * r0 * r0); // 1
+        const Ns = mod((r + _1n$1) * ONE_MINUS_D_SQ); // 2
+        let c = BigInt(-1); // 3
+        const D = mod((c - d * r) * mod(r + d)); // 4
+        let { isValid: Ns_D_is_sq, value: s } = uvRatio(Ns, D); // 5
+        let s_ = mod(s * r0); // 6
+        if (!isNegativeLE(s_, P))
+            s_ = mod(-s_);
+        if (!Ns_D_is_sq)
+            s = s_; // 7
+        if (!Ns_D_is_sq)
+            c = r; // 8
+        const Nt = mod(c * (r - _1n$1) * D_MINUS_ONE_SQ - D); // 9
+        const s2 = s * s;
+        const W0 = mod((s + s) * D); // 10
+        const W1 = mod(Nt * SQRT_AD_MINUS_ONE); // 11
+        const W2 = mod(_1n$1 - s2); // 12
+        const W3 = mod(_1n$1 + s2); // 13
+        return new ed25519.Point(mod(W0 * W3), mod(W2 * W1), mod(W1 * W3), mod(W0 * W2));
+    }
+    function ristretto255_map(bytes) {
+        abytes(bytes, 64);
+        const r1 = bytes255ToNumberLE(bytes.subarray(0, 32));
+        const R1 = calcElligatorRistrettoMap(r1);
+        const r2 = bytes255ToNumberLE(bytes.subarray(32, 64));
+        const R2 = calcElligatorRistrettoMap(r2);
+        return new _RistrettoPoint(R1.add(R2));
+    }
+    /**
+     * Wrapper over Edwards Point for ristretto255.
+     *
+     * Each ed25519/ExtendedPoint has 8 different equivalent points. This can be
+     * a source of bugs for protocols like ring signatures. Ristretto was created to solve this.
+     * Ristretto point operates in X:Y:Z:T extended coordinates like ExtendedPoint,
+     * but it should work in its own namespace: do not combine those two.
+     * See [RFC9496](https://www.rfc-editor.org/rfc/rfc9496).
+     */
+    class _RistrettoPoint extends PrimeEdwardsPoint {
+        constructor(ep) {
+            super(ep);
+        }
+        static fromAffine(ap) {
+            return new _RistrettoPoint(ed25519.Point.fromAffine(ap));
+        }
+        assertSame(other) {
+            if (!(other instanceof _RistrettoPoint))
+                throw new Error('RistrettoPoint expected');
+        }
+        init(ep) {
+            return new _RistrettoPoint(ep);
+        }
+        /** @deprecated use `import { ristretto255_hasher } from '@noble/curves/ed25519.js';` */
+        static hashToCurve(hex) {
+            return ristretto255_map(ensureBytes('ristrettoHash', hex, 64));
+        }
+        static fromBytes(bytes) {
+            abytes(bytes, 32);
+            const { a, d } = ed25519_CURVE;
+            const P = ed25519_CURVE_p;
+            const mod = (n) => Fp.create(n);
+            const s = bytes255ToNumberLE(bytes);
+            // 1. Check that s_bytes is the canonical encoding of a field element, or else abort.
+            // 3. Check that s is non-negative, or else abort
+            if (!equalBytes(Fp.toBytes(s), bytes) || isNegativeLE(s, P))
+                throw new Error('invalid ristretto255 encoding 1');
+            const s2 = mod(s * s);
+            const u1 = mod(_1n$1 + a * s2); // 4 (a is -1)
+            const u2 = mod(_1n$1 - a * s2); // 5
+            const u1_2 = mod(u1 * u1);
+            const u2_2 = mod(u2 * u2);
+            const v = mod(a * d * u1_2 - u2_2); // 6
+            const { isValid, value: I } = invertSqrt(mod(v * u2_2)); // 7
+            const Dx = mod(I * u2); // 8
+            const Dy = mod(I * Dx * v); // 9
+            let x = mod((s + s) * Dx); // 10
+            if (isNegativeLE(x, P))
+                x = mod(-x); // 10
+            const y = mod(u1 * Dy); // 11
+            const t = mod(x * y); // 12
+            if (!isValid || isNegativeLE(t, P) || y === _0n$1)
+                throw new Error('invalid ristretto255 encoding 2');
+            return new _RistrettoPoint(new ed25519.Point(x, y, _1n$1, t));
+        }
+        /**
+         * Converts ristretto-encoded string to ristretto point.
+         * Described in [RFC9496](https://www.rfc-editor.org/rfc/rfc9496#name-decode).
+         * @param hex Ristretto-encoded 32 bytes. Not every 32-byte string is valid ristretto encoding
+         */
+        static fromHex(hex) {
+            return _RistrettoPoint.fromBytes(ensureBytes('ristrettoHex', hex, 32));
+        }
+        static msm(points, scalars) {
+            return pippenger(_RistrettoPoint, ed25519.Point.Fn, points, scalars);
+        }
+        /**
+         * Encodes ristretto point to Uint8Array.
+         * Described in [RFC9496](https://www.rfc-editor.org/rfc/rfc9496#name-encode).
+         */
+        toBytes() {
+            let { X, Y, Z, T } = this.ep;
+            const P = ed25519_CURVE_p;
+            const mod = (n) => Fp.create(n);
+            const u1 = mod(mod(Z + Y) * mod(Z - Y)); // 1
+            const u2 = mod(X * Y); // 2
+            // Square root always exists
+            const u2sq = mod(u2 * u2);
+            const { value: invsqrt } = invertSqrt(mod(u1 * u2sq)); // 3
+            const D1 = mod(invsqrt * u1); // 4
+            const D2 = mod(invsqrt * u2); // 5
+            const zInv = mod(D1 * D2 * T); // 6
+            let D; // 7
+            if (isNegativeLE(T * zInv, P)) {
+                let _x = mod(Y * SQRT_M1);
+                let _y = mod(X * SQRT_M1);
+                X = _x;
+                Y = _y;
+                D = mod(D1 * INVSQRT_A_MINUS_D);
+            }
+            else {
+                D = D2; // 8
+            }
+            if (isNegativeLE(X * zInv, P))
+                Y = mod(-Y); // 9
+            let s = mod((Z - Y) * D); // 10 (check footer's note, no sqrt(-a))
+            if (isNegativeLE(s, P))
+                s = mod(-s);
+            return Fp.toBytes(s); // 11
+        }
+        /**
+         * Compares two Ristretto points.
+         * Described in [RFC9496](https://www.rfc-editor.org/rfc/rfc9496#name-equals).
+         */
+        equals(other) {
+            this.assertSame(other);
+            const { X: X1, Y: Y1 } = this.ep;
+            const { X: X2, Y: Y2 } = other.ep;
+            const mod = (n) => Fp.create(n);
+            // (x1 * y2 == y1 * x2) | (y1 * y2 == x1 * x2)
+            const one = mod(X1 * Y2) === mod(Y1 * X2);
+            const two = mod(Y1 * Y2) === mod(X1 * X2);
+            return one || two;
+        }
+        is0() {
+            return this.equals(_RistrettoPoint.ZERO);
+        }
+    }
+    // Do NOT change syntax: the following gymnastics is done,
+    // because typescript strips comments, which makes bundlers disable tree-shaking.
+    // prettier-ignore
+    _RistrettoPoint.BASE = 
+    /* @__PURE__ */ (() => new _RistrettoPoint(ed25519.Point.BASE))();
+    // prettier-ignore
+    _RistrettoPoint.ZERO = 
+    /* @__PURE__ */ (() => new _RistrettoPoint(ed25519.Point.ZERO))();
+    // prettier-ignore
+    _RistrettoPoint.Fp = 
+    /* @__PURE__ */ (() => Fp)();
+    // prettier-ignore
+    _RistrettoPoint.Fn = 
+    /* @__PURE__ */ (() => Fn)();
 
     // SPDX-License-Identifier: MIT
     /**
@@ -6431,7 +7392,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
         /** @returns {Uint8Array} The compressed public key bytes. */
         getRawCompressed() {
-            return concatBytes(SLIP10_ED25519_CONST.PUBLIC_KEY_PREFIX, this.publicKey.toRawBytes());
+            return concatBytes$1(SLIP10_ED25519_CONST.PUBLIC_KEY_PREFIX, this.publicKey.toRawBytes());
         }
         /** @returns {Uint8Array} The uncompressed public key bytes (same as compressed). */
         getRawUncompressed() {
@@ -6550,7 +7511,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
       var f = n.default;
     	if (typeof f == "function") {
     		var a = function a () {
-    			if (this instanceof a) {
+    			var isInstance = false;
+          try {
+            isInstance = this instanceof a;
+          } catch {}
+    			if (isInstance) {
             return Reflect.construct(f, arguments, this.constructor);
     			}
     			return f.apply(this, arguments);
@@ -9130,10 +10095,21 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
     }
 
+    /**
+     * Deprecated module: moved from curves/abstract/utils.js to curves/utils.js
+     * @module
+     */
+    /** @deprecated moved to `@noble/curves/utils.js` */
+    const bytesToNumberBE = bytesToNumberBE$1;
+    /** @deprecated moved to `@noble/curves/utils.js` */
+    const bytesToNumberLE = bytesToNumberLE$1;
+    /** @deprecated moved to `@noble/curves/utils.js` */
+    const numberToBytesBE = numberToBytesBE$1;
+
     // SPDX-License-Identifier: MIT
     const COORD_LEN = 32;
     const CURVE = ed25519.CURVE;
-    const L$1 = CURVE.n; // group order
+    const L = CURVE.n; // group order
     function intDecode(le) {
         return bytesToInteger(le, true); // little-endian
     }
@@ -9152,12 +10128,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         return P.toRawBytes();
     }
     function pointScalarMulBase(k) {
-        const scalar = bytesToNumberLE(scalar32(k)) % L$1; // <- reduce scalar
+        const scalar = bytesToNumberLE(scalar32(k)) % L; // <- reduce scalar
         return encodePoint(ed25519.Point.BASE.multiply(scalar));
     }
     function scalarReduce(s) {
         const scalar = bytesToNumberLE(s instanceof Uint8Array ? s : intEncode(BigInt(s)));
-        const r = scalar % L$1;
+        const r = scalar % L;
         return intEncode(r);
     }
 
@@ -9198,6 +10174,91 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     /**
+     * HMAC: RFC2104 message authentication code.
+     * @module
+     */
+    class HMAC extends Hash {
+        constructor(hash, _key) {
+            super();
+            this.finished = false;
+            this.destroyed = false;
+            ahash(hash);
+            const key = toBytes(_key);
+            this.iHash = hash.create();
+            if (typeof this.iHash.update !== 'function')
+                throw new Error('Expected instance of class which extends utils.Hash');
+            this.blockLen = this.iHash.blockLen;
+            this.outputLen = this.iHash.outputLen;
+            const blockLen = this.blockLen;
+            const pad = new Uint8Array(blockLen);
+            // blockLen can be bigger than outputLen
+            pad.set(key.length > blockLen ? hash.create().update(key).digest() : key);
+            for (let i = 0; i < pad.length; i++)
+                pad[i] ^= 0x36;
+            this.iHash.update(pad);
+            // By doing update (processing of first block) of outer hash here we can re-use it between multiple calls via clone
+            this.oHash = hash.create();
+            // Undo internal XOR && apply outer XOR
+            for (let i = 0; i < pad.length; i++)
+                pad[i] ^= 0x36 ^ 0x5c;
+            this.oHash.update(pad);
+            clean(pad);
+        }
+        update(buf) {
+            aexists(this);
+            this.iHash.update(buf);
+            return this;
+        }
+        digestInto(out) {
+            aexists(this);
+            abytes(out, this.outputLen);
+            this.finished = true;
+            this.iHash.digestInto(out);
+            this.oHash.update(out);
+            this.oHash.digestInto(out);
+            this.destroy();
+        }
+        digest() {
+            const out = new Uint8Array(this.oHash.outputLen);
+            this.digestInto(out);
+            return out;
+        }
+        _cloneInto(to) {
+            // Create new instance without calling constructor since key already in state and we don't know it.
+            to || (to = Object.create(Object.getPrototypeOf(this), {}));
+            const { oHash, iHash, finished, destroyed, blockLen, outputLen } = this;
+            to = to;
+            to.finished = finished;
+            to.destroyed = destroyed;
+            to.blockLen = blockLen;
+            to.outputLen = outputLen;
+            to.oHash = oHash._cloneInto(to.oHash);
+            to.iHash = iHash._cloneInto(to.iHash);
+            return to;
+        }
+        clone() {
+            return this._cloneInto();
+        }
+        destroy() {
+            this.destroyed = true;
+            this.oHash.destroy();
+            this.iHash.destroy();
+        }
+    }
+    /**
+     * HMAC: RFC2104 message authentication code.
+     * @param hash - function that would be used e.g. sha256
+     * @param key - message key
+     * @param message - message data
+     * @example
+     * import { hmac } from '@noble/hashes/hmac';
+     * import { sha256 } from '@noble/hashes/sha2';
+     * const mac1 = hmac(sha256, 'key', 'message');
+     */
+    const hmac = (hash, key, message) => new HMAC(hash, key).update(message).digest();
+    hmac.create = (hash, key) => new HMAC(hash, key);
+
+    /**
      * Short Weierstrass curve methods. The formula is: y² = x³ + ax + b.
      *
      * ### Design rationale for types
@@ -9223,11 +10284,52 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @todo https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-7.html#unique-symbol
      * @module
      */
-    function validateSigVerOpts(opts) {
-        if (opts.lowS !== undefined)
-            abool('lowS', opts.lowS);
-        if (opts.prehash !== undefined)
-            abool('prehash', opts.prehash);
+    // We construct basis in such way that den is always positive and equals n, but num sign depends on basis (not on secret value)
+    const divNearest = (num, den) => (num + (num >= 0 ? den : -den) / _2n$1) / den;
+    /**
+     * Splits scalar for GLV endomorphism.
+     */
+    function _splitEndoScalar(k, basis, n) {
+        // Split scalar into two such that part is ~half bits: `abs(part) < sqrt(N)`
+        // Since part can be negative, we need to do this on point.
+        // TODO: verifyScalar function which consumes lambda
+        const [[a1, b1], [a2, b2]] = basis;
+        const c1 = divNearest(b2 * k, n);
+        const c2 = divNearest(-b1 * k, n);
+        // |k1|/|k2| is < sqrt(N), but can be negative.
+        // If we do `k1 mod N`, we'll get big scalar (`> sqrt(N)`): so, we do cheaper negation instead.
+        let k1 = k - c1 * a1 - c2 * a2;
+        let k2 = -c1 * b1 - c2 * b2;
+        const k1neg = k1 < _0n;
+        const k2neg = k2 < _0n;
+        if (k1neg)
+            k1 = -k1;
+        if (k2neg)
+            k2 = -k2;
+        // Double check that resulting scalar less than half bits of N: otherwise wNAF will fail.
+        // This should only happen on wrong basises. Also, math inside is too complex and I don't trust it.
+        const MAX_NUM = bitMask(Math.ceil(bitLen(n) / 2)) + _1n; // Half bits of N
+        if (k1 < _0n || k1 >= MAX_NUM || k2 < _0n || k2 >= MAX_NUM) {
+            throw new Error('splitScalar (endomorphism): failed, k=' + k);
+        }
+        return { k1neg, k1, k2neg, k2 };
+    }
+    function validateSigFormat(format) {
+        if (!['compact', 'recovered', 'der'].includes(format))
+            throw new Error('Signature format must be "compact", "recovered", or "der"');
+        return format;
+    }
+    function validateSigOpts(opts, def) {
+        const optsn = {};
+        for (let optName of Object.keys(def)) {
+            // @ts-ignore
+            optsn[optName] = opts[optName] === undefined ? def[optName] : opts[optName];
+        }
+        _abool2(optsn.lowS, 'lowS');
+        _abool2(optsn.prehash, 'prehash');
+        if (optsn.format !== undefined)
+            validateSigFormat(optsn.format);
+        return optsn;
     }
     class DERErr extends Error {
         constructor(m = '') {
@@ -9321,7 +10423,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     throw new E('invalid signature integer: negative');
                 if (data[0] === 0x00 && !(data[1] & 128))
                     throw new E('invalid signature integer: unnecessary leading zero');
-                return bytesToNumberBE(data);
+                return bytesToNumberBE$1(data);
             },
         },
         toSig(hex) {
@@ -9347,56 +10449,49 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     };
     // Be friendly to bad ECMAScript parsers by not using bigint literals
     // prettier-ignore
-    const _0n = BigInt(0), _1n$1 = BigInt(1), _2n$1 = BigInt(2), _3n = BigInt(3), _4n = BigInt(4);
-    // TODO: remove
-    function _legacyHelperEquat(Fp, a, b) {
-        /**
-         * y² = x³ + ax + b: Short weierstrass curve formula. Takes x, returns y².
-         * @returns y²
-         */
-        function weierstrassEquation(x) {
-            const x2 = Fp.sqr(x); // x * x
-            const x3 = Fp.mul(x2, x); // x² * x
-            return Fp.add(Fp.add(x3, Fp.mul(x, a)), b); // x³ + a * x + b
-        }
-        return weierstrassEquation;
-    }
-    function _legacyHelperNormPriv(Fn, allowedPrivateKeyLengths, wrapPrivateKey) {
+    const _0n = BigInt(0), _1n = BigInt(1), _2n$1 = BigInt(2), _3n = BigInt(3), _4n = BigInt(4);
+    function _normFnElement(Fn, key) {
         const { BYTES: expected } = Fn;
-        // Validates if priv key is valid and converts it to bigint.
-        function normPrivateKeyToScalar(key) {
-            let num;
-            if (typeof key === 'bigint') {
-                num = key;
-            }
-            else {
-                let bytes = ensureBytes('private key', key);
-                if (allowedPrivateKeyLengths) {
-                    if (!allowedPrivateKeyLengths.includes(bytes.length * 2))
-                        throw new Error('invalid private key');
-                    const padded = new Uint8Array(expected);
-                    padded.set(bytes, padded.length - bytes.length);
-                    bytes = padded;
-                }
-                try {
-                    num = Fn.fromBytes(bytes);
-                }
-                catch (error) {
-                    throw new Error(`invalid private key: expected ui8a of size ${expected}, got ${typeof key}`);
-                }
-            }
-            if (wrapPrivateKey)
-                num = Fn.create(num); // disabled by default, enabled for BLS
-            if (!Fn.isValidNot0(num))
-                throw new Error('invalid private key: out of range [1..N-1]');
-            return num;
+        let num;
+        if (typeof key === 'bigint') {
+            num = key;
         }
-        return normPrivateKeyToScalar;
+        else {
+            let bytes = ensureBytes('private key', key);
+            try {
+                num = Fn.fromBytes(bytes);
+            }
+            catch (error) {
+                throw new Error(`invalid private key: expected ui8a of size ${expected}, got ${typeof key}`);
+            }
+        }
+        if (!Fn.isValidNot0(num))
+            throw new Error('invalid private key: out of range [1..N-1]');
+        return num;
     }
-    function weierstrassN(CURVE, curveOpts = {}) {
-        const { Fp, Fn } = _createCurveFields('weierstrass', CURVE, curveOpts);
+    /**
+     * Creates weierstrass Point constructor, based on specified curve options.
+     *
+     * @example
+    ```js
+    const opts = {
+      p: BigInt('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff'),
+      n: BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551'),
+      h: BigInt(1),
+      a: BigInt('0xffffffff00000001000000000000000000000000fffffffffffffffffffffffc'),
+      b: BigInt('0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b'),
+      Gx: BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'),
+      Gy: BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5'),
+    };
+    const p256_Point = weierstrass(opts);
+    ```
+     */
+    function weierstrassN(params, extraOpts = {}) {
+        const validated = _createCurveFields('weierstrass', params, extraOpts);
+        const { Fp, Fn } = validated;
+        let CURVE = validated.CURVE;
         const { h: cofactor, n: CURVE_ORDER } = CURVE;
-        _validateObject(curveOpts, {}, {
+        _validateObject(extraOpts, {}, {
             allowInfinityPoint: 'boolean',
             clearCofactor: 'function',
             isTorsionFree: 'function',
@@ -9405,15 +10500,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             endo: 'object',
             wrapPrivateKey: 'boolean',
         });
-        const { endo } = curveOpts;
+        const { endo } = extraOpts;
         if (endo) {
             // validateObject(endo, { beta: 'bigint', splitScalar: 'function' });
-            if (!Fp.is0(CURVE.a) ||
-                typeof endo.beta !== 'bigint' ||
-                typeof endo.splitScalar !== 'function') {
-                throw new Error('invalid endo: expected "beta": bigint and "splitScalar": function');
+            if (!Fp.is0(CURVE.a) || typeof endo.beta !== 'bigint' || !Array.isArray(endo.basises)) {
+                throw new Error('invalid endo: expected "beta": bigint and "basises": array');
             }
         }
+        const lengths = getWLengths(Fp, Fn);
         function assertCompressionIsSupported() {
             if (!Fp.isOdd)
                 throw new Error('compression is not supported: Field does not have .isOdd()');
@@ -9422,26 +10516,24 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         function pointToBytes(_c, point, isCompressed) {
             const { x, y } = point.toAffine();
             const bx = Fp.toBytes(x);
-            abool('isCompressed', isCompressed);
+            _abool2(isCompressed, 'isCompressed');
             if (isCompressed) {
                 assertCompressionIsSupported();
                 const hasEvenY = !Fp.isOdd(y);
-                return concatBytes$1(pprefix(hasEvenY), bx);
+                return concatBytes(pprefix(hasEvenY), bx);
             }
             else {
-                return concatBytes$1(Uint8Array.of(0x04), bx, Fp.toBytes(y));
+                return concatBytes(Uint8Array.of(0x04), bx, Fp.toBytes(y));
             }
         }
         function pointFromBytes(bytes) {
-            abytes(bytes);
-            const L = Fp.BYTES;
-            const LC = L + 1; // length compressed, e.g. 33 for 32-byte field
-            const LU = 2 * L + 1; // length uncompressed, e.g. 65 for 32-byte field
+            _abytes2(bytes, undefined, 'Point');
+            const { publicKey: comp, publicKeyUncompressed: uncomp } = lengths; // e.g. for 32-byte: 33, 65
             const length = bytes.length;
             const head = bytes[0];
             const tail = bytes.subarray(1);
             // No actual validation is done here: use .assertValidity()
-            if (length === LC && (head === 0x02 || head === 0x03)) {
+            if (length === comp && (head === 0x02 || head === 0x03)) {
                 const x = Fp.fromBytes(tail);
                 if (!Fp.isValid(x))
                     throw new Error('bad point: is not on curve, wrong x');
@@ -9461,21 +10553,26 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     y = Fp.neg(y);
                 return { x, y };
             }
-            else if (length === LU && head === 0x04) {
+            else if (length === uncomp && head === 0x04) {
                 // TODO: more checks
-                const x = Fp.fromBytes(tail.subarray(L * 0, L * 1));
-                const y = Fp.fromBytes(tail.subarray(L * 1, L * 2));
+                const L = Fp.BYTES;
+                const x = Fp.fromBytes(tail.subarray(0, L));
+                const y = Fp.fromBytes(tail.subarray(L, L * 2));
                 if (!isValidXY(x, y))
                     throw new Error('bad point: is not on curve');
                 return { x, y };
             }
             else {
-                throw new Error(`bad point: got length ${length}, expected compressed=${LC} or uncompressed=${LU}`);
+                throw new Error(`bad point: got length ${length}, expected compressed=${comp} or uncompressed=${uncomp}`);
             }
         }
-        const toBytes = curveOpts.toBytes || pointToBytes;
-        const fromBytes = curveOpts.fromBytes || pointFromBytes;
-        const weierstrassEquation = _legacyHelperEquat(Fp, CURVE.a, CURVE.b);
+        const encodePoint = extraOpts.toBytes || pointToBytes;
+        const decodePoint = extraOpts.fromBytes || pointFromBytes;
+        function weierstrassEquation(x) {
+            const x2 = Fp.sqr(x); // x * x
+            const x3 = Fp.mul(x2, x); // x² * x
+            return Fp.add(Fp.add(x3, Fp.mul(x, CURVE.a)), CURVE.b); // x³ + a * x + b
+        }
         // TODO: move top-level
         /** Checks whether equation holds for given x, y: y² == x³ + ax + b */
         function isValidXY(x, y) {
@@ -9503,28 +10600,33 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             if (!(other instanceof Point))
                 throw new Error('ProjectivePoint expected');
         }
+        function splitEndoScalarN(k) {
+            if (!endo || !endo.basises)
+                throw new Error('no endo');
+            return _splitEndoScalar(k, endo.basises, Fn.ORDER);
+        }
         // Memoized toAffine / validity check. They are heavy. Points are immutable.
         // Converts Projective point to affine (x, y) coordinates.
         // Can accept precomputed Z^-1 - for example, from invertBatch.
         // (X, Y, Z) ∋ (x=X/Z, y=Y/Z)
         const toAffineMemo = memoized((p, iz) => {
-            const { px: x, py: y, pz: z } = p;
+            const { X, Y, Z } = p;
             // Fast-path for normalized points
-            if (Fp.eql(z, Fp.ONE))
-                return { x, y };
+            if (Fp.eql(Z, Fp.ONE))
+                return { x: X, y: Y };
             const is0 = p.is0();
             // If invZ was 0, we return zero point. However we still want to execute
             // all operations, so we replace invZ with a random number, 1.
             if (iz == null)
-                iz = is0 ? Fp.ONE : Fp.inv(z);
-            const ax = Fp.mul(x, iz);
-            const ay = Fp.mul(y, iz);
-            const zz = Fp.mul(z, iz);
+                iz = is0 ? Fp.ONE : Fp.inv(Z);
+            const x = Fp.mul(X, iz);
+            const y = Fp.mul(Y, iz);
+            const zz = Fp.mul(Z, iz);
             if (is0)
                 return { x: Fp.ZERO, y: Fp.ZERO };
             if (!Fp.eql(zz, Fp.ONE))
                 throw new Error('invZ was invalid');
-            return { x: ax, y: ay };
+            return { x, y };
         });
         // NOTE: on exception this will crash 'cached' and no value will be set.
         // Otherwise true will be return
@@ -9533,7 +10635,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 // (0, 1, 0) aka ZERO is invalid in most contexts.
                 // In BLS, ZERO can be serialized, so we allow it.
                 // (0, 0, 0) is invalid representation of ZERO.
-                if (curveOpts.allowInfinityPoint && !Fp.is0(p.py))
+                if (extraOpts.allowInfinityPoint && !Fp.is0(p.Y))
                     return;
                 throw new Error('bad point: ZERO');
             }
@@ -9548,7 +10650,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             return true;
         });
         function finishEndo(endoBeta, k1p, k2p, k1neg, k2neg) {
-            k2p = new Point(Fp.mul(k2p.px, endoBeta), k2p.py, k2p.pz);
+            k2p = new Point(Fp.mul(k2p.X, endoBeta), k2p.Y, k2p.Z);
             k1p = negateCt(k1neg, k1p);
             k2p = negateCt(k2neg, k2p);
             return k1p.add(k2p);
@@ -9560,11 +10662,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          */
         class Point {
             /** Does NOT validate if the point is valid. Use `.assertValidity()`. */
-            constructor(px, py, pz) {
-                this.px = acoord('x', px);
-                this.py = acoord('y', py, true);
-                this.pz = acoord('z', pz);
+            constructor(X, Y, Z) {
+                this.X = acoord('x', X);
+                this.Y = acoord('y', Y, true);
+                this.Z = acoord('z', Z);
                 Object.freeze(this);
+            }
+            static CURVE() {
+                return CURVE;
             }
             /** Does NOT validate if the point is valid. Use `.assertValidity()`. */
             static fromAffine(p) {
@@ -9578,33 +10683,19 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     return Point.ZERO;
                 return new Point(x, y, Fp.ONE);
             }
+            static fromBytes(bytes) {
+                const P = Point.fromAffine(decodePoint(_abytes2(bytes, undefined, 'point')));
+                P.assertValidity();
+                return P;
+            }
+            static fromHex(hex) {
+                return Point.fromBytes(ensureBytes('pointHex', hex));
+            }
             get x() {
                 return this.toAffine().x;
             }
             get y() {
                 return this.toAffine().y;
-            }
-            static normalizeZ(points) {
-                return normalizeZ(Point, 'pz', points);
-            }
-            static fromBytes(bytes) {
-                abytes(bytes);
-                return Point.fromHex(bytes);
-            }
-            /** Converts hash string or Uint8Array to Point. */
-            static fromHex(hex) {
-                const P = Point.fromAffine(fromBytes(ensureBytes('pointHex', hex)));
-                P.assertValidity();
-                return P;
-            }
-            /** Multiplies generator point by privateKey. */
-            static fromPrivateKey(privateKey) {
-                const normPrivateKeyToScalar = _legacyHelperNormPriv(Fn, curveOpts.allowedPrivateKeyLengths, curveOpts.wrapPrivateKey);
-                return Point.BASE.multiply(normPrivateKeyToScalar(privateKey));
-            }
-            /** Multiscalar Multiplication */
-            static msm(points, scalars) {
-                return pippenger(Point, Fn, points, scalars);
             }
             /**
              *
@@ -9613,14 +10704,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
              * @returns
              */
             precompute(windowSize = 8, isLazy = true) {
-                wnaf.setWindowSize(this, windowSize);
+                wnaf.createCache(this, windowSize);
                 if (!isLazy)
                     this.multiply(_3n); // random number
                 return this;
-            }
-            /** "Private method", don't use it directly */
-            _setWindowSize(windowSize) {
-                this.precompute(windowSize);
             }
             // TODO: return `this`
             /** A point on curve is valid if it conforms to equation. */
@@ -9636,15 +10723,15 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             /** Compare one point to another. */
             equals(other) {
                 aprjpoint(other);
-                const { px: X1, py: Y1, pz: Z1 } = this;
-                const { px: X2, py: Y2, pz: Z2 } = other;
+                const { X: X1, Y: Y1, Z: Z1 } = this;
+                const { X: X2, Y: Y2, Z: Z2 } = other;
                 const U1 = Fp.eql(Fp.mul(X1, Z2), Fp.mul(X2, Z1));
                 const U2 = Fp.eql(Fp.mul(Y1, Z2), Fp.mul(Y2, Z1));
                 return U1 && U2;
             }
             /** Flips point to one corresponding to (x, -y) in Affine coordinates. */
             negate() {
-                return new Point(this.px, Fp.neg(this.py), this.pz);
+                return new Point(this.X, Fp.neg(this.Y), this.Z);
             }
             // Renes-Costello-Batina exception-free doubling formula.
             // There is 30% faster Jacobian formula, but it is not complete.
@@ -9653,7 +10740,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             double() {
                 const { a, b } = CURVE;
                 const b3 = Fp.mul(b, _3n);
-                const { px: X1, py: Y1, pz: Z1 } = this;
+                const { X: X1, Y: Y1, Z: Z1 } = this;
                 let X3 = Fp.ZERO, Y3 = Fp.ZERO, Z3 = Fp.ZERO; // prettier-ignore
                 let t0 = Fp.mul(X1, X1); // step 1
                 let t1 = Fp.mul(Y1, Y1);
@@ -9694,8 +10781,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             // Cost: 12M + 0S + 3*a + 3*b3 + 23add.
             add(other) {
                 aprjpoint(other);
-                const { px: X1, py: Y1, pz: Z1 } = this;
-                const { px: X2, py: Y2, pz: Z2 } = other;
+                const { X: X1, Y: Y1, Z: Z1 } = this;
+                const { X: X2, Y: Y2, Z: Z2 } = other;
                 let X3 = Fp.ZERO, Y3 = Fp.ZERO, Z3 = Fp.ZERO; // prettier-ignore
                 const a = CURVE.a;
                 const b3 = Fp.mul(CURVE.b, _3n);
@@ -9757,14 +10844,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
              * @returns New point
              */
             multiply(scalar) {
-                const { endo } = curveOpts;
+                const { endo } = extraOpts;
                 if (!Fn.isValidNot0(scalar))
                     throw new Error('invalid scalar: out of range'); // 0 is invalid
                 let point, fake; // Fake point is used to const-time mult
-                const mul = (n) => wnaf.wNAFCached(this, n, Point.normalizeZ);
+                const mul = (n) => wnaf.cached(this, n, (p) => normalizeZ(Point, p));
                 /** See docs for {@link EndomorphismOpts} */
                 if (endo) {
-                    const { k1neg, k1, k2neg, k2 } = endo.splitScalar(scalar);
+                    const { k1neg, k1, k2neg, k2 } = splitEndoScalarN(scalar);
                     const { p: k1p, f: k1f } = mul(k1);
                     const { p: k2p, f: k2f } = mul(k2);
                     fake = k1f.add(k2f);
@@ -9776,32 +10863,31 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     fake = f;
                 }
                 // Normalize `z` for both points, but return only real one
-                return Point.normalizeZ([point, fake])[0];
+                return normalizeZ(Point, [point, fake])[0];
             }
             /**
              * Non-constant-time multiplication. Uses double-and-add algorithm.
              * It's faster, but should only be used when you don't care about
-             * an exposed private key e.g. sig verification, which works over *public* keys.
+             * an exposed secret key e.g. sig verification, which works over *public* keys.
              */
             multiplyUnsafe(sc) {
-                const { endo } = curveOpts;
+                const { endo } = extraOpts;
                 const p = this;
                 if (!Fn.isValid(sc))
                     throw new Error('invalid scalar: out of range'); // 0 is valid
                 if (sc === _0n || p.is0())
                     return Point.ZERO;
-                if (sc === _1n$1)
+                if (sc === _1n)
                     return p; // fast-path
-                if (wnaf.hasPrecomputes(this))
+                if (wnaf.hasCache(this))
                     return this.multiply(sc);
                 if (endo) {
-                    const { k1neg, k1, k2neg, k2 } = endo.splitScalar(sc);
-                    // `wNAFCachedUnsafe` is 30% slower
-                    const { p1, p2 } = mulEndoUnsafe(Point, p, k1, k2);
+                    const { k1neg, k1, k2neg, k2 } = splitEndoScalarN(sc);
+                    const { p1, p2 } = mulEndoUnsafe(Point, p, k1, k2); // 30% faster vs wnaf.unsafe
                     return finishEndo(endo.beta, p1, p2, k1neg, k2neg);
                 }
                 else {
-                    return wnaf.wNAFCachedUnsafe(p, sc);
+                    return wnaf.unsafe(p, sc);
                 }
             }
             multiplyAndAddUnsafe(Q, a, b) {
@@ -9820,111 +10906,270 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
              * Always torsion-free for cofactor=1 curves.
              */
             isTorsionFree() {
-                const { isTorsionFree } = curveOpts;
-                if (cofactor === _1n$1)
+                const { isTorsionFree } = extraOpts;
+                if (cofactor === _1n)
                     return true;
                 if (isTorsionFree)
                     return isTorsionFree(Point, this);
-                return wnaf.wNAFCachedUnsafe(this, CURVE_ORDER).is0();
+                return wnaf.unsafe(this, CURVE_ORDER).is0();
             }
             clearCofactor() {
-                const { clearCofactor } = curveOpts;
-                if (cofactor === _1n$1)
+                const { clearCofactor } = extraOpts;
+                if (cofactor === _1n)
                     return this; // Fast-path
                 if (clearCofactor)
                     return clearCofactor(Point, this);
                 return this.multiplyUnsafe(cofactor);
             }
-            toBytes(isCompressed = true) {
-                abool('isCompressed', isCompressed);
-                this.assertValidity();
-                return toBytes(Point, this, isCompressed);
+            isSmallOrder() {
+                // can we use this.clearCofactor()?
+                return this.multiplyUnsafe(cofactor).is0();
             }
-            /** @deprecated use `toBytes` */
-            toRawBytes(isCompressed = true) {
-                return this.toBytes(isCompressed);
+            toBytes(isCompressed = true) {
+                _abool2(isCompressed, 'isCompressed');
+                this.assertValidity();
+                return encodePoint(Point, this, isCompressed);
             }
             toHex(isCompressed = true) {
-                return bytesToHex$1(this.toBytes(isCompressed));
+                return bytesToHex(this.toBytes(isCompressed));
             }
             toString() {
                 return `<Point ${this.is0() ? 'ZERO' : this.toHex()}>`;
+            }
+            // TODO: remove
+            get px() {
+                return this.X;
+            }
+            get py() {
+                return this.X;
+            }
+            get pz() {
+                return this.Z;
+            }
+            toRawBytes(isCompressed = true) {
+                return this.toBytes(isCompressed);
+            }
+            _setWindowSize(windowSize) {
+                this.precompute(windowSize);
+            }
+            static normalizeZ(points) {
+                return normalizeZ(Point, points);
+            }
+            static msm(points, scalars) {
+                return pippenger(Point, Fn, points, scalars);
+            }
+            static fromPrivateKey(privateKey) {
+                return Point.BASE.multiply(_normFnElement(Fn, privateKey));
             }
         }
         // base / generator point
         Point.BASE = new Point(CURVE.Gx, CURVE.Gy, Fp.ONE);
         // zero / infinity / identity point
         Point.ZERO = new Point(Fp.ZERO, Fp.ONE, Fp.ZERO); // 0, 1, 0
-        // fields
+        // math field
         Point.Fp = Fp;
+        // scalar field
         Point.Fn = Fn;
         const bits = Fn.BITS;
-        const wnaf = wNAF(Point, curveOpts.endo ? Math.ceil(bits / 2) : bits);
+        const wnaf = new wNAF(Point, extraOpts.endo ? Math.ceil(bits / 2) : bits);
+        Point.BASE.precompute(8); // Enable precomputes. Slows down first publicKey computation by 20ms.
         return Point;
     }
     // Points start with byte 0x02 when y is even; otherwise 0x03
     function pprefix(hasEvenY) {
         return Uint8Array.of(hasEvenY ? 0x02 : 0x03);
     }
-    function ecdsa(Point, ecdsaOpts, curveOpts = {}) {
-        _validateObject(ecdsaOpts, { hash: 'function' }, {
+    function getWLengths(Fp, Fn) {
+        return {
+            secretKey: Fn.BYTES,
+            publicKey: 1 + Fp.BYTES,
+            publicKeyUncompressed: 1 + 2 * Fp.BYTES,
+            publicKeyHasPrefix: true,
+            signature: 2 * Fn.BYTES,
+        };
+    }
+    /**
+     * Sometimes users only need getPublicKey, getSharedSecret, and secret key handling.
+     * This helper ensures no signature functionality is present. Less code, smaller bundle size.
+     */
+    function ecdh(Point, ecdhOpts = {}) {
+        const { Fn } = Point;
+        const randomBytes_ = ecdhOpts.randomBytes || randomBytes;
+        const lengths = Object.assign(getWLengths(Point.Fp, Fn), { seed: getMinHashLength(Fn.ORDER) });
+        function isValidSecretKey(secretKey) {
+            try {
+                return !!_normFnElement(Fn, secretKey);
+            }
+            catch (error) {
+                return false;
+            }
+        }
+        function isValidPublicKey(publicKey, isCompressed) {
+            const { publicKey: comp, publicKeyUncompressed } = lengths;
+            try {
+                const l = publicKey.length;
+                if (isCompressed === true && l !== comp)
+                    return false;
+                if (isCompressed === false && l !== publicKeyUncompressed)
+                    return false;
+                return !!Point.fromBytes(publicKey);
+            }
+            catch (error) {
+                return false;
+            }
+        }
+        /**
+         * Produces cryptographically secure secret key from random of size
+         * (groupLen + ceil(groupLen / 2)) with modulo bias being negligible.
+         */
+        function randomSecretKey(seed = randomBytes_(lengths.seed)) {
+            return mapHashToField(_abytes2(seed, lengths.seed, 'seed'), Fn.ORDER);
+        }
+        /**
+         * Computes public key for a secret key. Checks for validity of the secret key.
+         * @param isCompressed whether to return compact (default), or full key
+         * @returns Public key, full when isCompressed=false; short when isCompressed=true
+         */
+        function getPublicKey(secretKey, isCompressed = true) {
+            return Point.BASE.multiply(_normFnElement(Fn, secretKey)).toBytes(isCompressed);
+        }
+        function keygen(seed) {
+            const secretKey = randomSecretKey(seed);
+            return { secretKey, publicKey: getPublicKey(secretKey) };
+        }
+        /**
+         * Quick and dirty check for item being public key. Does not validate hex, or being on-curve.
+         */
+        function isProbPub(item) {
+            if (typeof item === 'bigint')
+                return false;
+            if (item instanceof Point)
+                return true;
+            const { secretKey, publicKey, publicKeyUncompressed } = lengths;
+            if (Fn.allowedLengths || secretKey === publicKey)
+                return undefined;
+            const l = ensureBytes('key', item).length;
+            return l === publicKey || l === publicKeyUncompressed;
+        }
+        /**
+         * ECDH (Elliptic Curve Diffie Hellman).
+         * Computes shared public key from secret key A and public key B.
+         * Checks: 1) secret key validity 2) shared key is on-curve.
+         * Does NOT hash the result.
+         * @param isCompressed whether to return compact (default), or full key
+         * @returns shared public key
+         */
+        function getSharedSecret(secretKeyA, publicKeyB, isCompressed = true) {
+            if (isProbPub(secretKeyA) === true)
+                throw new Error('first arg must be private key');
+            if (isProbPub(publicKeyB) === false)
+                throw new Error('second arg must be public key');
+            const s = _normFnElement(Fn, secretKeyA);
+            const b = Point.fromHex(publicKeyB); // checks for being on-curve
+            return b.multiply(s).toBytes(isCompressed);
+        }
+        const utils = {
+            isValidSecretKey,
+            isValidPublicKey,
+            randomSecretKey,
+            // TODO: remove
+            isValidPrivateKey: isValidSecretKey,
+            randomPrivateKey: randomSecretKey,
+            normPrivateKeyToScalar: (key) => _normFnElement(Fn, key),
+            precompute(windowSize = 8, point = Point.BASE) {
+                return point.precompute(windowSize, false);
+            },
+        };
+        return Object.freeze({ getPublicKey, getSharedSecret, keygen, Point, utils, lengths });
+    }
+    /**
+     * Creates ECDSA signing interface for given elliptic curve `Point` and `hash` function.
+     * We need `hash` for 2 features:
+     * 1. Message prehash-ing. NOT used if `sign` / `verify` are called with `prehash: false`
+     * 2. k generation in `sign`, using HMAC-drbg(hash)
+     *
+     * ECDSAOpts are only rarely needed.
+     *
+     * @example
+     * ```js
+     * const p256_Point = weierstrass(...);
+     * const p256_sha256 = ecdsa(p256_Point, sha256);
+     * const p256_sha224 = ecdsa(p256_Point, sha224);
+     * const p256_sha224_r = ecdsa(p256_Point, sha224, { randomBytes: (length) => { ... } });
+     * ```
+     */
+    function ecdsa(Point, hash, ecdsaOpts = {}) {
+        ahash(hash);
+        _validateObject(ecdsaOpts, {}, {
             hmac: 'function',
             lowS: 'boolean',
             randomBytes: 'function',
             bits2int: 'function',
             bits2int_modN: 'function',
         });
-        const randomBytes_ = ecdsaOpts.randomBytes || randomBytes$1;
-        const hmac_ = ecdsaOpts.hmac ||
-            ((key, ...msgs) => hmac(ecdsaOpts.hash, key, concatBytes$1(...msgs)));
+        const randomBytes$1 = ecdsaOpts.randomBytes || randomBytes;
+        const hmac$1 = ecdsaOpts.hmac ||
+            ((key, ...msgs) => hmac(hash, key, concatBytes(...msgs)));
         const { Fp, Fn } = Point;
         const { ORDER: CURVE_ORDER, BITS: fnBits } = Fn;
+        const { keygen, getPublicKey, getSharedSecret, utils, lengths } = ecdh(Point, ecdsaOpts);
+        const defaultSigOpts = {
+            prehash: false,
+            lowS: typeof ecdsaOpts.lowS === 'boolean' ? ecdsaOpts.lowS : false,
+            format: undefined, //'compact' as ECDSASigFormat,
+            extraEntropy: false,
+        };
+        const defaultSigOpts_format = 'compact';
         function isBiggerThanHalfOrder(number) {
-            const HALF = CURVE_ORDER >> _1n$1;
+            const HALF = CURVE_ORDER >> _1n;
             return number > HALF;
         }
-        function normalizeS(s) {
-            return isBiggerThanHalfOrder(s) ? Fn.neg(s) : s;
-        }
-        function aValidRS(title, num) {
+        function validateRS(title, num) {
             if (!Fn.isValidNot0(num))
-                throw new Error(`invalid signature ${title}: out of range 1..CURVE.n`);
+                throw new Error(`invalid signature ${title}: out of range 1..Point.Fn.ORDER`);
+            return num;
+        }
+        function validateSigLength(bytes, format) {
+            validateSigFormat(format);
+            const size = lengths.signature;
+            const sizer = format === 'compact' ? size : format === 'recovered' ? size + 1 : undefined;
+            return _abytes2(bytes, sizer, `${format} signature`);
         }
         /**
-         * ECDSA signature with its (r, s) properties. Supports DER & compact representations.
+         * ECDSA signature with its (r, s) properties. Supports compact, recovered & DER representations.
          */
         class Signature {
             constructor(r, s, recovery) {
-                aValidRS('r', r); // r in [1..N-1]
-                aValidRS('s', s); // s in [1..N-1]
-                this.r = r;
-                this.s = s;
+                this.r = validateRS('r', r); // r in [1..N-1];
+                this.s = validateRS('s', s); // s in [1..N-1];
                 if (recovery != null)
                     this.recovery = recovery;
                 Object.freeze(this);
             }
-            // pair (bytes of r, bytes of s)
-            static fromCompact(hex) {
+            static fromBytes(bytes, format = defaultSigOpts_format) {
+                validateSigLength(bytes, format);
+                let recid;
+                if (format === 'der') {
+                    const { r, s } = DER.toSig(_abytes2(bytes));
+                    return new Signature(r, s);
+                }
+                if (format === 'recovered') {
+                    recid = bytes[0];
+                    format = 'compact';
+                    bytes = bytes.subarray(1);
+                }
                 const L = Fn.BYTES;
-                const b = ensureBytes('compactSignature', hex, L * 2);
-                return new Signature(Fn.fromBytes(b.subarray(0, L)), Fn.fromBytes(b.subarray(L, L * 2)));
+                const r = bytes.subarray(0, L);
+                const s = bytes.subarray(L, L * 2);
+                return new Signature(Fn.fromBytes(r), Fn.fromBytes(s), recid);
             }
-            // DER encoded ECDSA signature
-            // https://bitcoin.stackexchange.com/questions/57644/what-are-the-parts-of-a-bitcoin-transaction-input-script
-            static fromDER(hex) {
-                const { r, s } = DER.toSig(ensureBytes('DER', hex));
-                return new Signature(r, s);
+            static fromHex(hex, format) {
+                return this.fromBytes(hexToBytes(hex), format);
             }
-            /**
-             * @todo remove
-             * @deprecated
-             */
-            assertValidity() { }
             addRecoveryBit(recovery) {
                 return new Signature(this.r, this.s, recovery);
             }
-            // ProjPointType<bigint>
-            recoverPublicKey(msgHash) {
+            recoverPublicKey(messageHash) {
                 const FIELD_ORDER = Fp.ORDER;
                 const { r, s, recovery: rec } = this;
                 if (rec == null || ![0, 1, 2, 3].includes(rec))
@@ -9944,9 +11189,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 if (!Fp.isValid(radj))
                     throw new Error('recovery id 2 or 3 invalid');
                 const x = Fp.toBytes(radj);
-                const R = Point.fromHex(concatBytes$1(pprefix((rec & 1) === 0), x));
+                const R = Point.fromBytes(concatBytes(pprefix((rec & 1) === 0), x));
                 const ir = Fn.inv(radj); // r^-1
-                const h = bits2int_modN(ensureBytes('msgHash', msgHash)); // Truncate hash
+                const h = bits2int_modN(ensureBytes('msgHash', messageHash)); // Truncate hash
                 const u1 = Fn.create(-h * ir); // -hr^-1
                 const u2 = Fn.create(s * ir); // sr^-1
                 // (sr^-1)R-(hr^-1)G = -(hr^-1)G + (sr^-1). unsafe is fine: there is no private data.
@@ -9960,314 +11205,250 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             hasHighS() {
                 return isBiggerThanHalfOrder(this.s);
             }
+            toBytes(format = defaultSigOpts_format) {
+                validateSigFormat(format);
+                if (format === 'der')
+                    return hexToBytes(DER.hexFromSig(this));
+                const r = Fn.toBytes(this.r);
+                const s = Fn.toBytes(this.s);
+                if (format === 'recovered') {
+                    if (this.recovery == null)
+                        throw new Error('recovery bit must be present');
+                    return concatBytes(Uint8Array.of(this.recovery), r, s);
+                }
+                return concatBytes(r, s);
+            }
+            toHex(format) {
+                return bytesToHex(this.toBytes(format));
+            }
+            // TODO: remove
+            assertValidity() { }
+            static fromCompact(hex) {
+                return Signature.fromBytes(ensureBytes('sig', hex), 'compact');
+            }
+            static fromDER(hex) {
+                return Signature.fromBytes(ensureBytes('sig', hex), 'der');
+            }
             normalizeS() {
                 return this.hasHighS() ? new Signature(this.r, Fn.neg(this.s), this.recovery) : this;
             }
-            toBytes(format) {
-                if (format === 'compact')
-                    return concatBytes$1(Fn.toBytes(this.r), Fn.toBytes(this.s));
-                if (format === 'der')
-                    return hexToBytes$1(DER.hexFromSig(this));
-                throw new Error('invalid format');
-            }
-            // DER-encoded
             toDERRawBytes() {
                 return this.toBytes('der');
             }
             toDERHex() {
-                return bytesToHex$1(this.toBytes('der'));
+                return bytesToHex(this.toBytes('der'));
             }
-            // padded bytes of r, then padded bytes of s
             toCompactRawBytes() {
                 return this.toBytes('compact');
             }
             toCompactHex() {
-                return bytesToHex$1(this.toBytes('compact'));
+                return bytesToHex(this.toBytes('compact'));
             }
-        }
-        const normPrivateKeyToScalar = _legacyHelperNormPriv(Fn, curveOpts.allowedPrivateKeyLengths, curveOpts.wrapPrivateKey);
-        const utils = {
-            isValidPrivateKey(privateKey) {
-                try {
-                    normPrivateKeyToScalar(privateKey);
-                    return true;
-                }
-                catch (error) {
-                    return false;
-                }
-            },
-            normPrivateKeyToScalar: normPrivateKeyToScalar,
-            /**
-             * Produces cryptographically secure private key from random of size
-             * (groupLen + ceil(groupLen / 2)) with modulo bias being negligible.
-             */
-            randomPrivateKey: () => {
-                const n = CURVE_ORDER;
-                return mapHashToField(randomBytes_(getMinHashLength(n)), n);
-            },
-            precompute(windowSize = 8, point = Point.BASE) {
-                return point.precompute(windowSize, false);
-            },
-        };
-        /**
-         * Computes public key for a private key. Checks for validity of the private key.
-         * @param privateKey private key
-         * @param isCompressed whether to return compact (default), or full key
-         * @returns Public key, full when isCompressed=false; short when isCompressed=true
-         */
-        function getPublicKey(privateKey, isCompressed = true) {
-            return Point.fromPrivateKey(privateKey).toBytes(isCompressed);
-        }
-        /**
-         * Quick and dirty check for item being public key. Does not validate hex, or being on-curve.
-         */
-        function isProbPub(item) {
-            if (typeof item === 'bigint')
-                return false;
-            if (item instanceof Point)
-                return true;
-            const arr = ensureBytes('key', item);
-            const length = arr.length;
-            const L = Fp.BYTES;
-            const LC = L + 1; // e.g. 33 for 32
-            const LU = 2 * L + 1; // e.g. 65 for 32
-            if (curveOpts.allowedPrivateKeyLengths || Fn.BYTES === LC) {
-                return undefined;
-            }
-            else {
-                return length === LC || length === LU;
-            }
-        }
-        /**
-         * ECDH (Elliptic Curve Diffie Hellman).
-         * Computes shared public key from private key and public key.
-         * Checks: 1) private key validity 2) shared key is on-curve.
-         * Does NOT hash the result.
-         * @param privateA private key
-         * @param publicB different public key
-         * @param isCompressed whether to return compact (default), or full key
-         * @returns shared public key
-         */
-        function getSharedSecret(privateA, publicB, isCompressed = true) {
-            if (isProbPub(privateA) === true)
-                throw new Error('first arg must be private key');
-            if (isProbPub(publicB) === false)
-                throw new Error('second arg must be public key');
-            const b = Point.fromHex(publicB); // check for being on-curve
-            return b.multiply(normPrivateKeyToScalar(privateA)).toBytes(isCompressed);
         }
         // RFC6979: ensure ECDSA msg is X bytes and < N. RFC suggests optional truncating via bits2octets.
         // FIPS 186-4 4.6 suggests the leftmost min(nBitLen, outLen) bits, which matches bits2int.
         // bits2int can produce res>N, we can do mod(res, N) since the bitLen is the same.
         // int2octets can't be used; pads small msgs with 0: unacceptatble for trunc as per RFC vectors
         const bits2int = ecdsaOpts.bits2int ||
-            function (bytes) {
+            function bits2int_def(bytes) {
                 // Our custom check "just in case", for protection against DoS
                 if (bytes.length > 8192)
                     throw new Error('input is too large');
                 // For curves with nBitLength % 8 !== 0: bits2octets(bits2octets(m)) !== bits2octets(m)
                 // for some cases, since bytes.length * 8 is not actual bitLength.
-                const num = bytesToNumberBE(bytes); // check for == u8 done here
+                const num = bytesToNumberBE$1(bytes); // check for == u8 done here
                 const delta = bytes.length * 8 - fnBits; // truncate to nBitLength leftmost bits
                 return delta > 0 ? num >> BigInt(delta) : num;
             };
         const bits2int_modN = ecdsaOpts.bits2int_modN ||
-            function (bytes) {
+            function bits2int_modN_def(bytes) {
                 return Fn.create(bits2int(bytes)); // can't use bytesToNumberBE here
             };
-        // NOTE: pads output with zero as per spec
+        // Pads output with zero as per spec
         const ORDER_MASK = bitMask(fnBits);
-        /**
-         * Converts to bytes. Checks if num in `[0..ORDER_MASK-1]` e.g.: `[0..2^256-1]`.
-         */
+        /** Converts to bytes. Checks if num in `[0..ORDER_MASK-1]` e.g.: `[0..2^256-1]`. */
         function int2octets(num) {
             // IMPORTANT: the check ensures working for case `Fn.BYTES != Fn.BITS * 8`
             aInRange('num < 2^' + fnBits, num, _0n, ORDER_MASK);
             return Fn.toBytes(num);
         }
-        // Steps A, D of RFC6979 3.2
-        // Creates RFC6979 seed; converts msg/privKey to numbers.
-        // Used only in sign, not in verify.
-        // NOTE: we cannot assume here that msgHash has same amount of bytes as curve order,
-        // this will be invalid at least for P521. Also it can be bigger for P224 + SHA256
-        function prepSig(msgHash, privateKey, opts = defaultSigOpts) {
+        function validateMsgAndHash(message, prehash) {
+            _abytes2(message, undefined, 'message');
+            return prehash ? _abytes2(hash(message), undefined, 'prehashed message') : message;
+        }
+        /**
+         * Steps A, D of RFC6979 3.2.
+         * Creates RFC6979 seed; converts msg/privKey to numbers.
+         * Used only in sign, not in verify.
+         *
+         * Warning: we cannot assume here that message has same amount of bytes as curve order,
+         * this will be invalid at least for P521. Also it can be bigger for P224 + SHA256.
+         */
+        function prepSig(message, privateKey, opts) {
             if (['recovered', 'canonical'].some((k) => k in opts))
                 throw new Error('sign() legacy options not supported');
-            const { hash } = ecdsaOpts;
-            let { lowS, prehash, extraEntropy: ent } = opts; // generates low-s sigs by default
-            if (lowS == null)
-                lowS = true; // RFC6979 3.2: we skip step A, because we already provide hash
-            msgHash = ensureBytes('msgHash', msgHash);
-            validateSigVerOpts(opts);
-            if (prehash)
-                msgHash = ensureBytes('prehashed msgHash', hash(msgHash));
+            const { lowS, prehash, extraEntropy } = validateSigOpts(opts, defaultSigOpts);
+            message = validateMsgAndHash(message, prehash); // RFC6979 3.2 A: h1 = H(m)
             // We can't later call bits2octets, since nested bits2int is broken for curves
             // with fnBits % 8 !== 0. Because of that, we unwrap it here as int2octets call.
             // const bits2octets = (bits) => int2octets(bits2int_modN(bits))
-            const h1int = bits2int_modN(msgHash);
-            const d = normPrivateKeyToScalar(privateKey); // validate private key, convert to bigint
+            const h1int = bits2int_modN(message);
+            const d = _normFnElement(Fn, privateKey); // validate secret key, convert to bigint
             const seedArgs = [int2octets(d), int2octets(h1int)];
             // extraEntropy. RFC6979 3.6: additional k' (optional).
-            if (ent != null && ent !== false) {
+            if (extraEntropy != null && extraEntropy !== false) {
                 // K = HMAC_K(V || 0x00 || int2octets(x) || bits2octets(h1) || k')
-                const e = ent === true ? randomBytes_(Fp.BYTES) : ent; // generate random bytes OR pass as-is
+                // gen random bytes OR pass as-is
+                const e = extraEntropy === true ? randomBytes$1(lengths.secretKey) : extraEntropy;
                 seedArgs.push(ensureBytes('extraEntropy', e)); // check for being bytes
             }
-            const seed = concatBytes$1(...seedArgs); // Step D of RFC6979 3.2
+            const seed = concatBytes(...seedArgs); // Step D of RFC6979 3.2
             const m = h1int; // NOTE: no need to call bits2int second time here, it is inside truncateHash!
             // Converts signature params into point w r/s, checks result for validity.
+            // To transform k => Signature:
+            // q = k⋅G
+            // r = q.x mod n
+            // s = k^-1(m + rd) mod n
             // Can use scalar blinding b^-1(bm + bdr) where b ∈ [1,q−1] according to
             // https://tches.iacr.org/index.php/TCHES/article/view/7337/6509. We've decided against it:
             // a) dependency on CSPRNG b) 15% slowdown c) doesn't really help since bigints are not CT
             function k2sig(kBytes) {
                 // RFC 6979 Section 3.2, step 3: k = bits2int(T)
                 // Important: all mod() calls here must be done over N
-                const k = bits2int(kBytes); // Cannot use fields methods, since it is group element
+                const k = bits2int(kBytes); // mod n, not mod p
                 if (!Fn.isValidNot0(k))
                     return; // Valid scalars (including k) must be in 1..N-1
                 const ik = Fn.inv(k); // k^-1 mod n
-                const q = Point.BASE.multiply(k).toAffine(); // q = Gk
+                const q = Point.BASE.multiply(k).toAffine(); // q = k⋅G
                 const r = Fn.create(q.x); // r = q.x mod n
                 if (r === _0n)
                     return;
                 const s = Fn.create(ik * Fn.create(m + r * d)); // Not using blinding here, see comment above
                 if (s === _0n)
                     return;
-                let recovery = (q.x === r ? 0 : 2) | Number(q.y & _1n$1); // recovery bit (2 or 3, when q.x > n)
+                let recovery = (q.x === r ? 0 : 2) | Number(q.y & _1n); // recovery bit (2 or 3, when q.x > n)
                 let normS = s;
                 if (lowS && isBiggerThanHalfOrder(s)) {
-                    normS = normalizeS(s); // if lowS was passed, ensure s is always
+                    normS = Fn.neg(s); // if lowS was passed, ensure s is always
                     recovery ^= 1; // // in the bottom half of N
                 }
                 return new Signature(r, normS, recovery); // use normS, not s
             }
             return { seed, k2sig };
         }
-        const defaultSigOpts = { lowS: ecdsaOpts.lowS, prehash: false };
-        const defaultVerOpts = { lowS: ecdsaOpts.lowS, prehash: false };
         /**
-         * Signs message hash with a private key.
-         * ```
-         * sign(m, d, k) where
-         *   (x, y) = G × k
-         *   r = x mod n
-         *   s = (m + dr)/k mod n
-         * ```
-         * @param msgHash NOT message. msg needs to be hashed to `msgHash`, or use `prehash`.
-         * @param privKey private key
-         * @param opts lowS for non-malleable sigs. extraEntropy for mixing randomness into k. prehash will hash first arg.
-         * @returns signature with recovery param
-         */
-        function sign(msgHash, privKey, opts = defaultSigOpts) {
-            const { seed, k2sig } = prepSig(msgHash, privKey, opts); // Steps A, D of RFC6979 3.2.
-            const drbg = createHmacDrbg(ecdsaOpts.hash.outputLen, Fn.BYTES, hmac_);
-            return drbg(seed, k2sig); // Steps B, C, D, E, F, G
-        }
-        // Enable precomputes. Slows down first publicKey computation by 20ms.
-        Point.BASE.precompute(8);
-        /**
-         * Verifies a signature against message hash and public key.
-         * Rejects lowS signatures by default: to override,
-         * specify option `{lowS: false}`. Implements section 4.1.4 from https://www.secg.org/sec1-v2.pdf:
+         * Signs message hash with a secret key.
          *
          * ```
-         * verify(r, s, h, P) where
-         *   U1 = hs^-1 mod n
-         *   U2 = rs^-1 mod n
-         *   R = U1⋅G - U2⋅P
-         *   mod(R.x, n) == r
+         * sign(m, d) where
+         *   k = rfc6979_hmac_drbg(m, d)
+         *   (x, y) = G × k
+         *   r = x mod n
+         *   s = (m + dr) / k mod n
          * ```
          */
-        function verify(signature, msgHash, publicKey, opts = defaultVerOpts) {
-            const sg = signature;
-            msgHash = ensureBytes('msgHash', msgHash);
-            publicKey = ensureBytes('publicKey', publicKey);
-            // Verify opts
-            validateSigVerOpts(opts);
-            const { lowS, prehash, format } = opts;
-            // TODO: remove
-            if ('strict' in opts)
-                throw new Error('options.strict was renamed to lowS');
-            if (format !== undefined && !['compact', 'der', 'js'].includes(format))
-                throw new Error('format must be "compact", "der" or "js"');
+        function sign(message, secretKey, opts = {}) {
+            message = ensureBytes('message', message);
+            const { seed, k2sig } = prepSig(message, secretKey, opts); // Steps A, D of RFC6979 3.2.
+            const drbg = createHmacDrbg(hash.outputLen, Fn.BYTES, hmac$1);
+            const sig = drbg(seed, k2sig); // Steps B, C, D, E, F, G
+            return sig;
+        }
+        function tryParsingSig(sg) {
+            // Try to deduce format
+            let sig = undefined;
             const isHex = typeof sg === 'string' || isBytes(sg);
             const isObj = !isHex &&
-                !format &&
-                typeof sg === 'object' &&
                 sg !== null &&
+                typeof sg === 'object' &&
                 typeof sg.r === 'bigint' &&
                 typeof sg.s === 'bigint';
             if (!isHex && !isObj)
                 throw new Error('invalid signature, expected Uint8Array, hex string or Signature instance');
-            let _sig = undefined;
-            let P;
-            // deduce signature format
-            try {
-                // if (format === 'js') {
-                //   if (sg != null && !isBytes(sg)) _sig = new Signature(sg.r, sg.s);
-                // } else if (format === 'compact') {
-                //   _sig = Signature.fromCompact(sg);
-                // } else if (format === 'der') {
-                //   _sig = Signature.fromDER(sg);
-                // } else {
-                //   throw new Error('invalid format');
-                // }
-                if (isObj) {
-                    if (format === undefined || format === 'js') {
-                        _sig = new Signature(sg.r, sg.s);
-                    }
-                    else {
-                        throw new Error('invalid format');
-                    }
+            if (isObj) {
+                sig = new Signature(sg.r, sg.s);
+            }
+            else if (isHex) {
+                try {
+                    sig = Signature.fromBytes(ensureBytes('sig', sg), 'der');
                 }
-                if (isHex) {
-                    // TODO: remove this malleable check
-                    // Signature can be represented in 2 ways: compact (2*Fn.BYTES) & DER (variable-length).
-                    // Since DER can also be 2*Fn.BYTES bytes, we check for it first.
+                catch (derError) {
+                    if (!(derError instanceof DER.Err))
+                        throw derError;
+                }
+                if (!sig) {
                     try {
-                        if (format !== 'compact')
-                            _sig = Signature.fromDER(sg);
+                        sig = Signature.fromBytes(ensureBytes('sig', sg), 'compact');
                     }
-                    catch (derError) {
-                        if (!(derError instanceof DER.Err))
-                            throw derError;
+                    catch (error) {
+                        return false;
                     }
-                    if (!_sig && format !== 'der')
-                        _sig = Signature.fromCompact(sg);
                 }
-                P = Point.fromHex(publicKey);
             }
-            catch (error) {
+            if (!sig)
                 return false;
-            }
-            if (!_sig)
-                return false;
-            if (lowS && _sig.hasHighS())
-                return false;
-            // todo: optional.hash => hash
-            if (prehash)
-                msgHash = ecdsaOpts.hash(msgHash);
-            const { r, s } = _sig;
-            const h = bits2int_modN(msgHash); // Cannot use fields methods, since it is group element
-            const is = Fn.inv(s); // s^-1
-            const u1 = Fn.create(h * is); // u1 = hs^-1 mod n
-            const u2 = Fn.create(r * is); // u2 = rs^-1 mod n
-            const R = Point.BASE.multiplyUnsafe(u1).add(P.multiplyUnsafe(u2));
-            if (R.is0())
-                return false;
-            const v = Fn.create(R.x); // v = r.x mod n
-            return v === r;
+            return sig;
         }
-        // TODO: clarify API for cloning .clone({hash: sha512}) ? .createWith({hash: sha512})?
-        // const clone = (hash: CHash): ECDSA => ecdsa(Point, { ...ecdsaOpts, ...getHash(hash) }, curveOpts);
+        /**
+         * Verifies a signature against message and public key.
+         * Rejects lowS signatures by default: see {@link ECDSAVerifyOpts}.
+         * Implements section 4.1.4 from https://www.secg.org/sec1-v2.pdf:
+         *
+         * ```
+         * verify(r, s, h, P) where
+         *   u1 = hs^-1 mod n
+         *   u2 = rs^-1 mod n
+         *   R = u1⋅G + u2⋅P
+         *   mod(R.x, n) == r
+         * ```
+         */
+        function verify(signature, message, publicKey, opts = {}) {
+            const { lowS, prehash, format } = validateSigOpts(opts, defaultSigOpts);
+            publicKey = ensureBytes('publicKey', publicKey);
+            message = validateMsgAndHash(ensureBytes('message', message), prehash);
+            if ('strict' in opts)
+                throw new Error('options.strict was renamed to lowS');
+            const sig = format === undefined
+                ? tryParsingSig(signature)
+                : Signature.fromBytes(ensureBytes('sig', signature), format);
+            if (sig === false)
+                return false;
+            try {
+                const P = Point.fromBytes(publicKey);
+                if (lowS && sig.hasHighS())
+                    return false;
+                const { r, s } = sig;
+                const h = bits2int_modN(message); // mod n, not mod p
+                const is = Fn.inv(s); // s^-1 mod n
+                const u1 = Fn.create(h * is); // u1 = hs^-1 mod n
+                const u2 = Fn.create(r * is); // u2 = rs^-1 mod n
+                const R = Point.BASE.multiplyUnsafe(u1).add(P.multiplyUnsafe(u2)); // u1⋅G + u2⋅P
+                if (R.is0())
+                    return false;
+                const v = Fn.create(R.x); // v = r.x mod n
+                return v === r;
+            }
+            catch (e) {
+                return false;
+            }
+        }
+        function recoverPublicKey(signature, message, opts = {}) {
+            const { prehash } = validateSigOpts(opts, defaultSigOpts);
+            message = validateMsgAndHash(message, prehash);
+            return Signature.fromBytes(signature, 'recovered').recoverPublicKey(message).toBytes();
+        }
         return Object.freeze({
+            keygen,
             getPublicKey,
             getSharedSecret,
+            utils,
+            lengths,
+            Point,
             sign,
             verify,
-            utils,
-            Point,
+            recoverPublicKey,
             Signature,
+            hash,
         });
     }
     function _weierstrass_legacy_opts_to_new(c) {
@@ -10281,14 +11462,19 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             Gy: c.Gy,
         };
         const Fp = c.Fp;
-        const Fn = Field(CURVE.n, c.nBitLength);
+        let allowedLengths = c.allowedPrivateKeyLengths
+            ? Array.from(new Set(c.allowedPrivateKeyLengths.map((l) => Math.ceil(l / 2))))
+            : undefined;
+        const Fn = Field(CURVE.n, {
+            BITS: c.nBitLength,
+            allowedLengths: allowedLengths,
+            modFromBytes: c.wrapPrivateKey,
+        });
         const curveOpts = {
             Fp,
             Fn,
-            allowedPrivateKeyLengths: c.allowedPrivateKeyLengths,
             allowInfinityPoint: c.allowInfinityPoint,
             endo: c.endo,
-            wrapPrivateKey: c.wrapPrivateKey,
             isTorsionFree: c.isTorsionFree,
             clearCofactor: c.clearCofactor,
             fromBytes: c.fromBytes,
@@ -10299,26 +11485,26 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     function _ecdsa_legacy_opts_to_new(c) {
         const { CURVE, curveOpts } = _weierstrass_legacy_opts_to_new(c);
         const ecdsaOpts = {
-            hash: c.hash,
             hmac: c.hmac,
             randomBytes: c.randomBytes,
             lowS: c.lowS,
             bits2int: c.bits2int,
             bits2int_modN: c.bits2int_modN,
         };
-        return { CURVE, curveOpts, ecdsaOpts };
+        return { CURVE, curveOpts, hash: c.hash, ecdsaOpts };
     }
-    function _ecdsa_new_output_to_legacy(c, ecdsa) {
-        return Object.assign({}, ecdsa, {
-            ProjectivePoint: ecdsa.Point,
-            CURVE: c,
+    function _ecdsa_new_output_to_legacy(c, _ecdsa) {
+        const Point = _ecdsa.Point;
+        return Object.assign({}, _ecdsa, {
+            ProjectivePoint: Point,
+            CURVE: Object.assign({}, c, nLength(Point.Fn.ORDER, Point.Fn.BITS)),
         });
     }
     // _ecdsa_legacy
     function weierstrass(c) {
-        const { CURVE, curveOpts, ecdsaOpts } = _ecdsa_legacy_opts_to_new(c);
+        const { CURVE, curveOpts, hash, ecdsaOpts } = _ecdsa_legacy_opts_to_new(c);
         const Point = weierstrassN(CURVE, curveOpts);
-        const signs = ecdsa(Point, ecdsaOpts, curveOpts);
+        const signs = ecdsa(Point, hash, ecdsaOpts);
         return _ecdsa_new_output_to_legacy(c, signs);
     }
 
@@ -10326,6 +11512,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * Utilities for short weierstrass curves, combined with noble-hashes.
      * @module
      */
+    /** @deprecated use new `weierstrass()` and `ecdsa()` methods */
     function createCurve(curveDef, defHash) {
         const create = (hash) => weierstrass({ ...curveDef, hash: hash });
         return { ...create(defHash), create };
@@ -10371,17 +11558,41 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const Fp384 = Field(p384_CURVE.p);
     const Fp521 = Field(p521_CURVE.p);
     /** NIST P256 (aka secp256r1, prime256v1) curve, ECDSA and ECDH methods. */
-    const p256$1 = createCurve({ ...p256_CURVE, Fp: Fp256, lowS: false }, sha256$1);
+    const p256$1 = createCurve({ ...p256_CURVE, Fp: Fp256, lowS: false }, sha256);
+    // export const p256_oprf: OPRF = createORPF({
+    //   name: 'P256-SHA256',
+    //   Point: p256.Point,
+    //   hash: sha256,
+    //   hashToGroup: p256_hasher.hashToCurve,
+    //   hashToScalar: p256_hasher.hashToScalar,
+    // });
     /** NIST P384 (aka secp384r1) curve, ECDSA and ECDH methods. */
     createCurve({ ...p384_CURVE, Fp: Fp384, lowS: false }, sha384);
+    // export const p384_oprf: OPRF = createORPF({
+    //   name: 'P384-SHA384',
+    //   Point: p384.Point,
+    //   hash: sha384,
+    //   hashToGroup: p384_hasher.hashToCurve,
+    //   hashToScalar: p384_hasher.hashToScalar,
+    // });
+    // const Fn521 = Field(p521_CURVE.n, { allowedScalarLengths: [65, 66] });
     /** NIST P521 (aka secp521r1) curve, ECDSA and ECDH methods. */
-    createCurve({ ...p521_CURVE, Fp: Fp521, lowS: false, allowedPrivateKeyLengths: [130, 131, 132] }, sha512$1);
+    createCurve({ ...p521_CURVE, Fp: Fp521, lowS: false, allowedPrivateKeyLengths: [130, 131, 132] }, sha512);
+    // export const p521_oprf: OPRF = createORPF({
+    //   name: 'P521-SHA512',
+    //   Point: p521.Point,
+    //   hash: sha512,
+    //   hashToGroup: p521_hasher.hashToCurve,
+    //   hashToScalar: p521_hasher.hashToScalar, // produces L=98 just like in RFC
+    // });
 
     /**
      * NIST secp256r1 aka p256.
      * @module
      */
+    /** @deprecated use `import { p256 } from '@noble/curves/nist.js';` */
     const p256 = p256$1;
+    /** @deprecated use `import { p256 } from '@noble/curves/nist.js';` */
     p256$1;
 
     // SPDX-License-Identifier: MIT
@@ -10664,10 +11875,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         Gx: BigInt('0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798'),
         Gy: BigInt('0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8'),
     };
-    BigInt(0);
-    const _1n = BigInt(1);
-    const _2n = BigInt(2);
-    const divNearest = (a, b) => (a + b / _2n) / b;
+    const secp256k1_ENDO = {
+        beta: BigInt('0x7ae96a2b657c07106e64479eac3434e99cf0497512f58995c1396c28719501ee'),
+        basises: [
+            [BigInt('0x3086d221a7d46bcde86c90e49284eb15'), -BigInt('0xe4437ed6010e88286f547fa90abfe4c3')],
+            [BigInt('0x114ca50f7a8e2f3f657c1108d9d44cfd8'), BigInt('0x3086d221a7d46bcde86c90e49284eb15')],
+        ],
+    };
+    const _2n = /* @__PURE__ */ BigInt(2);
     /**
      * √n = n^((p+1)/4) for fields p = 3 mod 4. We unwrap the loop and multiply bit-by-bit.
      * (P+1n/4n).toString(2) would produce bits [223x 1, 0, 22x 1, 4x 0, 11, 00]
@@ -10696,7 +11911,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             throw new Error('Cannot find square root');
         return root;
     }
-    const Fpk1 = Field(secp256k1_CURVE.p, undefined, undefined, { sqrt: sqrtMod });
+    const Fpk1 = Field(secp256k1_CURVE.p, { sqrt: sqrtMod });
     /**
      * secp256k1 curve, ECDSA and ECDH methods.
      *
@@ -10705,44 +11920,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @example
      * ```js
      * import { secp256k1 } from '@noble/curves/secp256k1';
-     * const priv = secp256k1.utils.randomPrivateKey();
-     * const pub = secp256k1.getPublicKey(priv);
-     * const msg = new Uint8Array(32).fill(1); // message hash (not message) in ecdsa
-     * const sig = secp256k1.sign(msg, priv); // `{prehash: true}` option is available
-     * const isValid = secp256k1.verify(sig, msg, pub) === true;
+     * const { secretKey, publicKey } = secp256k1.keygen();
+     * const msg = new TextEncoder().encode('hello');
+     * const sig = secp256k1.sign(msg, secretKey);
+     * const isValid = secp256k1.verify(sig, msg, publicKey) === true;
      * ```
      */
-    const secp256k1 = createCurve({
-        ...secp256k1_CURVE,
-        Fp: Fpk1,
-        lowS: true, // Allow only low-S signatures by default in sign() and verify()
-        endo: {
-            // Endomorphism, see above
-            beta: BigInt('0x7ae96a2b657c07106e64479eac3434e99cf0497512f58995c1396c28719501ee'),
-            splitScalar: (k) => {
-                const n = secp256k1_CURVE.n;
-                const a1 = BigInt('0x3086d221a7d46bcde86c90e49284eb15');
-                const b1 = -_1n * BigInt('0xe4437ed6010e88286f547fa90abfe4c3');
-                const a2 = BigInt('0x114ca50f7a8e2f3f657c1108d9d44cfd8');
-                const b2 = a1;
-                const POW_2_128 = BigInt('0x100000000000000000000000000000000'); // (2n**128n).toString(16)
-                const c1 = divNearest(b2 * k, n);
-                const c2 = divNearest(-b1 * k, n);
-                let k1 = mod(k - c1 * a1 - c2 * a2, n);
-                let k2 = mod(-c1 * b1 - c2 * b2, n);
-                const k1neg = k1 > POW_2_128;
-                const k2neg = k2 > POW_2_128;
-                if (k1neg)
-                    k1 = n - k1;
-                if (k2neg)
-                    k2 = n - k2;
-                if (k1 > POW_2_128 || k2 > POW_2_128) {
-                    throw new Error('splitScalar: Endomorphism failed, k=' + k);
-                }
-                return { k1neg, k1, k2neg, k2 };
-            },
-        },
-    }, sha256$1);
+    const secp256k1 = createCurve({ ...secp256k1_CURVE, Fp: Fpk1, lowS: true, endo: secp256k1_ENDO }, sha256);
 
     // SPDX-License-Identifier: MIT
     /**
@@ -11244,7 +12428,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     });
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3i extends Network {
+    class Mainnet$3k extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -11273,7 +12457,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Adcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3i
+            MAINNET: Mainnet$3k
         });
         static DEFAULT_NETWORK = Adcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11301,7 +12485,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3h extends Network {
+    class Mainnet$3j extends Network {
         static NAME = 'mainnet';
         static HRP = 'akash';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -11325,7 +12509,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.AkashNetwork;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3h
+            MAINNET: Mainnet$3j
         });
         static DEFAULT_NETWORK = AkashNetwork.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11352,7 +12536,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3g extends Network {
+    class Mainnet$3i extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0f4331d4
@@ -11376,7 +12560,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Algorand;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3g
+            MAINNET: Mainnet$3i
         });
         static DEFAULT_NETWORK = Algorand.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11410,7 +12594,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3f extends Network {
+    class Mainnet$3h extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00000582;
         static SCRIPT_ADDRESS_PREFIX = 0x00005389;
@@ -11439,7 +12623,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Anon;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3f
+            MAINNET: Mainnet$3h
         });
         static DEFAULT_NETWORK = Anon.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11467,7 +12651,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3e extends Network {
+    class Mainnet$3g extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -11490,7 +12674,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Aptos;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3e
+            MAINNET: Mainnet$3g
         });
         static DEFAULT_NETWORK = Aptos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11521,7 +12705,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3d extends Network {
+    class Mainnet$3f extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -11545,7 +12729,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Arbitrum;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3d
+            MAINNET: Mainnet$3f
         });
         static DEFAULT_NETWORK = Arbitrum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11572,7 +12756,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3c extends Network {
+    class Mainnet$3e extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x32;
         static SCRIPT_ADDRESS_PREFIX = 0x61;
@@ -11600,7 +12784,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Argoneum;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3c
+            MAINNET: Mainnet$3e
         });
         static DEFAULT_NETWORK = Argoneum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11628,7 +12812,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3b extends Network {
+    class Mainnet$3d extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x00001cbd;
@@ -11656,7 +12840,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Artax;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3b
+            MAINNET: Mainnet$3d
         });
         static DEFAULT_NETWORK = Artax.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11684,7 +12868,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3a extends Network {
+    class Mainnet$3c extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x6f;
@@ -11712,7 +12896,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Aryacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3a
+            MAINNET: Mainnet$3c
         });
         static DEFAULT_NETWORK = Aryacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11740,7 +12924,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$39 extends Network {
+    class Mainnet$3b extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x08;
@@ -11767,7 +12951,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Asiacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$39
+            MAINNET: Mainnet$3b
         });
         static DEFAULT_NETWORK = Asiacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11795,7 +12979,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$38 extends Network {
+    class Mainnet$3a extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -11823,7 +13007,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Auroracoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$38
+            MAINNET: Mainnet$3a
         });
         static DEFAULT_NETWORK = Auroracoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11851,7 +13035,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$37 extends Network {
+    class Mainnet$39 extends Network {
         static NAME = 'mainnet';
         static HRP = 'avax';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -11877,7 +13061,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Avalanche;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$37
+            MAINNET: Mainnet$39
         });
         static DEFAULT_NETWORK = Avalanche.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11917,7 +13101,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$36 extends Network {
+    class Mainnet$38 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x7a;
@@ -11959,7 +13143,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Avian;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$36
+            MAINNET: Mainnet$38
         });
         static DEFAULT_NETWORK = Avian.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -11991,7 +13175,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$35 extends Network {
+    class Mainnet$37 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x10;
@@ -12019,7 +13203,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Axe;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$35
+            MAINNET: Mainnet$37
         });
         static DEFAULT_NETWORK = Axe.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12047,7 +13231,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$34 extends Network {
+    class Mainnet$36 extends Network {
         static NAME = 'mainnet';
         static HRP = 'axelar';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -12073,7 +13257,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Axelar;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$34
+            MAINNET: Mainnet$36
         });
         static DEFAULT_NETWORK = Axelar.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12100,7 +13284,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$33 extends Network {
+    class Mainnet$35 extends Network {
         static NAME = 'mainnet';
         static HRP = 'band';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -12125,7 +13309,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BandProtocol;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$33
+            MAINNET: Mainnet$35
         });
         static DEFAULT_NETWORK = BandProtocol.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12152,7 +13336,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$32 extends Network {
+    class Mainnet$34 extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -12176,7 +13360,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Arbitrum;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$32
+            MAINNET: Mainnet$34
         });
         static DEFAULT_NETWORK = Base.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12203,7 +13387,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$31 extends Network {
+    class Mainnet$33 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -12233,7 +13417,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Bata;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$31
+            MAINNET: Mainnet$33
         });
         static DEFAULT_NETWORK = Bata.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12261,7 +13445,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$30 extends Network {
+    class Mainnet$32 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1a;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -12289,7 +13473,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BeetleCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$30
+            MAINNET: Mainnet$32
         });
         static DEFAULT_NETWORK = BeetleCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12317,7 +13501,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2$ extends Network {
+    class Mainnet$31 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -12346,7 +13530,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BelaCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2$
+            MAINNET: Mainnet$31
         });
         static DEFAULT_NETWORK = BelaCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12374,7 +13558,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2_ extends Network {
+    class Mainnet$30 extends Network {
         static NAME = 'mainnet';
         static HRP = 'bnb';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -12399,7 +13583,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Binance;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2_
+            MAINNET: Mainnet$30
         });
         static DEFAULT_NETWORK = Binance.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12432,7 +13616,70 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2Z extends Network {
+    class Mainnet$2$ extends Network {
+        static NAME = 'mainnet';
+        static PUBLIC_KEY_ADDRESS_PREFIX = 0x4f545b;
+        static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
+            P2PKH: 0x0488ade4
+        });
+        static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
+            P2PKH: 0x0488b21e
+        });
+        static WIF_PREFIX = 0x80;
+    }
+    class Testnet$v extends Network {
+        static NAME = 'testnet';
+        static PUBLIC_KEY_ADDRESS_PREFIX = 0x017ab685;
+        static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
+            P2PKH: 0x04358394
+        });
+        static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
+            P2PKH: 0x043587cf
+        });
+        static WIF_PREFIX = 0xef;
+    }
+    class Bismuth extends Cryptocurrency {
+        static NAME = 'Bismuth';
+        static SYMBOL = 'BIS';
+        static INFO = new Info({
+            SOURCE_CODE: 'https://github.com/bismuthfoundation/Bismuth',
+            WEBSITES: [
+                'https://bismuthcoin.org'
+            ]
+        });
+        static ECC = SLIP10Secp256k1ECC;
+        static COIN_TYPE = CoinTypes.Bismuth;
+        static SUPPORT_BIP38 = true;
+        static NETWORKS = new Networks({
+            MAINNET: Mainnet$2$,
+            TESTNET: Testnet$v
+        });
+        static DEFAULT_NETWORK = Bismuth.NETWORKS.MAINNET;
+        static ENTROPIES = new Entropies([
+            'BIP39'
+        ]);
+        static MNEMONICS = new Mnemonics([
+            'BIP39'
+        ]);
+        static SEEDS = new Seeds([
+            'BIP39'
+        ]);
+        static HDS = new HDs([
+            'BIP32',
+            'BIP44'
+        ]);
+        static DEFAULT_HD = Bismuth.HDS.BIP44;
+        static DEFAULT_PATH = `m/44'/${Bismuth.COIN_TYPE}'/0'/0/0`;
+        static ADDRESSES = new Addresses([
+            'P2PKH'
+        ]);
+        static DEFAULT_ADDRESS = Bismuth.ADDRESSES.P2PKH;
+        static SEMANTICS = ['p2pkh'];
+        static DEFAULT_SEMANTIC = 'p2pkh';
+    }
+
+    // SPDX-License-Identifier: MIT
+    class Mainnet$2_ extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -12461,7 +13708,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitCloud;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2Z
+            MAINNET: Mainnet$2_
         });
         static DEFAULT_NETWORK = BitCloud.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12489,7 +13736,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2Y extends Network {
+    class Mainnet$2Z extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -12520,7 +13767,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Bitcoin Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$t extends Network {
+    class Testnet$u extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -12551,7 +13798,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Bitcoin Signed Message:\n';
         static WIF_PREFIX = 0xef;
     }
-    class Regtest$1 extends Testnet$t {
+    class Regtest$1 extends Testnet$u {
         static NAME = 'regtest';
         static HRP = 'bcrt';
     }
@@ -12569,8 +13816,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Bitcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2Y,
-            TESTNET: Testnet$t,
+            MAINNET: Mainnet$2Z,
+            TESTNET: Testnet$u,
             REGTEST: Regtest$1
         });
         static DEFAULT_NETWORK = Bitcoin.NETWORKS.MAINNET;
@@ -12621,7 +13868,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2X extends Network {
+    class Mainnet$2Y extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x0a;
@@ -12658,7 +13905,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinAtom;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2X
+            MAINNET: Mainnet$2Y
         });
         static DEFAULT_NETWORK = BitcoinAtom.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12688,65 +13935,45 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2W extends Network {
+    class Mainnet$2X extends Network {
         static NAME = 'mainnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0x05;
         static STD_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static STD_SCRIPT_ADDRESS_PREFIX = 0x08;
+        static TOKEN_PUBLIC_KEY_ADDRESS_PREFIX = 0x10;
+        static TOKEN_SCRIPT_ADDRESS_PREFIX = 0x18;
         static HRP = 'bitcoincash';
-        static WITNESS_VERSIONS = new WitnessVersions({
-            P2WPKH: 0x00,
-            P2WSH: 0x00
-        });
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4,
-            P2SH: 0x0488ade4,
-            P2WPKH: 0x04b2430c,
-            P2WPKH_IN_P2SH: 0x049d7878,
-            P2WSH: 0x02aa7a99,
-            P2WSH_IN_P2SH: 0x0295b005
+            P2SH: 0x0488ade4
         });
         static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
             P2PKH: 0x0488b21e,
-            P2SH: 0x0488b21e,
-            P2WPKH: 0x04b24746,
-            P2WPKH_IN_P2SH: 0x049d7cb2,
-            P2WSH: 0x02aa7ed3,
-            P2WSH_IN_P2SH: 0x0295b43f
+            P2SH: 0x0488b21e
         });
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$s extends Network {
+    class Testnet$t extends Network {
         static NAME = 'testnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0xc4;
         static STD_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static STD_SCRIPT_ADDRESS_PREFIX = 0x08;
+        static TOKEN_PUBLIC_KEY_ADDRESS_PREFIX = 0x10;
+        static TOKEN_SCRIPT_ADDRESS_PREFIX = 0x18;
         static HRP = 'bchtest';
-        static WITNESS_VERSIONS = new WitnessVersions({
-            P2WPKH: 0x00,
-            P2WSH: 0x00
-        });
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x04358394,
-            P2SH: 0x04358394,
-            P2WPKH: 0x045f18bc,
-            P2WPKH_IN_P2SH: 0x044a4e28,
-            P2WSH: 0x02575048,
-            P2WSH_IN_P2SH: 0x024285b5
+            P2SH: 0x04358394
         });
         static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
             P2PKH: 0x043587cf,
-            P2SH: 0x043587cf,
-            P2WPKH: 0x045f1cf6,
-            P2WPKH_IN_P2SH: 0x044a5262,
-            P2WSH: 0x02575483,
-            P2WSH_IN_P2SH: 0x024289ef
+            P2SH: 0x043587cf
         });
         static WIF_PREFIX = 0xef;
     }
-    class Regtest extends Testnet$s {
+    class Regtest extends Testnet$t {
         static NAME = 'regtest';
         static HRP = 'bchreg';
     }
@@ -12763,8 +13990,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinCash;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2W,
-            TESTNET: Testnet$s,
+            MAINNET: Mainnet$2X,
+            TESTNET: Testnet$t,
             REGTEST: Regtest
         });
         static DEFAULT_NETWORK = BitcoinCash.NETWORKS.MAINNET;
@@ -12784,79 +14011,53 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static DEFAULT_HD = BitcoinCash.HDS.BIP44;
         static DEFAULT_PATH = `m/44'/${BitcoinCash.COIN_TYPE}'/0'/0/0`;
         static ADDRESSES = new Addresses([
+            { BITCOINCASH: 'BitcoinCash' },
             'P2PKH',
-            'P2SH',
-            'P2WPKH',
-            { P2WPKH_IN_P2SH: 'P2WPKH-In-P2SH' },
-            'P2WSH',
-            { P2WSH_IN_P2SH: 'P2WSH-In-P2SH' }
+            'P2SH'
         ]);
-        static DEFAULT_ADDRESS = BitcoinCash.ADDRESSES.P2PKH;
-        static SEMANTICS = ['p2pkh', 'p2sh', 'p2wpkh', 'p2wpkh-in-p2sh', 'p2wsh', 'p2wsh-in-p2sh'];
+        static DEFAULT_ADDRESS = BitcoinCash.ADDRESSES.BITCOINCASH;
+        static SEMANTICS = ['p2pkh', 'p2sh'];
         static DEFAULT_SEMANTIC = 'p2pkh';
         static ADDRESS_TYPES = new AddressTypes({
             STD: 'std',
-            LEGACY: 'legacy'
+            LEGACY: 'legacy',
+            TOKEN: 'token'
         });
         static DEFAULT_ADDRESS_TYPE = BitcoinCash.ADDRESS_TYPES.STD;
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2V extends Network {
+    class Mainnet$2W extends Network {
         static NAME = 'mainnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0x05;
         static STD_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static STD_SCRIPT_ADDRESS_PREFIX = 0x08;
         static HRP = 'simpleledger';
-        static WITNESS_VERSIONS = new WitnessVersions({
-            P2WPKH: 0x00,
-            P2WSH: 0x00
-        });
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4,
-            P2SH: 0x0488ade4,
-            P2WPKH: 0x04b2430c,
-            P2WPKH_IN_P2SH: 0x049d7878,
-            P2WSH: 0x02aa7a99,
-            P2WSH_IN_P2SH: 0x0295b005
+            P2SH: 0x0488ade4
         });
         static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
             P2PKH: 0x0488b21e,
-            P2SH: 0x0488b21e,
-            P2WPKH: 0x04b24746,
-            P2WPKH_IN_P2SH: 0x049d7cb2,
-            P2WSH: 0x02aa7ed3,
-            P2WSH_IN_P2SH: 0x0295b43f
+            P2SH: 0x0488b21e
         });
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$r extends Network {
+    class Testnet$s extends Network {
         static NAME = 'testnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0xc4;
         static STD_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static STD_SCRIPT_ADDRESS_PREFIX = 0x08;
         static HRP = 'slptest';
-        static WITNESS_VERSIONS = new WitnessVersions({
-            P2WPKH: 0x00,
-            P2WSH: 0x00
-        });
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x04358394,
-            P2SH: 0x04358394,
-            P2WPKH: 0x045f18bc,
-            P2WPKH_IN_P2SH: 0x044a4e28,
-            P2WSH: 0x02575048,
-            P2WSH_IN_P2SH: 0x024285b5
+            P2SH: 0x04358394
         });
         static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
             P2PKH: 0x043587cf,
-            P2SH: 0x043587cf,
-            P2WPKH: 0x045f1cf6,
-            P2WPKH_IN_P2SH: 0x044a5262,
-            P2WSH: 0x02575483,
-            P2WSH_IN_P2SH: 0x024289ef
+            P2SH: 0x043587cf
         });
         static WIF_PREFIX = 0xef;
     }
@@ -12873,8 +14074,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinCashSLP;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2V,
-            TESTNET: Testnet$r
+            MAINNET: Mainnet$2W,
+            TESTNET: Testnet$s
         });
         static DEFAULT_NETWORK = BitcoinCashSLP.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12893,15 +14094,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static DEFAULT_HD = BitcoinCashSLP.HDS.BIP44;
         static DEFAULT_PATH = `m/44'/${BitcoinCashSLP.COIN_TYPE}'/0'/0/0`;
         static ADDRESSES = new Addresses([
+            { BITCOINCASH: 'BitcoinCash' },
             'P2PKH',
-            'P2SH',
-            'P2WPKH',
-            { P2WPKH_IN_P2SH: 'P2WPKH-In-P2SH' },
-            'P2WSH',
-            { P2WSH_IN_P2SH: 'P2WSH-In-P2SH' }
+            'P2SH'
         ]);
-        static DEFAULT_ADDRESS = BitcoinCashSLP.ADDRESSES.P2PKH;
-        static SEMANTICS = ['p2pkh', 'p2sh', 'p2wpkh', 'p2wpkh-in-p2sh', 'p2wsh', 'p2wsh-in-p2sh'];
+        static DEFAULT_ADDRESS = BitcoinCashSLP.ADDRESSES.BITCOINCASH;
+        static SEMANTICS = ['p2pkh', 'p2sh'];
         static DEFAULT_SEMANTIC = 'p2pkh';
         static ADDRESS_TYPES = new AddressTypes({
             STD: 'std',
@@ -12911,7 +14109,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2U extends Network {
+    class Mainnet$2V extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x17;
@@ -12953,7 +14151,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinGold;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2U
+            MAINNET: Mainnet$2V
         });
         static DEFAULT_NETWORK = BitcoinGold.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12985,7 +14183,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2T extends Network {
+    class Mainnet$2U extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x00001cbd;
@@ -13013,7 +14211,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinGreen;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2T
+            MAINNET: Mainnet$2U
         });
         static DEFAULT_NETWORK = BitcoinGreen.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13041,7 +14239,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2S extends Network {
+    class Mainnet$2T extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x08;
@@ -13070,7 +14268,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinPlus;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2S
+            MAINNET: Mainnet$2T
         });
         static DEFAULT_NETWORK = BitcoinPlus.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13098,7 +14296,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2R extends Network {
+    class Mainnet$2S extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00001325;
         static SCRIPT_ADDRESS_PREFIX = 0x000013af;
@@ -13113,7 +14311,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18BitcoinPrivate Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$q extends Network {
+    class Testnet$r extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00001957;
         static SCRIPT_ADDRESS_PREFIX = 0x000019e0;
@@ -13142,8 +14340,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinPrivate;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2R,
-            TESTNET: Testnet$q
+            MAINNET: Mainnet$2S,
+            TESTNET: Testnet$r
         });
         static DEFAULT_NETWORK = BitcoinPrivate.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13171,7 +14369,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2Q extends Network {
+    class Mainnet$2R extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13199,7 +14397,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinSV;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2Q
+            MAINNET: Mainnet$2R
         });
         static DEFAULT_NETWORK = BitcoinSV.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13227,7 +14425,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2P extends Network {
+    class Mainnet$2Q extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00001cb8;
         static SCRIPT_ADDRESS_PREFIX = 0x00001cbd;
@@ -13256,7 +14454,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinZ;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2P
+            MAINNET: Mainnet$2Q
         });
         static DEFAULT_NETWORK = BitcoinZ.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13284,7 +14482,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2O extends Network {
+    class Mainnet$2P extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x03;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -13322,7 +14520,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Bitcore;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2O
+            MAINNET: Mainnet$2P
         });
         static DEFAULT_NETWORK = Bitcore.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13352,7 +14550,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2N extends Network {
+    class Mainnet$2O extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x66;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13382,7 +14580,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitSend;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2N
+            MAINNET: Mainnet$2O
         });
         static DEFAULT_NETWORK = BitSend.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13410,7 +14608,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2M extends Network {
+    class Mainnet$2N extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -13440,7 +14638,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Blackcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2M
+            MAINNET: Mainnet$2N
         });
         static DEFAULT_NETWORK = Blackcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13468,7 +14666,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2L extends Network {
+    class Mainnet$2M extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x3f;
@@ -13483,7 +14681,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Blocknode Signed Message:\n';
         static WIF_PREFIX = 0x4b;
     }
-    class Testnet$p extends Network {
+    class Testnet$q extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x55;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -13511,8 +14709,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Blocknode;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2L,
-            TESTNET: Testnet$p
+            MAINNET: Mainnet$2M,
+            TESTNET: Testnet$q
         });
         static DEFAULT_NETWORK = Blocknode.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13540,7 +14738,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2K extends Network {
+    class Mainnet$2L extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13578,7 +14776,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BlockStamp;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2K
+            MAINNET: Mainnet$2L
         });
         static DEFAULT_NETWORK = BlockStamp.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13608,7 +14806,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2J extends Network {
+    class Mainnet$2K extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x55;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13636,7 +14834,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Bolivarcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2J
+            MAINNET: Mainnet$2K
         });
         static DEFAULT_NETWORK = Bolivarcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13664,7 +14862,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2I extends Network {
+    class Mainnet$2J extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -13692,7 +14890,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BritCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2I
+            MAINNET: Mainnet$2J
         });
         static DEFAULT_NETWORK = BritCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13720,7 +14918,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2H extends Network {
+    class Mainnet$2I extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13748,7 +14946,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.CanadaECoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2H
+            MAINNET: Mainnet$2I
         });
         static DEFAULT_NETWORK = CanadaECoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13776,7 +14974,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2G extends Network {
+    class Mainnet$2H extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13805,7 +15003,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Cannacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2G
+            MAINNET: Mainnet$2H
         });
         static DEFAULT_NETWORK = Cannacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13841,7 +15039,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             return this.getCardanoTypes().includes(type);
         }
     }
-    class Mainnet$2F extends Network {
+    class Mainnet$2G extends Network {
         static NAME = 'mainnet';
         static TYPE = 0x01;
         static PAYMENT_ADDRESS_HRP = 'addr';
@@ -13853,7 +15051,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             P2PKH: 0x0488b21e
         });
     }
-    class Testnet$o extends Network {
+    class Testnet$p extends Network {
         static NAME = 'testnet';
         static TYPE = 0x00;
         static PAYMENT_ADDRESS_HRP = 'addr_test';
@@ -13879,8 +15077,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Cardano;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2F,
-            TESTNET: Testnet$o
+            MAINNET: Mainnet$2G,
+            TESTNET: Testnet$p
         });
         static DEFAULT_NETWORK = Cardano.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13926,7 +15124,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2E extends Network {
+    class Mainnet$2F extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -13951,7 +15149,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Celo;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2E
+            MAINNET: Mainnet$2F
         });
         static DEFAULT_NETWORK = Celo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13978,7 +15176,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2D extends Network {
+    class Mainnet$2E extends Network {
         static NAME = 'mainnet';
         static HRP = 'chihuahua';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -14002,7 +15200,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Chihuahua;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2D
+            MAINNET: Mainnet$2E
         });
         static DEFAULT_NETWORK = Chihuahua.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14029,7 +15227,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2C extends Network {
+    class Mainnet$2D extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x89;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -14057,7 +15255,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Clams;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2C
+            MAINNET: Mainnet$2D
         });
         static DEFAULT_NETWORK = Clams.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14085,7 +15283,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2B extends Network {
+    class Mainnet$2C extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -14113,7 +15311,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ClubCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2B
+            MAINNET: Mainnet$2C
         });
         static DEFAULT_NETWORK = ClubCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14141,7 +15339,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2A extends Network {
+    class Mainnet$2B extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -14168,7 +15366,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Compcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2A
+            MAINNET: Mainnet$2B
         });
         static DEFAULT_NETWORK = Compcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14196,7 +15394,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2z extends Network {
+    class Mainnet$2A extends Network {
         static NAME = 'mainnet';
         static HRP = 'cosmos';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -14221,7 +15419,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Cosmos;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2z
+            MAINNET: Mainnet$2A
         });
         static DEFAULT_NETWORK = Cosmos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14248,7 +15446,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2y extends Network {
+    class Mainnet$2z extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x1e;
@@ -14286,7 +15484,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.CPUChain;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2y
+            MAINNET: Mainnet$2z
         });
         static DEFAULT_NETWORK = CPUChain.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14316,7 +15514,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2x extends Network {
+    class Mainnet$2y extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x0a;
@@ -14353,7 +15551,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.CranePay;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2x
+            MAINNET: Mainnet$2y
         });
         static DEFAULT_NETWORK = CranePay.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14383,7 +15581,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2w extends Network {
+    class Mainnet$2x extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x46;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -14412,7 +15610,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Crave;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2w
+            MAINNET: Mainnet$2x
         });
         static DEFAULT_NETWORK = Crave.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14440,7 +15638,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2v extends Network {
+    class Mainnet$2w extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4c;
         static SCRIPT_ADDRESS_PREFIX = 0x10;
@@ -14455,7 +15653,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Bitcoin Signed Message:\n';
         static WIF_PREFIX = 0xcc;
     }
-    class Testnet$n extends Network {
+    class Testnet$o extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x8c;
         static SCRIPT_ADDRESS_PREFIX = 0x13;
@@ -14485,8 +15683,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Dash;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2v,
-            TESTNET: Testnet$n
+            MAINNET: Mainnet$2w,
+            TESTNET: Testnet$o
         });
         static DEFAULT_NETWORK = Dash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14514,7 +15712,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2u extends Network {
+    class Mainnet$2v extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1f;
         static SCRIPT_ADDRESS_PREFIX = 0x4e;
@@ -14552,7 +15750,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.DeepOnion;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2u
+            MAINNET: Mainnet$2v
         });
         static DEFAULT_NETWORK = DeepOnion.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14582,7 +15780,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2t extends Network {
+    class Mainnet$2u extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -14610,7 +15808,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Defcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2t
+            MAINNET: Mainnet$2u
         });
         static DEFAULT_NETWORK = Defcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14638,7 +15836,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2s extends Network {
+    class Mainnet$2t extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x5a;
@@ -14667,7 +15865,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Denarius;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2s
+            MAINNET: Mainnet$2t
         });
         static DEFAULT_NETWORK = Denarius.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14695,7 +15893,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2r extends Network {
+    class Mainnet$2s extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x5a;
         static SCRIPT_ADDRESS_PREFIX = 0x08;
@@ -14724,7 +15922,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Diamond;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2r
+            MAINNET: Mainnet$2s
         });
         static DEFAULT_NETWORK = Diamond.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14752,7 +15950,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2q extends Network {
+    class Mainnet$2r extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -14791,7 +15989,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.DigiByte;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2q
+            MAINNET: Mainnet$2r
         });
         static DEFAULT_NETWORK = DigiByte.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14821,7 +16019,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2p extends Network {
+    class Mainnet$2q extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -14851,7 +16049,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Digitalcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2p
+            MAINNET: Mainnet$2q
         });
         static DEFAULT_NETWORK = Digitalcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14879,7 +16077,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2o extends Network {
+    class Mainnet$2p extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -14894,7 +16092,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x19Divi Signed Message:\n';
         static WIF_PREFIX = 0xd4;
     }
-    class Testnet$m extends Network {
+    class Testnet$n extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -14924,8 +16122,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Divi;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2o,
-            TESTNET: Testnet$m
+            MAINNET: Mainnet$2p,
+            TESTNET: Testnet$n
         });
         static DEFAULT_NETWORK = Divi.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14953,7 +16151,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2n extends Network {
+    class Mainnet$2o extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x16;
@@ -14979,7 +16177,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x19Dogecoin Signed Message:\n';
         static WIF_PREFIX = 0xf1;
     }
-    class Testnet$l extends Network {
+    class Testnet$m extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x71;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -15019,8 +16217,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Dogecoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2n,
-            TESTNET: Testnet$l
+            MAINNET: Mainnet$2o,
+            TESTNET: Testnet$m
         });
         static DEFAULT_NETWORK = Dogecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15050,7 +16248,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2m extends Network {
+    class Mainnet$2n extends Network {
         static NAME = 'mainnet';
         static HRP = 'dydx';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -15074,7 +16272,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.dYdX;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2m
+            MAINNET: Mainnet$2n
         });
         static DEFAULT_NETWORK = dYdX.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15101,61 +16299,37 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2l extends Network {
+    class Mainnet$2m extends Network {
         static NAME = 'mainnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0x05;
         static STD_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static STD_SCRIPT_ADDRESS_PREFIX = 0x08;
         static HRP = 'ecash';
-        static WITNESS_VERSIONS = new WitnessVersions({
-            P2WPKH: 0x00,
-            P2WSH: 0x00
-        });
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4,
-            P2SH: 0x0488ade4,
-            P2WPKH: 0x04b2430c,
-            P2WPKH_IN_P2SH: 0x049d7878,
-            P2WSH: 0x02aa7a99,
-            P2WSH_IN_P2SH: 0x0295b005
+            P2SH: 0x0488ade4
         });
         static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
             P2PKH: 0x0488b21e,
-            P2SH: 0x0488b21e,
-            P2WPKH: 0x04b24746,
-            P2WPKH_IN_P2SH: 0x049d7cb2,
-            P2WSH: 0x02aa7ed3,
-            P2WSH_IN_P2SH: 0x0295b43f
+            P2SH: 0x0488b21e
         });
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$k extends Network {
+    class Testnet$l extends Network {
         static NAME = 'testnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0xc4;
         static STD_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static STD_SCRIPT_ADDRESS_PREFIX = 0x08;
         static HRP = 'ectest';
-        static WITNESS_VERSIONS = new WitnessVersions({
-            P2WPKH: 0x00,
-            P2WSH: 0x00
-        });
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x04358394,
-            P2SH: 0x04358394,
-            P2WPKH: 0x045f18bc,
-            P2WPKH_IN_P2SH: 0x044a4e28,
-            P2WSH: 0x02575048,
-            P2WSH_IN_P2SH: 0x024285b5
+            P2SH: 0x04358394
         });
         static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
             P2PKH: 0x043587cf,
-            P2SH: 0x043587cf,
-            P2WPKH: 0x045f1cf6,
-            P2WPKH_IN_P2SH: 0x044a5262,
-            P2WSH: 0x02575483,
-            P2WSH_IN_P2SH: 0x024289ef
+            P2SH: 0x043587cf
         });
         static WIF_PREFIX = 0xef;
     }
@@ -15172,8 +16346,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.eCash;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2l,
-            TESTNET: Testnet$k
+            MAINNET: Mainnet$2m,
+            TESTNET: Testnet$l
         });
         static DEFAULT_NETWORK = eCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15192,15 +16366,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static DEFAULT_HD = eCash.HDS.BIP44;
         static DEFAULT_PATH = `m/44'/${eCash.COIN_TYPE}'/0'/0/0`;
         static ADDRESSES = new Addresses([
+            { BITCOINCASH: 'BitcoinCash' },
             'P2PKH',
-            'P2SH',
-            'P2WPKH',
-            { P2WPKH_IN_P2SH: 'P2WPKH-In-P2SH' },
-            'P2WSH',
-            { P2WSH_IN_P2SH: 'P2WSH-In-P2SH' }
+            'P2SH'
         ]);
         static DEFAULT_ADDRESS = eCash.ADDRESSES.P2PKH;
-        static SEMANTICS = ['p2pkh', 'p2sh', 'p2wpkh', 'p2wpkh-in-p2sh', 'p2wsh', 'p2wsh-in-p2sh'];
+        static SEMANTICS = ['p2pkh', 'p2sh'];
         static DEFAULT_SEMANTIC = 'p2pkh';
         static ADDRESS_TYPES = new AddressTypes({
             STD: 'std',
@@ -15210,7 +16381,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2k extends Network {
+    class Mainnet$2l extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x5c;
         static SCRIPT_ADDRESS_PREFIX = 0x14;
@@ -15238,7 +16409,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ECoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2k
+            MAINNET: Mainnet$2l
         });
         static DEFAULT_NETWORK = ECoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15266,7 +16437,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2j extends Network {
+    class Mainnet$2k extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x5d;
         static SCRIPT_ADDRESS_PREFIX = 0x1c;
@@ -15295,7 +16466,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.EDRCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2j
+            MAINNET: Mainnet$2k
         });
         static DEFAULT_NETWORK = EDRCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15323,7 +16494,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2i extends Network {
+    class Mainnet$2j extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x30;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -15351,7 +16522,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.eGulden;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2i
+            MAINNET: Mainnet$2j
         });
         static DEFAULT_NETWORK = eGulden.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15379,7 +16550,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2h extends Network {
+    class Mainnet$2i extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -15408,7 +16579,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Einsteinium;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2h
+            MAINNET: Mainnet$2i
         });
         static DEFAULT_NETWORK = Einsteinium.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15436,7 +16607,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2g extends Network {
+    class Mainnet$2h extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -15466,7 +16637,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Elastos;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2g
+            MAINNET: Mainnet$2h
         });
         static DEFAULT_NETWORK = Elastos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15494,7 +16665,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2f extends Network {
+    class Mainnet$2g extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x35;
@@ -15524,7 +16695,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Energi;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2f
+            MAINNET: Mainnet$2g
         });
         static DEFAULT_NETWORK = Energi.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15552,7 +16723,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2e extends Network {
+    class Mainnet$2f extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -15576,7 +16747,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.EOS;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2e
+            MAINNET: Mainnet$2f
         });
         static DEFAULT_NETWORK = EOS$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15607,7 +16778,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2d extends Network {
+    class Mainnet$2e extends Network {
         static NAME = 'mainnet';
         static TYPE = 0x00;
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -15618,7 +16789,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$j extends Network {
+    class Testnet$k extends Network {
         static NAME = 'testnet';
         static TYPE = 0x10;
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -15643,8 +16814,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ergo;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2d,
-            TESTNET: Testnet$j
+            MAINNET: Mainnet$2e,
+            TESTNET: Testnet$k
         });
         static DEFAULT_NETWORK = Ergo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15683,7 +16854,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2c extends Network {
+    class Mainnet$2d extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -15708,7 +16879,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ethereum;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2c
+            MAINNET: Mainnet$2d
         });
         static DEFAULT_NETWORK = Ethereum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15738,7 +16909,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2b extends Network {
+    class Mainnet$2c extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -15767,7 +16938,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.EuropeCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2b
+            MAINNET: Mainnet$2c
         });
         static DEFAULT_NETWORK = EuropeCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15795,7 +16966,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2a extends Network {
+    class Mainnet$2b extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x5c;
@@ -15823,7 +16994,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = 'Evrmore Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$i extends Network {
+    class Testnet$j extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -15865,8 +17036,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Evrmore;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2a,
-            TESTNET: Testnet$i
+            MAINNET: Mainnet$2b,
+            TESTNET: Testnet$j
         });
         static DEFAULT_NETWORK = Evrmore.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15898,7 +17069,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$29 extends Network {
+    class Mainnet$2a extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x89;
@@ -15926,7 +17097,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ExclusiveCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$29
+            MAINNET: Mainnet$2a
         });
         static DEFAULT_NETWORK = ExclusiveCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15954,7 +17125,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$28 extends Network {
+    class Mainnet$29 extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -15978,7 +17149,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Fantom;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$28
+            MAINNET: Mainnet$29
         });
         static DEFAULT_NETWORK = Fantom.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16005,7 +17176,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$27 extends Network {
+    class Mainnet$28 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x0e;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16034,7 +17205,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Feathercoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$27
+            MAINNET: Mainnet$28
         });
         static DEFAULT_NETWORK = Feathercoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16062,7 +17233,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$26 extends Network {
+    class Mainnet$27 extends Network {
         static NAME = 'mainnet';
         static HRP = 'fetch';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -16088,7 +17259,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.FetchAI;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$26
+            MAINNET: Mainnet$27
         });
         static DEFAULT_NETWORK = FetchAI.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16115,7 +17286,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$25 extends Network {
+    class Mainnet$26 extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -16139,7 +17310,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Filecoin;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$25
+            MAINNET: Mainnet$26
         });
         static DEFAULT_NETWORK = Filecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16179,7 +17350,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$24 extends Network {
+    class Mainnet$25 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x52;
         static SCRIPT_ADDRESS_PREFIX = 0x07;
@@ -16207,7 +17378,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Firo;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$24
+            MAINNET: Mainnet$25
         });
         static DEFAULT_NETWORK = Firo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16235,7 +17406,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$23 extends Network {
+    class Mainnet$24 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x23;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16263,7 +17434,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Firstcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$23
+            MAINNET: Mainnet$24
         });
         static DEFAULT_NETWORK = Firstcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16291,7 +17462,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$22 extends Network {
+    class Mainnet$23 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x23;
         static SCRIPT_ADDRESS_PREFIX = 0x5f;
@@ -16306,7 +17477,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = null;
         static WIF_PREFIX = 0x3c;
     }
-    class Testnet$h extends Network {
+    class Testnet$i extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4c;
         static SCRIPT_ADDRESS_PREFIX = 0x89;
@@ -16334,8 +17505,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.FIX;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$22,
-            TESTNET: Testnet$h
+            MAINNET: Mainnet$23,
+            TESTNET: Testnet$i
         });
         static DEFAULT_NETWORK = FIX$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16363,7 +17534,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$21 extends Network {
+    class Mainnet$22 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x44;
         static SCRIPT_ADDRESS_PREFIX = 0x82;
@@ -16392,7 +17563,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Flashcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$21
+            MAINNET: Mainnet$22
         });
         static DEFAULT_NETWORK = Flashcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16420,7 +17591,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$20 extends Network {
+    class Mainnet$21 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00001cb8;
         static SCRIPT_ADDRESS_PREFIX = 0x00001cbd;
@@ -16450,7 +17621,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Flux;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$20
+            MAINNET: Mainnet$21
         });
         static DEFAULT_NETWORK = Flux.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16478,7 +17649,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1$ extends Network {
+    class Mainnet$20 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x23;
         static SCRIPT_ADDRESS_PREFIX = 0x1e;
@@ -16506,7 +17677,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = 'Foxdcoin Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$g extends Network {
+    class Testnet$h extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x5f;
         static SCRIPT_ADDRESS_PREFIX = 0x5a;
@@ -16547,8 +17718,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Foxdcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1$,
-            TESTNET: Testnet$g
+            MAINNET: Mainnet$20,
+            TESTNET: Testnet$h
         });
         static DEFAULT_NETWORK = Foxdcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16580,7 +17751,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1_ extends Network {
+    class Mainnet$1$ extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x24;
         static SCRIPT_ADDRESS_PREFIX = 0x10;
@@ -16618,7 +17789,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.FujiCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1_
+            MAINNET: Mainnet$1$
         });
         static DEFAULT_NETWORK = FujiCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16648,7 +17819,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1Z extends Network {
+    class Mainnet$1_ extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16676,7 +17847,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.GameCredits;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1Z
+            MAINNET: Mainnet$1_
         });
         static DEFAULT_NETWORK = GameCredits.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16704,7 +17875,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1Y extends Network {
+    class Mainnet$1Z extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x61;
@@ -16731,7 +17902,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.GCRCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1Y
+            MAINNET: Mainnet$1Z
         });
         static DEFAULT_NETWORK = GCRCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16759,7 +17930,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1X extends Network {
+    class Mainnet$1Y extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x0a;
@@ -16788,7 +17959,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.GoByte;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1X
+            MAINNET: Mainnet$1Y
         });
         static DEFAULT_NETWORK = GoByte.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16816,7 +17987,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1W extends Network {
+    class Mainnet$1X extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3e;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -16845,7 +18016,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Gridcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1W
+            MAINNET: Mainnet$1X
         });
         static DEFAULT_NETWORK = Gridcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16873,7 +18044,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1V extends Network {
+    class Mainnet$1W extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x24;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16897,7 +18068,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x19GroestlCoin Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$f extends Network {
+    class Testnet$g extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -16935,8 +18106,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.GroestlCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1V,
-            TESTNET: Testnet$f
+            MAINNET: Mainnet$1W,
+            TESTNET: Testnet$g
         });
         static DEFAULT_NETWORK = GroestlCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16966,7 +18137,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1U extends Network {
+    class Mainnet$1V extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x62;
@@ -16994,7 +18165,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Gulden;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1U
+            MAINNET: Mainnet$1V
         });
         static DEFAULT_NETWORK = Gulden.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17022,7 +18193,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1T extends Network {
+    class Mainnet$1U extends Network {
         static NAME = 'mainnet';
         static HRP = 'one';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -17048,7 +18219,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Harmony;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1T
+            MAINNET: Mainnet$1U
         });
         static DEFAULT_NETWORK = Harmony.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17075,7 +18246,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1S extends Network {
+    class Mainnet$1T extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x30;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -17105,7 +18276,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Helleniccoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1S
+            MAINNET: Mainnet$1T
         });
         static DEFAULT_NETWORK = Helleniccoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17133,7 +18304,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1R extends Network {
+    class Mainnet$1S extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x28;
         static SCRIPT_ADDRESS_PREFIX = 0x08;
@@ -17162,7 +18333,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Hempcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1R
+            MAINNET: Mainnet$1S
         });
         static DEFAULT_NETWORK = Hempcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17190,7 +18361,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1Q extends Network {
+    class Mainnet$1R extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00002089;
         static SCRIPT_ADDRESS_PREFIX = 0x00002096;
@@ -17220,7 +18391,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Horizen;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1Q
+            MAINNET: Mainnet$1R
         });
         static DEFAULT_NETWORK = Horizen.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17248,7 +18419,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1P extends Network {
+    class Mainnet$1Q extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -17271,7 +18442,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.HuobiToken;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1P
+            MAINNET: Mainnet$1Q
         });
         static DEFAULT_NETWORK = HuobiToken.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17298,7 +18469,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1O extends Network {
+    class Mainnet$1P extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00001cb8;
         static SCRIPT_ADDRESS_PREFIX = 0x00001cbd;
@@ -17328,7 +18499,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Hush;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1O
+            MAINNET: Mainnet$1P
         });
         static DEFAULT_NETWORK = Hush.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17356,7 +18527,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1N extends Network {
+    class Mainnet$1O extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -17381,7 +18552,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Icon;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1N
+            MAINNET: Mainnet$1O
         });
         static DEFAULT_NETWORK = Icon.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17412,7 +18583,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1M extends Network {
+    class Mainnet$1N extends Network {
         static NAME = 'mainnet';
         static HRP = 'inj';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -17437,7 +18608,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Injective;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1M
+            MAINNET: Mainnet$1N
         });
         static DEFAULT_NETWORK = Injective.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17464,7 +18635,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1L extends Network {
+    class Mainnet$1M extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x66;
         static SCRIPT_ADDRESS_PREFIX = 0x39;
@@ -17493,7 +18664,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.InsaneCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1L
+            MAINNET: Mainnet$1M
         });
         static DEFAULT_NETWORK = InsaneCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17521,7 +18692,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1K extends Network {
+    class Mainnet$1L extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x75;
         static SCRIPT_ADDRESS_PREFIX = 0xae;
@@ -17550,7 +18721,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.InternetOfPeople;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1K
+            MAINNET: Mainnet$1L
         });
         static DEFAULT_NETWORK = InternetOfPeople.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17578,7 +18749,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1J extends Network {
+    class Mainnet$1K extends Network {
         static NAME = 'mainnet';
         static HRP = 'iaa';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -17603,7 +18774,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.IRISnet;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1J
+            MAINNET: Mainnet$1K
         });
         static DEFAULT_NETWORK = IRISnet.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17630,7 +18801,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1I extends Network {
+    class Mainnet$1J extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x8a;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -17659,7 +18830,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.IXCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1I
+            MAINNET: Mainnet$1J
         });
         static DEFAULT_NETWORK = IXCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17687,7 +18858,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1H extends Network {
+    class Mainnet$1I extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x2b;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -17714,7 +18885,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Jumbucks;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1H
+            MAINNET: Mainnet$1I
         });
         static DEFAULT_NETWORK = Jumbucks.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17742,7 +18913,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1G extends Network {
+    class Mainnet$1H extends Network {
         static NAME = 'mainnet';
         static HRP = 'kava';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -17768,7 +18939,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Kava;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1G
+            MAINNET: Mainnet$1H
         });
         static DEFAULT_NETWORK = Kava.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17795,7 +18966,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1F extends Network {
+    class Mainnet$1G extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x23;
         static SCRIPT_ADDRESS_PREFIX = 0x1c;
@@ -17824,7 +18995,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Kobocoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1F
+            MAINNET: Mainnet$1G
         });
         static DEFAULT_NETWORK = Kobocoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17852,7 +19023,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1E extends Network {
+    class Mainnet$1F extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -17881,7 +19052,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Komodo;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1E
+            MAINNET: Mainnet$1F
         });
         static DEFAULT_NETWORK = Komodo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17909,7 +19080,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1D extends Network {
+    class Mainnet$1E extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x30;
         static SCRIPT_ADDRESS_PREFIX = 0x7a;
@@ -17936,7 +19107,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Landcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1D
+            MAINNET: Mainnet$1E
         });
         static DEFAULT_NETWORK = Landcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17964,7 +19135,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1C extends Network {
+    class Mainnet$1D extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x55;
         static SCRIPT_ADDRESS_PREFIX = 0x7a;
@@ -17994,7 +19165,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.LBRYCredits;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1C
+            MAINNET: Mainnet$1D
         });
         static DEFAULT_NETWORK = LBRYCredits.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18022,7 +19193,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1B extends Network {
+    class Mainnet$1C extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4b;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -18051,7 +19222,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Linx;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1B
+            MAINNET: Mainnet$1C
         });
         static DEFAULT_NETWORK = Linx.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18079,7 +19250,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1A extends Network {
+    class Mainnet$1B extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x30;
         static SCRIPT_ADDRESS_PREFIX = 0x32;
@@ -18107,7 +19278,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x19Litecoin Signed Message:\n';
         static WIF_PREFIX = 0xb0;
     }
-    class Testnet$e extends Network {
+    class Testnet$f extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0x3a;
@@ -18148,8 +19319,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Litecoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1A,
-            TESTNET: Testnet$e
+            MAINNET: Mainnet$1B,
+            TESTNET: Testnet$f
         });
         static DEFAULT_NETWORK = Litecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18182,7 +19353,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1z extends Network {
+    class Mainnet$1A extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -18211,7 +19382,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.LitecoinCash;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1z
+            MAINNET: Mainnet$1A
         });
         static DEFAULT_NETWORK = LitecoinCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18239,7 +19410,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1y extends Network {
+    class Mainnet$1z extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00000ab3;
         static SCRIPT_ADDRESS_PREFIX = 0x00000ab8;
@@ -18268,7 +19439,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.LitecoinZ;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1y
+            MAINNET: Mainnet$1z
         });
         static DEFAULT_NETWORK = LitecoinZ.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18296,7 +19467,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1x extends Network {
+    class Mainnet$1y extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x30;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -18325,7 +19496,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Lkrcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1x
+            MAINNET: Mainnet$1y
         });
         static DEFAULT_NETWORK = Lkrcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18353,7 +19524,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1w extends Network {
+    class Mainnet$1x extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x2d;
         static SCRIPT_ADDRESS_PREFIX = 0x32;
@@ -18381,7 +19552,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Lynx;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1w
+            MAINNET: Mainnet$1x
         });
         static DEFAULT_NETWORK = Lynx.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18409,7 +19580,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1v extends Network {
+    class Mainnet$1w extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x32;
         static SCRIPT_ADDRESS_PREFIX = 0x09;
@@ -18437,7 +19608,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Mazacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1v
+            MAINNET: Mainnet$1w
         });
         static DEFAULT_NETWORK = Mazacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18465,7 +19636,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1u extends Network {
+    class Mainnet$1v extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x32;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -18494,7 +19665,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Megacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1u
+            MAINNET: Mainnet$1v
         });
         static DEFAULT_NETWORK = Megacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18522,7 +19693,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1t extends Network {
+    class Mainnet$1u extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -18546,7 +19717,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Metis;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1t
+            MAINNET: Mainnet$1u
         });
         static DEFAULT_NETWORK = Metis.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18573,7 +19744,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1s extends Network {
+    class Mainnet$1t extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4b;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -18602,7 +19773,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Minexcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1s
+            MAINNET: Mainnet$1t
         });
         static DEFAULT_NETWORK = Minexcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18630,7 +19801,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1r extends Network {
+    class Mainnet$1s extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x32;
         static SCRIPT_ADDRESS_PREFIX = 0x37;
@@ -18668,7 +19839,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Monacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1r
+            MAINNET: Mainnet$1s
         });
         static DEFAULT_NETWORK = Monacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18698,7 +19869,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1q extends Network {
+    class Mainnet$1r extends Network {
         static NAME = 'mainnet';
         static STANDARD = 0x12;
         static INTEGRATED = 0x13;
@@ -18710,7 +19881,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static INTEGRATED = 0x19;
         static SUB_ADDRESS = 0x24;
     }
-    class Testnet$d extends Network {
+    class Testnet$e extends Network {
         static NAME = 'testnet';
         static STANDARD = 0x35;
         static INTEGRATED = 0x36;
@@ -18730,9 +19901,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Monero;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1q,
+            MAINNET: Mainnet$1r,
             STAGENET: Stagenet,
-            TESTNET: Testnet$d
+            TESTNET: Testnet$e
         });
         static DEFAULT_NETWORK = Monero.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18769,7 +19940,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1p extends Network {
+    class Mainnet$1q extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x33;
         static SCRIPT_ADDRESS_PREFIX = 0x1c;
@@ -18807,7 +19978,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Monk;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1p
+            MAINNET: Mainnet$1q
         });
         static DEFAULT_NETWORK = Monk.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18837,7 +20008,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1o extends Network {
+    class Mainnet$1p extends Network {
         static NAME = 'mainnet';
         static HRP = 'erd';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -18862,7 +20033,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.MultiversX;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1o
+            MAINNET: Mainnet$1p
         });
         static DEFAULT_NETWORK = MultiversX.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18889,7 +20060,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1n extends Network {
+    class Mainnet$1o extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x32;
         static SCRIPT_ADDRESS_PREFIX = 0x09;
@@ -18917,7 +20088,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Myriadcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1n
+            MAINNET: Mainnet$1o
         });
         static DEFAULT_NETWORK = Myriadcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18945,7 +20116,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1m extends Network {
+    class Mainnet$1n extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x34;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -18974,7 +20145,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Namecoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1m
+            MAINNET: Mainnet$1n
         });
         static DEFAULT_NETWORK = Namecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19002,7 +20173,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1l extends Network {
+    class Mainnet$1m extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -19025,7 +20196,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Nano;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1l
+            MAINNET: Mainnet$1m
         });
         static DEFAULT_NETWORK = Nano.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19051,6 +20222,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static DEFAULT_SEMANTIC = 'p2pkh';
         static PARAMS = new Params({
             ADDRESS_PREFIX: 'nano_',
+            LEGACY_ADDRESS_PREFIX: 'xrb_',
             ALPHABET: '13456789abcdefghijkmnopqrstuwxyz',
             PAYLOAD_PADDING_DECODED: '000000',
             PAYLOAD_PADDING_ENCODED: '1111'
@@ -19058,7 +20230,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1k extends Network {
+    class Mainnet$1l extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x35;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -19087,7 +20259,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Navcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1k
+            MAINNET: Mainnet$1l
         });
         static DEFAULT_NETWORK = Navcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19115,7 +20287,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1j extends Network {
+    class Mainnet$1k extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -19138,7 +20310,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Near;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1j
+            MAINNET: Mainnet$1k
         });
         static DEFAULT_NETWORK = Near.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19165,7 +20337,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1i extends Network {
+    class Mainnet$1j extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x35;
         static SCRIPT_ADDRESS_PREFIX = 0x70;
@@ -19194,7 +20366,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Neblio;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1i
+            MAINNET: Mainnet$1j
         });
         static DEFAULT_NETWORK = Neblio.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19222,7 +20394,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1h extends Network {
+    class Mainnet$1i extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -19245,7 +20417,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Neo;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1h
+            MAINNET: Mainnet$1i
         });
         static DEFAULT_NETWORK = Neo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19278,7 +20450,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1g extends Network {
+    class Mainnet$1h extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x35;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -19306,7 +20478,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Neoscoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1g
+            MAINNET: Mainnet$1h
         });
         static DEFAULT_NETWORK = Neoscoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19334,7 +20506,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1f extends Network {
+    class Mainnet$1g extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x35;
         static SCRIPT_ADDRESS_PREFIX = 0x75;
@@ -19362,7 +20534,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Neurocoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1f
+            MAINNET: Mainnet$1g
         });
         static DEFAULT_NETWORK = Neurocoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19390,7 +20562,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1e extends Network {
+    class Mainnet$1f extends Network {
         static NAME = 'mainnet';
         static HRP = 'neutron';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -19415,7 +20587,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Neutron;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1e
+            MAINNET: Mainnet$1f
         });
         static DEFAULT_NETWORK = Neutron.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19442,7 +20614,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1d extends Network {
+    class Mainnet$1e extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x16;
@@ -19471,7 +20643,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.NewYorkCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1d
+            MAINNET: Mainnet$1e
         });
         static DEFAULT_NETWORK = NewYorkCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19499,7 +20671,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1c extends Network {
+    class Mainnet$1d extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -19523,7 +20695,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.NineChronicles;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1c
+            MAINNET: Mainnet$1d
         });
         static DEFAULT_NETWORK = NineChronicles.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19550,7 +20722,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1b extends Network {
+    class Mainnet$1c extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x35;
@@ -19589,7 +20761,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.NIX;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1b
+            MAINNET: Mainnet$1c
         });
         static DEFAULT_NETWORK = NIX$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19619,7 +20791,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1a extends Network {
+    class Mainnet$1b extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x08;
         static SCRIPT_ADDRESS_PREFIX = 0x14;
@@ -19649,7 +20821,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Novacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1a
+            MAINNET: Mainnet$1b
         });
         static DEFAULT_NETWORK = Novacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19677,7 +20849,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$19 extends Network {
+    class Mainnet$1a extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x1a;
@@ -19706,7 +20878,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.NuBits;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$19
+            MAINNET: Mainnet$1a
         });
         static DEFAULT_NETWORK = NuBits.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19734,7 +20906,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$18 extends Network {
+    class Mainnet$19 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x40;
@@ -19763,7 +20935,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.NuShares;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$18
+            MAINNET: Mainnet$19
         });
         static DEFAULT_NETWORK = NuShares.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19791,7 +20963,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$17 extends Network {
+    class Mainnet$18 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x1c;
@@ -19820,7 +20992,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.OKCash;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$17
+            MAINNET: Mainnet$18
         });
         static DEFAULT_NETWORK = OKCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19848,7 +21020,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$16 extends Network {
+    class Mainnet$17 extends Network {
         static NAME = 'mainnet';
         static HRP = 'ex';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -19873,7 +21045,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.OKTChain;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$16
+            MAINNET: Mainnet$17
         });
         static DEFAULT_NETWORK = OKTChain.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19900,7 +21072,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$15 extends Network {
+    class Mainnet$16 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -19915,7 +21087,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Bitcoin Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$c extends Network {
+    class Testnet$d extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -19944,8 +21116,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Omni;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$15,
-            TESTNET: Testnet$c
+            MAINNET: Mainnet$16,
+            TESTNET: Testnet$d
         });
         static DEFAULT_NETWORK = Omni.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19973,7 +21145,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$14 extends Network {
+    class Mainnet$15 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4b;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -20001,7 +21173,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Onix;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$14
+            MAINNET: Mainnet$15
         });
         static DEFAULT_NETWORK = Onix.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20029,7 +21201,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$13 extends Network {
+    class Mainnet$14 extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -20052,7 +21224,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ontology;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$13
+            MAINNET: Mainnet$14
         });
         static DEFAULT_NETWORK = Ontology.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20082,7 +21254,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$12 extends Network {
+    class Mainnet$13 extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -20105,7 +21277,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Optimism;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$12
+            MAINNET: Mainnet$13
         });
         static DEFAULT_NETWORK = Optimism.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20132,7 +21304,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$11 extends Network {
+    class Mainnet$12 extends Network {
         static NAME = 'mainnet';
         static HRP = 'osmo';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -20156,7 +21328,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Osmosis;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$11
+            MAINNET: Mainnet$12
         });
         static DEFAULT_NETWORK = Osmosis.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20183,7 +21355,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$10 extends Network {
+    class Mainnet$11 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x38;
         static SCRIPT_ADDRESS_PREFIX = 0x3c;
@@ -20218,7 +21390,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Particl;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$10
+            MAINNET: Mainnet$11
         });
         static DEFAULT_NETWORK = Particl.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20246,7 +21418,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$$ extends Network {
+    class Mainnet$10 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x75;
@@ -20275,7 +21447,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Peercoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$$
+            MAINNET: Mainnet$10
         });
         static DEFAULT_NETWORK = Peercoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20303,7 +21475,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$_ extends Network {
+    class Mainnet$$ extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -20331,7 +21503,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Pesobit;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$_
+            MAINNET: Mainnet$$
         });
         static DEFAULT_NETWORK = Pesobit.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20359,7 +21531,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$Z extends Network {
+    class Mainnet$_ extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -20388,7 +21560,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Phore;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$Z
+            MAINNET: Mainnet$_
         });
         static DEFAULT_NETWORK = Phore.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20416,7 +21588,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$Y extends Network {
+    class Mainnet$Z extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -20439,7 +21611,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.PiNetwork;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$Y
+            MAINNET: Mainnet$Z
         });
         static DEFAULT_NETWORK = PiNetwork.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20478,7 +21650,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$X extends Network {
+    class Mainnet$Y extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x03;
         static SCRIPT_ADDRESS_PREFIX = 0x1c;
@@ -20507,7 +21679,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Pinkcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$X
+            MAINNET: Mainnet$Y
         });
         static DEFAULT_NETWORK = Pinkcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20535,7 +21707,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$W extends Network {
+    class Mainnet$X extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -20550,7 +21722,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = null;
         static WIF_PREFIX = 0xd4;
     }
-    class Testnet$b extends Network {
+    class Testnet$c extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x8b;
         static SCRIPT_ADDRESS_PREFIX = 0x13;
@@ -20579,8 +21751,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Pivx;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$W,
-            TESTNET: Testnet$b
+            MAINNET: Mainnet$X,
+            TESTNET: Testnet$c
         });
         static DEFAULT_NETWORK = Pivx.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20608,7 +21780,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$V extends Network {
+    class Mainnet$W extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -20632,7 +21804,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Polygon;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$V
+            MAINNET: Mainnet$W
         });
         static DEFAULT_NETWORK = Polygon.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20659,7 +21831,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$U extends Network {
+    class Mainnet$V extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -20686,7 +21858,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.PoSWCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$U
+            MAINNET: Mainnet$V
         });
         static DEFAULT_NETWORK = PoSWCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20714,7 +21886,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$T extends Network {
+    class Mainnet$U extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -20743,7 +21915,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Potcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$T
+            MAINNET: Mainnet$U
         });
         static DEFAULT_NETWORK = Potcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20771,7 +21943,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$S extends Network {
+    class Mainnet$T extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x08;
@@ -20799,7 +21971,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ProjectCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$S
+            MAINNET: Mainnet$T
         });
         static DEFAULT_NETWORK = ProjectCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20827,7 +21999,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$R extends Network {
+    class Mainnet$S extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x14;
@@ -20856,7 +22028,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Putincoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$R
+            MAINNET: Mainnet$S
         });
         static DEFAULT_NETWORK = Putincoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20884,7 +22056,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$Q extends Network {
+    class Mainnet$R extends Network {
         static NAME = 'mainnet';
         static SCRIPT_ADDRESS_PREFIX = 0x32;
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3a;
@@ -20913,7 +22085,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = null;
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$a extends Network {
+    class Testnet$b extends Network {
         static NAME = 'testnet';
         static SCRIPT_ADDRESS_PREFIX = 0x6e;
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x78;
@@ -20957,8 +22129,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Qtum;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$Q,
-            TESTNET: Testnet$a
+            MAINNET: Mainnet$R,
+            TESTNET: Testnet$b
         });
         static DEFAULT_NETWORK = Qtum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20995,7 +22167,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$P extends Network {
+    class Mainnet$Q extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3d;
         static SCRIPT_ADDRESS_PREFIX = 0x06;
@@ -21024,7 +22196,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Rapids;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$P
+            MAINNET: Mainnet$Q
         });
         static DEFAULT_NETWORK = Rapids.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21052,7 +22224,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$O extends Network {
+    class Mainnet$P extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x7a;
@@ -21080,7 +22252,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = 'Raven Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$9 extends Network {
+    class Testnet$a extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -21123,8 +22295,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ravencoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$O,
-            TESTNET: Testnet$9
+            MAINNET: Mainnet$P,
+            TESTNET: Testnet$a
         });
         static DEFAULT_NETWORK = Ravencoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21156,7 +22328,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$N extends Network {
+    class Mainnet$O extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3d;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -21186,7 +22358,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Reddcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$N
+            MAINNET: Mainnet$O
         });
         static DEFAULT_NETWORK = Reddcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21214,7 +22386,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$M extends Network {
+    class Mainnet$N extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x00;
@@ -21243,7 +22415,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ripple;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$M
+            MAINNET: Mainnet$N
         });
         static DEFAULT_NETWORK = Ripple.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21273,7 +22445,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$L extends Network {
+    class Mainnet$M extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x69;
@@ -21302,7 +22474,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ritocoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$L
+            MAINNET: Mainnet$M
         });
         static DEFAULT_NETWORK = Ritocoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21330,7 +22502,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$K extends Network {
+    class Mainnet$L extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -21345,7 +22517,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18RSK Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$8 extends Network {
+    class Testnet$9 extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -21374,8 +22546,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.RSK;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$K,
-            TESTNET: Testnet$8
+            MAINNET: Mainnet$L,
+            TESTNET: Testnet$9
         });
         static DEFAULT_NETWORK = RSK.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21403,7 +22575,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$J extends Network {
+    class Mainnet$K extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -21431,7 +22603,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Rubycoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$J
+            MAINNET: Mainnet$K
         });
         static DEFAULT_NETWORK = Rubycoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21459,7 +22631,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$I extends Network {
+    class Mainnet$J extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3d;
         static SCRIPT_ADDRESS_PREFIX = 0x56;
@@ -21488,7 +22660,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Safecoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$I
+            MAINNET: Mainnet$J
         });
         static DEFAULT_NETWORK = Safecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21516,7 +22688,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$H extends Network {
+    class Mainnet$I extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -21545,7 +22717,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Saluscoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$H
+            MAINNET: Mainnet$I
         });
         static DEFAULT_NETWORK = Saluscoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21573,7 +22745,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$G extends Network {
+    class Mainnet$H extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -21601,7 +22773,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Scribe;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$G
+            MAINNET: Mainnet$H
         });
         static DEFAULT_NETWORK = Scribe.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21629,7 +22801,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$F extends Network {
+    class Mainnet$G extends Network {
         static NAME = 'mainnet';
         static HRP = 'secret';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -21654,7 +22826,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Secret;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$F
+            MAINNET: Mainnet$G
         });
         static DEFAULT_NETWORK = Secret.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21681,7 +22853,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$E extends Network {
+    class Mainnet$F extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -21696,7 +22868,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = null;
         static WIF_PREFIX = 0xbf;
     }
-    class Testnet$7 extends Network {
+    class Testnet$8 extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x7f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -21725,8 +22897,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ShadowCash;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$E,
-            TESTNET: Testnet$7
+            MAINNET: Mainnet$F,
+            TESTNET: Testnet$8
         });
         static DEFAULT_NETWORK = ShadowCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21754,7 +22926,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$D extends Network {
+    class Mainnet$E extends Network {
         static NAME = 'mainnet';
         static HRP = 'certik';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -21779,7 +22951,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Shentu;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$D
+            MAINNET: Mainnet$E
         });
         static DEFAULT_NETWORK = Shentu.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21806,7 +22978,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$C extends Network {
+    class Mainnet$D extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -21821,7 +22993,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = null;
         static WIF_PREFIX = 0x46;
     }
-    class Testnet$6 extends Network {
+    class Testnet$7 extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -21850,8 +23022,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Slimcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$C,
-            TESTNET: Testnet$6
+            MAINNET: Mainnet$D,
+            TESTNET: Testnet$7
         });
         static DEFAULT_NETWORK = Slimcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21879,7 +23051,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$B extends Network {
+    class Mainnet$C extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -21908,7 +23080,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Smileycoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$B
+            MAINNET: Mainnet$C
         });
         static DEFAULT_NETWORK = Smileycoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21936,7 +23108,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$A extends Network {
+    class Mainnet$B extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -21959,7 +23131,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Solana;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$A
+            MAINNET: Mainnet$B
         });
         static DEFAULT_NETWORK = Solana.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21989,7 +23161,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$z extends Network {
+    class Mainnet$A extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x12;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -22018,7 +23190,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Solarcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$z
+            MAINNET: Mainnet$A
         });
         static DEFAULT_NETWORK = Solarcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22046,7 +23218,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$y extends Network {
+    class Mainnet$z extends Network {
         static NAME = 'mainnet';
         static HRP = 'stafi';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -22071,7 +23243,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Stafi;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$y
+            MAINNET: Mainnet$z
         });
         static DEFAULT_NETWORK = Stafi.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22098,7 +23270,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$x extends Network {
+    class Mainnet$y extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4c;
         static SCRIPT_ADDRESS_PREFIX = 0x10;
@@ -22113,7 +23285,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Stash Signed Message:\n';
         static WIF_PREFIX = 0xcc;
     }
-    class Testnet$5 extends Network {
+    class Testnet$6 extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x8c;
         static SCRIPT_ADDRESS_PREFIX = 0x13;
@@ -22143,8 +23315,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Stash;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$x,
-            TESTNET: Testnet$5
+            MAINNET: Mainnet$y,
+            TESTNET: Testnet$6
         });
         static DEFAULT_NETWORK = Stash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22172,7 +23344,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$w extends Network {
+    class Mainnet$x extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -22195,7 +23367,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Stellar;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$w
+            MAINNET: Mainnet$x
         });
         static DEFAULT_NETWORK = Stellar.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22223,7 +23395,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             PRIVATE_KEY: 'privateKey',
             PUBLIC_KEY: 'publicKey'
         });
-        static DEFAULT_ADDRESS_TYPE = Stellar.ADDRESS_TYPES.PRIVATE_KEY;
+        static DEFAULT_ADDRESS_TYPE = Stellar.ADDRESS_TYPES.PUBLIC_KEY;
         static PARAMS = new Params({
             CHECKSUM_LENGTH: 0x02,
             ADDRESS_TYPES: {
@@ -22234,7 +23406,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$v extends Network {
+    class Mainnet$w extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -22249,7 +23421,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Stratis Signed Message:\n';
         static WIF_PREFIX = 0xbf;
     }
-    class Testnet$4 extends Network {
+    class Testnet$5 extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x41;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -22278,8 +23450,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Stratis;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$v,
-            TESTNET: Testnet$4
+            MAINNET: Mainnet$w,
+            TESTNET: Testnet$5
         });
         static DEFAULT_NETWORK = Stratis.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22307,7 +23479,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$u extends Network {
+    class Mainnet$v extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -22331,7 +23503,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Sugarchain Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$3 extends Network {
+    class Testnet$4 extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x42;
         static SCRIPT_ADDRESS_PREFIX = 0x80;
@@ -22369,8 +23541,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Sugarchain;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$u,
-            TESTNET: Testnet$3
+            MAINNET: Mainnet$v,
+            TESTNET: Testnet$4
         });
         static DEFAULT_NETWORK = Sugarchain.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22400,7 +23572,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$t extends Network {
+    class Mainnet$u extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -22423,7 +23595,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Sui;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$t
+            MAINNET: Mainnet$u
         });
         static DEFAULT_NETWORK = Sui.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22454,7 +23626,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$s extends Network {
+    class Mainnet$t extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -22492,7 +23664,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Syscoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$s
+            MAINNET: Mainnet$t
         });
         static DEFAULT_NETWORK = Syscoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22522,7 +23694,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$r extends Network {
+    class Mainnet$s extends Network {
         static NAME = 'mainnet';
         static HRP = 'terra';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -22547,7 +23719,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Terra;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$r
+            MAINNET: Mainnet$s
         });
         static DEFAULT_NETWORK = Terra.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22574,7 +23746,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$q extends Network {
+    class Mainnet$r extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -22597,7 +23769,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Tezos;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$q
+            MAINNET: Mainnet$r
         });
         static DEFAULT_NETWORK = Tezos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22633,6 +23805,79 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 TZ2: '06a1a1',
                 TZ3: '06a1a4'
             }
+        });
+    }
+
+    // SPDX-License-Identifier: MIT
+    class Mainnet$q extends Network {
+        static NAME = 'mainnet';
+        static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
+            P2PKH: 0x0488ade4
+        });
+        static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
+            P2PKH: 0x0488b21e
+        });
+    }
+    class Testnet$3 extends Network {
+        static NAME = 'testnet';
+        static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
+            P2PKH: 0x04358394
+        });
+        static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
+            P2PKH: 0x043587cf
+        });
+    }
+    class TheOpenNetwork extends Cryptocurrency {
+        static NAME = 'The-Open-Network';
+        static SYMBOL = 'TON';
+        static INFO = new Info({
+            SOURCE_CODE: 'https://github.com/ton-blockchain/ton',
+            WHITEPAPER: 'https://docs.ton.org/ton.pdf',
+            WEBSITES: [
+                'https://ton.org'
+            ]
+        });
+        static ECC = SLIP10Ed25519ECC;
+        static COIN_TYPE = CoinTypes.TheOpenNetwork;
+        static SUPPORT_BIP38 = false;
+        static NETWORKS = new Networks({
+            MAINNET: Mainnet$q,
+            TESTNET: Testnet$3
+        });
+        static DEFAULT_NETWORK = TheOpenNetwork.NETWORKS.MAINNET;
+        static ENTROPIES = new Entropies([
+            'BIP39'
+        ]);
+        static MNEMONICS = new Mnemonics([
+            'BIP39'
+        ]);
+        static SEEDS = new Seeds([
+            'BIP39'
+        ]);
+        static HDS = new HDs([
+            'BIP32',
+            'BIP44'
+        ]);
+        static DEFAULT_HD = TheOpenNetwork.HDS.BIP32;
+        // Path of TON wallets that use BIP39 mnemonics, such as Trust Wallet. It isn't applied
+        // automatically; derive it with new CustomDerivation({ path: TheOpenNetwork.DEFAULT_PATH }) on the BIP32 HD.
+        static DEFAULT_PATH = `m/44'/${TheOpenNetwork.COIN_TYPE}'/0'`;
+        static ADDRESSES = new Addresses({
+            THE_OPEN_NETWORK: 'The-Open-Network'
+        });
+        static DEFAULT_ADDRESS = TheOpenNetwork.ADDRESSES.THE_OPEN_NETWORK;
+        static SEMANTICS = ['p2pkh'];
+        static DEFAULT_SEMANTIC = 'p2pkh';
+        static PARAMS = new Params({
+            BOUNCEABLE_TAG: 0x11,
+            NON_BOUNCEABLE_TAG: 0x51,
+            TESTNET_FLAG: 0x80,
+            WORKCHAIN: 0,
+            WALLET_ID: 698983191,
+            MAINNET_GLOBAL_ID: -239,
+            TESTNET_GLOBAL_ID: -3,
+            DEFAULT_WALLET_VERSION: 'v4r2',
+            DEFAULT_BOUNCEABLE: false
         });
     }
 
@@ -24206,6 +25451,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [BeetleCoin.NAME]: BeetleCoin,
             [BelaCoin.NAME]: BelaCoin,
             [Binance.NAME]: Binance,
+            [Bismuth.NAME]: Bismuth,
             [BitCloud.NAME]: BitCloud,
             [Bitcoin.NAME]: Bitcoin,
             [BitcoinAtom.NAME]: BitcoinAtom,
@@ -24370,6 +25616,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [Syscoin.NAME]: Syscoin,
             [Terra.NAME]: Terra,
             [Tezos.NAME]: Tezos,
+            [TheOpenNetwork.NAME]: TheOpenNetwork,
             [Theta.NAME]: Theta,
             [ThoughtAI.NAME]: ThoughtAI,
             [TOACoin.NAME]: TOACoin,
@@ -24448,6 +25695,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         BeetleCoin: BeetleCoin,
         BelaCoin: BelaCoin,
         Binance: Binance,
+        Bismuth: Bismuth,
         BitCloud: BitCloud,
         Bitcoin: Bitcoin,
         BitcoinAtom: BitcoinAtom,
@@ -24612,6 +25860,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         Syscoin: Syscoin,
         Terra: Terra,
         Tezos: Tezos,
+        TheOpenNetwork: TheOpenNetwork,
         Theta: Theta,
         ThoughtAI: ThoughtAI,
         TOACoin: TOACoin,
@@ -24683,6 +25932,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const BELA = 'BELA';
     // Binance
     const BNB = 'BNB';
+    // Bismuth
+    const BIS = 'BIS';
     // Bit Cloud
     const BTDX = 'BTDX';
     // Bitcoin
@@ -25011,6 +26262,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const LUNA = 'LUNA';
     // Tezos
     const XTZ = 'XTZ';
+    // The-Open-Network
+    const TON = 'TON';
     // Theta
     const THETA = 'THETA';
     // Thought AI
@@ -25087,6 +26340,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         BEET: BEET,
         BELA: BELA,
         BNB: BNB,
+        BIS: BIS,
         BTDX: BTDX,
         BTC: BTC,
         BCA: BCA,
@@ -25251,6 +26505,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         SYS: SYS,
         LUNA: LUNA,
         XTZ: XTZ,
+        TON: TON,
         THETA: THETA,
         THT: THT,
         TOA: TOA,
@@ -25308,7 +26563,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     throw new EntropyError('Unsupported entropy strength');
                 this.strength = strength * 8;
             }
-            this.entropy = bytesToHex(entropyBytes);
+            this.entropy = bytesToHex$1(entropyBytes);
         }
         /**
          * Get the class name (to be overridden in subclasses)
@@ -25349,7 +26604,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             if (!this.strengths.includes(strength)) {
                 throw new Error(`Invalid strength ${strength}`);
             }
-            return bytesToHex(crypto.getRandomValues(new Uint8Array(strength / 8)));
+            return bytesToHex$1(crypto.getRandomValues(new Uint8Array(strength / 8)));
         }
         /**
          * Check if a string is a valid entropy.
@@ -25545,12 +26800,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             const byteLen = Math.ceil(strength / 8);
             const mask = (BigInt(1) << BigInt(strength)) - BigInt(1);
-            const rndBuf = randomBytes(byteLen);
+            const rndBuf = randomBytes$1(byteLen);
             let rnd = BigInt('0x' + bytesToString(rndBuf)) & mask;
             const msbMask = BigInt(1) << BigInt(strength - 1);
             const combined = msbMask | rnd;
             const outBytes = integerToBytes(combined, byteLen);
-            return bytesToHex(outBytes);
+            return bytesToHex$1(outBytes);
         }
         /**
          * Validate whether the given entropy string is valid for Electrum V2.
@@ -25559,7 +26814,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * @returns {boolean} True if valid, false otherwise.
          */
         static isValid(entropy) {
-            return /^[0-9a-fA-F]+$/.test(entropy) && this.areEntropyBitsEnough(hexToBytes(entropy));
+            return /^[0-9a-fA-F]+$/.test(entropy) && this.areEntropyBitsEnough(hexToBytes$1(entropy));
         }
         /**
          * Check if a given entropy strength is valid for Electrum V2.
@@ -52844,7 +54099,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 hex = entropy;
             }
             else if (entropy instanceof Uint8Array) {
-                hex = bytesToHex(entropy);
+                hex = bytesToHex$1(entropy);
             }
             else {
                 hex = entropy.getEntropy();
@@ -52863,12 +54118,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          */
         static encode(entropyInput, language, options = {}) {
             const entropyBytes = typeof entropyInput === 'string' ?
-                hexToBytes(entropyInput) : entropyInput;
+                hexToBytes$1(entropyInput) : entropyInput;
             const bitLen = entropyBytes.length * 8;
             if (!Object.values(this.wordsToEntropyStrength).includes(bitLen)) {
                 throw new EntropyError(`Unsupported entropy length ${bitLen}`);
             }
-            const hash = sha256(entropyBytes);
+            const hash = sha256$1(entropyBytes);
             const csLen = bitLen / 32;
             const entBits = bytesToBinaryString(entropyBytes, bitLen);
             const hashBits = bytesToBinaryString(hash, 256).slice(0, csLen);
@@ -52920,7 +54175,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const entropyBits = bits.slice(0, -checksumLen);
             const givenChecksum = bits.slice(-checksumLen);
             const entropyBytes = binaryStringToBytes(entropyBits);
-            const hash = sha256(entropyBytes);
+            const hash = sha256$1(entropyBytes);
             const hashBits = bytesToBinaryString(hash, 256).slice(0, checksumLen);
             if (givenChecksum !== hashBits) {
                 throw new ChecksumError('Checksum mismatch', { expected: givenChecksum, got: hashBits });
@@ -52930,9 +54185,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 const padBits = totalBits % 8 === 0
                     ? totalBits
                     : totalBits + (8 - (totalBits % 8));
-                return bytesToHex(binaryStringToBytes(bits, padBits / 8));
+                return bytesToHex$1(binaryStringToBytes(bits, padBits / 8));
             }
-            return bytesToHex(entropyBytes);
+            return bytesToHex$1(entropyBytes);
         }
         /**
          * Normalize a mnemonic phrase into lowercase NFKD words.
@@ -54636,13 +55891,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static fromEntropy(entropy, language, options = {}) {
             let raw;
             if (typeof entropy === 'string') {
-                raw = hexToBytes(entropy);
+                raw = hexToBytes$1(entropy);
             }
             else if (entropy instanceof Uint8Array) {
                 raw = entropy;
             }
             else {
-                raw = hexToBytes(entropy.getEntropy());
+                raw = hexToBytes$1(entropy.getEntropy());
             }
             return this.encode(raw, language, options);
         }
@@ -54715,7 +55970,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 const chunkBytes = integerToBytes(chunkVal, 4, 'big');
                 bufs.push(getBytes(chunkBytes));
             }
-            return bytesToHex(concatBytes(...bufs), false);
+            return bytesToHex$1(concatBytes$1(...bufs), false);
         }
         /**
          * Validate if the given input is a valid Electrum-V1 mnemonic.
@@ -79632,13 +80887,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static fromEntropy(entropy, language, options = {}) {
             let raw;
             if (typeof entropy === 'string') {
-                raw = hexToBytes(entropy);
+                raw = hexToBytes$1(entropy);
             }
             else if (entropy instanceof Uint8Array) {
                 raw = entropy;
             }
             else {
-                raw = hexToBytes(entropy.getEntropy());
+                raw = hexToBytes$1(entropy.getEntropy());
             }
             return this.encode(raw, language, options);
         }
@@ -79715,7 +80970,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 const chunk = wordsToBytesChunk(w1, w2, w3, wordsList, 'little');
                 buffers.push(getBytes(chunk));
             }
-            return bytesToHex(concatBytes(...buffers), false);
+            return bytesToHex$1(concatBytes$1(...buffers), false);
         }
         /**
          * Normalizes mnemonic input into a lowercase word array.
@@ -79907,21 +81162,1162 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
     }
 
-    const f$4={POS_INT:0,NEG_INT:1,BYTE_STRING:2,UTF8_STRING:3,ARRAY:4,MAP:5,TAG:6,SIMPLE_FLOAT:7},I={DATE_STRING:0,DATE_EPOCH:1,POS_BIGINT:2,NEG_BIGINT:3,DECIMAL_FRAC:4,BIGFLOAT:5,BASE64URL_EXPECTED:21,BASE64_EXPECTED:22,BASE16_EXPECTED:23,CBOR:24,URI:32,BASE64URL:33,BASE64:34,MIME:36,SET:258,JSON:262,WTF8:273,REGEXP:21066,SELF_DESCRIBED:55799,INVALID_16:65535,INVALID_32:4294967295,INVALID_64:0xffffffffffffffffn},o$2={ZERO:0,ONE:24,TWO:25,FOUR:26,EIGHT:27,INDEFINITE:31},T$2={FALSE:20,TRUE:21,NULL:22,UNDEFINED:23};class N$2{static BREAK=Symbol.for("github.com/hildjj/cbor2/break");static ENCODED=Symbol.for("github.com/hildjj/cbor2/cbor-encoded");static LENGTH=Symbol.for("github.com/hildjj/cbor2/length")}const S$1={MIN:-(2n**63n),MAX:2n**64n-1n};
+    /* eslint-disable @typescript-eslint/no-extraneous-class */
+    /**
+     * Major Types.
+     *
+     * @enum {number}
+     */
+    const MT = {
+        POS_INT: 0,
+        NEG_INT: 1,
+        BYTE_STRING: 2,
+        UTF8_STRING: 3,
+        ARRAY: 4,
+        MAP: 5,
+        TAG: 6,
+        SIMPLE_FLOAT: 7,
+    };
+    /**
+     * Known tag numbers.
+     * See https://www.iana.org/assignments/cbor-tags/cbor-tags.xhtml
+     * for more information.
+     *
+     * @enum {number}
+     */
+    const TAG = {
+        DATE_STRING: 0,
+        DATE_EPOCH: 1,
+        POS_BIGINT: 2,
+        NEG_BIGINT: 3,
+        DECIMAL_FRAC: 4,
+        BIGFLOAT: 5,
+        BASE64URL_EXPECTED: 21,
+        BASE64_EXPECTED: 22,
+        BASE16_EXPECTED: 23,
+        CBOR: 24,
+        URI: 32,
+        BASE64URL: 33,
+        BASE64: 34,
+        MIME: 36,
+        DATE_EPOCH_DAYS: 100,
+        // https://github.com/input-output-hk/cbor-sets-spec/blob/master/CBOR_SETS.md
+        SET: 258,
+        JSON: 262,
+        WTF8: 273,
+        // https://github.com/mishoo/cbor.lisp/blob/e1428a5/clext-spec.txt
+        SYMBOL: 280,
+        DATE_FULL: 1004,
+        REGEXP: 21066,
+        SELF_DESCRIBED: 55799,
+        // Always invalid: https://www.ietf.org/archive/id/draft-bormann-cbor-notable-tags-10.html#name-invalid-tag
+        INVALID_16: 0xffff,
+        INVALID_32: 0xffffffff,
+        INVALID_64: 0xffffffffffffffffn,
+    };
+    /**
+     * Additional information markers for how many extra bytes to read.
+     *
+     * @enum {number}
+     */
+    const NUMBYTES = {
+        ZERO: 0,
+        ONE: 24,
+        TWO: 25,
+        FOUR: 26,
+        EIGHT: 27,
+        INDEFINITE: 31,
+    };
+    /**
+     * Defined Simple numbers.
+     *
+     * @enum {number}
+     */
+    const SIMPLE = {
+        FALSE: 20,
+        TRUE: 21,
+        NULL: 22,
+        UNDEFINED: 23,
+    };
+    /**
+     * Symbols.  Made globally findable for testing.  Note that this is a class
+     * so that TypeScript can see each of these as a "unique symbol", which can
+     * then have `typeof` applied to it.
+     */
+    class SYMS {
+        /**
+         * A 0xFF byte as been found in the stream.  Used as a sentinal.
+         */
+        static BREAK = Symbol.for('github.com/hildjj/cbor2/break');
+        /**
+         * Original CBOR encoding for round-tripping and crypto.
+         */
+        static ENCODED = Symbol.for('github.com/hildjj/cbor2/cbor-encoded');
+        /**
+         * Pre-encoded version of length for arrays and maps.  Must include the
+         * major type.
+         */
+        static LENGTH = Symbol.for('github.com/hildjj/cbor2/length');
+    }
+    /**
+     * The range [-2^63, 2^64-1].
+     */
+    const DCBOR_INT = {
+        MIN: -(2n ** 63n),
+        MAX: (2n ** 64n) - 1n,
+    };
 
-    class i$1{static#e=new Map;tag;contents;constructor(e,t=void 0){this.tag=e,this.contents=t;}get noChildren(){return !!i$1.#e.get(this.tag)?.noChildren}static registerDecoder(e,t,n){const o=this.#e.get(e);return this.#e.set(e,t),o&&("comment"in t||(t.comment=o.comment),"noChildren"in t||(t.noChildren=o.noChildren)),n&&!t.comment&&(t.comment=()=>`(${n})`),o}static clearDecoder(e){const t=this.#e.get(e);return this.#e.delete(e),t}static getDecoder(e){return this.#e.get(e)}static getAllDecoders(){return new Map(this.#e)}*[Symbol.iterator](){yield this.contents;}push(e){return this.contents=e,1}decode(e){const t=e?.tags?.get(this.tag)??i$1.#e.get(this.tag);return t?t(this,e):this}comment(e,t){const n=e?.tags?.get(this.tag)??i$1.#e.get(this.tag);if(n?.comment)return n.comment(this,e,t)}toCBOR(){return [this.tag,this.contents]}[Symbol.for("nodejs.util.inspect.custom")](e,t,n){return `${this.tag}(${n(this.contents,t)})`}}
+    /**
+     * A CBOR tagged value.
+     * @see https://www.iana.org/assignments/cbor-tags/cbor-tags.xhtml
+     */
+    class Tag {
+        static #tags = new Map();
+        tag;
+        contents;
+        /**
+         * A tag wrapped around another value.
+         *
+         * @param tag The tag number.
+         * @param contents The value that follows the tag number.
+         */
+        constructor(tag, contents = undefined) {
+            this.tag = tag;
+            this.contents = contents;
+        }
+        /**
+         * When constructing the commented version of this tag, should the contents
+         * be written as well?  If true, the comment function should output the
+         * contents values itself (only used for tag 24 so far).
+         *
+         * @type {boolean}
+         * @readonly
+         */
+        get noChildren() {
+            const decoder = Tag.#tags.get(this.tag);
+            return Boolean(decoder?.noChildren);
+        }
+        /**
+         * Register a decoder for a give tag number.
+         *
+         * @param tag The tag number.
+         * @param decoder Decoder function.
+         * @param description If provided, use this when commenting to add a type
+         *   name in parens after the tag number.
+         * @returns Old decoder for this tag, if there was one.
+         */
+        static registerDecoder(tag, decoder, description) {
+            const old = this.#tags.get(tag);
+            this.#tags.set(tag, decoder);
+            if (old) {
+                // Copy over old commenting attributes.
+                if (!('comment' in decoder)) {
+                    decoder.comment = old.comment;
+                }
+                if (!('noChildren' in decoder)) {
+                    decoder.noChildren = old.noChildren;
+                }
+            }
+            if (description && !decoder.comment) {
+                decoder.comment = () => `(${description})`;
+            }
+            return old;
+        }
+        /**
+         * Remove the encoder for this tag number.
+         *
+         * @param tag Tag number.
+         * @returns Old decoder, if there was one.
+         */
+        static clearDecoder(tag) {
+            const old = this.#tags.get(tag);
+            this.#tags.delete(tag);
+            return old;
+        }
+        /**
+         * Get the decoder for a given tag number.
+         *
+         * @param tag The tag number.
+         * @returns The decoder function, if there is one.
+         */
+        static getDecoder(tag) {
+            return this.#tags.get(tag);
+        }
+        /**
+         * Get all registered decoders clone of the map.
+         *
+         * @returns Map containing current decoders, as a copy.
+         */
+        static getAllDecoders() {
+            return new Map(this.#tags);
+        }
+        /**
+         * Iterate over just the contents, so that the tag works more like an
+         * array.
+         *
+         * @yields One time, the contained value.
+         */
+        *[Symbol.iterator]() {
+            yield this.contents;
+        }
+        /**
+         * Makes Tag act like an array, so that no special casing is needed when
+         * the tag's contents are available.
+         *
+         * @param contents The value associated with the tag.
+         * @returns Always returns 1.
+         */
+        push(contents) {
+            this.contents = contents;
+            return 1;
+        }
+        /**
+         * Convert this tagged value to a useful data type, if possible.
+         *
+         * @param options Options for decoding.
+         * @returns The converted value.
+         */
+        decode(options) {
+            const decoder = options?.tags?.get(this.tag) ?? (options?.ignoreGlobalTags ? undefined : Tag.#tags.get(this.tag));
+            if (decoder) {
+                return decoder(this, options);
+            }
+            return this;
+        }
+        comment(options, depth) {
+            const decoder = options?.tags?.get(this.tag) ?? (options?.ignoreGlobalTags ? undefined : Tag.#tags.get(this.tag));
+            if (decoder?.comment) {
+                return decoder.comment(this, options, depth);
+            }
+            return undefined;
+        }
+        toCBOR() {
+            return [this.tag, this.contents];
+        }
+        [Symbol.for('nodejs.util.inspect.custom')](_depth, inspectOptions, inspect) {
+            return `${this.tag}(${inspect(this.contents, inspectOptions)})`;
+        }
+    }
 
-    function f$3(n){if(n!=null&&typeof n=="object")return n[N$2.ENCODED]}function s$2(n){if(n!=null&&typeof n=="object")return n[N$2.LENGTH]}function u(n,e){Object.defineProperty(n,N$2.ENCODED,{configurable:!0,enumerable:!1,value:e});}function d$2(n,e){const r=Object(n);return u(r,e),r}
+    /**
+     * Get the encoded version of the object, if it has been stored on the object.
+     *
+     * @param obj Object to check.
+     * @returns Encoded version as bytes, if available.
+     */
+    function getEncoded(obj) {
+        if ((obj != null) && (typeof obj === 'object')) {
+            return obj[SYMS.ENCODED];
+        }
+        return undefined;
+    }
+    /**
+     * Get the encoded version of the length of the object or array, if it has
+     * been stored.
+     *
+     * @param obj Object to check.
+     * @returns Encoded length as bytes, if available.
+     */
+    function getEncodedLength(obj) {
+        if ((obj != null) && (typeof obj === 'object')) {
+            return obj[SYMS.LENGTH];
+        }
+        return undefined;
+    }
+    /**
+     * Save the original encoding of the given object on the oject as a property
+     * with a Symbol name, so it can be later extracted for round-tripping or
+     * crypto.
+     *
+     * @param obj Object to tag.
+     * @param orig Originally-encoded version of the object.
+     */
+    function saveEncoded(obj, orig) {
+        Object.defineProperty(obj, SYMS.ENCODED, {
+            configurable: true,
+            enumerable: false,
+            value: orig,
+        });
+    }
+    /**
+     * Put an object wrapper around a primitive value, such as a number, boolean,
+     * or bigint, storing the original CBOR encoding of the value for later
+     * reconstitution.
+     *
+     * @param value Primitive value.
+     * @param orig Original encoding.
+     * @returns Object wrapper with original encoding attached.
+     */
+    function box(value, orig) {
+        const o = Object(value);
+        saveEncoded(o, orig);
+        return o;
+    }
 
-    const g$2=Symbol("CBOR_RANGES");function c$2(r,n){Object.defineProperty(r,g$2,{configurable:!1,enumerable:!1,writable:!1,value:n});}function f$2(r){return r[g$2]}function l$3(r){return f$2(r)!==void 0}function R$1(r,n=0,t=r.length-1){const o=r.subarray(n,t),a=f$2(r);if(a){const s=[];for(const e of a)if(e[0]>=n&&e[0]+e[1]<=t){const i=[...e];i[0]-=n,s.push(i);}s.length&&c$2(o,s);}return o}function b$1(r){let n=Math.ceil(r.length/2);const t=new Uint8Array(n);n--;for(let o=r.length,a=o-2;o>=0;o=a,a-=2,n--)t[n]=parseInt(r.substring(a,o),16);return t}function A$2(r){return r.reduce((n,t)=>n+t.toString(16).padStart(2,"0"),"")}function d$1(r){const n=r.reduce((e,i)=>e+i.length,0),t=r.some(e=>l$3(e)),o=[],a=new Uint8Array(n);let s=0;for(const e of r){if(!(e instanceof Uint8Array))throw new TypeError(`Invalid array: ${e}`);if(a.set(e,s),t){const i=e[g$2]??[[0,e.length]];for(const u of i)u[0]+=s;o.push(...i);}s+=e.length;}return t&&c$2(a,o),a}function y$4(r){const n=atob(r);return Uint8Array.from(n,t=>t.codePointAt(0))}const p$2={"-":"+",_:"/"};function x$2(r){const n=r.replace(/[_-]/g,t=>p$2[t]);return y$4(n.padEnd(Math.ceil(n.length/4)*4,"="))}function h$2(){const r=new Uint8Array(4),n=new Uint32Array(r.buffer);return !((n[0]=1)&r[0])}function U$2(r){let n="";for(const t of r){const o=t.codePointAt(0)?.toString(16).padStart(4,"0");n&&(n+=", "),n+=`U+${o}`;}return n}
+    /**
+     * These are all internal utility functions for cbor2.  They are only exported
+     * so that the web playground can use them.
+     *
+     * NO API backward compatibility is promised for these functions.  They are
+     * not a part of the public interface, and changes here will not affect the
+     * semver status of a changeset.  Use at your own risk.
+     * @module
+     */
+    const CBOR_RANGES = Symbol('CBOR_RANGES');
+    /**
+     * Set the ranges as a hidden property.
+     * @param u8 Buffer.
+     * @param ranges Ranges.
+     */
+    function setRanges(u8, ranges) {
+        Object.defineProperty(u8, CBOR_RANGES, {
+            configurable: false,
+            enumerable: false,
+            writable: false,
+            value: ranges,
+        });
+    }
+    /**
+     * Get the ranges.
+     *
+     * @param u8 Buffer.
+     * @returns Ranges.
+     * @private
+     */
+    function getRanges(u8) {
+        return u8[CBOR_RANGES];
+    }
+    /**
+     * Does this have ranges?
+     *
+     * @param u8 Buffer.
+     * @returns True if so.
+     * @private
+     */
+    function hasRanges(u8) {
+        return getRanges(u8) !== undefined;
+    }
+    /**
+     * I *think* this is doing caching.  No idea what I was thinking, but don't
+     * touch it until you understand it.
+     *
+     * @param u8 Original.
+     * @param begin Offset.
+     * @param end End of subarray.
+     * @returns A subarray with some stuff set on it.
+     * @private
+     */
+    function subarrayRanges(u8, begin = 0, end = u8.length - 1) {
+        const ret = u8.subarray(begin, end);
+        const ranges = getRanges(u8);
+        if (ranges) {
+            const rng = [];
+            for (const r of ranges) {
+                if ((r[0] >= begin) && ((r[0] + r[1]) <= end)) {
+                    const s = [...r];
+                    s[0] -= begin;
+                    rng.push(s);
+                }
+            }
+            if (rng.length) {
+                setRanges(ret, rng);
+            }
+        }
+        return ret;
+    }
+    /**
+     * Convert hex string to Uint8Array, using native implementation.
+     *
+     * @param str Hex string.
+     * @returns Array with contents decoded as hex from str.
+     */
+    function hexToU8native(str) {
+        return Uint8Array.fromHex(str);
+    }
+    /**
+     * Convert hex string to Uint8Array, using polyfill.
+     *
+     * @param str Hex string.
+     * @returns Array with contents decoded as hex from str.
+     */
+    function hexToU8fallback(str) {
+        let len = Math.ceil(str.length / 2);
+        const res = new Uint8Array(len);
+        len--;
+        for (let end = str.length, start = end - 2; end >= 0; end = start, start -= 2, len--) {
+            res[len] = parseInt(str.substring(start, end), 16);
+        }
+        return res;
+    }
+    /**
+     * Convert hex string to Uint8Array.
+     *
+     * @param str Hex string.
+     * @returns Array with contents decoded as hex from str.
+     */
+    const hexToU8 = /* c8 ignore next */ (typeof Uint8Array.fromHex === 'function') ?
+        /* c8 ignore next */ hexToU8native :
+        /* c8 ignore next */ hexToU8fallback;
+    /**
+     * Convert a Uint8Array to a hex string, using native implementation.
+     *
+     * @param u8 Array to convert.
+     * @returns Hex string.
+     */
+    function u8toHexNative(u8) {
+        return u8.toHex();
+    }
+    /**
+     * Convert a Uint8Array to a hex string, using polyfill.
+     *
+     * @param u8 Array to convert.
+     * @returns Hex string.
+     */
+    function u8toHexFallback(u8) {
+        // Fallback for when toHex isn't available
+        return u8.reduce((t, v) => t + v.toString(16).padStart(2, '0'), '');
+    }
+    /**
+     * Convert a Uint8Array to a hex string.
+     *
+     * @param u8 Array to convert.
+     * @returns Hex string.
+     */
+    const u8toHex = /* c8 ignore next */ (typeof Uint8Array.prototype.toHex === 'function') ?
+        /* c8 ignore next */ u8toHexNative :
+        /* c8 ignore next */ u8toHexFallback;
+    /**
+     * Concatenate multiple Uint8Arrays into a single buffer.
+     *
+     * @param u8s Zero or more arrays to concatenate.
+     * @returns Combined array.
+     * @throws If some of the u8s aren't Uint8Arrays.
+     * @private
+     */
+    function u8concat(u8s) {
+        const sz = u8s.reduce((t, v) => t + v.length, 0);
+        const ranged = u8s.some(v => hasRanges(v));
+        const ranges = [];
+        const ret = new Uint8Array(sz);
+        let len = 0;
+        for (const u8 of u8s) {
+            if (!(u8 instanceof Uint8Array)) {
+                throw new TypeError(`Invalid array: ${u8}`);
+            }
+            ret.set(u8, len);
+            if (ranged) {
+                const rgs = u8[CBOR_RANGES] ?? [[0, u8.length]];
+                for (const r of rgs) {
+                    r[0] += len;
+                }
+                ranges.push(...rgs);
+            }
+            len += u8.length;
+        }
+        if (ranged) {
+            setRanges(ret, ranges);
+        }
+        return ret;
+    }
+    /**
+     * Convert from Base64 to bytes using native implementation.
+     *
+     * @param base64 Base64-encoded string.
+     * @returns String decoded into bytes.
+     */
+    function base64ToBytesNative(base64) {
+        return Uint8Array.fromBase64(base64);
+    }
+    /**
+     * Convert from Base64 to bytes in an unexciting way.
+     * From https://developer.mozilla.org/en-US/docs/Glossary/Base64
+     * which goes through an intermediate string form.  Bleh.
+     *
+     * @param base64 Base64-encoded string.
+     * @returns String decoded into bytes.
+     */
+    function base64ToBytesFallback(base64) {
+        const binString = atob(base64);
+        return Uint8Array.from(binString, (m) => m.codePointAt(0));
+    }
+    /**
+     * Convert from Base64 to bytes.
+     *
+     * @param base64 Base64-encoded string.
+     * @returns String decoded into bytes.
+     */
+    const base64ToBytes = /* c8 ignore next */ (typeof Uint8Array.fromBase64 === 'function') ?
+        /* c8 ignore next */ base64ToBytesNative :
+        /* c8 ignore next */ base64ToBytesFallback;
+    const urlToNotUrl = {
+        '-': '+',
+        '_': '/',
+    };
+    /**
+     * Decode Base64url string to bytes.
+     *
+     * @param base64url Base64url-encoded string.
+     * @returns Bytes.
+     */
+    function base64UrlToBytes(base64url) {
+        const s = base64url.replace(/[_-]/g, (m) => urlToNotUrl[m]);
+        return base64ToBytes(s.padEnd(Math.ceil(s.length / 4) * 4, '='));
+    }
+    /**
+     * Is the current system big-endian?  Tested for, rather than using a node
+     * built-in.
+     *
+     * @returns True if system is big-endian.
+     */
+    function isBigEndian() {
+        const array = new Uint8Array(4);
+        const view = new Uint32Array(array.buffer);
+        return !((view[0] = 1) & array[0]);
+    }
+    /**
+     * Convert a string to a U+xxxx notation for debugging.
+     *
+     * @param str String to convert.
+     * @returns "U+0000 U+0001".
+     */
+    function stringToHex(str) {
+        let res = '';
+        for (const c of str) {
+            const cp = c
+                .codePointAt(0)
+                ?.toString(16)
+                .padStart(4, '0');
+            if (res) {
+                res += ', ';
+            }
+            res += `U+${cp}`;
+        }
+        return res;
+    }
 
-    class s$1{#e=new Map;registerEncoder(e,t){const n=this.#e.get(e);return this.#e.set(e,t),n}get(e){return this.#e.get(e)}delete(e){return this.#e.delete(e)}clear(){this.#e.clear();}}
+    /**
+     * Contain a set of mappings from an object constructor to a matching
+     * TypeEncoder.
+     */
+    class TypeEncoderMap {
+        #types = new Map();
+        /**
+         * Register an encoder for a given type.
+         *
+         * @param typ The class to encode.  This is the function for the constructor
+         *   of objects of this type.  For example, Uint8Array the value of the
+         *   constructor property of a Uint8Array instance.
+         * @param encoder The function to use for encoding this type.
+         * @returns Previous registration, or undefined if none.
+         */
+        registerEncoder(typ, encoder) {
+            const old = this.#types.get(typ);
+            this.#types.set(typ, encoder);
+            return old;
+        }
+        /**
+         * Get the encoder for a given class.
+         *
+         * @param typ Constructor function.
+         * @returns Encoder, or undefined if none specified.
+         */
+        get(typ) {
+            return this.#types.get(typ);
+        }
+        /**
+         * Delete the encoder for a given class.
+         *
+         * @param typ Constructor function.
+         * @returns True if class found and deleted, otherwise false.
+         */
+        delete(typ) {
+            return this.#types.delete(typ);
+        }
+        /**
+         * Remove all classes from the map.
+         */
+        clear() {
+            this.#types.clear();
+        }
+    }
 
-    function f$1(c,d){const[u,a,n]=c,[l,s,t]=d,r=Math.min(n.length,t.length);for(let o=0;o<r;o++){const e=n[o]-t[o];if(e!==0)return e}return 0}
+    /**
+     * Sort according to RFC 8949, section 4.2.1
+     * (https://www.rfc-editor.org/rfc/rfc8949.html#name-core-deterministic-encoding).
+     *
+     * @param a First item.
+     * @param b Second item.
+     * @returns Negative for a < b, Positive for b > a, 0 if equal.
+     */
+    function sortCoreDeterministic(a, b) {
+        const [_ka, _va, a8] = a;
+        const [_kb, _vb, b8] = b;
+        const len = Math.min(a8.length, b8.length);
+        for (let i = 0; i < len; i++) {
+            const diff = a8[i] - b8[i];
+            if (diff !== 0) {
+                return diff;
+            }
+        }
+        return 0;
+    }
 
-    class e{static defaultOptions={chunkSize:4096};#r;#i=[];#s=null;#t=0;#a=0;constructor(t={}){if(this.#r={...e.defaultOptions,...t},this.#r.chunkSize<8)throw new RangeError(`Expected size >= 8, got ${this.#r.chunkSize}`);this.#n();}get length(){return this.#a}read(){this.#o();const t=new Uint8Array(this.#a);let i=0;for(const s of this.#i)t.set(s,i),i+=s.length;return this.#n(),t}write(t){const i=t.length;i>this.#l()?(this.#o(),i>this.#r.chunkSize?(this.#i.push(t),this.#n()):(this.#n(),this.#i[this.#i.length-1].set(t),this.#t=i)):(this.#i[this.#i.length-1].set(t,this.#t),this.#t+=i),this.#a+=i;}writeUint8(t){this.#e(1),this.#s.setUint8(this.#t,t),this.#h(1);}writeUint16(t,i=!1){this.#e(2),this.#s.setUint16(this.#t,t,i),this.#h(2);}writeUint32(t,i=!1){this.#e(4),this.#s.setUint32(this.#t,t,i),this.#h(4);}writeBigUint64(t,i=!1){this.#e(8),this.#s.setBigUint64(this.#t,t,i),this.#h(8);}writeInt16(t,i=!1){this.#e(2),this.#s.setInt16(this.#t,t,i),this.#h(2);}writeInt32(t,i=!1){this.#e(4),this.#s.setInt32(this.#t,t,i),this.#h(4);}writeBigInt64(t,i=!1){this.#e(8),this.#s.setBigInt64(this.#t,t,i),this.#h(8);}writeFloat32(t,i=!1){this.#e(4),this.#s.setFloat32(this.#t,t,i),this.#h(4);}writeFloat64(t,i=!1){this.#e(8),this.#s.setFloat64(this.#t,t,i),this.#h(8);}clear(){this.#a=0,this.#i=[],this.#n();}#n(){const t=new Uint8Array(this.#r.chunkSize);this.#i.push(t),this.#t=0,this.#s=new DataView(t.buffer,t.byteOffset,t.byteLength);}#o(){if(this.#t===0){this.#i.pop();return}const t=this.#i.length-1;this.#i[t]=this.#i[t].subarray(0,this.#t),this.#t=0,this.#s=null;}#l(){const t=this.#i.length-1;return this.#i[t].length-this.#t}#e(t){this.#l()<t&&(this.#o(),this.#n());}#h(t){this.#t+=t,this.#a+=t;}}
+    // Don't inherit from stream.Writable, so it's more portable.
+    class Writer {
+        static defaultOptions = {
+            chunkSize: 4096,
+        };
+        #opts;
+        #chunks = [];
+        #dv = null; // View over last chunk.
+        #offset = 0;
+        #length = 0;
+        constructor(opts = {}) {
+            this.#opts = {
+                ...Writer.defaultOptions,
+                ...opts,
+            };
+            if (this.#opts.chunkSize < 8) {
+                throw new RangeError(`Expected size >= 8, got ${this.#opts.chunkSize}`);
+            }
+            this.#alloc();
+        }
+        get length() {
+            return this.#length;
+        }
+        read() {
+            this.#trim();
+            const ret = new Uint8Array(this.#length);
+            let len = 0;
+            for (const u8 of this.#chunks) {
+                ret.set(u8, len);
+                len += u8.length;
+            }
+            this.#alloc(); // Allow writes after reads
+            return ret;
+        }
+        write(buf) {
+            const len = buf.length;
+            if (len > this.#left()) {
+                this.#trim();
+                if (len > this.#opts.chunkSize) {
+                    // Won't fit, just re-use the existing buffer.
+                    // Note: if input buffer gets reused in the caller, copy buf here.
+                    this.#chunks.push(buf);
+                    this.#alloc(); // Leave an empty buffer at the end
+                }
+                else {
+                    this.#alloc();
+                    this.#chunks[this.#chunks.length - 1].set(buf);
+                    this.#offset = len;
+                }
+            }
+            else {
+                // There is room left in the existing chunk
+                this.#chunks[this.#chunks.length - 1].set(buf, this.#offset);
+                this.#offset += len;
+            }
+            this.#length += len;
+        }
+        writeUint8(n) {
+            this.#makeSpace(1);
+            this.#dv.setUint8(this.#offset, n);
+            this.#advance(1);
+        }
+        writeUint16(n, littleEndian = false) {
+            this.#makeSpace(2);
+            this.#dv.setUint16(this.#offset, n, littleEndian);
+            this.#advance(2);
+        }
+        writeUint32(n, littleEndian = false) {
+            this.#makeSpace(4);
+            this.#dv.setUint32(this.#offset, n, littleEndian);
+            this.#advance(4);
+        }
+        writeBigUint64(n, littleEndian = false) {
+            this.#makeSpace(8);
+            this.#dv.setBigUint64(this.#offset, n, littleEndian);
+            this.#advance(8);
+        }
+        writeInt16(n, littleEndian = false) {
+            this.#makeSpace(2);
+            this.#dv.setInt16(this.#offset, n, littleEndian);
+            this.#advance(2);
+        }
+        writeInt32(n, littleEndian = false) {
+            this.#makeSpace(4);
+            this.#dv.setInt32(this.#offset, n, littleEndian);
+            this.#advance(4);
+        }
+        writeBigInt64(n, littleEndian = false) {
+            this.#makeSpace(8);
+            this.#dv.setBigInt64(this.#offset, n, littleEndian);
+            this.#advance(8);
+        }
+        writeFloat32(n, littleEndian = false) {
+            this.#makeSpace(4);
+            this.#dv.setFloat32(this.#offset, n, littleEndian);
+            this.#advance(4);
+        }
+        writeFloat64(n, littleEndian = false) {
+            this.#makeSpace(8);
+            this.#dv.setFloat64(this.#offset, n, littleEndian);
+            this.#advance(8);
+        }
+        clear() {
+            this.#length = 0;
+            this.#chunks = [];
+            this.#alloc();
+        }
+        #alloc() {
+            const buf = new Uint8Array(this.#opts.chunkSize);
+            this.#chunks.push(buf);
+            this.#offset = 0;
+            this.#dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+        }
+        // Always push a new chunk right after trimming.
+        #trim() {
+            if (this.#offset === 0) {
+                this.#chunks.pop();
+                return;
+            }
+            const last = this.#chunks.length - 1;
+            this.#chunks[last] = this.#chunks[last].subarray(0, this.#offset);
+            this.#offset = 0;
+            this.#dv = null;
+        }
+        #left() {
+            const last = this.#chunks.length - 1;
+            return this.#chunks[last].length - this.#offset;
+        }
+        #makeSpace(sz) {
+            if (this.#left() < sz) {
+                this.#trim();
+                this.#alloc();
+            }
+        }
+        #advance(sz) {
+            this.#offset += sz;
+            this.#length += sz;
+        }
+    }
 
-    function o$1(e,n=0,t=!1){const r=e[n]&128?-1:1,f=(e[n]&124)>>2,a=(e[n]&3)<<8|e[n+1];if(f===0){if(t&&a!==0)throw new Error(`Unwanted subnormal: ${r*5960464477539063e-23*a}`);return r*5960464477539063e-23*a}else if(f===31)return a?NaN:r*(1/0);return r*2**(f-25)*(1024+a)}function s(e){const n=new DataView(new ArrayBuffer(4));n.setFloat32(0,e,!1);const t=n.getUint32(0,!1);if((t&8191)!==0)return null;let r=t>>16&32768;const f=t>>23&255,a=t&8388607;if(!(f===0&&a===0))if(f>=113&&f<=142)r+=(f-112<<10)+(a>>13);else if(f>=103&&f<113){if(a&(1<<126-f)-1)return null;r+=a+8388608>>126-f;}else if(f===255)r|=31744,r|=a>>13;else return null;return r}function i(e){if(e!==0){const n=new ArrayBuffer(8),t=new DataView(n);t.setFloat64(0,e,!1);const r=t.getBigUint64(0,!1);if((r&0x7ff0000000000000n)===0n)return r&0x8000000000000000n?-0:0}return e}function l$2(e){switch(e.length){case 2:o$1(e,0,!0);break;case 4:{const n=new DataView(e.buffer,e.byteOffset,e.byteLength),t=n.getUint32(0,!1);if((t&2139095040)===0&&t&8388607)throw new Error(`Unwanted subnormal: ${n.getFloat32(0,!1)}`);break}case 8:{const n=new DataView(e.buffer,e.byteOffset,e.byteLength),t=n.getBigUint64(0,!1);if((t&0x7ff0000000000000n)===0n&&t&0x000fffffffffffn)throw new Error(`Unwanted subnormal: ${n.getFloat64(0,!1)}`);break}default:throw new TypeError(`Bad input to isSubnormal: ${e}`)}}
+    // 1, 5, 10
+    const F16_SIGN = 1n << 15n;
+    const F16_EXPONENT = 31n << 10n;
+    const F16_QUIET = 1n << 9n;
+    const F16_PAYLOAD = F16_QUIET - 1n;
+    const F16_SIGNIFICAND = F16_QUIET | F16_PAYLOAD;
+    // 1, 8, 23
+    const F32_SIGN = 1n << 31n;
+    const F32_EXPONENT = 255n << 23n;
+    const F32_QUIET = 1n << 22n;
+    const F32_PAYLOAD = F32_QUIET - 1n;
+    const F32_SIGNIFICAND = F32_QUIET | F32_PAYLOAD;
+    // 1, 11, 52
+    const F64_SIGN = 1n << 63n;
+    const F64_EXPONENT = 2047n << 52n;
+    const F64_QUIET = 1n << 51n;
+    const F64_PAYLOAD = F64_QUIET - 1n;
+    const F64_SIGNIFICAND = F64_QUIET | F64_PAYLOAD;
+    // If any of these bits are set, this won't fit in an f16.
+    const NOT_F16 = F64_PAYLOAD - (F16_PAYLOAD << 42n);
+    const NOT_F32 = F64_PAYLOAD - (F32_PAYLOAD << 29n);
+    const RADIX_PREFIX = {
+        2: '0b',
+        8: '0o',
+        16: '0x',
+    };
+    var NAN_SIZE;
+    (function (NAN_SIZE) {
+        /** Only used for bigint constructor, means use the size of the bigint. */
+        NAN_SIZE[NAN_SIZE["NATURAL"] = -2] = "NATURAL";
+        /** Size not known, use the preferred size. */
+        NAN_SIZE[NAN_SIZE["UNKNOWN"] = -1] = "UNKNOWN";
+        NAN_SIZE[NAN_SIZE["F16"] = 2] = "F16";
+        NAN_SIZE[NAN_SIZE["F32"] = 4] = "F32";
+        NAN_SIZE[NAN_SIZE["F64"] = 8] = "F64";
+    })(NAN_SIZE || (NAN_SIZE = {}));
+    function formatNAN(nan, _depth, inspectOptions, inspect) {
+        let ret = "nan'";
+        if (!nan.quiet) {
+            ret += '!';
+        }
+        if (nan.sign === -1) {
+            ret += '-';
+        }
+        ret += inspect(Math.abs(nan.payload), inspectOptions);
+        ret += "'";
+        ret += nan.encodingIndicator;
+        return ret;
+    }
+    /**
+     * Wrapper for NaN with payload.  Note: the CBOR data model is always f64.
+     * All of the size mechanics here are ONLY for getting EDN encoding indicators
+     * correct.
+     */
+    class NAN extends Number {
+        // Full f64 as unsigned.
+        #value;
+        #size = NAN_SIZE.UNKNOWN;
+        constructor(bytes, quiet = true, size = NAN_SIZE.UNKNOWN) {
+            super(NaN);
+            const orig = bytes;
+            if (typeof bytes === 'number') {
+                if (!Number.isSafeInteger(bytes)) {
+                    throw new Error(`Invalid NAN payload: ${bytes}`);
+                }
+                bytes = BigInt(bytes);
+                let s = 0n;
+                if (bytes < 0) {
+                    s = F64_SIGN;
+                    bytes = -bytes;
+                }
+                if (bytes >= F64_QUIET) {
+                    throw new Error(`Payload too large: ${orig}`);
+                }
+                const q = quiet ? F64_QUIET : 0n;
+                this.#value = s | F64_EXPONENT | q | bytes;
+                switch (size) {
+                    case NAN_SIZE.NATURAL:
+                        throw new Error('NAN_SIZE.NATURAL only valid for bigint constructor');
+                    case NAN_SIZE.UNKNOWN:
+                        size = this.preferredSize;
+                        break;
+                    case NAN_SIZE.F16:
+                        if (this.#value & NOT_F16) {
+                            throw new Error('Invalid size for payload');
+                        }
+                        break;
+                    case NAN_SIZE.F32:
+                        if (this.#value & NOT_F32) {
+                            throw new Error('Invalid size for payload');
+                        }
+                        break;
+                    case NAN_SIZE.F64:
+                        break;
+                    default:
+                        throw new Error(`Invalid size: ${size}`);
+                }
+                this.#size = size;
+            }
+            else if (typeof bytes === 'bigint') {
+                let nat = NAN_SIZE.UNKNOWN;
+                if ((bytes & F64_EXPONENT) === F64_EXPONENT) {
+                    this.#value = bytes;
+                    nat = NAN_SIZE.F64;
+                }
+                else if ((bytes & F32_EXPONENT) === F32_EXPONENT) {
+                    const s = (bytes & F32_SIGN) << 32n;
+                    this.#value = s | F64_EXPONENT | ((bytes & F32_SIGNIFICAND) << 29n);
+                    nat = NAN_SIZE.F32;
+                }
+                else if ((bytes & F16_EXPONENT) === F16_EXPONENT) {
+                    const s = (bytes & F16_SIGN) << 48n;
+                    this.#value = s | F64_EXPONENT | ((bytes & F16_SIGNIFICAND) << 42n);
+                    nat = NAN_SIZE.F16;
+                }
+                else {
+                    throw new Error(`Invalid raw NaN value: ${bytes}`);
+                }
+                if (size === NAN_SIZE.UNKNOWN) {
+                    this.#size = this.preferredSize;
+                }
+                else if (size === NAN_SIZE.NATURAL) {
+                    this.#size = nat;
+                }
+                else {
+                    if (size < nat) {
+                        throw new Error('Invalid bigint NaN size');
+                    }
+                    this.#size = size;
+                }
+            }
+            else {
+                const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+                switch (bytes.length) {
+                    case 3: {
+                        if (bytes[0] !== 0xf9) {
+                            throw new Error('Invalid CBOR encoding for half float');
+                        }
+                        const val = BigInt(dv.getUint16(1, false));
+                        if ((val & F16_EXPONENT) !== F16_EXPONENT) {
+                            throw new Error('Not a NaN');
+                        }
+                        const s = (val & F16_SIGN) << 48n;
+                        this.#value = s | F64_EXPONENT | ((val & F16_SIGNIFICAND) << 42n);
+                        this.#size = NAN_SIZE.F16;
+                        break;
+                    }
+                    case 5: {
+                        if (bytes[0] !== 0xfa) {
+                            throw new Error('Invalid CBOR encoding for single float');
+                        }
+                        const val = BigInt(dv.getUint32(1, false));
+                        if ((val & F32_EXPONENT) !== F32_EXPONENT) {
+                            throw new Error('Not a NaN');
+                        }
+                        const s = (val & F32_SIGN) << 32n;
+                        this.#value = s | F64_EXPONENT | ((val & F32_SIGNIFICAND) << 29n);
+                        this.#size = NAN_SIZE.F32;
+                        break;
+                    }
+                    case 9: {
+                        if (bytes[0] !== 0xfb) {
+                            throw new Error('Invalid CBOR encoding for double float');
+                        }
+                        this.#value = dv.getBigUint64(1, false);
+                        if ((this.#value & F64_EXPONENT) !== F64_EXPONENT) {
+                            throw new Error('Not a NaN (NaNaN)');
+                        }
+                        this.#size = NAN_SIZE.F64;
+                        break;
+                    }
+                    default:
+                        throw new RangeError(`Invalid NAN size (should be 2, 4, or 8): ${bytes.length - 1}`);
+                }
+            }
+            if (!this.payload && !this.quiet) {
+                throw new Error('Signalling NaN with zero payload');
+            }
+        }
+        /**
+         * Get the CBOR bytes for this NaN.
+         */
+        get bytes() {
+            const buf = new ArrayBuffer(this.#size + 1);
+            const dv = new DataView(buf);
+            switch (this.#size) {
+                case NAN_SIZE.F16: {
+                    dv.setUint8(0, 0xf9);
+                    const s = (this.#value & F64_SIGN) ? F16_SIGN : 0n;
+                    const val = s | F16_EXPONENT | ((this.#value & F64_SIGNIFICAND) >> 42n);
+                    dv.setUint16(1, Number(val), false);
+                    break;
+                }
+                case NAN_SIZE.F32: {
+                    dv.setUint8(0, 0xfa);
+                    const s = (this.#value & F64_SIGN) ? F32_SIGN : 0n;
+                    const val = s | F32_EXPONENT | ((this.#value & F64_SIGNIFICAND) >> 29n);
+                    dv.setUint32(1, Number(val), false);
+                    break;
+                }
+                case NAN_SIZE.F64:
+                    dv.setUint8(0, 0xfb);
+                    dv.setBigUint64(1, this.#value);
+                    break;
+            }
+            return new Uint8Array(buf);
+        }
+        /**
+         * Is the quiet bit set?
+         */
+        get quiet() {
+            return Boolean(this.#value & F64_QUIET);
+        }
+        /**
+         * If negative -1, otherwise 1.  Should never be 0, since you should use
+         * a real NaN or Infinity for those.
+         */
+        get sign() {
+            return (this.#value & F64_SIGN) ? -1 : 1;
+        }
+        /**
+         * Payload, as in IEEE754-2019.
+         */
+        get payload() {
+            return Number(this.#value & F64_PAYLOAD) * this.sign;
+        }
+        /**
+         * Full 64-bit encoding, with sign and quiet bit intact.
+         */
+        get raw() {
+            return this.#value;
+        }
+        /**
+         * Encoding indicator, based on the preferred size.
+         */
+        get encodingIndicator() {
+            switch (this.#size) {
+                case NAN_SIZE.F16:
+                    return '_1';
+                case NAN_SIZE.F32:
+                    return '_2';
+            }
+            return '_3';
+        }
+        /**
+         * The desired encoding size (2, 4, or 8).
+         */
+        get size() {
+            return this.#size;
+        }
+        /**
+         * How many bytes should this NaN be encoded as in prefrerred encoding?
+         */
+        get preferredSize() {
+            if ((this.#value & NOT_F16) === 0n) {
+                return NAN_SIZE.F16;
+            }
+            if ((this.#value & NOT_F32) === 0n) {
+                return NAN_SIZE.F32;
+            }
+            return NAN_SIZE.F64;
+        }
+        /**
+         * Is this currrently configured for preferred encoding?
+         */
+        get isShortestEncoding() {
+            return this.preferredSize === this.#size;
+        }
+        /**
+         * Write to a CBOR stream.
+         * @param w Writer.
+         */
+        toCBOR(w) {
+            w.write(this.bytes);
+        }
+        /**
+         * Convert to a string in the given radix.
+         *
+         * @param radix Base for output.  Valid values: 2, 8, 10, and 16.
+         * @returns String in the selected radix, with the correct radix prefix if
+         *   radix is not 10.
+         */
+        toString(radix = 10) {
+            return formatNAN(this, 1, {}, n => (RADIX_PREFIX[radix] ?? '') + n.toString(radix));
+        }
+        [Symbol.for('nodejs.util.inspect.custom')](depth, inspectOptions, inspect) {
+            return formatNAN(this, depth, inspectOptions, inspect);
+        }
+    }
+    /**
+     * Parse a big endian float16 from a buffer.
+     *
+     * @param buf Buffer to read from.
+     * @param offset Offset into buf to start reading 2 octets.
+     * @param rejectSubnormals Throw if the result is subnormal.
+     * @returns Parsed float.
+     * @throws Unwanted subnormal.
+     */
+    function parseHalf(buf, offset = 0, rejectSubnormals = false) {
+        const sign = buf[offset] & 0x80 ? -1 : 1;
+        const exp = (buf[offset] & 0x7C) >> 2;
+        const mant = ((buf[offset] & 0x03) << 8) | buf[offset + 1];
+        if (exp === 0) {
+            if (rejectSubnormals && (mant !== 0)) {
+                throw new Error(`Unwanted subnormal: ${sign * 5.9604644775390625e-8 * mant}`);
+            }
+            return sign * 5.9604644775390625e-8 * mant;
+        }
+        else if (exp === 0x1f) {
+            if (mant) {
+                // Always simplify NaNs, since non-simple NaNs are different in different
+                // JS engines.
+                return NaN;
+            }
+            return sign * Infinity;
+        }
+        return sign * (2 ** (exp - 25)) * (1024 + mant);
+    }
+    /**
+     * Return a big-endian unsigned integer that has the same internal layout
+     * as the given number as a float16, if it fits.  Otherwise returns null.
+     *
+     * @param half The number to convert to a half-precision float.  Must fit into
+     *   at least a float32.
+     * @returns Number on success, otherwise null.  Make sure to check with
+     *   `=== null`, in case this returns 0, which is valid.
+     */
+    function halfToUint(half) {
+        // Translation of cn-cbor's C code (from Carsten Borman):
+        const dvu32 = new DataView(new ArrayBuffer(4));
+        dvu32.setFloat32(0, half, false);
+        const u = dvu32.getUint32(0, false);
+        // If the lower 13 bits aren't 0,
+        // we will lose precision in the conversion.
+        // mant32 = 24bits, mant16 = 11bits, 24-11 = 13
+        if ((u & 0x1FFF) !== 0) {
+            return null;
+        }
+        let s16 = (u >> 16) & 0x8000; // Top bit is sign
+        const exp = (u >> 23) & 0xff; // Then 8 bits of exponent
+        const mant = u & 0x7fffff; // Then 23 bits of mantissa
+        if ((exp === 0) && (mant === 0)) ;
+        else if ((exp >= 113) && (exp <= 142)) {
+            // Normal number.  Shift the exponent and mantissa to fit.
+            s16 += ((exp - 112) << 10) + (mant >> 13);
+        }
+        else if ((exp >= 103) && (exp < 113)) {
+            // Denormalized numbers.
+            if (mant & ((1 << (126 - exp)) - 1)) {
+                // Loses precision further.
+                return null;
+            }
+            s16 += ((mant + 0x800000) >> (126 - exp));
+        }
+        else if (exp === 255) {
+            // NaN and Infinities.
+            s16 |= 0x7c00;
+            s16 |= mant >> 13;
+        }
+        else {
+            // Outside of half range.
+            return null;
+        }
+        return s16;
+    }
+    /**
+     * Flush subnormal numbers to 0/-0.
+     *
+     * @param n Number.
+     * @returns Normalized number.
+     */
+    function flushToZero(n) {
+        if (n !== 0) { // Remember 0 === -0
+            const a = new ArrayBuffer(8);
+            const dv = new DataView(a);
+            dv.setFloat64(0, n, false);
+            const b = dv.getBigUint64(0, false);
+            // Subnormals have an 11-bit exponent of 0 and a non-zero mantissa.
+            if ((b & 0x7ff0000000000000n) === 0n) {
+                return (b & 0x8000000000000000n) ? -0 : 0;
+            }
+        }
+        return n;
+    }
+    /**
+     * Does the given buffer contain a bigEndian IEEE754 float that is subnormal?
+     * If so, throw an error.
+     *
+     * @param buf 2, 4, or 8 bytes for float16, float32, or float64.
+     * @throws Bad input or subnormal.
+     */
+    function checkSubnormal(buf) {
+        switch (buf.length) {
+            case 2:
+                parseHalf(buf, 0, true);
+                break;
+            case 4: {
+                const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+                const n = dv.getUint32(0, false);
+                if (((n & 0x7f800000) === 0) && (n & 0x007fffff)) {
+                    throw new Error(`Unwanted subnormal: ${dv.getFloat32(0, false)}`);
+                }
+                break;
+            }
+            case 8: {
+                const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+                const n = dv.getBigUint64(0, false);
+                if (((n & 0x7ff0000000000000n) === 0n) && (n & 0x000fffffffffffn)) {
+                    throw new Error(`Unwanted subnormal: ${dv.getFloat64(0, false)}`);
+                }
+                break;
+            }
+            default:
+                throw new TypeError(`Bad input to isSubnormal: ${buf}`);
+        }
+    }
 
     class DecodeError extends TypeError {
         code = 'ERR_ENCODING_INVALID_ENCODED_DATA';
@@ -79945,7 +82341,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     function isArrayBufferView(input) {
         return (input &&
+            (typeof input === 'object') &&
             !(input instanceof ArrayBuffer) &&
+            !(input instanceof SharedArrayBuffer) &&
             input.buffer instanceof ArrayBuffer);
     }
     function getUint8(input) {
@@ -80191,35 +82589,2333 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
     }
 
-    const U$1=f$4.SIMPLE_FLOAT<<5|o$2.TWO,h$1=f$4.SIMPLE_FLOAT<<5|o$2.FOUR,B=f$4.SIMPLE_FLOAT<<5|o$2.EIGHT,j=f$4.SIMPLE_FLOAT<<5|T$2.TRUE,P=f$4.SIMPLE_FLOAT<<5|T$2.FALSE,$$1=f$4.SIMPLE_FLOAT<<5|T$2.UNDEFINED,q$1=f$4.SIMPLE_FLOAT<<5|T$2.NULL,z=new TextEncoder,K=new Wtf8Encoder,k$2={...e.defaultOptions,avoidInts:!1,cde:!1,collapseBigInts:!0,dcbor:!1,float64:!1,flushToZero:!1,forceEndian:null,ignoreOriginalEncoding:!1,largeNegativeAsBigInt:!1,reduceUnsafeNumbers:!1,rejectBigInts:!1,rejectCustomSimples:!1,rejectDuplicateKeys:!1,rejectFloats:!1,rejectUndefined:!1,simplifyNegativeZero:!1,sortKeys:null,stringNormalization:null,types:null,wtf8:!1},F={cde:!0,ignoreOriginalEncoding:!0,sortKeys:f$1},H$1={...F,dcbor:!0,largeNegativeAsBigInt:!0,reduceUnsafeNumbers:!0,rejectCustomSimples:!0,rejectDuplicateKeys:!0,rejectUndefined:!0,simplifyNegativeZero:!0,stringNormalization:"NFC"};function y$3(e){const n=e<0;return typeof e=="bigint"?[n?-e-1n:e,n]:[n?-e-1:e,n]}function T$1(e,n,t){if(t.rejectFloats)throw new Error(`Attempt to encode an unwanted floating point number: ${e}`);if(isNaN(e))n.writeUint8(U$1),n.writeUint16(32256);else if(!t.float64&&Math.fround(e)===e){const r=s(e);r===null?(n.writeUint8(h$1),n.writeFloat32(e)):(n.writeUint8(U$1),n.writeUint16(r));}else n.writeUint8(B),n.writeFloat64(e);}function a$1(e,n,t){const[r,i]=y$3(e);if(i&&t)throw new TypeError(`Negative size: ${e}`);t??=i?f$4.NEG_INT:f$4.POS_INT,t<<=5,r<24?n.writeUint8(t|r):r<=255?(n.writeUint8(t|o$2.ONE),n.writeUint8(r)):r<=65535?(n.writeUint8(t|o$2.TWO),n.writeUint16(r)):r<=4294967295?(n.writeUint8(t|o$2.FOUR),n.writeUint32(r)):(n.writeUint8(t|o$2.EIGHT),n.writeBigUint64(BigInt(r)));}function p$1(e,n,t){typeof e=="number"?a$1(e,n,f$4.TAG):typeof e=="object"&&!t.ignoreOriginalEncoding&&N$2.ENCODED in e?n.write(e[N$2.ENCODED]):e<=Number.MAX_SAFE_INTEGER?a$1(Number(e),n,f$4.TAG):(n.writeUint8(f$4.TAG<<5|o$2.EIGHT),n.writeBigUint64(BigInt(e)));}function N$1(e,n,t){const[r,i]=y$3(e);if(t.collapseBigInts&&(!t.largeNegativeAsBigInt||e>=-0x8000000000000000n)){if(r<=0xffffffffn){a$1(Number(e),n);return}if(r<=0xffffffffffffffffn){const E=(i?f$4.NEG_INT:f$4.POS_INT)<<5;n.writeUint8(E|o$2.EIGHT),n.writeBigUint64(r);return}}if(t.rejectBigInts)throw new Error(`Attempt to encode unwanted bigint: ${e}`);const o=i?I.NEG_BIGINT:I.POS_BIGINT,c=r.toString(16),s=c.length%2?"0":"";p$1(o,n,t);const u=b$1(s+c);a$1(u.length,n,f$4.BYTE_STRING),n.write(u);}function Y(e,n,t){t.flushToZero&&(e=i(e)),Object.is(e,-0)?t.simplifyNegativeZero?t.avoidInts?T$1(0,n,t):a$1(0,n):T$1(e,n,t):!t.avoidInts&&Number.isSafeInteger(e)?a$1(e,n):t.reduceUnsafeNumbers&&Math.floor(e)===e&&e>=S$1.MIN&&e<=S$1.MAX?N$1(BigInt(e),n,t):T$1(e,n,t);}function Z(e,n,t){const r=t.stringNormalization?e.normalize(t.stringNormalization):e;if(t.wtf8&&!e.isWellFormed()){const i=K.encode(r);p$1(I.WTF8,n,t),a$1(i.length,n,f$4.BYTE_STRING),n.write(i);}else {const i=z.encode(r);a$1(i.length,n,f$4.UTF8_STRING),n.write(i);}}function J(e,n,t){const r=e;R(r,r.length,f$4.ARRAY,n,t);for(const i of r)g$1(i,n,t);}function V(e,n){a$1(e.length,n,f$4.BYTE_STRING),n.write(e);}const b=new s$1;b.registerEncoder(Array,J),b.registerEncoder(Uint8Array,V);function ce(e,n){return b.registerEncoder(e,n)}function R(e,n,t,r,i){const o=s$2(e);o&&!i.ignoreOriginalEncoding?r.write(o):a$1(n,r,t);}function X(e,n,t){if(e===null){n.writeUint8(q$1);return}if(!t.ignoreOriginalEncoding&&N$2.ENCODED in e){n.write(e[N$2.ENCODED]);return}const r=e.constructor;if(r){const o=t.types?.get(r)??b.get(r);if(o){const c=o(e,n,t);if(c!==void 0){if(!Array.isArray(c)||c.length!==2)throw new Error("Invalid encoder return value");(typeof c[0]=="bigint"||isFinite(Number(c[0])))&&p$1(c[0],n,t),g$1(c[1],n,t);}return}}if(typeof e.toCBOR=="function"){const o=e.toCBOR(n,t);o&&((typeof o[0]=="bigint"||isFinite(Number(o[0])))&&p$1(o[0],n,t),g$1(o[1],n,t));return}if(typeof e.toJSON=="function"){g$1(e.toJSON(),n,t);return}const i=Object.entries(e).map(o=>[o[0],o[1],Q(o[0],t)]);t.sortKeys&&i.sort(t.sortKeys),R(e,i.length,f$4.MAP,n,t);for(const[o,c,s]of i)n.write(s),g$1(c,n,t);}function g$1(e,n,t){switch(typeof e){case"number":Y(e,n,t);break;case"bigint":N$1(e,n,t);break;case"string":Z(e,n,t);break;case"boolean":n.writeUint8(e?j:P);break;case"undefined":if(t.rejectUndefined)throw new Error("Attempt to encode unwanted undefined.");n.writeUint8($$1);break;case"object":X(e,n,t);break;case"symbol":throw new TypeError(`Unknown symbol: ${e.toString()}`);default:throw new TypeError(`Unknown type: ${typeof e}, ${String(e)}`)}}function Q(e$1,n={}){const t={...k$2};n.dcbor?Object.assign(t,H$1):n.cde&&Object.assign(t,F),Object.assign(t,n);const r=new e(t);return g$1(e$1,r,t),r.read()}
+    /* eslint-disable @typescript-eslint/no-use-before-define */
+    const HALF = (MT.SIMPLE_FLOAT << 5) | NUMBYTES.TWO;
+    const FLOAT = (MT.SIMPLE_FLOAT << 5) | NUMBYTES.FOUR;
+    const DOUBLE = (MT.SIMPLE_FLOAT << 5) | NUMBYTES.EIGHT;
+    const TRUE = (MT.SIMPLE_FLOAT << 5) | SIMPLE.TRUE;
+    const FALSE = (MT.SIMPLE_FLOAT << 5) | SIMPLE.FALSE;
+    const UNDEFINED = (MT.SIMPLE_FLOAT << 5) | SIMPLE.UNDEFINED;
+    const NULL = (MT.SIMPLE_FLOAT << 5) | SIMPLE.NULL;
+    const TE$1 = new TextEncoder();
+    const WE = new Wtf8Encoder();
+    const defaultEncodeOptions = {
+        ...Writer.defaultOptions,
+        avoidInts: false,
+        cde: false,
+        collapseBigInts: true,
+        dateTag: TAG.DATE_EPOCH,
+        dcbor: false,
+        float64: false,
+        flushToZero: false,
+        forceEndian: null,
+        ignoreOriginalEncoding: false,
+        largeNegativeAsBigInt: false,
+        reduceUnsafeNumbers: false,
+        rejectBigInts: false,
+        rejectCustomSimples: false,
+        rejectDuplicateKeys: false,
+        rejectFloats: false,
+        rejectUndefined: false,
+        simplifyNegativeZero: false,
+        sortKeys: null,
+        stringNormalization: null,
+        types: null,
+        wtf8: false,
+        ignoreGlobalTags: false,
+    };
+    /**
+     * Encode with CDE ({@link
+     * https://www.ietf.org/archive/id/draft-ietf-cbor-cde-05.html CBOR Common
+     * Deterministic Encoding Profile}).  Eable this set of options by setting
+     * `cde` to true.
+     *
+     * Since cbor2 always uses preferred encoding, this option only sets the
+     * sort algorithm for map/object keys, and ensures that any original
+     * encoding information (from decoding with saveOriginal) is ignored.
+     */
+    const cdeEncodeOptions = {
+        cde: true,
+        ignoreOriginalEncoding: true,
+        sortKeys: sortCoreDeterministic,
+    };
+    /**
+     * Encode with CDE and dCBOR ({@link
+     * https://www.ietf.org/archive/id/draft-mcnally-deterministic-cbor-11.html
+     * dCBOR: A Deterministic CBOR Application Profile}).  Enable this set of
+     * options by setting `dcbor` to true.
+     *
+     * Several of these options can cause errors to be thrown for inputs that
+     * would have otherwise generated valid CBOR (e.g. `undefined`).
+     */
+    const dcborEncodeOptions = {
+        ...cdeEncodeOptions,
+        dcbor: true,
+        largeNegativeAsBigInt: true,
+        reduceUnsafeNumbers: true,
+        rejectCustomSimples: true,
+        rejectDuplicateKeys: true,
+        rejectUndefined: true,
+        simplifyNegativeZero: true,
+        stringNormalization: 'NFC',
+    };
+    function cborAbs(value) {
+        const neg = value < 0;
+        if (typeof value === 'bigint') {
+            return [neg ? -value - 1n : value, neg];
+        }
+        return [neg ? -value - 1 : value, neg];
+    }
+    /**
+     * Write a floating point number to the stream.  Prefers the smallest size
+     * that does not lose precision for the given number.  Writes the size with
+     * majpr type SIMPLE_FLOAT before big-endian bytes.
+     *
+     * @param val Floating point number.
+     * @param w Writer.
+     * @param opts Encoding options.
+     * @throws On unwanted float.
+     */
+    function writeFloat(val, w, opts) {
+        if (opts.rejectFloats) {
+            throw new Error(`Attempt to encode an unwanted floating point number: ${val}`);
+        }
+        if (isNaN(val)) {
+            // NaNs always get simplified, because ECMA-262 says that implementations
+            // don't have to be careful with signalling NaNs or those with payloads,
+            // and v8/SpiderMonkey make different choices.  v8 has some support,
+            // but mangles 32-bit signaling NaNs.
+            w.writeUint8(HALF);
+            w.writeUint16(0x7e00);
+        }
+        else if (!opts.float64 && (Math.fround(val) === val)) {
+            // It's at least as small as f32.
+            const half = halfToUint(val);
+            if (half === null) {
+                w.writeUint8(FLOAT);
+                w.writeFloat32(val);
+            }
+            else {
+                w.writeUint8(HALF);
+                w.writeUint16(half);
+            }
+        }
+        else {
+            w.writeUint8(DOUBLE);
+            w.writeFloat64(val);
+        }
+    }
+    /**
+     * Write a number that is sure to be an integer to the stream.  If no mt is
+     * given writes major type POS_INT or NEG_INT as appropriate.  Otherwise uses
+     * the given mt a the major type, and the value must be non-negative.  Numbers
+     * with fractions are silently truncated to integer.  Numbers outside the safe
+     * range silently lose precision.  -0 is silently changed to 0.
+     *
+     * @param val Number that is an integer that satisfies `MIN_SAFE_INTEGER <=
+     *   val <= MAX_SAFE_INTEGER`.
+     * @param w Writer.
+     * @param mt Major type, if desired.  Obj will be real integer > 0.
+     * @throws On invalid combinations.
+     */
+    function writeInt(val, w, mt) {
+        const [pos, neg] = cborAbs(val);
+        if (neg && mt) {
+            throw new TypeError(`Negative size: ${val}`);
+        }
+        mt ??= neg ? MT.NEG_INT : MT.POS_INT;
+        mt <<= 5;
+        if (pos < 24) {
+            w.writeUint8(mt | pos);
+        }
+        else if (pos <= 0xff) {
+            w.writeUint8(mt | NUMBYTES.ONE);
+            w.writeUint8(pos);
+        }
+        else if (pos <= 0xffff) {
+            w.writeUint8(mt | NUMBYTES.TWO);
+            w.writeUint16(pos);
+        }
+        else if (pos <= 0xffffffff) {
+            w.writeUint8(mt | NUMBYTES.FOUR);
+            w.writeUint32(pos);
+        }
+        else {
+            // Assert: MIN_SAFE_INTEGER <= val <= MAX_SAFE_INTEGER
+            w.writeUint8(mt | NUMBYTES.EIGHT);
+            w.writeBigUint64(BigInt(pos));
+        }
+    }
+    /**
+     * Write a tag number to the output stream.  MUST be followed by writing
+     * the tag contents.
+     *
+     * @param tag Tag number.
+     * @param w Stream to write to.
+     * @param opts Options.
+     */
+    function writeTag(tag, w, opts) {
+        if (typeof tag === 'number') {
+            writeInt(tag, w, MT.TAG);
+        }
+        else if ((typeof tag === 'object') &&
+            !opts.ignoreOriginalEncoding &&
+            (SYMS.ENCODED in tag)) {
+            w.write(tag[SYMS.ENCODED]);
+        }
+        else if (tag <= Number.MAX_SAFE_INTEGER) {
+            writeInt(Number(tag), w, MT.TAG);
+        }
+        else {
+            w.writeUint8((MT.TAG << 5) | NUMBYTES.EIGHT);
+            w.writeBigUint64(BigInt(tag));
+        }
+    }
+    /**
+     * Intended for internal use.
+     *
+     * @param val Bigint to write.
+     * @param w Writer.
+     * @param opts Options.
+     * @throws On unwanted bigint.
+     */
+    function writeBigInt(val, w, opts) {
+        const [pos, neg] = cborAbs(val);
+        if (opts.collapseBigInts &&
+            (!opts.largeNegativeAsBigInt || (val >= -0x8000000000000000n))) {
+            if (pos <= 0xffffffffn) {
+                // Always collapse small bigints
+                writeInt(Number(val), w);
+                return;
+            }
+            if (pos <= 0xffffffffffffffffn) {
+                const mt = (neg ? MT.NEG_INT : MT.POS_INT) << 5;
+                // Always collapse larger small bigints with a single write.
+                w.writeUint8(mt | NUMBYTES.EIGHT);
+                w.writeBigUint64(pos);
+                return;
+            }
+        }
+        if (opts.rejectBigInts) {
+            throw new Error(`Attempt to encode unwanted bigint: ${val}`);
+        }
+        const tag = neg ? TAG.NEG_BIGINT : TAG.POS_BIGINT;
+        const s = pos.toString(16);
+        const z = (s.length % 2) ? '0' : '';
+        writeTag(tag, w, opts);
+        // This takes a couple of big allocs for large numbers, but I still haven't
+        // found a better way.
+        const buf = hexToU8(z + s);
+        writeInt(buf.length, w, MT.BYTE_STRING);
+        w.write(buf);
+    }
+    /**
+     * Write a number, be it integer or floating point, to the stream, along with
+     * the appropriate major type.
+     *
+     * @param val Number.
+     * @param w Writer.
+     * @param opts Encoding options.
+     */
+    function writeNumber(val, w, opts) {
+        if (opts.flushToZero) {
+            val = flushToZero(val);
+        }
+        if (Object.is(val, -0)) {
+            if (opts.simplifyNegativeZero) {
+                if (opts.avoidInts) {
+                    writeFloat(0, w, opts);
+                }
+                else {
+                    writeInt(0, w);
+                }
+            }
+            else {
+                writeFloat(val, w, opts);
+            }
+        }
+        else if (!opts.avoidInts && Number.isSafeInteger(val)) {
+            writeInt(val, w);
+        }
+        else if (opts.reduceUnsafeNumbers &&
+            (Math.floor(val) === val) &&
+            (val >= DCBOR_INT.MIN) &&
+            (val <= DCBOR_INT.MAX)) {
+            // This is going to be confusing in lots of situations, particularly if
+            // collapseBigInts is not true.  Also, round-tripping will need special
+            // attention.
+            writeBigInt(BigInt(val), w, opts);
+        }
+        else {
+            writeFloat(val, w, opts);
+        }
+    }
+    /**
+     * Convert the string to UTF8.  Write the length of the UTF8 version to the
+     * stream with major type UTF8_STRING, then the UTF8 bytes.
+     *
+     * @param val String.
+     * @param w Writer.
+     * @param opts Options.
+     */
+    function writeString(val, w, opts) {
+        const s = (opts.stringNormalization) ?
+            val.normalize(opts.stringNormalization) :
+            val;
+        if (opts.wtf8 && !val.isWellFormed()) {
+            const wtf8 = WE.encode(s);
+            writeTag(TAG.WTF8, w, opts);
+            writeInt(wtf8.length, w, MT.BYTE_STRING);
+            w.write(wtf8);
+        }
+        else {
+            const utf8 = TE$1.encode(s);
+            writeInt(utf8.length, w, MT.UTF8_STRING);
+            w.write(utf8);
+        }
+    }
+    /**
+     * Write the length of an array with ARRAY major type, then each of the items
+     * in the array.  Writes undefined for holes in the array.
+     *
+     * @param obj Array.
+     * @param w Writer.
+     * @param opts Options.
+     */
+    function writeArray(obj, w, opts) {
+        const a = obj;
+        writeLength(a, a.length, MT.ARRAY, w, opts);
+        for (const i of a) { // Iterator gives undefined for holes.
+            // Circular
+            writeUnknown(i, w, opts);
+        }
+    }
+    /**
+     * Write the length of a buffer with BYTE_STRING major type, then the contents
+     * of the buffer.
+     *
+     * @param u Buffer.
+     * @param w Writer.
+     */
+    function writeUint8Array(u, w) {
+        writeInt(u.length, w, MT.BYTE_STRING);
+        w.write(u);
+    }
+    // Only add ones here that have to be in for compliance.
+    const TYPES = new TypeEncoderMap();
+    TYPES.registerEncoder(Array, writeArray);
+    TYPES.registerEncoder(Uint8Array, writeUint8Array);
+    /**
+     * Add a known converter for the given type to CBOR.
+     *
+     * @param typ Type constructor, e.g. "Array".
+     * @param encoder Converter function for that type.
+     * @returns Previous converter for that type, or unknown.
+     */
+    function registerEncoder(typ, encoder) {
+        return TYPES.registerEncoder(typ, encoder);
+    }
+    /**
+     * Writes the length of the given object.  If we are using the original
+     * encoding, use its length.
+     *
+     * @param obj Object whose length to write.
+     * @param len Preferred size.
+     * @param mt Major type.
+     * @param w Writer.
+     * @param opts Options.
+     */
+    // eslint-disable-next-line @typescript-eslint/max-params
+    function writeLength(obj, len, mt, w, opts) {
+        const enc = getEncodedLength(obj);
+        if (enc && !opts.ignoreOriginalEncoding) {
+            w.write(enc);
+        }
+        else {
+            writeInt(len, w, mt);
+        }
+    }
+    function writeObject(obj, w, opts) {
+        if (obj === null) {
+            w.writeUint8(NULL);
+            return;
+        }
+        if (!opts.ignoreOriginalEncoding && (SYMS.ENCODED in obj)) {
+            w.write(obj[SYMS.ENCODED]);
+            return;
+        }
+        const constructor = obj.constructor;
+        if (constructor) { // Not Object.create(null)
+            const encoder = opts.types?.get(constructor) ?? (opts.ignoreGlobalTags ? undefined : TYPES.get(constructor));
+            if (encoder) {
+                const res = encoder(obj, w, opts);
+                if (res !== undefined) {
+                    if (!Array.isArray(res) || (res.length !== 2)) {
+                        throw new Error('Invalid encoder return value');
+                    }
+                    if ((typeof res[0] === 'bigint') || isFinite(Number(res[0]))) {
+                        writeTag(res[0], w, opts);
+                    }
+                    // Circular
+                    writeUnknown(res[1], w, opts);
+                }
+                return;
+            }
+        }
+        if (typeof obj.toCBOR === 'function') {
+            const res = obj.toCBOR(w, opts);
+            if (res) {
+                if ((typeof res[0] === 'bigint') || isFinite(Number(res[0]))) {
+                    writeTag(res[0], w, opts);
+                }
+                // Circular
+                writeUnknown(res[1], w, opts);
+            }
+            return;
+        }
+        if (typeof obj.toJSON === 'function') {
+            // Circular
+            writeUnknown(obj.toJSON(), w, opts);
+            return;
+        }
+        // Note: keys will never be duplicated here.
+        const entries = Object.entries(obj).map(
+        // Circular
+        e => [e[0], e[1], encode$2(e[0], opts)]);
+        if (opts.sortKeys) {
+            entries.sort(opts.sortKeys);
+        }
+        writeLength(obj, entries.length, MT.MAP, w, opts);
+        for (const [_k, v, e] of entries) {
+            w.write(e);
+            // Circular
+            writeUnknown(v, w, opts);
+        }
+    }
+    /**
+     * Write Symbol as a String tagged with 280.
+     *
+     * @param sym Symbol.
+     * @param w Writer.
+     * @param opts Options.
+     * @throws TypeError for private or empty symbols.
+     */
+    function writeSymbol(sym, w, opts) {
+        if (!sym.description || sym !== Symbol.for(sym.description)) {
+            throw new TypeError(`Private or empty symbol: ${sym.toString()}`);
+        }
+        writeTag(280, w, opts);
+        writeString(sym.description, w, opts);
+    }
+    /**
+     * Write a single value of unknown type to the given writer.
+     *
+     * @param val The value.
+     * @param w The writer.
+     * @param opts Encoding options.
+     * @throws TypeError for unknown JS typeof results.
+     */
+    function writeUnknown(val, w, opts) {
+        switch (typeof val) {
+            case 'number':
+                writeNumber(val, w, opts);
+                break;
+            case 'bigint':
+                writeBigInt(val, w, opts);
+                break;
+            case 'string':
+                writeString(val, w, opts);
+                break;
+            case 'boolean':
+                w.writeUint8(val ? TRUE : FALSE);
+                break;
+            case 'undefined':
+                if (opts.rejectUndefined) {
+                    throw new Error('Attempt to encode unwanted undefined.');
+                }
+                w.writeUint8(UNDEFINED);
+                break;
+            case 'object':
+                writeObject(val, w, opts);
+                break;
+            case 'symbol':
+                writeSymbol(val, w, opts);
+                break;
+            default:
+                throw new TypeError(`Unknown type: ${typeof val}, ${String(val)}`);
+        }
+    }
+    /**
+     * Convert the given input to a CBOR byte string.
+     *
+     * @param val Any JS value that is CBOR-convertible.
+     * @param options Tweak the conversion process.
+     * @returns Bytes in a Uint8Array buffer.
+     */
+    function encode$2(val, options = {}) {
+        const opts = { ...defaultEncodeOptions };
+        if (options.dcbor) {
+            Object.assign(opts, dcborEncodeOptions);
+        }
+        else if (options.cde) {
+            Object.assign(opts, cdeEncodeOptions);
+        }
+        Object.assign(opts, options);
+        const w = new Writer(opts);
+        writeUnknown(val, w, opts);
+        return w.read();
+    }
 
-    var o=(e=>(e[e.NEVER=-1]="NEVER",e[e.PREFERRED=0]="PREFERRED",e[e.ALWAYS=1]="ALWAYS",e))(o||{});
+    /**
+     * Different styles of diagnose output for "spec" sizes.  "Spec" sizes
+     * are _i for 0-23 encoded in the AI byte, _0 for one extra byte, _1
+     * for two extra bytes, _2 for four extra bytes, _3 for eight extra bytes,
+     * and a plain _ for indefinite encoding.
+     */
+    var DiagnosticSizes;
+    (function (DiagnosticSizes) {
+        /** Never use spec sizes, except for as required for indefinite encoding. */
+        DiagnosticSizes[DiagnosticSizes["NEVER"] = -1] = "NEVER";
+        /** Only use spec sizes when non-preferred encoding was used. */
+        DiagnosticSizes[DiagnosticSizes["PREFERRED"] = 0] = "PREFERRED";
+        /** Always use spec sizes. */
+        DiagnosticSizes[DiagnosticSizes["ALWAYS"] = 1] = "ALWAYS";
+    })(DiagnosticSizes || (DiagnosticSizes = {}));
 
-    class t{static KnownSimple=new Map([[T$2.FALSE,!1],[T$2.TRUE,!0],[T$2.NULL,null],[T$2.UNDEFINED,void 0]]);value;constructor(e){this.value=e;}static create(e){return t.KnownSimple.has(e)?t.KnownSimple.get(e):new t(e)}toCBOR(e,i){if(i.rejectCustomSimples)throw new Error(`Cannot encode non-standard Simple value: ${this.value}`);a$1(this.value,e,f$4.SIMPLE_FLOAT);}toString(){return `simple(${this.value})`}decode(){return t.KnownSimple.has(this.value)?t.KnownSimple.get(this.value):this}[Symbol.for("nodejs.util.inspect.custom")](e,i,r){return `simple(${r(this.value,i)})`}}
+    /**
+     * A CBOR "Simple" value that is not one of the pre-standardized set.
+     */
+    class Simple {
+        static KnownSimple = new Map([
+            [SIMPLE.FALSE, false],
+            [SIMPLE.TRUE, true],
+            [SIMPLE.NULL, null],
+            [SIMPLE.UNDEFINED, undefined],
+        ]);
+        value;
+        constructor(value) {
+            this.value = value;
+        }
+        static create(num) {
+            if (!Simple.KnownSimple.has(num)) {
+                return new Simple(num);
+            }
+            return Simple.KnownSimple.get(num);
+        }
+        toCBOR(w, opts) {
+            if (opts.rejectCustomSimples) {
+                throw new Error(`Cannot encode non-standard Simple value: ${this.value}`);
+            }
+            writeInt(this.value, w, MT.SIMPLE_FLOAT);
+        }
+        toString() {
+            return `simple(${this.value})`;
+        }
+        /**
+         * Convert this simple value to a useful data type, if possible.
+         *
+         * @returns The converted value.
+         */
+        decode() {
+            if (!Simple.KnownSimple.has(this.value)) {
+                return this;
+            }
+            return Simple.KnownSimple.get(this.value);
+        }
+        [Symbol.for('nodejs.util.inspect.custom')](_depth, inspectOptions, inspect) {
+            return `simple(${inspect(this.value, inspectOptions)})`;
+        }
+    }
 
-    const p=new TextDecoder("utf8",{fatal:!0,ignoreBOM:!0});class y$2{static defaultOptions={maxDepth:1024,encoding:"hex",requirePreferred:!1};#t;#r;#e=0;#i;constructor(t,r){if(this.#i={...y$2.defaultOptions,...r},typeof t=="string")switch(this.#i.encoding){case"hex":this.#t=b$1(t);break;case"base64":this.#t=y$4(t);break;default:throw new TypeError(`Encoding not implemented: "${this.#i.encoding}"`)}else this.#t=t;this.#r=new DataView(this.#t.buffer,this.#t.byteOffset,this.#t.byteLength);}toHere(t){return R$1(this.#t,t,this.#e)}*[Symbol.iterator](){if(yield*this.#n(0),this.#e!==this.#t.length)throw new Error("Extra data in input")}*seq(){for(;this.#e<this.#t.length;)yield*this.#n(0);}*#n(t$1){if(t$1++>this.#i.maxDepth)throw new Error(`Maximum depth ${this.#i.maxDepth} exceeded`);const r=this.#e,c=this.#r.getUint8(this.#e++),i=c>>5,n=c&31;let e=n,f=!1,a=0;switch(n){case o$2.ONE:if(a=1,e=this.#r.getUint8(this.#e),i===f$4.SIMPLE_FLOAT){if(e<32)throw new Error(`Invalid simple encoding in extra byte: ${e}`);f=!0;}else if(this.#i.requirePreferred&&e<24)throw new Error(`Unexpectedly long integer encoding (1) for ${e}`);break;case o$2.TWO:if(a=2,i===f$4.SIMPLE_FLOAT)e=o$1(this.#t,this.#e);else if(e=this.#r.getUint16(this.#e,!1),this.#i.requirePreferred&&e<=255)throw new Error(`Unexpectedly long integer encoding (2) for ${e}`);break;case o$2.FOUR:if(a=4,i===f$4.SIMPLE_FLOAT)e=this.#r.getFloat32(this.#e,!1);else if(e=this.#r.getUint32(this.#e,!1),this.#i.requirePreferred&&e<=65535)throw new Error(`Unexpectedly long integer encoding (4) for ${e}`);break;case o$2.EIGHT:{if(a=8,i===f$4.SIMPLE_FLOAT)e=this.#r.getFloat64(this.#e,!1);else if(e=this.#r.getBigUint64(this.#e,!1),e<=Number.MAX_SAFE_INTEGER&&(e=Number(e)),this.#i.requirePreferred&&e<=4294967295)throw new Error(`Unexpectedly long integer encoding (8) for ${e}`);break}case 28:case 29:case 30:throw new Error(`Additional info not implemented: ${n}`);case o$2.INDEFINITE:switch(i){case f$4.POS_INT:case f$4.NEG_INT:case f$4.TAG:throw new Error(`Invalid indefinite encoding for MT ${i}`);case f$4.SIMPLE_FLOAT:yield [i,n,N$2.BREAK,r,0];return}e=1/0;break;default:f=!0;}switch(this.#e+=a,i){case f$4.POS_INT:yield [i,n,e,r,a];break;case f$4.NEG_INT:yield [i,n,typeof e=="bigint"?-1n-e:-1-Number(e),r,a];break;case f$4.BYTE_STRING:e===1/0?yield*this.#s(i,t$1,r):yield [i,n,this.#a(e),r,e];break;case f$4.UTF8_STRING:e===1/0?yield*this.#s(i,t$1,r):yield [i,n,p.decode(this.#a(e)),r,e];break;case f$4.ARRAY:if(e===1/0)yield*this.#s(i,t$1,r,!1);else {const o=Number(e);yield [i,n,o,r,a];for(let h=0;h<o;h++)yield*this.#n(t$1+1);}break;case f$4.MAP:if(e===1/0)yield*this.#s(i,t$1,r,!1);else {const o=Number(e);yield [i,n,o,r,a];for(let h=0;h<o;h++)yield*this.#n(t$1),yield*this.#n(t$1);}break;case f$4.TAG:yield [i,n,e,r,a],yield*this.#n(t$1);break;case f$4.SIMPLE_FLOAT:{const o=e;f&&(e=t.create(Number(e))),yield [i,n,e,r,o];break}}}#a(t){const r=R$1(this.#t,this.#e,this.#e+=t);if(r.length!==t)throw new Error(`Unexpected end of stream reading ${t} bytes, got ${r.length}`);return r}*#s(t,r,c,i=!0){for(yield [t,o$2.INDEFINITE,1/0,c,1/0];;){const n=this.#n(r),e=n.next(),[f,a,o]=e.value;if(o===N$2.BREAK){yield e.value,n.next();return}if(i){if(f!==t)throw new Error(`Unmatched major type.  Expected ${t}, got ${f}.`);if(a===o$2.INDEFINITE)throw new Error("New stream started in typed stream")}yield e.value,yield*n;}}}
+    const TD$1 = new TextDecoder('utf8', { fatal: true, ignoreBOM: true });
+    /**
+     * Decode bytes into a stream of events describing the CBOR read from the
+     * bytes.  Currently requires a full single CBOR value, with no extra bytes in
+     * the input.
+     */
+    class DecodeStream {
+        static defaultOptions = {
+            maxDepth: 1024,
+            encoding: 'hex',
+            requirePreferred: false,
+        };
+        #src;
+        #view;
+        #offset = 0;
+        #opts;
+        constructor(src, opts) {
+            this.#opts = {
+                ...DecodeStream.defaultOptions,
+                ...opts,
+            };
+            if (typeof src === 'string') {
+                switch (this.#opts.encoding) {
+                    case 'hex':
+                        this.#src = hexToU8(src);
+                        break;
+                    case 'base64':
+                        this.#src = base64ToBytes(src);
+                        break;
+                    default:
+                        throw new TypeError(`Encoding not implemented: "${this.#opts.encoding}"`);
+                }
+            }
+            else {
+                this.#src = src;
+            }
+            this.#view = new DataView(this.#src.buffer, this.#src.byteOffset, this.#src.byteLength);
+        }
+        /**
+         * Get the chunk of this stream from the given position to the current offset.
+         *
+         * @param begin Position to read from.  Should be <= current offset.
+         * @returns Subarray of input stream (not copy).
+         */
+        toHere(begin) {
+            return subarrayRanges(this.#src, begin, this.#offset);
+        }
+        /**
+         * Get the stream of events describing the CBOR item.  Yields Value tuples.
+         *
+         * @throws On invalid input or extra data in input.
+         * @yields MtAiValue for each value in the stream.
+         * @example
+         * ```js
+         * const s = new DecodeStream(buffer);
+         * for (const [majorType, additionalInfo, value] of s) {
+         *  ...
+         * }
+         * ```
+         */
+        *[Symbol.iterator]() {
+            yield* this.#nextVal(0);
+            if (this.#offset !== this.#src.length) {
+                throw new Error('Extra data in input');
+            }
+        }
+        /**
+         * Get a stream of events describing all CBOR items in the input CBOR Sequence
+         * consisting of multiple CBOR items. Yields Value tuples.
+         *
+         * Note that this includes items indicating the start of an array or map, and
+         * the end of an indefinite-length item, and tag numbers separate from the tag
+         * content. Does not guarantee that the input is valid.
+         *
+         * Will attempt to read all items in an array or map, even if indefinite.
+         * Throws when there is insufficient data to do so. The same applies when
+         * reading tagged items, byte strings and text strings.
+         *
+         * @throws On insufficient data.
+         * @yields MtAiValue for each value in the sequence.
+         * @example
+         * ```js
+         * const s = new DecodeStream(buffer);
+         * for (const [majorType, additionalInfo, value] of s.seq()) {
+         *  ...
+         * }
+         * ```
+         */
+        *seq() {
+            // Repeatedly read the next value from the input, until the offset of the
+            // next possible value is past the input length.
+            //
+            // Throws if their is insufficient data to read the next value. Otherwise,
+            // within #nextVal the offset will be incremented to where it expects the
+            // next item to be.
+            //
+            // Note that since we're producing each item, we don't need to track depth.
+            //
+            // Note that #nextVal takes care of reading array and map items and tag
+            // content, which means this can still throw if there is insufficient data.
+            //
+            // Note that #nextVal ALWAYS consumes at least one byte.
+            while (this.#offset < this.#src.length) {
+                yield* this.#nextVal(0);
+            }
+        }
+        /**
+         * Get the next CBOR value from the input stream.  Yields Value tuples.
+         *
+         * @param depth The current depth in the CBOR tree.
+         * @throws Maximum depth exceeded, invalid input.
+         * @yields Information about every sub-item found in the input.
+         */
+        *#nextVal(depth) {
+            if (depth++ > this.#opts.maxDepth) {
+                throw new Error(`Maximum depth ${this.#opts.maxDepth} exceeded`);
+            }
+            const prevOffset = this.#offset;
+            // Will throw when out of data
+            const octet = this.#view.getUint8(this.#offset++);
+            const mt = octet >> 5;
+            const ai = octet & 0x1f;
+            let val = ai;
+            let simple = false;
+            let len = 0;
+            switch (ai) {
+                case NUMBYTES.ONE:
+                    len = 1;
+                    val = this.#view.getUint8(this.#offset);
+                    if (mt === MT.SIMPLE_FLOAT) {
+                        // An encoder MUST NOT issue two-byte sequences that start with 0xf8
+                        // (major type 7, additional information 24) and continue with a
+                        // byte less than 0x20 (32 decimal). Such sequences are not
+                        // well-formed.
+                        if (val < 0x20) {
+                            throw new Error(`Invalid simple encoding in extra byte: ${val}`);
+                        }
+                        simple = true;
+                    }
+                    else if (this.#opts.requirePreferred && (val < 24)) {
+                        throw new Error(`Unexpectedly long integer encoding (1) for ${val}`);
+                    }
+                    break;
+                case NUMBYTES.TWO:
+                    len = 2;
+                    if (mt === MT.SIMPLE_FLOAT) {
+                        val = parseHalf(this.#src, this.#offset);
+                    }
+                    else {
+                        val = this.#view.getUint16(this.#offset, false);
+                        if (this.#opts.requirePreferred && (val <= 0xff)) {
+                            throw new Error(`Unexpectedly long integer encoding (2) for ${val}`);
+                        }
+                    }
+                    break;
+                case NUMBYTES.FOUR:
+                    len = 4;
+                    if (mt === MT.SIMPLE_FLOAT) {
+                        val = this.#view.getFloat32(this.#offset, false);
+                    }
+                    else {
+                        val = this.#view.getUint32(this.#offset, false);
+                        if (this.#opts.requirePreferred && (val <= 0xffff)) {
+                            throw new Error(`Unexpectedly long integer encoding (4) for ${val}`);
+                        }
+                    }
+                    break;
+                case NUMBYTES.EIGHT: {
+                    len = 8;
+                    if (mt === MT.SIMPLE_FLOAT) {
+                        val = this.#view.getFloat64(this.#offset, false);
+                    }
+                    else {
+                        val = this.#view.getBigUint64(this.#offset, false);
+                        if (val <= Number.MAX_SAFE_INTEGER) {
+                            val = Number(val);
+                        }
+                        if (this.#opts.requirePreferred && (val <= 0xffffffff)) {
+                            throw new Error(`Unexpectedly long integer encoding (8) for ${val}`);
+                        }
+                    }
+                    break;
+                }
+                case 28:
+                case 29:
+                case 30:
+                    throw new Error(`Additional info not implemented: ${ai}`);
+                case NUMBYTES.INDEFINITE:
+                    switch (mt) {
+                        case MT.POS_INT:
+                        case MT.NEG_INT:
+                        case MT.TAG:
+                            throw new Error(`Invalid indefinite encoding for MT ${mt}`);
+                        case MT.SIMPLE_FLOAT:
+                            yield [mt, ai, SYMS.BREAK, prevOffset, 0];
+                            return;
+                    }
+                    val = Infinity;
+                    break;
+                default:
+                    simple = true;
+            }
+            this.#offset += len;
+            switch (mt) {
+                case MT.POS_INT:
+                    yield [mt, ai, val, prevOffset, len];
+                    break;
+                case MT.NEG_INT:
+                    yield [mt, ai, (typeof val === 'bigint') ? -1n - val : -1 - Number(val), prevOffset, len];
+                    break;
+                case MT.BYTE_STRING:
+                    if (val === Infinity) {
+                        yield* this.#stream(mt, depth, prevOffset);
+                    }
+                    else {
+                        yield [mt, ai, this.#read(val), prevOffset, val];
+                    }
+                    break;
+                case MT.UTF8_STRING:
+                    if (val === Infinity) {
+                        yield* this.#stream(mt, depth, prevOffset);
+                    }
+                    else {
+                        yield [mt, ai, TD$1.decode(this.#read(val)), prevOffset, val];
+                    }
+                    break;
+                case MT.ARRAY:
+                    if (val === Infinity) {
+                        yield* this.#stream(mt, depth, prevOffset, false);
+                    }
+                    else {
+                        const nval = Number(val);
+                        yield [mt, ai, nval, prevOffset, len];
+                        for (let i = 0; i < nval; i++) {
+                            yield* this.#nextVal(depth + 1);
+                        }
+                    }
+                    break;
+                case MT.MAP:
+                    if (val === Infinity) {
+                        yield* this.#stream(mt, depth, prevOffset, false);
+                    }
+                    else {
+                        const nval = Number(val);
+                        yield [mt, ai, nval, prevOffset, len];
+                        for (let i = 0; i < nval; i++) {
+                            yield* this.#nextVal(depth);
+                            yield* this.#nextVal(depth);
+                        }
+                    }
+                    break;
+                case MT.TAG:
+                    yield [mt, ai, val, prevOffset, len];
+                    yield* this.#nextVal(depth);
+                    break;
+                case MT.SIMPLE_FLOAT: {
+                    const oval = val;
+                    if (simple) {
+                        val = Simple.create(Number(val));
+                    }
+                    yield [mt, ai, val, prevOffset, oval];
+                    break;
+                }
+            }
+        }
+        #read(size) {
+            const a = subarrayRanges(this.#src, this.#offset, (this.#offset += size));
+            if (a.length !== size) {
+                throw new Error(`Unexpected end of stream reading ${size} bytes, got ${a.length}`);
+            }
+            return a;
+        }
+        *#stream(mt, depth, prevOffset, check = true) {
+            yield [mt, NUMBYTES.INDEFINITE, Infinity, prevOffset, Infinity];
+            while (true) {
+                const child = this.#nextVal(depth);
+                const first = child.next();
+                // Assert: first.done is always true here, or nextVal would have
+                // thrown an exception on insufficient data.
+                const [nmt, ai, val] = first.value;
+                if (val === SYMS.BREAK) {
+                    yield first.value;
+                    // Assert: this will return done.  It just cleans up the generator
+                    // and causes the return statement after the yield of BREAK to run.
+                    child.next();
+                    return;
+                }
+                if (check) {
+                    if (nmt !== mt) {
+                        throw new Error(`Unmatched major type.  Expected ${mt}, got ${nmt}.`);
+                    }
+                    if (ai === NUMBYTES.INDEFINITE) {
+                        throw new Error('New stream started in typed stream');
+                    }
+                }
+                yield first.value;
+                yield* child;
+            }
+        }
+    }
 
-    const v=new Map([[o$2.ZERO,1],[o$2.ONE,2],[o$2.TWO,3],[o$2.FOUR,5],[o$2.EIGHT,9]]),A$1=new Uint8Array(0);function k$1(d,r){return !r.boxed&&!r.preferMap&&d.every(([i])=>typeof i=="string")?Object.fromEntries(d):new Map(d)}class w$1{static defaultDecodeOptions={...y$2.defaultOptions,ParentType:w$1,boxed:!1,cde:!1,dcbor:!1,diagnosticSizes:o.PREFERRED,convertUnsafeIntsToFloat:!1,createObject:k$1,pretty:!1,preferMap:!1,rejectLargeNegatives:!1,rejectBigInts:!1,rejectDuplicateKeys:!1,rejectFloats:!1,rejectInts:!1,rejectLongLoundNaN:!1,rejectLongFloats:!1,rejectNegativeZero:!1,rejectSimple:!1,rejectStreaming:!1,rejectStringsNotNormalizedAs:null,rejectSubnormals:!1,rejectUndefined:!1,rejectUnsafeFloatInts:!1,saveOriginal:!1,sortKeys:null,tags:null};static cdeDecodeOptions={cde:!0,rejectStreaming:!0,requirePreferred:!0,sortKeys:f$1};static dcborDecodeOptions={...this.cdeDecodeOptions,dcbor:!0,convertUnsafeIntsToFloat:!0,rejectDuplicateKeys:!0,rejectLargeNegatives:!0,rejectLongLoundNaN:!0,rejectLongFloats:!0,rejectNegativeZero:!0,rejectSimple:!0,rejectUndefined:!0,rejectUnsafeFloatInts:!0,rejectStringsNotNormalizedAs:"NFC"};parent;mt;ai;left;offset;count=0;children=[];depth=0;#e;#t=null;constructor(r,i,e,t){if([this.mt,this.ai,,this.offset]=r,this.left=i,this.parent=e,this.#e=t,e&&(this.depth=e.depth+1),this.mt===f$4.MAP&&(this.#e.sortKeys||this.#e.rejectDuplicateKeys)&&(this.#t=[]),this.#e.rejectStreaming&&this.ai===o$2.INDEFINITE)throw new Error("Streaming not supported")}get isStreaming(){return this.left===1/0}get done(){return this.left===0}static create(r,i,e,t$1){const[s,l,n,c]=r;switch(s){case f$4.POS_INT:case f$4.NEG_INT:{if(e.rejectInts)throw new Error(`Unexpected integer: ${n}`);if(e.rejectLargeNegatives&&n<-0x8000000000000000n)throw new Error(`Invalid 65bit negative number: ${n}`);let o=n;return e.convertUnsafeIntsToFloat&&o>=S$1.MIN&&o<=S$1.MAX&&(o=Number(n)),e.boxed?d$2(o,t$1.toHere(c)):o}case f$4.SIMPLE_FLOAT:if(l>o$2.ONE){if(e.rejectFloats)throw new Error(`Decoding unwanted floating point number: ${n}`);if(e.rejectNegativeZero&&Object.is(n,-0))throw new Error("Decoding negative zero");if(e.rejectLongLoundNaN&&isNaN(n)){const o=t$1.toHere(c);if(o.length!==3||o[1]!==126||o[2]!==0)throw new Error(`Invalid NaN encoding: "${A$2(o)}"`)}if(e.rejectSubnormals&&l$2(t$1.toHere(c+1)),e.rejectLongFloats){const o=Q(n,{chunkSize:9,reduceUnsafeNumbers:e.rejectUnsafeFloatInts});if(o[0]>>5!==s)throw new Error(`Should have been encoded as int, not float: ${n}`);if(o.length<v.get(l))throw new Error(`Number should have been encoded shorter: ${n}`)}if(typeof n=="number"&&e.boxed)return d$2(n,t$1.toHere(c))}else {if(e.rejectSimple&&n instanceof t)throw new Error(`Invalid simple value: ${n}`);if(e.rejectUndefined&&n===void 0)throw new Error("Unexpected undefined")}return n;case f$4.BYTE_STRING:case f$4.UTF8_STRING:if(n===1/0)return new e.ParentType(r,1/0,i,e);if(e.rejectStringsNotNormalizedAs&&typeof n=="string"){const o=n.normalize(e.rejectStringsNotNormalizedAs);if(n!==o)throw new Error(`String not normalized as "${e.rejectStringsNotNormalizedAs}", got [${U$2(n)}] instead of [${U$2(o)}]`)}return e.boxed?d$2(n,t$1.toHere(c)):n;case f$4.ARRAY:return new e.ParentType(r,n,i,e);case f$4.MAP:return new e.ParentType(r,n*2,i,e);case f$4.TAG:{const o=new e.ParentType(r,1,i,e);return o.children=new i$1(n),o}}throw new TypeError(`Invalid major type: ${s}`)}static decodeToEncodeOpts(r){return {...k$2,avoidInts:r.rejectInts,float64:!r.rejectLongFloats,flushToZero:r.rejectSubnormals,largeNegativeAsBigInt:r.rejectLargeNegatives,sortKeys:r.sortKeys}}push(r,i,e){if(this.children.push(r),this.#t){const t=f$3(r)||i.toHere(e);this.#t.push(t);}return --this.left}replaceLast(r,i,e){let t,s=-1/0;if(this.children instanceof i$1?(s=0,t=this.children.contents,this.children.contents=r):(s=this.children.length-1,t=this.children[s],this.children[s]=r),this.#t){const l=f$3(r)||e.toHere(i.offset);this.#t[s]=l;}return t}convert(r){let i;switch(this.mt){case f$4.ARRAY:i=this.children;break;case f$4.MAP:{const e=this.#r();if(this.#e.sortKeys){let t;for(const s of e){if(t&&this.#e.sortKeys(t,s)>=0)throw new Error(`Duplicate or out of order key: "0x${s[2]}"`);t=s;}}else if(this.#e.rejectDuplicateKeys){const t=new Set;for(const[s,l,n]of e){const c=A$2(n);if(t.has(c))throw new Error(`Duplicate key: "0x${c}"`);t.add(c);}}i=this.#e.createObject(e,this.#e);break}case f$4.BYTE_STRING:return d$1(this.children);case f$4.UTF8_STRING:{const e=this.children.join("");i=this.#e.boxed?d$2(e,r.toHere(this.offset)):e;break}case f$4.TAG:i=this.children.decode(this.#e);break;default:throw new TypeError(`Invalid mt on convert: ${this.mt}`)}return this.#e.saveOriginal&&i&&typeof i=="object"&&u(i,r.toHere(this.offset)),i}#r(){const r=this.children,i=r.length;if(i%2)throw new Error("Missing map value");const e=new Array(i/2);if(this.#t)for(let t=0;t<i;t+=2)e[t>>1]=[r[t],r[t+1],this.#t[t]];else for(let t=0;t<i;t+=2)e[t>>1]=[r[t],r[t+1],A$1];return e}}
+    const LENGTH_FOR_AI = new Map([
+        [NUMBYTES.ZERO, 1],
+        [NUMBYTES.ONE, 2],
+        [NUMBYTES.TWO, 3],
+        [NUMBYTES.FOUR, 5],
+        [NUMBYTES.EIGHT, 9],
+    ]);
+    const EMPTY_BUF = new Uint8Array(0);
+    function createObject(kve, opts) {
+        // Extra array elements are ignored in both branches.
+        return !opts.boxed && !opts.preferMap && kve.every(([k]) => typeof k === 'string') ?
+            Object.fromEntries(kve) :
+            new Map(kve);
+    }
+    /**
+     * A CBOR data item that can contain other items.  One of:
+     *
+     * - Array (streaming or concrete).
+     * - Map (streaming or concrete).
+     * - Tag (always one item).
+     * - Streaming byte arrays or UTF8 arrays.
+     *
+     * This is used in various decoding applications to keep track of state.
+     */
+    class CBORcontainer {
+        static defaultDecodeOptions = {
+            ...DecodeStream.defaultOptions,
+            ParentType: CBORcontainer,
+            boxed: false,
+            cde: false,
+            dcbor: false,
+            diagnosticSizes: DiagnosticSizes.PREFERRED,
+            collapseBigInts: false,
+            convertUnsafeIntsToFloat: false,
+            createObject,
+            keepNanPayloads: false,
+            maxBigIntBytes: 10_000,
+            pretty: false,
+            preferBigInt: false,
+            preferMap: false,
+            rejectLargeNegatives: false,
+            rejectBigInts: false,
+            rejectDuplicateKeys: false,
+            rejectFloats: false,
+            rejectInts: false,
+            rejectLongLoundNaN: false,
+            rejectLongFloats: false,
+            rejectNegativeZero: false,
+            rejectSimple: false,
+            rejectStreaming: false,
+            rejectStringsNotNormalizedAs: null,
+            rejectSubnormals: false,
+            rejectUndefined: false,
+            rejectUnsafeFloatInts: false,
+            saveOriginal: false,
+            sortKeys: null,
+            tags: null,
+            ignoreGlobalTags: false,
+        };
+        /**
+         * Throw errors when decoding for bytes that were not encoded with {@link
+         * https://www.ietf.org/archive/id/draft-ietf-cbor-cde-05.html CBOR Common
+         * Deterministic Encoding Profile}.
+         *
+         * CDE does not mandate this checking, so it is up to the application
+         * whether it wants to ensure that inputs were not encoded incompetetently
+         * or maliciously.  To turn all of these on at once, set the cbor option to
+         * true.
+         */
+        static cdeDecodeOptions = {
+            cde: true,
+            rejectStreaming: true,
+            requirePreferred: true,
+            sortKeys: sortCoreDeterministic,
+        };
+        /**
+         * Throw errors when decoding for bytes that were not encoded with {@link
+         * https://www.ietf.org/archive/id/draft-mcnally-deterministic-cbor-11.html
+         * dCBOR: A Deterministic CBOR Application Profile}.
+         *
+         * The dCBOR spec mandates that these errors be thrown when decoding dCBOR.
+         * Turn this on by setting the `dcbor` option to true, which also enables
+         * `cde` mode.
+         */
+        static dcborDecodeOptions = {
+            ...this.cdeDecodeOptions,
+            dcbor: true,
+            convertUnsafeIntsToFloat: true,
+            rejectDuplicateKeys: true,
+            rejectLargeNegatives: true,
+            rejectLongLoundNaN: true,
+            rejectLongFloats: true,
+            rejectNegativeZero: true,
+            rejectSimple: true,
+            rejectUndefined: true,
+            rejectUnsafeFloatInts: true,
+            rejectStringsNotNormalizedAs: 'NFC',
+        };
+        parent;
+        mt;
+        ai;
+        left;
+        offset;
+        count = 0;
+        children = [];
+        depth = 0;
+        #opts;
+        #encodedChildren = null;
+        // Only call new from create() and super().
+        constructor(mav, left, parent, opts) {
+            [this.mt, this.ai, , this.offset] = mav;
+            this.left = left;
+            this.parent = parent;
+            this.#opts = opts;
+            if (parent) {
+                this.depth = parent.depth + 1;
+            }
+            if (this.mt === MT.MAP) {
+                if (this.#opts.sortKeys || this.#opts.rejectDuplicateKeys) {
+                    this.#encodedChildren = [];
+                }
+            }
+            if (this.#opts.rejectStreaming && (this.ai === NUMBYTES.INDEFINITE)) {
+                throw new Error('Streaming not supported');
+            }
+        }
+        get isStreaming() {
+            return this.left === Infinity;
+        }
+        get done() {
+            return this.left === 0;
+        }
+        /**
+         * Factory method that returns the given ParentType if the mt/ai dictate
+         * that is necessary, otherwise returns the given value.
+         *
+         * @param mav Major Type, Additional Information, and Associated value from
+         *   token.
+         * @param parent If this item is inside another item, the direct parent.
+         * @param opts Options controlling creation.
+         * @param stream The stream being decoded from.
+         * @returns ParentType instance or value.
+         * @throws Invalid major type, which should only occur from tests.
+         */
+        static create(mav, parent, opts, stream) {
+            const [mt, ai, value, offset] = mav;
+            switch (mt) {
+                case MT.POS_INT:
+                case MT.NEG_INT: {
+                    if (opts.rejectInts) {
+                        throw new Error(`Unexpected integer: ${value}`);
+                    }
+                    if (opts.rejectLargeNegatives &&
+                        (value < -0x8000000000000000n)) {
+                        throw new Error(`Invalid 65bit negative number: ${value}`);
+                    }
+                    let val = value;
+                    if (opts.preferBigInt) {
+                        val = BigInt(val);
+                    }
+                    else if (opts.convertUnsafeIntsToFloat &&
+                        (val >= DCBOR_INT.MIN) &&
+                        (val <= DCBOR_INT.MAX)) {
+                        val = Number(value);
+                    }
+                    if (opts.boxed) {
+                        return box(val, stream.toHere(offset));
+                    }
+                    return val;
+                }
+                case MT.SIMPLE_FLOAT:
+                    if (ai > NUMBYTES.ONE) {
+                        if (typeof value === 'symbol') {
+                            return value; // BREAK
+                        }
+                        if (opts.rejectFloats) {
+                            throw new Error(`Decoding unwanted floating point number: ${value}`);
+                        }
+                        if (opts.rejectNegativeZero && Object.is(value, -0)) {
+                            throw new Error('Decoding negative zero');
+                        }
+                        if (isNaN(value)) {
+                            const buf = stream.toHere(offset);
+                            const val = new NAN(buf);
+                            if (opts.rejectLongLoundNaN) {
+                                // If not quiet, there will be a payload.
+                                if (val.payload || (buf.length > 3)) {
+                                    throw new Error(`Invalid NaN encoding: "${u8toHex(buf)}"`);
+                                }
+                            }
+                            else if (opts.keepNanPayloads) {
+                                if (val.payload || val.sign === -1) {
+                                    if (opts.rejectLongFloats && !val.isShortestEncoding) {
+                                        throw new Error(`NaN should have been encoded shorter: ${value}`);
+                                    }
+                                    return val;
+                                }
+                            }
+                        }
+                        if (opts.rejectSubnormals) {
+                            // Skip the size byte
+                            checkSubnormal(stream.toHere(offset + 1));
+                        }
+                        if (opts.rejectLongFloats) {
+                            // No other opts needed.
+                            const buf = encode$2(value, {
+                                chunkSize: 9,
+                                reduceUnsafeNumbers: opts.rejectUnsafeFloatInts,
+                            });
+                            if ((buf[0] >> 5) !== mt) {
+                                throw new Error(`Should have been encoded as int, not float: ${value}`);
+                            }
+                            // Known safe:
+                            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                            if (buf.length < LENGTH_FOR_AI.get(ai)) {
+                                throw new Error(`Number should have been encoded shorter: ${value}`);
+                            }
+                        }
+                        if ((typeof value === 'number') && opts.boxed) {
+                            // Not symbols
+                            return box(value, stream.toHere(offset));
+                        }
+                    }
+                    else {
+                        if (opts.rejectSimple) {
+                            if (value instanceof Simple) {
+                                throw new Error(`Invalid simple value: ${value}`);
+                            }
+                        }
+                        if (opts.rejectUndefined) {
+                            if (value === undefined) {
+                                throw new Error('Unexpected undefined');
+                            }
+                        }
+                    }
+                    return value;
+                case MT.BYTE_STRING:
+                case MT.UTF8_STRING:
+                    if (value === Infinity) {
+                        return new opts.ParentType(mav, Infinity, parent, opts);
+                    }
+                    if (opts.rejectStringsNotNormalizedAs && (typeof value === 'string')) {
+                        const n = value.normalize(opts.rejectStringsNotNormalizedAs);
+                        if (value !== n) {
+                            throw new Error(`String not normalized as "${opts.rejectStringsNotNormalizedAs}", got [${stringToHex(value)}] instead of [${stringToHex(n)}]`);
+                        }
+                    }
+                    if (opts.boxed) {
+                        return box(value, stream.toHere(offset));
+                    }
+                    return value;
+                case MT.ARRAY:
+                    return new opts.ParentType(mav, value, parent, opts);
+                case MT.MAP:
+                    return new opts.ParentType(mav, value * 2, parent, opts);
+                case MT.TAG: {
+                    const ret = new opts.ParentType(mav, 1, parent, opts);
+                    ret.children = new Tag(value);
+                    return ret;
+                }
+            }
+            throw new TypeError(`Invalid major type: ${mt}`);
+        }
+        static decodeToEncodeOpts(decode) {
+            // Options to re-encode when decoding, to check for sort order in tags
+            // Most important is ignoreOriginalEncoding=false,
+            // which should make most of the rest of these moot, except for numbers
+            // when we are not boxed.
+            // Of all of these, sortKeys is the one that is likely to be relevant
+            // and non-trivial.
+            // This is almost certainly not quite right, and is currently only used
+            // for tag 258.
+            return {
+                ...defaultEncodeOptions,
+                avoidInts: decode.rejectInts,
+                float64: !decode.rejectLongFloats,
+                flushToZero: decode.rejectSubnormals,
+                largeNegativeAsBigInt: decode.rejectLargeNegatives,
+                sortKeys: decode.sortKeys,
+            };
+        }
+        /**
+         * Add the given child to the list of children, and update how many are
+         * still needed.
+         *
+         * @param child Any child item.
+         * @param stream Stream being read from.
+         * @param offset Offset of start of child in stream.
+         * @returns The number of items still needed.
+         */
+        push(child, stream, offset) {
+            this.children.push(child);
+            if (this.#encodedChildren) {
+                const buf = getEncoded(child) || stream.toHere(offset);
+                // For simple children, this will be the encoded form of the child.
+                // For complex children, this will be just the beginning (MT/AI/LEN)
+                // and will be replaced in replaceLast.
+                this.#encodedChildren.push(buf);
+            }
+            return --this.left;
+        }
+        /**
+         * Replace the last child with this one.  Usually after having called
+         * convert on the most recent child.
+         *
+         * @param child New child value.
+         * @param item The key or value container.  Used to check for dups.
+         * @param stream The stream being read from.
+         * @returns Previous child value.
+         * @throws Duplicate key.
+         */
+        replaceLast(child, item, stream) {
+            let ret = undefined;
+            let last = -Infinity;
+            if (this.children instanceof Tag) {
+                last = 0;
+                ret = this.children.contents;
+                this.children.contents = child;
+            }
+            else {
+                last = this.children.length - 1;
+                ret = this.children[last];
+                this.children[last] = child;
+            }
+            if (this.#encodedChildren) {
+                const buf = getEncoded(child) || stream.toHere(item.offset);
+                this.#encodedChildren[last] = buf;
+            }
+            return ret;
+        }
+        /**
+         * Converts the childen to the most appropriate form known.
+         *
+         * @param stream Stream that we are reading from.
+         * @returns Anything BUT a CBORcontainer.
+         * @throws Invalid major type.  Only possible in testing.
+         */
+        convert(stream) {
+            let ret = undefined;
+            switch (this.mt) {
+                case MT.ARRAY:
+                    ret = this.children;
+                    break;
+                case MT.MAP: {
+                    // Are all of the keys strings?
+                    // Note that __proto__ gets special handling as a key in fromEntries,
+                    // since it's doing DefineOwnProperty down inside.
+                    const pu = this.#pairs();
+                    if (this.#opts.sortKeys) {
+                        let lastKey = undefined;
+                        for (const kve of pu) {
+                            if (lastKey) {
+                                if (this.#opts.sortKeys(lastKey, kve) >= 0) {
+                                    throw new Error(`Duplicate or out of order key: "0x${kve[2]}"`);
+                                }
+                            }
+                            lastKey = kve;
+                        }
+                    }
+                    else if (this.#opts.rejectDuplicateKeys) {
+                        const ks = new Set();
+                        for (const [_k, _v, e] of pu) {
+                            const hex = u8toHex(e);
+                            if (ks.has(hex)) {
+                                throw new Error(`Duplicate key: "0x${hex}"`);
+                            }
+                            ks.add(hex);
+                        }
+                    }
+                    ret = this.#opts.createObject(pu, this.#opts);
+                    break;
+                }
+                case MT.BYTE_STRING: {
+                    return u8concat(this.children);
+                }
+                case MT.UTF8_STRING: {
+                    const str = this.children.join('');
+                    ret = this.#opts.boxed ?
+                        box(str, stream.toHere(this.offset)) :
+                        str;
+                    break;
+                }
+                case MT.TAG:
+                    ret = this.children.decode(this.#opts);
+                    break;
+                default:
+                    throw new TypeError(`Invalid mt on convert: ${this.mt}`);
+            }
+            if (this.#opts.saveOriginal && ret && (typeof ret === 'object')) {
+                saveEncoded(ret, stream.toHere(this.offset));
+            }
+            return ret;
+        }
+        #pairs() {
+            const ary = this.children;
+            const len = ary.length;
+            if (len % 2) {
+                throw new Error('Missing map value');
+            }
+            const ret = new Array(len / 2);
+            if (this.#encodedChildren) {
+                for (let i = 0; i < len; i += 2) {
+                    ret[i >> 1] = [ary[i], ary[i + 1], this.#encodedChildren[i]];
+                }
+            }
+            else {
+                for (let i = 0; i < len; i += 2) {
+                    ret[i >> 1] = [ary[i], ary[i + 1], EMPTY_BUF];
+                }
+            }
+            return ret;
+        }
+    }
 
-    const O$2="  ",y$1=new TextEncoder;class g extends w$1{close="";quote='"';get isEmptyStream(){return (this.mt===f$4.UTF8_STRING||this.mt===f$4.BYTE_STRING)&&this.count===0}}function a(m,l,n,p){let t="";if(l===o$2.INDEFINITE)t+="_";else {if(p.diagnosticSizes===o.NEVER)return "";{let r=p.diagnosticSizes===o.ALWAYS;if(!r){let e=o$2.ZERO;if(Object.is(n,-0))e=o$2.TWO;else if(m===f$4.POS_INT||m===f$4.NEG_INT){const T=n<0,u=typeof n=="bigint"?1n:1,o=T?-n-u:n;o<=23?e=Number(o):o<=255?e=o$2.ONE:o<=65535?e=o$2.TWO:o<=4294967295?e=o$2.FOUR:e=o$2.EIGHT;}else isFinite(n)?Math.fround(n)===n?s(n)==null?e=o$2.FOUR:e=o$2.TWO:e=o$2.EIGHT:e=o$2.TWO;r=e!==l;}r&&(t+="_",l<o$2.ONE?t+="i":t+=String(l-24));}}return t}function M(m,l){const n={...w$1.defaultDecodeOptions,...l,ParentType:g},p=new y$2(m,n);let t$1,r,e="";for(const T of p){const[u,o,i]=T;switch(t$1&&(t$1.count>0&&i!==N$2.BREAK&&(t$1.mt===f$4.MAP&&t$1.count%2?e+=": ":(e+=",",n.pretty||(e+=" "))),n.pretty&&(t$1.mt!==f$4.MAP||t$1.count%2===0)&&(e+=`
-${O$2.repeat(t$1.depth+1)}`)),r=w$1.create(T,t$1,n,p),u){case f$4.POS_INT:case f$4.NEG_INT:e+=String(i),e+=a(u,o,i,n);break;case f$4.SIMPLE_FLOAT:if(i!==N$2.BREAK)if(typeof i=="number"){const c=Object.is(i,-0)?"-0.0":String(i);e+=c,isFinite(i)&&!/[.e]/.test(c)&&(e+=".0"),e+=a(u,o,i,n);}else i instanceof t?(e+="simple(",e+=String(i.value),e+=a(f$4.POS_INT,o,i.value,n),e+=")"):e+=String(i);break;case f$4.BYTE_STRING:i===1/0?(e+="(_ ",r.close=")",r.quote="'"):(e+="h'",e+=A$2(i),e+="'",e+=a(f$4.POS_INT,o,i.length,n));break;case f$4.UTF8_STRING:i===1/0?(e+="(_ ",r.close=")"):(e+=JSON.stringify(i),e+=a(f$4.POS_INT,o,y$1.encode(i).length,n));break;case f$4.ARRAY:{e+="[";const c=a(f$4.POS_INT,o,i,n);e+=c,c&&(e+=" "),n.pretty&&i?r.close=`
-${O$2.repeat(r.depth)}]`:r.close="]";break}case f$4.MAP:{e+="{";const c=a(f$4.POS_INT,o,i,n);e+=c,c&&(e+=" "),n.pretty&&i?r.close=`
-${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.POS_INT,o,i,n),e+="(",r.close=")";break}if(r===N$2.BREAK)if(t$1?.isStreaming)t$1.left=0;else throw new Error("Unexpected BREAK");else t$1&&(t$1.count++,t$1.left--);for(r instanceof g&&(t$1=r);t$1?.done;){if(t$1.isEmptyStream)e=e.slice(0,-3),e+=`${t$1.quote}${t$1.quote}_`;else {if(t$1.mt===f$4.MAP&&t$1.count%2!==0)throw new Error(`Odd streaming map size: ${t$1.count}`);e+=t$1.close;}t$1=t$1.parent;}}return e}
+    /**
+     * Diagnostic notation from CBOR-encoded data.
+     *
+     * @module
+     * @example
+     *
+     * ```js
+     * import {diagnose} from 'cbor2/diagnostic';
+     * console.log(diagnose('7fff')); // ""_
+     * ```
+     */
+    const INDENT = '  ';
+    const TE = new TextEncoder();
+    /**
+     * Doesn't actually "contain" the child elements; there is no reason to hold
+     * on to them in diagnostic mode.
+     */
+    class DiagContainer extends CBORcontainer {
+        close = '';
+        quote = '"';
+        /**
+         * Is this a streaming UTF8 string or byte string, which has no items in the
+         * stream?
+         *
+         * @readonly
+         * @returns True if cleanup needed.
+         */
+        get isEmptyStream() {
+            return (this.mt === MT.UTF8_STRING || this.mt === MT.BYTE_STRING) &&
+                (this.count === 0);
+        }
+    }
+    /**
+     * Append a "_0" (e.g.) to numeric types to show their AI size.  Also handles
+     * -0 correctly.  Only insert encoding indicators only where the binary form
+     * differs from preferred encoding.
+     *
+     * @param mt Major Type.
+     * @param ai Additional info.
+     * @param value Numeric value to annotate.
+     * @param opts Decode options.
+     * @returns String version, marked up as needed.
+     */
+    function sized(mt, ai, value, opts) {
+        let str = '';
+        // Only insert encoding indicators only where the binary form differs from
+        // preferred encoding.
+        if (ai === NUMBYTES.INDEFINITE) {
+            str += '_'; // Always needed
+        }
+        else if (opts.diagnosticSizes === DiagnosticSizes.NEVER) {
+            return '';
+        }
+        else {
+            let output_size = (opts.diagnosticSizes === DiagnosticSizes.ALWAYS);
+            // When ai <= 23 is always in preferred encoding.
+            if (!output_size) {
+                let correct_ai = NUMBYTES.ZERO;
+                if (Object.is(value, -0)) {
+                    correct_ai = NUMBYTES.TWO;
+                }
+                else if (mt === MT.POS_INT || mt === MT.NEG_INT) {
+                    const neg = (value < 0);
+                    const one = (typeof value === 'bigint') ? 1n : 1;
+                    // @ts-expect-error It's ok, ts.
+                    const pos = neg ? -value - one : value;
+                    if (pos <= 23) {
+                        correct_ai = Number(pos);
+                    }
+                    else if (pos <= 0xff) {
+                        correct_ai = NUMBYTES.ONE;
+                    }
+                    else if (pos <= 0xffff) {
+                        correct_ai = NUMBYTES.TWO;
+                    }
+                    else if (pos <= 0xffffffff) {
+                        correct_ai = NUMBYTES.FOUR;
+                    }
+                    else {
+                        correct_ai = NUMBYTES.EIGHT;
+                    }
+                }
+                else if (isFinite(value)) {
+                    if (Math.fround(value) === value) {
+                        // It's at least as small as f32.
+                        if (halfToUint(value) == null) {
+                            correct_ai = NUMBYTES.FOUR;
+                        }
+                        else {
+                            correct_ai = NUMBYTES.TWO;
+                        }
+                    }
+                    else {
+                        correct_ai = NUMBYTES.EIGHT;
+                    }
+                }
+                else {
+                    correct_ai = NUMBYTES.TWO;
+                }
+                output_size = (correct_ai !== ai);
+            }
+            if (output_size) {
+                str += '_';
+                if (ai < NUMBYTES.ONE) {
+                    str += 'i';
+                }
+                else {
+                    str += String(ai - 24);
+                }
+            }
+        }
+        return str;
+    }
+    /**
+     * Decode CBOR bytes a diagnostic string.
+     *
+     * @param src CBOR bytes to decode.
+     * @param options Options for decoding.
+     * @returns JS value decoded from cbor.
+     * @throws {Error} No value found, decoding errors.
+     */
+    function diagnose(src, options) {
+        const opts = {
+            ...CBORcontainer.defaultDecodeOptions,
+            ...options,
+            ParentType: DiagContainer,
+        };
+        const stream = new DecodeStream(src, opts);
+        let parent = undefined;
+        let ret = undefined;
+        let str = '';
+        for (const mav of stream) {
+            const [mt, ai, val] = mav;
+            if (parent) {
+                if ((parent.count > 0) && (val !== SYMS.BREAK)) {
+                    if ((parent.mt === MT.MAP) && (parent.count % 2)) {
+                        str += ': ';
+                    }
+                    else {
+                        str += ',';
+                        if (!opts.pretty) {
+                            str += ' ';
+                        }
+                    }
+                }
+                if (opts.pretty) {
+                    if ((parent.mt !== MT.MAP) || (parent.count % 2 === 0)) {
+                        str += `\n${INDENT.repeat(parent.depth + 1)}`;
+                    }
+                }
+            }
+            ret = CBORcontainer.create(mav, parent, opts, stream);
+            switch (mt) {
+                case MT.POS_INT:
+                case MT.NEG_INT:
+                    str += String(val);
+                    str += sized(mt, ai, val, opts);
+                    break;
+                case MT.SIMPLE_FLOAT:
+                    if (val !== SYMS.BREAK) {
+                        if (typeof val === 'number') {
+                            const num = Object.is(val, -0) ? '-0.0' : String(val);
+                            str += num;
+                            if (isFinite(val) && !/[.e]/.test(num)) {
+                                str += '.0';
+                            }
+                            str += sized(mt, ai, val, opts);
+                        }
+                        else if (val instanceof Simple) {
+                            str += 'simple(';
+                            str += String(val.value);
+                            str += sized(MT.POS_INT, ai, val.value, opts);
+                            str += ')';
+                        }
+                        else {
+                            str += String(val);
+                        }
+                    }
+                    break;
+                case MT.BYTE_STRING:
+                    if (val === Infinity) {
+                        str += '(_ ';
+                        ret.close = ')';
+                        ret.quote = "'";
+                    }
+                    else {
+                        str += "h'";
+                        str += u8toHex(val);
+                        str += "'";
+                        str += sized(MT.POS_INT, ai, val.length, opts);
+                    }
+                    break;
+                case MT.UTF8_STRING:
+                    if (val === Infinity) {
+                        str += '(_ ';
+                        ret.close = ')';
+                    }
+                    else {
+                        str += JSON.stringify(val); // Surrounds w/quotes and escapes
+                        str += sized(MT.POS_INT, ai, TE.encode(val).length, opts);
+                    }
+                    break;
+                case MT.ARRAY: {
+                    str += '[';
+                    const s = sized(MT.POS_INT, ai, val, opts);
+                    str += s;
+                    if (s) {
+                        str += ' ';
+                    }
+                    if (opts.pretty && val) {
+                        ret.close = `\n${INDENT.repeat(ret.depth)}]`;
+                    }
+                    else {
+                        ret.close = ']';
+                    }
+                    break;
+                }
+                case MT.MAP: {
+                    str += '{';
+                    const s = sized(MT.POS_INT, ai, val, opts);
+                    str += s;
+                    if (s) {
+                        str += ' ';
+                    }
+                    if (opts.pretty && val) {
+                        ret.close = `\n${INDENT.repeat(ret.depth)}}`;
+                    }
+                    else {
+                        ret.close = '}';
+                    }
+                    break;
+                }
+                case MT.TAG:
+                    str += String(val);
+                    str += sized(MT.POS_INT, ai, val, opts);
+                    str += '(';
+                    ret.close = ')';
+                    break;
+            }
+            if (ret === SYMS.BREAK) {
+                if (parent?.isStreaming) {
+                    parent.left = 0;
+                }
+                else {
+                    throw new Error('Unexpected BREAK');
+                }
+            }
+            else if (parent) {
+                parent.count++;
+                parent.left--;
+            }
+            if (ret instanceof DiagContainer) {
+                parent = ret;
+            }
+            while (parent?.done) {
+                if (parent.isEmptyStream) {
+                    str = str.slice(0, -3);
+                    str += `${parent.quote}${parent.quote}_`;
+                }
+                else if ((parent.mt === MT.MAP) && ((parent.count % 2) !== 0)) {
+                    throw new Error(`Odd streaming map size: ${parent.count}`);
+                }
+                else {
+                    str += parent.close;
+                }
+                parent = parent.parent;
+            }
+        }
+        return str;
+    }
 
-    const H=new TextDecoder;class A extends w$1{depth=0;leaf=!1;value;length;[N$2.ENCODED];constructor(a,f,e,n){super(a,f,e,n),this.parent?this.depth=this.parent.depth+1:this.depth=n.initialDepth,[,,this.value,,this.length]=a;}numBytes(){switch(this.ai){case o$2.ONE:return 1;case o$2.TWO:return 2;case o$2.FOUR:return 4;case o$2.EIGHT:return 8}return 0}}function k(t){return t instanceof A}function O$1(t,a){return t===1/0?"Indefinite":a?`${t} ${a}${t!==1&&t!==1n?"s":""}`:String(t)}function y(t){return "".padStart(t," ")}function x$1(t$1,a,f){let e="";e+=y(t$1.depth*2);const n=f$3(t$1);e+=A$2(n.subarray(0,1));const r=t$1.numBytes();r&&(e+=" ",e+=A$2(n.subarray(1,r+1))),e=e.padEnd(a.minCol+1," "),e+="-- ",f!==void 0&&(e+=y(t$1.depth*2),f!==""&&(e+=`[${f}] `));let p=!1;const[s]=t$1.children;switch(t$1.mt){case f$4.POS_INT:e+=`Unsigned: ${s}`,typeof s=="bigint"&&(e+="n");break;case f$4.NEG_INT:e+=`Negative: ${s}`,typeof s=="bigint"&&(e+="n");break;case f$4.BYTE_STRING:e+=`Bytes (Length: ${O$1(t$1.length)})`;break;case f$4.UTF8_STRING:e+=`UTF8 (Length: ${O$1(t$1.length)})`,t$1.length!==1/0&&(e+=`: ${JSON.stringify(s)}`);break;case f$4.ARRAY:e+=`Array (Length: ${O$1(t$1.value,"item")})`;break;case f$4.MAP:e+=`Map (Length: ${O$1(t$1.value,"pair")})`;break;case f$4.TAG:{e+=`Tag #${t$1.value}`;const o=t$1.children,[m]=o.contents.children,i=new i$1(o.tag,m);u(i,n);const l=i.comment(a,t$1.depth);l&&(e+=": ",e+=l),p||=i.noChildren;break}case f$4.SIMPLE_FLOAT:s===N$2.BREAK?e+="BREAK":t$1.ai>o$2.ONE?Object.is(s,-0)?e+="Float: -0":e+=`Float: ${s}`:(e+="Simple: ",s instanceof t?e+=s.value:e+=s);break}if(!p)if(t$1.leaf){if(e+=`
-`,n.length>r+1){const o=y((t$1.depth+1)*2),m=f$2(n);if(m?.length){m.sort((l,c)=>{const g=l[0]-c[0];return g||c[1]-l[1]});let i=0;for(const[l,c,g]of m)if(!(l<i)){if(i=l+c,g==="<<"){e+=y(a.minCol+1),e+="--",e+=o,e+="<< ";const d=R$1(n,l,l+c),h=f$2(d);if(h){const $=h.findIndex(([w,D,v])=>w===0&&D===c&&v==="<<");$>=0&&h.splice($,1);}e+=M(d),e+=` >>
-`,e+=L(d,{initialDepth:t$1.depth+1,minCol:a.minCol,noPrefixHex:!0});continue}else g==="'"&&(e+=y(a.minCol+1),e+="--",e+=o,e+="'",e+=H.decode(n.subarray(l,l+c)),e+=`'
-`);if(l>r)for(let d=l;d<l+c;d+=8){const h=Math.min(d+8,l+c);e+=o,e+=A$2(n.subarray(d,h)),e+=`
-`;}}}else for(let i=r+1;i<n.length;i+=8)e+=o,e+=A$2(n.subarray(i,i+8)),e+=`
-`;}}else {e+=`
-`;let o=0;for(const m of t$1.children){if(k(m)){let i=String(o);t$1.mt===f$4.MAP?i=o%2?`val ${(o-1)/2}`:`key ${o/2}`:t$1.mt===f$4.TAG&&(i=""),e+=x$1(m,a,i);}o++;}}return e}const q={...w$1.defaultDecodeOptions,initialDepth:0,noPrefixHex:!1,minCol:0};function L(t,a){const f={...q,...a,ParentType:A,saveOriginal:!0},e=new y$2(t,f);let n,r;for(const s of e){if(r=w$1.create(s,n,f,e),s[2]===N$2.BREAK)if(n?.isStreaming)n.left=1;else throw new Error("Unexpected BREAK");if(!k(r)){const i=new A(s,0,n,f);i.leaf=!0,i.children.push(r),u(i,e.toHere(s[3])),r=i;}let o=(r.depth+1)*2;const m=r.numBytes();for(m&&(o+=1,o+=m*2),f.minCol=Math.max(f.minCol,o),n&&n.push(r,e,s[3]),n=r;n?.done;)r=n,r.leaf||u(r,e.toHere(r.offset)),{parent:n}=n;}a&&(a.minCol=f.minCol);let p=f.noPrefixHex?"":`0x${A$2(e.toHere(0))}
-`;return p+=x$1(r,f),p}
+    const TD = new TextDecoder();
+    class CommentContainer extends CBORcontainer {
+        depth = 0;
+        leaf = false;
+        value;
+        length;
+        [SYMS.ENCODED];
+        constructor(mav, left, parent, opts) {
+            super(mav, left, parent, opts);
+            if (this.parent) {
+                this.depth = this.parent.depth + 1;
+            }
+            else {
+                this.depth = opts.initialDepth;
+            }
+            [, , this.value, , this.length] = mav;
+        }
+        numBytes() {
+            switch (this.ai) {
+                case NUMBYTES.ONE: return 1;
+                case NUMBYTES.TWO: return 2;
+                case NUMBYTES.FOUR: return 4;
+                case NUMBYTES.EIGHT: return 8;
+            }
+            return 0;
+        }
+    }
+    function isCommentContainer(o) {
+        return (o instanceof CommentContainer);
+    }
+    function pl(num, unit) {
+        if (num === Infinity) {
+            return 'Indefinite';
+        }
+        if (unit) {
+            return `${num} ${unit}${((num !== 1) && (num !== 1n)) ? 's' : ''}`;
+        }
+        return String(num);
+    }
+    function spaces(num) {
+        return ''.padStart(num, ' ');
+    }
+    function output(container, options, index) {
+        let ret = '';
+        ret += spaces(container.depth * 2);
+        const enc = getEncoded(container);
+        ret += u8toHex(enc.subarray(0, 1));
+        const numLen = container.numBytes();
+        if (numLen) {
+            ret += ' ';
+            ret += u8toHex(enc.subarray(1, numLen + 1));
+        }
+        ret = ret.padEnd(options.minCol + 1, ' ');
+        ret += '-- ';
+        if (index !== undefined) {
+            ret += spaces(container.depth * 2);
+            if (index !== '') {
+                ret += `[${index}] `;
+            }
+        }
+        let noChildren = false;
+        const [firstChild] = container.children;
+        switch (container.mt) {
+            case MT.POS_INT:
+                ret += `Unsigned: ${firstChild}`;
+                if (typeof firstChild === 'bigint') {
+                    ret += 'n';
+                }
+                break;
+            case MT.NEG_INT:
+                ret += `Negative: ${firstChild}`;
+                if (typeof firstChild === 'bigint') {
+                    ret += 'n';
+                }
+                break;
+            case MT.BYTE_STRING:
+                ret += `Bytes (Length: ${pl(container.length)})`;
+                break;
+            case MT.UTF8_STRING:
+                ret += `UTF8 (Length: ${pl(container.length)})`;
+                if (container.length !== Infinity) {
+                    ret += `: ${JSON.stringify(firstChild)}`;
+                }
+                break;
+            case MT.ARRAY:
+                ret += `Array (Length: ${pl(container.value, 'item')})`;
+                break;
+            case MT.MAP:
+                ret += `Map (Length: ${pl(container.value, 'pair')})`;
+                break;
+            case MT.TAG: {
+                ret += `Tag #${container.value}`;
+                const ct = container.children;
+                const [tagChild] = ct.contents.children;
+                const t = new Tag(ct.tag, tagChild);
+                saveEncoded(t, enc);
+                const c = t.comment(options, container.depth);
+                if (c) {
+                    ret += ': ';
+                    ret += c;
+                }
+                noChildren ||= t.noChildren;
+                break;
+            }
+            case MT.SIMPLE_FLOAT:
+                if (firstChild === SYMS.BREAK) {
+                    ret += 'BREAK';
+                }
+                else if (container.ai > NUMBYTES.ONE) {
+                    if (Object.is(firstChild, -0)) {
+                        ret += 'Float: -0';
+                    }
+                    else {
+                        ret += `Float: ${firstChild}`;
+                    }
+                }
+                else {
+                    ret += 'Simple: ';
+                    if (firstChild instanceof Simple) {
+                        ret += firstChild.value;
+                    }
+                    else {
+                        ret += firstChild;
+                    }
+                }
+                break;
+        }
+        if (noChildren) ;
+        else if (container.leaf) {
+            ret += '\n';
+            if (enc.length > numLen + 1) {
+                const ind = spaces((container.depth + 1) * 2);
+                const ranges = getRanges(enc);
+                if (ranges?.length) {
+                    ranges.sort((a, b) => {
+                        const start = a[0] - b[0];
+                        if (start) {
+                            return start;
+                        }
+                        return b[1] - a[1];
+                    });
+                    let max = 0;
+                    for (const [start, len, type] of ranges) {
+                        if (start < max) {
+                            continue;
+                        }
+                        max = start + len;
+                        if (type === '<<') {
+                            ret += spaces(options.minCol + 1);
+                            ret += '--';
+                            ret += ind;
+                            ret += '<< ';
+                            const buf = subarrayRanges(enc, start, start + len);
+                            const bufRanges = getRanges(buf);
+                            if (bufRanges) {
+                                // The current range will always be start 0 in bufRanges, since
+                                // we just subtracted start from it.
+                                const rInd = bufRanges.findIndex(([s2, l2, t2]) => (s2 === 0) && (l2 === len) && (t2 === '<<'));
+                                if (rInd >= 0) {
+                                    bufRanges.splice(rInd, 1);
+                                }
+                            }
+                            ret += diagnose(buf);
+                            ret += ' >>\n';
+                            // eslint-disable-next-line @typescript-eslint/no-use-before-define
+                            ret += comment(buf, {
+                                initialDepth: container.depth + 1,
+                                minCol: options.minCol,
+                                noPrefixHex: true,
+                            });
+                            continue;
+                        }
+                        else if (type === "'") {
+                            ret += spaces(options.minCol + 1);
+                            ret += '--';
+                            ret += ind;
+                            ret += "'";
+                            ret += TD.decode(enc.subarray(start, start + len));
+                            ret += "'\n";
+                        }
+                        if (start > numLen) {
+                            for (let i = start; i < start + len; i += 8) {
+                                const end = Math.min(i + 8, start + len);
+                                ret += ind;
+                                ret += u8toHex(enc.subarray(i, end));
+                                ret += '\n';
+                            }
+                        }
+                    }
+                }
+                else {
+                    for (let i = numLen + 1; i < enc.length; i += 8) {
+                        ret += ind;
+                        ret += u8toHex(enc.subarray(i, i + 8));
+                        ret += '\n';
+                    }
+                }
+            }
+        }
+        else {
+            ret += '\n';
+            let i = 0;
+            for (const c of container.children) {
+                if (isCommentContainer(c)) {
+                    let kv = String(i);
+                    if (container.mt === MT.MAP) {
+                        kv = (i % 2) ? `val ${(i - 1) / 2}` : `key ${i / 2}`;
+                    }
+                    else if (container.mt === MT.TAG) {
+                        kv = '';
+                    }
+                    ret += output(c, options, kv);
+                }
+                i++;
+            }
+        }
+        return ret;
+    }
+    const CommentOptionsDefault = {
+        ...CBORcontainer.defaultDecodeOptions,
+        initialDepth: 0,
+        noPrefixHex: false,
+        minCol: 0,
+    };
+    /**
+     * Create a string that describes the input CBOR.
+     *
+     * @param src CBOR-encoded string or byte array.
+     * @param options Options for decoding.
+     * @returns Comment string.
+     * @throws On invalid CBOR.
+     */
+    function comment(src, options) {
+        const opts = {
+            ...CommentOptionsDefault,
+            ...options,
+            ParentType: CommentContainer,
+            saveOriginal: true,
+        };
+        const stream = new DecodeStream(src, opts);
+        let parent = undefined;
+        let root = undefined;
+        // Convert the stream to a tree of CBORcontainer's
+        for (const mav of stream) {
+            root = CBORcontainer.create(mav, parent, opts, stream);
+            if (mav[2] === SYMS.BREAK) {
+                if (parent?.isStreaming) {
+                    parent.left = 1; // Pushing the BREAK will decrease left by one.
+                }
+                else {
+                    throw new Error('Unexpected BREAK');
+                }
+            }
+            if (!isCommentContainer(root)) {
+                const c = new CommentContainer(mav, 0, parent, opts);
+                c.leaf = true;
+                c.children.push(root);
+                saveEncoded(c, stream.toHere(mav[3]));
+                root = c;
+            }
+            let d = (root.depth + 1) * 2; // Spaces, plus first byte
+            const nb = root.numBytes();
+            if (nb) {
+                d += 1; // Space
+                d += nb * 2; // Bytes
+            }
+            opts.minCol = Math.max(opts.minCol, d);
+            if (parent) {
+                parent.push(root, stream, mav[3]);
+            }
+            parent = root;
+            while (parent?.done) {
+                root = parent;
+                if (!root.leaf) {
+                    saveEncoded(root, stream.toHere(root.offset));
+                }
+                ({ parent } = parent);
+            }
+        }
+        // Cheating:
+        if (options) {
+            options.minCol = opts.minCol;
+        }
+        let ret = opts.noPrefixHex ? '' : `0x${u8toHex(stream.toHere(0))}\n`;
+        ret += output(root, opts);
+        return ret;
+    }
 
-    const S=!h$2();function O(e){if(typeof e=="object"&&e){if(e.constructor!==Number)throw new Error(`Expected number: ${e}`)}else if(typeof e!="number")throw new Error(`Expected number: ${e}`)}function E(e){if(typeof e=="object"&&e){if(e.constructor!==String)throw new Error(`Expected string: ${e}`)}else if(typeof e!="string")throw new Error(`Expected string: ${e}`)}function f(e){if(!(e instanceof Uint8Array))throw new Error(`Expected Uint8Array: ${e}`)}function U(e){if(!Array.isArray(e))throw new Error(`Expected Array: ${e}`)}ce(Map,(e,r,n)=>{const t=[...e.entries()].map(o=>[o[0],o[1],Q(o[0],n)]);if(n.rejectDuplicateKeys){const o=new Set;for(const[d,u,y]of t){const g=A$2(y);if(o.has(g))throw new Error(`Duplicate map key: 0x${g}`);o.add(g);}}n.sortKeys&&t.sort(n.sortKeys),R(e,e.size,f$4.MAP,r,n);for(const[o,d,u]of t)r.write(u),g$1(d,r,n);});function h(e){return E(e.contents),new Date(e.contents)}h.comment=e=>(E(e.contents),`(String Date) ${new Date(e.contents).toISOString()}`),i$1.registerDecoder(I.DATE_STRING,h);function N(e){return O(e.contents),new Date(e.contents*1e3)}N.comment=e=>(O(e.contents),`(Epoch Date) ${new Date(e.contents*1e3).toISOString()}`),i$1.registerDecoder(I.DATE_EPOCH,N),ce(Date,e=>[I.DATE_EPOCH,e.valueOf()/1e3]);function T(e,r,n){if(f(r.contents),n.rejectBigInts)throw new Error(`Decoding unwanted big integer: ${r}(h'${A$2(r.contents)}')`);if(n.requirePreferred&&r.contents[0]===0)throw new Error(`Decoding overly-large bigint: ${r.tag}(h'${A$2(r.contents)})`);let t=r.contents.reduce((o,d)=>o<<8n|BigInt(d),0n);if(e&&(t=-1n-t),n.requirePreferred&&t>=Number.MIN_SAFE_INTEGER&&t<=Number.MAX_SAFE_INTEGER)throw new Error(`Decoding bigint that could have been int: ${t}n`);return n.boxed?d$2(t,r.contents):t}const _=T.bind(null,!1),$=T.bind(null,!0);_.comment=(e,r)=>`(Positive BigInt) ${T(!1,e,r)}n`,$.comment=(e,r)=>`(Negative BigInt) ${T(!0,e,r)}n`,i$1.registerDecoder(I.POS_BIGINT,_),i$1.registerDecoder(I.NEG_BIGINT,$);function D(e,r){return f(e.contents),e}D.comment=(e,r,n)=>{f(e.contents);const t={...r,initialDepth:n+2,noPrefixHex:!0},o=f$3(e);let u=2**((o[0]&31)-24)+1;const y=o[u]&31;let g=A$2(o.subarray(u,++u));y>=24&&(g+=" ",g+=A$2(o.subarray(u,u+2**(y-24)))),t.minCol=Math.max(t.minCol,(n+1)*2+g.length);const p=L(e.contents,t);let I=`Embedded CBOR
-`;return I+=`${"".padStart((n+1)*2," ")}${g}`.padEnd(t.minCol+1," "),I+=`-- Bytes (Length: ${e.contents.length})
-`,I+=p,I},D.noChildren=!0,i$1.registerDecoder(I.CBOR,D),i$1.registerDecoder(I.URI,e=>(E(e.contents),new URL(e.contents)),"URI"),ce(URL,e=>[I.URI,e.toString()]),i$1.registerDecoder(I.BASE64URL,e=>(E(e.contents),x$2(e.contents)),"Base64url-encoded"),i$1.registerDecoder(I.BASE64,e=>(E(e.contents),y$4(e.contents)),"Base64-encoded"),i$1.registerDecoder(35,e=>(E(e.contents),new RegExp(e.contents)),"RegExp"),i$1.registerDecoder(21065,e=>{E(e.contents);const r=`^(?:${e.contents})$`;return new RegExp(r,"u")},"I-RegExp"),i$1.registerDecoder(I.REGEXP,e=>{if(U(e.contents),e.contents.length<1||e.contents.length>2)throw new Error(`Invalid RegExp Array: ${e.contents}`);return new RegExp(e.contents[0],e.contents[1])},"RegExp"),ce(RegExp,e=>[I.REGEXP,[e.source,e.flags]]),i$1.registerDecoder(64,e=>(f(e.contents),e.contents),"uint8 Typed Array");function c$1(e,r,n){f(e.contents);let t=e.contents.length;if(t%r.BYTES_PER_ELEMENT!==0)throw new Error(`Number of bytes must be divisible by ${r.BYTES_PER_ELEMENT}, got: ${t}`);t/=r.BYTES_PER_ELEMENT;const o=new r(t),d=new DataView(e.contents.buffer,e.contents.byteOffset,e.contents.byteLength),u=d[`get${r.name.replace(/Array/,"")}`].bind(d);for(let y=0;y<t;y++)o[y]=u(y*r.BYTES_PER_ELEMENT,n);return o}function l$1(e,r,n,t,o){const d=o.forceEndian??S;if(p$1(d?r:n,e,o),a$1(t.byteLength,e,f$4.BYTE_STRING),S===d)e.write(new Uint8Array(t.buffer,t.byteOffset,t.byteLength));else {const y=`write${t.constructor.name.replace(/Array/,"")}`,g=e[y].bind(e);for(const p of t)g(p,d);}}i$1.registerDecoder(65,e=>c$1(e,Uint16Array,!1),"uint16, big endian, Typed Array"),i$1.registerDecoder(66,e=>c$1(e,Uint32Array,!1),"uint32, big endian, Typed Array"),i$1.registerDecoder(67,e=>c$1(e,BigUint64Array,!1),"uint64, big endian, Typed Array"),i$1.registerDecoder(68,e=>(f(e.contents),new Uint8ClampedArray(e.contents)),"uint8 Typed Array, clamped arithmetic"),ce(Uint8ClampedArray,e=>[68,new Uint8Array(e.buffer,e.byteOffset,e.byteLength)]),i$1.registerDecoder(69,e=>c$1(e,Uint16Array,!0),"uint16, little endian, Typed Array"),ce(Uint16Array,(e,r,n)=>l$1(r,69,65,e,n)),i$1.registerDecoder(70,e=>c$1(e,Uint32Array,!0),"uint32, little endian, Typed Array"),ce(Uint32Array,(e,r,n)=>l$1(r,70,66,e,n)),i$1.registerDecoder(71,e=>c$1(e,BigUint64Array,!0),"uint64, little endian, Typed Array"),ce(BigUint64Array,(e,r,n)=>l$1(r,71,67,e,n)),i$1.registerDecoder(72,e=>(f(e.contents),new Int8Array(e.contents)),"sint8 Typed Array"),ce(Int8Array,e=>[72,new Uint8Array(e.buffer,e.byteOffset,e.byteLength)]),i$1.registerDecoder(73,e=>c$1(e,Int16Array,!1),"sint16, big endian, Typed Array"),i$1.registerDecoder(74,e=>c$1(e,Int32Array,!1),"sint32, big endian, Typed Array"),i$1.registerDecoder(75,e=>c$1(e,BigInt64Array,!1),"sint64, big endian, Typed Array"),i$1.registerDecoder(77,e=>c$1(e,Int16Array,!0),"sint16, little endian, Typed Array"),ce(Int16Array,(e,r,n)=>l$1(r,77,73,e,n)),i$1.registerDecoder(78,e=>c$1(e,Int32Array,!0),"sint32, little endian, Typed Array"),ce(Int32Array,(e,r,n)=>l$1(r,78,74,e,n)),i$1.registerDecoder(79,e=>c$1(e,BigInt64Array,!0),"sint64, little endian, Typed Array"),ce(BigInt64Array,(e,r,n)=>l$1(r,79,75,e,n)),i$1.registerDecoder(81,e=>c$1(e,Float32Array,!1),"IEEE 754 binary32, big endian, Typed Array"),i$1.registerDecoder(82,e=>c$1(e,Float64Array,!1),"IEEE 754 binary64, big endian, Typed Array"),i$1.registerDecoder(85,e=>c$1(e,Float32Array,!0),"IEEE 754 binary32, little endian, Typed Array"),ce(Float32Array,(e,r,n)=>l$1(r,85,81,e,n)),i$1.registerDecoder(86,e=>c$1(e,Float64Array,!0),"IEEE 754 binary64, big endian, Typed Array"),ce(Float64Array,(e,r,n)=>l$1(r,86,82,e,n)),i$1.registerDecoder(I.SET,(e,r)=>{if(U(e.contents),r.sortKeys){const n=w$1.decodeToEncodeOpts(r);let t=null;for(const o of e.contents){const d=[o,void 0,Q(o,n)];if(t&&r.sortKeys(t,d)>=0)throw new Error(`Set items out of order in tag #${I.SET}`);t=d;}}return new Set(e.contents)},"Set"),ce(Set,(e,r,n)=>{let t=[...e];if(n.sortKeys){const o=t.map(d=>[d,void 0,Q(d,n)]);o.sort(n.sortKeys),t=o.map(([d])=>d);}return [I.SET,t]}),i$1.registerDecoder(I.JSON,e=>(E(e.contents),JSON.parse(e.contents)),"JSON-encoded");function x(e){return f(e.contents),new Wtf8Decoder().decode(e.contents)}x.comment=e=>{f(e.contents);const r=new Wtf8Decoder;return `(WTF8 string): ${JSON.stringify(r.decode(e.contents))}`},i$1.registerDecoder(I.WTF8,x),i$1.registerDecoder(I.SELF_DESCRIBED,e=>e.contents,"Self-Described"),i$1.registerDecoder(I.INVALID_16,()=>{throw new Error(`Tag always invalid: ${I.INVALID_16}`)},"Invalid"),i$1.registerDecoder(I.INVALID_32,()=>{throw new Error(`Tag always invalid: ${I.INVALID_32}`)},"Invalid"),i$1.registerDecoder(I.INVALID_64,()=>{throw new Error(`Tag always invalid: ${I.INVALID_64}`)},"Invalid");function w(e){throw new Error(`Encoding ${e.constructor.name} intentionally unimplmented.  It is not concrete enough to interoperate.  Convert to Uint8Array first.`)}ce(ArrayBuffer,w),ce(DataView,w),typeof SharedArrayBuffer<"u"&&ce(SharedArrayBuffer,w);function m(e){return [NaN,e.valueOf()]}ce(Boolean,m),ce(Number,m),ce(String,m),ce(BigInt,m);
+    const LE = !isBigEndian();
+    function assertNumber(contents) {
+        if ((typeof contents === 'object') && contents) {
+            if (contents.constructor !== Number) {
+                throw new Error(`Expected number: ${contents}`);
+            }
+        }
+        else if (typeof contents !== 'number') {
+            throw new Error(`Expected number: ${contents}`);
+        }
+    }
+    function assertString(contents) {
+        if ((typeof contents === 'object') && contents) {
+            if (contents.constructor !== String) {
+                throw new Error(`Expected string: ${contents}`);
+            }
+        }
+        else if (typeof contents !== 'string') {
+            throw new Error(`Expected string: ${contents}`);
+        }
+    }
+    function assertU8(contents) {
+        if (!(contents instanceof Uint8Array)) {
+            throw new Error(`Expected Uint8Array: ${contents}`);
+        }
+    }
+    function assertArray(contents) {
+        if (!Array.isArray(contents)) {
+            throw new Error(`Expected Array: ${contents}`);
+        }
+    }
+    registerEncoder(Map, (obj, w, opts) => {
+        const kve = [...obj.entries()].map(e => [e[0], e[1], encode$2(e[0], opts)]);
+        if (opts.rejectDuplicateKeys) {
+            const dups = new Set();
+            for (const [_k, _v, e] of kve) {
+                const hex = u8toHex(e);
+                if (dups.has(hex)) {
+                    throw new Error(`Duplicate map key: 0x${hex}`);
+                }
+                dups.add(hex);
+            }
+        }
+        if (opts.sortKeys) {
+            kve.sort(opts.sortKeys);
+        }
+        writeLength(obj, obj.size, MT.MAP, w, opts);
+        for (const [_k, v, e] of kve) {
+            w.write(e);
+            writeUnknown(v, w, opts);
+        }
+    });
+    function dateString(tag) {
+        assertString(tag.contents);
+        return new Date(tag.contents);
+    }
+    dateString.comment = (tag) => {
+        assertString(tag.contents);
+        const decoded = new Date(tag.contents);
+        return `(String ${tag.tag === TAG.DATE_FULL ? 'Full ' : ''}Date) ${decoded.toISOString()}`;
+    };
+    Tag.registerDecoder(TAG.DATE_STRING, dateString);
+    Tag.registerDecoder(TAG.DATE_FULL, dateString);
+    function dateEpoch(tag) {
+        assertNumber(tag.contents);
+        return new Date(tag.contents * 1000);
+    }
+    dateEpoch.comment = (tag) => {
+        assertNumber(tag.contents);
+        const decoded = new Date(tag.contents * 1000);
+        return `(Epoch Date) ${decoded.toISOString()}`;
+    };
+    Tag.registerDecoder(TAG.DATE_EPOCH, dateEpoch);
+    const DAY_MS = 1000 * 60 * 60 * 24;
+    function dateEpochDays(tag) {
+        assertNumber(tag.contents);
+        return new Date(tag.contents * DAY_MS);
+    }
+    dateEpochDays.comment = (tag) => {
+        assertNumber(tag.contents);
+        const decoded = new Date(tag.contents * DAY_MS);
+        return `(Epoch Date) ${decoded.toISOString()}`;
+    };
+    Tag.registerDecoder(TAG.DATE_EPOCH_DAYS, dateEpochDays);
+    registerEncoder(Date, (obj, _w, opts) => {
+        switch (opts.dateTag) {
+            case TAG.DATE_EPOCH:
+                return [opts.dateTag, obj.valueOf() / 1000];
+            case TAG.DATE_STRING:
+                // Remove fractional seconds if not needed, to match example in 8949
+                return [opts.dateTag, obj.toISOString().replace(/\.000Z$/, 'Z')];
+            case TAG.DATE_EPOCH_DAYS:
+                return [opts.dateTag, Math.floor(obj.valueOf() / DAY_MS)];
+            case TAG.DATE_FULL:
+                return [opts.dateTag, obj.toISOString().split('T')[0]];
+            default:
+                throw new Error(`Unsupported date tag: ${opts.dateTag}`);
+        }
+    });
+    function u8toBigInt(neg, tag, opts) {
+        assertU8(tag.contents);
+        const bigIntBytes = tag.contents.byteLength;
+        if (bigIntBytes > opts.maxBigIntBytes) {
+            throw new RangeError(`CBOR bignum exceeds maximum size: ${bigIntBytes} > ${opts.maxBigIntBytes} bytes`);
+        }
+        if (opts.rejectBigInts) {
+            throw new Error(`Decoding unwanted big integer: tag ${tag.tag} (${bigIntBytes} bytes)`);
+        }
+        if (opts.requirePreferred && tag.contents[0] === 0) {
+            throw new Error(`Decoding non-preferred bigint: tag ${tag.tag} ` +
+                `(${bigIntBytes} bytes, leading zero)`);
+        }
+        const len = tag.contents.byteLength;
+        const fast = len - (len % 8);
+        const dv = new DataView(tag.contents.buffer, tag.contents.byteOffset, len);
+        let bi = 0n;
+        let i = 0;
+        for (; i < fast; i += 8) {
+            bi = (bi << 64n) | dv.getBigUint64(i, false);
+        }
+        for (; i < len; i++) {
+            bi = (bi << 8n) | BigInt(tag.contents[i]);
+        }
+        if (neg) {
+            bi = -1n - bi;
+        }
+        const safeInt = (bi >= Number.MIN_SAFE_INTEGER) &&
+            (bi <= Number.MAX_SAFE_INTEGER);
+        if (opts.requirePreferred && safeInt) {
+            // The preferred serialization of an integer that can be represented using
+            // major type 0 or 1 is to encode it this way instead of as a bignum
+            throw new Error(`Decoding bigint that could have been int: ${bi}n`);
+        }
+        if (opts.collapseBigInts && safeInt) {
+            bi = Number(bi);
+        }
+        if (opts.boxed) {
+            return box(bi, tag.contents);
+        }
+        return bi;
+    }
+    const u8toBigIntPos = u8toBigInt.bind(null, false);
+    const u8toBigIntNeg = u8toBigInt.bind(null, true);
+    u8toBigIntPos.comment = (tag, opts) => {
+        const bi = u8toBigInt(false, tag, opts);
+        return `(Positive BigInt) ${bi}n`;
+    };
+    u8toBigIntNeg.comment = (tag, opts) => {
+        const bi = u8toBigInt(true, tag, opts);
+        return `(Negative BigInt) ${bi}n`;
+    };
+    Tag.registerDecoder(TAG.POS_BIGINT, u8toBigIntPos);
+    Tag.registerDecoder(TAG.NEG_BIGINT, u8toBigIntNeg);
+    // 24: Encoded CBOR data item; see Section 3.4.5.1
+    // To turn on decoding of the embedded CBOR, do this:
+    // cbor.Tag.registerDecoder(24, (tag, opts) => decode(tag.contents, opts));
+    function embeddedCBOR(tag, _opts) {
+        assertU8(tag.contents);
+        return tag;
+    }
+    embeddedCBOR.comment = (tag, opts, depth) => {
+        assertU8(tag.contents);
+        // There is lots of manual re-work here, but I *think* this is the only
+        // place that will need it.
+        // Approach: Strip off the tag number from the original encoding of the
+        // tag, grab the original encoding of the byte string length, use that
+        // original encoding to write the still-needed Bytes line,
+        // then CBOR-decode (and comment) the embedded buffer.
+        // Ensure noChildren is set, since this will replace the normal child
+        // string.
+        const embeddedOpts = {
+            ...opts,
+            initialDepth: depth + 2,
+            noPrefixHex: true,
+        };
+        // Original encoding of Tag+24 might be 2,3,5, or 9 bytes.
+        const orig = getEncoded(tag);
+        const tagAI = orig[0] & 0x1f;
+        let offset = (2 ** (tagAI - 24)) + 1;
+        const contentsAI = orig[offset] & 0x1f;
+        let malStr = u8toHex(orig.subarray(offset, ++offset));
+        if (contentsAI >= 24) {
+            malStr += ' ';
+            malStr += u8toHex(orig.subarray(offset, offset + (2 ** (contentsAI - 24))));
+        }
+        embeddedOpts.minCol = Math.max(embeddedOpts.minCol, ((depth + 1) * 2) + malStr.length);
+        // Before, so minDepth gets set.
+        const c = comment(tag.contents, embeddedOpts);
+        let ret = 'Embedded CBOR\n';
+        ret += `${''.padStart((depth + 1) * 2, ' ')}${malStr}`.padEnd(embeddedOpts.minCol + 1, ' ');
+        ret += `-- Bytes (Length: ${tag.contents.length})\n`;
+        ret += c;
+        return ret;
+    };
+    embeddedCBOR.noChildren = true;
+    Tag.registerDecoder(TAG.CBOR, embeddedCBOR);
+    Tag.registerDecoder(TAG.URI, (tag) => {
+        assertString(tag.contents);
+        return new URL(tag.contents);
+    }, 'URI');
+    registerEncoder(URL, (obj) => [TAG.URI, obj.toString()]);
+    Tag.registerDecoder(TAG.BASE64URL, (tag) => {
+        assertString(tag.contents);
+        return base64UrlToBytes(tag.contents);
+    }, 'Base64url-encoded');
+    Tag.registerDecoder(TAG.BASE64, (tag) => {
+        assertString(tag.contents);
+        return base64ToBytes(tag.contents);
+    }, 'Base64-encoded');
+    // Old/deprecated regexp tag
+    Tag.registerDecoder(35, (tag) => {
+        assertString(tag.contents);
+        return new RegExp(tag.contents);
+    }, 'RegExp');
+    // I-Regexp
+    Tag.registerDecoder(21065, (tag) => {
+        assertString(tag.contents);
+        // Perform the following steps on an I-Regexp to obtain an ECMAScript regexp
+        // [ECMA-262]:
+        // For any unescaped dots (.) outside character classes (first alternative
+        // of charClass production): replace dot by [^\n\r].
+        //
+        // (This is wrong in two ways: it also needs U+2028 and U+2029, and
+        // JS already doesn't match those characters with . unless the 's' flag
+        // is on.)
+        // Envelope the result in ^(?: and )$.
+        const str = `^(?:${tag.contents})$`;
+        // The ECMAScript regexp is to be interpreted as a Unicode pattern ("u"
+        // flag; see Section 21.2.2 "Pattern Semantics" of [ECMA-262]).
+        return new RegExp(str, 'u');
+    }, 'I-RegExp');
+    Tag.registerDecoder(TAG.REGEXP, (tag) => {
+        assertArray(tag.contents);
+        if (tag.contents.length < 1 || tag.contents.length > 2) {
+            throw new Error(`Invalid RegExp Array: ${tag.contents}`);
+        }
+        return new RegExp(tag.contents[0], tag.contents[1]);
+    }, 'RegExp');
+    registerEncoder(RegExp, (obj) => [TAG.REGEXP, [obj.source, obj.flags]]);
+    // 64:uint8 Typed Array
+    Tag.registerDecoder(64, (tag) => {
+        assertU8(tag.contents);
+        return tag.contents;
+    }, 'uint8 Typed Array');
+    function convertToTyped(tag, Typ, littleEndian) {
+        assertU8(tag.contents);
+        let len = tag.contents.length;
+        if ((len % Typ.BYTES_PER_ELEMENT) !== 0) {
+            throw new Error(`Number of bytes must be divisible by ${Typ.BYTES_PER_ELEMENT}, got: ${len}`);
+        }
+        len /= Typ.BYTES_PER_ELEMENT;
+        const ret = new Typ(len);
+        const dv = new DataView(tag.contents.buffer, tag.contents.byteOffset, tag.contents.byteLength);
+        // @ts-expect-error Ignore this fanciness.
+        const getter = dv[`get${Typ.name.replace(/Array/, '')}`].bind(dv);
+        for (let i = 0; i < len; i++) {
+            ret[i] = getter(i * Typ.BYTES_PER_ELEMENT, littleEndian);
+        }
+        return ret;
+    }
+    // eslint-disable-next-line @typescript-eslint/max-params
+    function writeTyped(w, littleTag, bigTag, array, opts) {
+        const endian = opts.forceEndian ?? LE;
+        const tag = endian ? littleTag : bigTag;
+        writeTag(tag, w, opts);
+        writeInt(array.byteLength, w, MT.BYTE_STRING);
+        if (LE === endian) {
+            w.write(new Uint8Array(array.buffer, array.byteOffset, array.byteLength));
+        }
+        else {
+            const nm = `write${array.constructor.name.replace(/Array/, '')}`;
+            // @ts-expect-error Ignore this fanciness.
+            const setter = w[nm].bind(w);
+            for (const i of array) {
+                setter(i, endian);
+            }
+        }
+    }
+    // 65: uint16, big endian, Typed Array
+    Tag.registerDecoder(65, (tag) => convertToTyped(tag, Uint16Array, false), 'uint16, big endian, Typed Array');
+    // 66: uint32, big endian, Typed Array
+    Tag.registerDecoder(66, (tag) => convertToTyped(tag, Uint32Array, false), 'uint32, big endian, Typed Array');
+    // 67: uint64, big endian, Typed Array
+    Tag.registerDecoder(67, (tag) => convertToTyped(tag, BigUint64Array, false), 'uint64, big endian, Typed Array');
+    // 68: uint8 Typed Array, clamped arithmetic
+    Tag.registerDecoder(68, (tag) => {
+        assertU8(tag.contents);
+        return new Uint8ClampedArray(tag.contents);
+    }, 'uint8 Typed Array, clamped arithmetic');
+    registerEncoder(Uint8ClampedArray, (u) => [
+        68,
+        new Uint8Array(u.buffer, u.byteOffset, u.byteLength),
+    ]);
+    // 69: uint16, little endian, Typed Array
+    Tag.registerDecoder(69, (tag) => convertToTyped(tag, Uint16Array, true), 'uint16, little endian, Typed Array');
+    registerEncoder(Uint16Array, (obj, w, opts) => writeTyped(w, 69, 65, obj, opts));
+    // 70: uint32, little endian, Typed Array
+    Tag.registerDecoder(70, (tag) => convertToTyped(tag, Uint32Array, true), 'uint32, little endian, Typed Array');
+    registerEncoder(Uint32Array, (obj, w, opts) => writeTyped(w, 70, 66, obj, opts));
+    // 71: uint64, little endian, Typed Array
+    Tag.registerDecoder(71, (tag) => convertToTyped(tag, BigUint64Array, true), 'uint64, little endian, Typed Array');
+    registerEncoder(BigUint64Array, (obj, w, opts) => writeTyped(w, 71, 67, obj, opts));
+    // 72: sint8 Typed Array
+    Tag.registerDecoder(72, (tag) => {
+        assertU8(tag.contents);
+        return new Int8Array(tag.contents); // Wraps
+    }, 'sint8 Typed Array');
+    registerEncoder(Int8Array, (u) => [
+        72,
+        new Uint8Array(u.buffer, u.byteOffset, u.byteLength),
+    ]);
+    // 73: sint16, big endian, Typed Array
+    Tag.registerDecoder(73, (tag) => convertToTyped(tag, Int16Array, false), 'sint16, big endian, Typed Array');
+    // 74: sint32, big endian, Typed Array
+    Tag.registerDecoder(74, (tag) => convertToTyped(tag, Int32Array, false), 'sint32, big endian, Typed Array');
+    // 75: sint64, big endian, Typed Array
+    Tag.registerDecoder(75, (tag) => convertToTyped(tag, BigInt64Array, false), 'sint64, big endian, Typed Array');
+    // 76: Reserved
+    // 77: sint16, little endian, Typed Array
+    Tag.registerDecoder(77, (tag) => convertToTyped(tag, Int16Array, true), 'sint16, little endian, Typed Array');
+    registerEncoder(Int16Array, (obj, w, opts) => writeTyped(w, 77, 73, obj, opts));
+    // 78: sint32, little endian, Typed Array
+    Tag.registerDecoder(78, (tag) => convertToTyped(tag, Int32Array, true), 'sint32, little endian, Typed Array');
+    registerEncoder(Int32Array, (obj, w, opts) => writeTyped(w, 78, 74, obj, opts));
+    // 79: sint64, little endian, Typed Array
+    Tag.registerDecoder(79, (tag) => convertToTyped(tag, BigInt64Array, true), 'sint64, little endian, Typed Array');
+    registerEncoder(BigInt64Array, (obj, w, opts) => writeTyped(w, 79, 75, obj, opts));
+    // 80: IEEE 754 binary16, big endian, Typed Array.  Not implemented.
+    // 81: IEEE 754 binary32, big endian, Typed Array
+    Tag.registerDecoder(81, (tag) => convertToTyped(tag, Float32Array, false), 'IEEE 754 binary32, big endian, Typed Array');
+    // 82: IEEE 754 binary64, big endian, Typed Array
+    Tag.registerDecoder(82, (tag) => convertToTyped(tag, Float64Array, false), 'IEEE 754 binary64, big endian, Typed Array');
+    // 83: IEEE 754 binary128, big endian, Typed Array.  Not implemented.
+    // 84: IEEE 754 binary16, little endian, Typed Array.  Not implemented.
+    // 85: IEEE 754 binary32, little endian, Typed Array
+    Tag.registerDecoder(85, (tag) => convertToTyped(tag, Float32Array, true), 'IEEE 754 binary32, little endian, Typed Array');
+    registerEncoder(Float32Array, (obj, w, opts) => writeTyped(w, 85, 81, obj, opts));
+    // 86: IEEE 754 binary64, big endian, Typed Array
+    Tag.registerDecoder(86, (tag) => convertToTyped(tag, Float64Array, true), 'IEEE 754 binary64, big endian, Typed Array');
+    registerEncoder(Float64Array, (obj, w, opts) => writeTyped(w, 86, 82, obj, opts));
+    Tag.registerDecoder(TAG.SET, (tag, opts) => {
+        assertArray(tag.contents);
+        if (opts.sortKeys) {
+            const eopts = CBORcontainer.decodeToEncodeOpts(opts);
+            let lastVal = null;
+            for (const v of tag.contents) {
+                const nextVal = [v, undefined, encode$2(v, eopts)];
+                if (lastVal && (opts.sortKeys(lastVal, nextVal) >= 0)) {
+                    throw new Error(`Set items out of order in tag #${TAG.SET}`);
+                }
+                lastVal = nextVal;
+            }
+        }
+        return new Set(tag.contents);
+    }, 'Set');
+    registerEncoder(Set, (obj, _w, opts) => {
+        let items = [...obj];
+        if (opts.sortKeys) {
+            // See https://github.com/input-output-hk/cbor-sets-spec/blob/master/CBOR_SETS.md#canonical-cbor
+            // Use the sorter we have for map keys, if it exists.
+            const noValues = items.map(v => [v, undefined, encode$2(v, opts)]);
+            noValues.sort(opts.sortKeys);
+            items = noValues.map(([v]) => v);
+        }
+        return [TAG.SET, items];
+    });
+    Tag.registerDecoder(TAG.JSON, (tag) => {
+        assertString(tag.contents);
+        return JSON.parse(tag.contents);
+    }, 'JSON-encoded');
+    function decodeWTF8(tag) {
+        assertU8(tag.contents);
+        const WD = new Wtf8Decoder();
+        return WD.decode(tag.contents);
+    }
+    decodeWTF8.comment = (tag) => {
+        assertU8(tag.contents);
+        const WD = new Wtf8Decoder();
+        return `(WTF8 string): ${JSON.stringify(WD.decode(tag.contents))}`;
+    };
+    Tag.registerDecoder(TAG.WTF8, decodeWTF8);
+    Tag.registerDecoder(TAG.SELF_DESCRIBED, (tag) => tag.contents, 'Self-Described');
+    Tag.registerDecoder(TAG.INVALID_16, () => {
+        throw new Error(`Tag always invalid: ${TAG.INVALID_16}`);
+    }, 'Invalid');
+    Tag.registerDecoder(TAG.INVALID_32, () => {
+        throw new Error(`Tag always invalid: ${TAG.INVALID_32}`);
+    }, 'Invalid');
+    Tag.registerDecoder(TAG.INVALID_64, () => {
+        throw new Error(`Tag always invalid: ${TAG.INVALID_64}`);
+    }, 'Invalid');
+    // 280: Symbol
+    Tag.registerDecoder(TAG.SYMBOL, (tag) => {
+        let key = tag.contents;
+        if (Array.isArray(tag.contents)) {
+            if (tag.contents.length !== 1) {
+                throw new Error(`Expected Array of size 1: ${tag.contents}`);
+            }
+            [key] = tag.contents;
+        }
+        assertString(key);
+        if (!key.length) {
+            throw new Error(`Expected non-empty string: ${tag.contents}`);
+        }
+        return Symbol.for(key);
+    }, 'Symbol');
+    function intentionallyUnimplemented(obj) {
+        throw new Error(`Encoding ${obj.constructor.name} intentionally unimplmented.  It is not concrete enough to interoperate.  Convert to Uint8Array first.`);
+    }
+    registerEncoder(ArrayBuffer, intentionallyUnimplemented);
+    registerEncoder(DataView, intentionallyUnimplemented);
+    if (typeof SharedArrayBuffer !== 'undefined') {
+        registerEncoder(SharedArrayBuffer, intentionallyUnimplemented);
+    }
+    // I don't understand this lint error adequately.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
+    function writeBoxed(obj) {
+        return [NaN, obj.valueOf()];
+    }
+    // These mostly-useless types get converted to their unboxed values.
+    // They will never have ENCODED stored on them at this point.
+    registerEncoder(Boolean, writeBoxed);
+    registerEncoder(Number, writeBoxed);
+    registerEncoder(String, writeBoxed);
+    // @ts-expect-error Boxed BigInt doesn't have a real constructor.  This isn't
+    // worth making the types even more opaque to fix.
+    registerEncoder(BigInt, writeBoxed);
 
-    function c(i){const e={...w$1.defaultDecodeOptions};if(i.dcbor?Object.assign(e,w$1.dcborDecodeOptions):i.cde&&Object.assign(e,w$1.cdeDecodeOptions),Object.assign(e,i),Object.hasOwn(e,"rejectLongNumbers"))throw new TypeError("rejectLongNumbers has changed to requirePreferred");return e.boxed&&(e.saveOriginal=!0),e}class d{parent=void 0;ret=void 0;step(e,n,t){if(this.ret=w$1.create(e,this.parent,n,t),e[2]===N$2.BREAK)if(this.parent?.isStreaming)this.parent.left=0;else throw new Error("Unexpected BREAK");else this.parent&&this.parent.push(this.ret,t,e[3]);for(this.ret instanceof w$1&&(this.parent=this.ret);this.parent?.done;){this.ret=this.parent.convert(t);const r=this.parent.parent;r?.replaceLast(this.ret,this.parent,t),this.parent=r;}}}function l(i,e={}){const n=c(e),t=new y$2(i,n),r=new d;for(const o of t)r.step(o,n,t);return r.ret}
+    function normalizeOptions(options) {
+        const opts = { ...CBORcontainer.defaultDecodeOptions };
+        if (options.dcbor) {
+            Object.assign(opts, CBORcontainer.dcborDecodeOptions);
+        }
+        else if (options.cde) {
+            Object.assign(opts, CBORcontainer.cdeDecodeOptions);
+        }
+        Object.assign(opts, options);
+        if (Object.hasOwn(opts, 'rejectLongNumbers')) {
+            throw new TypeError('rejectLongNumbers has changed to requirePreferred');
+        }
+        if (opts.boxed) {
+            opts.saveOriginal = true;
+        }
+        const { maxBigIntBytes } = opts;
+        if (maxBigIntBytes !== Infinity &&
+            (!Number.isSafeInteger(maxBigIntBytes) || maxBigIntBytes < 0)) {
+            throw new RangeError('maxBigIntBytes must be Infinity or a non-negative safe integer');
+        }
+        return opts;
+    }
+    /**
+     * Internal state machine for turning a stream of MtAiValue tuples into
+     * a JS value.
+     */
+    class StateMachine {
+        /**
+         * Top-most pending parent.
+         */
+        parent = undefined;
+        /**
+         * If parent is undefined, the current value from the stream.
+         */
+        ret = undefined;
+        /**
+         * Go to the next state based on the event.
+         *
+         * @param mav Next event to process.
+         * @param opts Stream options.
+         * @param stream Currently-reading stream.  Will be advanced.
+         * @throws On unexpected BREAK.
+         */
+        step(mav, opts, stream) {
+            this.ret = CBORcontainer.create(mav, this.parent, opts, stream);
+            if (mav[2] === SYMS.BREAK) {
+                if (this.parent?.isStreaming) {
+                    this.parent.left = 0;
+                }
+                else {
+                    throw new Error('Unexpected BREAK');
+                }
+            }
+            else if (this.parent) {
+                this.parent.push(this.ret, stream, mav[3]);
+            }
+            if (this.ret instanceof CBORcontainer) {
+                this.parent = this.ret;
+            }
+            // Convert all finished parents in the chain to the correct type, replacing
+            // in *their* parents as necessary.
+            while (this.parent?.done) {
+                this.ret = this.parent.convert(stream);
+                const p = this.parent.parent;
+                p?.replaceLast(this.ret, this.parent, stream);
+                this.parent = p;
+            }
+        }
+    }
+    /**
+     * Decode CBOR bytes to a JS value.
+     *
+     * @param src CBOR bytes to decode.
+     * @param options Options for decoding.
+     * @returns JS value decoded from cbor.
+     * @throws {Error} No value found, decoding errors.
+     */
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
+    function decode$2(src, options = {}) {
+        const opts = normalizeOptions(options);
+        const stream = new DecodeStream(src, opts);
+        const state = new StateMachine();
+        for (const mav of stream) {
+            state.step(mav, opts, stream);
+        }
+        return state.ret;
+    }
 
     // SPDX-License-Identifier: MIT
     /**
@@ -80332,8 +85028,8 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 throw new MnemonicError(`Invalid Cardano mnemonic words`);
             }
             const decoded = BIP39Mnemonic.decode(phrase);
-            const rawBytes = hexToBytes(decoded);
-            const cborBytes = Q(rawBytes);
+            const rawBytes = hexToBytes$1(decoded);
+            const cborBytes = encode$2(rawBytes);
             const hash = blake2b256(cborBytes);
             return bytesToString(hash);
         }
@@ -80396,7 +85092,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const entropyBuffer = toBuffer(entropy, 'utf8');
             let entropyHash = entropyBuffer;
             for (let i = 0; i < this.hashIterationNumber; i++) {
-                entropyHash = sha256(concatBytes(entropyHash, entropyBuffer));
+                entropyHash = sha256$1(concatBytes$1(entropyHash, entropyBuffer));
             }
             return bytesToString(entropyHash);
         }
@@ -82096,7 +86792,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
 
     // SPDX-License-Identifier: MIT
     function encode$1(data, alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz') {
-        const buf = typeof data === 'string' ? hexToBytes(data) : data;
+        const buf = typeof data === 'string' ? hexToBytes$1(data) : data;
         let val = stringToInteger(buf);
         const base = BigInt(alphabet.length);
         let enc = '';
@@ -82120,11 +86816,11 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
         return alphabet[0].repeat(leading) + enc;
     }
     function checkEncode(raw, alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz') {
-        const buf = typeof raw === 'string' ? hexToBytes(raw) : raw;
-        const hash1 = sha256(buf);
-        const hash2 = sha256(hash1);
+        const buf = typeof raw === 'string' ? hexToBytes$1(raw) : raw;
+        const hash1 = sha256$1(buf);
+        const hash2 = sha256$1(hash1);
         const chk = hash2.slice(0, 4); // first 4 bytes
-        const payload = concatBytes(buf, chk);
+        const payload = concatBytes$1(buf, chk);
         return encode$1(payload, alphabet);
     }
     function decode$1(input, alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz') {
@@ -82161,10 +86857,10 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
         }
         const raw = full.slice(0, full.length - 4);
         const chk = full.slice(full.length - 4);
-        const hash1 = sha256(raw);
-        const hash2 = sha256(hash1);
+        const hash1 = sha256$1(raw);
+        const hash2 = sha256$1(hash1);
         const expected = hash2.slice(0, 4);
-        if (!equalBytes(chk, expected)) {
+        if (!equalBytes$1(chk, expected)) {
             throw new Error('Base58Check checksum failed');
         }
         return raw;
@@ -82251,7 +86947,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const rawPubBytes = options.publicKeyType === PUBLIC_KEY_TYPES.UNCOMPRESSED
                 ? pk.getRawUncompressed() : pk.getRawCompressed();
             const pubKeyHash = hash160(getBytes(rawPubBytes));
-            const payload = concatBytes(prefixBytes, pubKeyHash);
+            const payload = concatBytes$1(prefixBytes, pubKeyHash);
             const alphabet = options.alphabet ?? this.alphabet;
             return ensureString(checkEncode(payload, alphabet));
         }
@@ -82278,8 +86974,8 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 throw new AddressError('Invalid length', { expected: expectedLen, got: decoded.length });
             }
             const gotPrefix = decoded.slice(0, prefixBytes.length);
-            if (!equalBytes(prefixBytes, gotPrefix)) {
-                throw new AddressError('Invalid prefix', { expected: bytesToHex(prefixBytes), got: bytesToHex(gotPrefix) });
+            if (!equalBytes$1(prefixBytes, gotPrefix)) {
+                throw new AddressError('Invalid prefix', { expected: bytesToHex$1(prefixBytes), got: bytesToHex$1(gotPrefix) });
             }
             const pubKeyHash = decoded.slice(prefixBytes.length);
             return bytesToString(pubKeyHash);
@@ -82326,7 +87022,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const redeemScriptHex = '76a914' + bytesToString(pubKeyHash) + '88ac';
             const redeemScript = getBytes(redeemScriptHex);
             const scriptHash = hash160(redeemScript);
-            const payload = concatBytes(prefixBytes, scriptHash);
+            const payload = concatBytes$1(prefixBytes, scriptHash);
             const alphabet = options.alphabet ?? this.alphabet;
             return ensureString(checkEncode(payload, alphabet));
         }
@@ -82353,8 +87049,8 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 throw new AddressError('Invalid length', { expected: expectedLen, got: decoded.length });
             }
             const gotPrefix = decoded.slice(0, prefixBytes.length);
-            if (!equalBytes(prefixBytes, gotPrefix)) {
-                throw new AddressError('Invalid prefix', { expected: bytesToHex(prefixBytes), got: bytesToHex(gotPrefix) });
+            if (!equalBytes$1(prefixBytes, gotPrefix)) {
+                throw new AddressError('Invalid prefix', { expected: bytesToHex$1(prefixBytes), got: bytesToHex$1(gotPrefix) });
             }
             const scriptHash = decoded.slice(prefixBytes.length);
             return bytesToString(scriptHash);
@@ -82484,8 +87180,8 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
          * @returns {Uint8Array} Resulting tagged hash.
          */
         static taggedHash(tag, data) {
-            const tagHash = typeof tag === 'string' ? sha256(tag) : tag;
-            return sha256(new Uint8Array([...tagHash, ...tagHash, ...data]));
+            const tagHash = typeof tag === 'string' ? sha256$1(tag) : tag;
+            return sha256$1(new Uint8Array([...tagHash, ...tagHash, ...data]));
         }
         /**
          * Computes the Taproot tweak for a given public key.
@@ -82676,7 +87372,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const redeemScript = getBytes('0014' + bytesToString(pubKeyHash));
             const scriptHash = hash160(redeemScript);
             const alphabet = options.alphabet ?? this.alphabet;
-            return ensureString(checkEncode(concatBytes(prefixBytes, scriptHash), alphabet));
+            return ensureString(checkEncode(concatBytes$1(prefixBytes, scriptHash), alphabet));
         }
     }
 
@@ -82712,7 +87408,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const rawPubBytes = options.publicKeyType === PUBLIC_KEY_TYPES.UNCOMPRESSED
                 ? pk.getRawUncompressed() : pk.getRawCompressed();
             const script = '5121' + bytesToString(rawPubBytes) + '51ae';
-            const scriptHash = sha256(getBytes(script));
+            const scriptHash = sha256$1(getBytes(script));
             const hrp = options.hrp ?? this.hrp;
             const version = options.witnessVersion ?? this.witnessVersion;
             return ensureString(segwitEncode(hrp, version, scriptHash));
@@ -82751,97 +87447,11 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const rawPubBytes = options.publicKeyType === PUBLIC_KEY_TYPES.UNCOMPRESSED
                 ? pk.getRawUncompressed() : pk.getRawCompressed();
             const redeemScript = getBytes('5121' + bytesToString(rawPubBytes) + '51ae');
-            const sha = sha256(redeemScript);
+            const sha = sha256$1(redeemScript);
             const witnessScript = getBytes('0020' + bytesToString(sha));
             const scriptHash = hash160(witnessScript);
             const alphabet = options.alphabet ?? this.alphabet;
-            return ensureString(checkEncode(concatBytes(prefixBytes, scriptHash), alphabet));
-        }
-    }
-
-    // SPDX-License-Identifier: MIT
-    /**
-     * Class representing Ethereum blockchain addresses.
-     * Provides encoding and decoding of public keys into Ethereum addresses.
-     * Supports optional EIP-55 checksum encoding.
-     * Extends the abstract Address class.
-     */
-    class EthereumAddress extends Address {
-        static addressPrefix = Ethereum.PARAMS.ADDRESS_PREFIX;
-        /**
-        * Returns the name of the address implementation.
-        * @returns {string} 'Ethereum'
-        */
-        static getName() {
-            return 'Ethereum';
-        }
-        /**
-         * Applies EIP-55 checksum encoding to an Ethereum address.
-         * Converts specific characters to uppercase based on the Keccak-256 hash of the address.
-         *
-         * @param address Address string without prefix
-         * @returns {string} Checksummed address string
-         */
-        static checksumEncode(address) {
-            let output = '';
-            const addressHash = bytesToString(keccak256(new TextEncoder().encode(address.toLowerCase())));
-            for (let i = 0; i < address.length; i++) {
-                output += parseInt(addressHash[i], 16) >= 8
-                    ? address[i].toUpperCase()
-                    : address[i];
-            }
-            return output;
-        }
-        /**
-         * Encodes a public key into an Ethereum address.
-         * The address is generated from the last 20 bytes of the Keccak-256 hash of the uncompressed public key.
-         * Can optionally skip EIP-55 checksum encoding.
-         *
-         * @param publicKey Public key to encode (Uint8Array, string, or PublicKey)
-         * @param options Address options including skipChecksumEncode
-         * @throws {AddressError} If public key is invalid
-         * @returns {string} Encoded Ethereum address with prefix
-         */
-        static encode(publicKey, options = {
-            skipChecksumEncode: false
-        }) {
-            const pk = validateAndGetPublicKey(publicKey, SLIP10Secp256k1PublicKey);
-            const pubKeyHash = bytesToString(keccak256(pk.getRawUncompressed().slice(1))).slice(-40);
-            return this.addressPrefix + (options.skipChecksumEncode ? pubKeyHash : this.checksumEncode(pubKeyHash));
-        }
-        /**
-         * Decodes an Ethereum address back to its raw lowercase hexadecimal form (without prefix).
-         * Validates prefix, length, and optionally EIP-55 checksum encoding.
-         *
-         * @param address Ethereum address string to decode
-         * @param options Address options including skipChecksumEncode
-         * @throws {AddressError} If prefix, length, or checksum encoding is invalid
-         * @returns {string} Decoded address string in lowercase (without prefix)
-         */
-        static decode(address, options = {
-            skipChecksumEncode: false
-        }) {
-            const prefix = address.slice(0, this.addressPrefix.length);
-            if (prefix !== this.addressPrefix) {
-                throw new AddressError('Invalid address prefix', {
-                    expected: this.addressPrefix,
-                    got: prefix
-                });
-            }
-            const addressPart = address.slice(this.addressPrefix.length);
-            if (addressPart.length !== 40) {
-                throw new AddressError('Invalid length', {
-                    expected: 40,
-                    got: addressPart.length
-                });
-            }
-            if (!options.skipChecksumEncode && addressPart !== this.checksumEncode(addressPart)) {
-                throw new AddressError('Invalid checksum encode', {
-                    expected: this.checksumEncode(addressPart),
-                    got: addressPart
-                });
-            }
-            return addressPart.toLowerCase();
+            return ensureString(checkEncode(concatBytes$1(prefixBytes, scriptHash), alphabet));
         }
     }
 
@@ -82958,6 +87568,281 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
     }
 
     // SPDX-License-Identifier: MIT
+    // The CashAddr checksum is 40 bits, beyond the 32-bit bitwise operators, so it uses BigInt
+    const GENERATOR = [0x98f2bc8e61n, 0x79b76d99e2n, 0xf33e5fb3c4n, 0xae2eabe2a8n, 0x1e4f43e470n];
+    // Hash size in bytes, indexed by the 3 size bits of the version byte
+    const HASH_SIZES = [20, 24, 28, 32, 40, 48, 56, 64];
+    /**
+     * Computes the CashAddr checksum.
+     * @param {number[]} values - The 5-bit values to checksum.
+     * @returns {bigint} The 40-bit checksum.
+     */
+    function cashaddrPolymod(values) {
+        let chk = 1n;
+        for (const value of values) {
+            const top = chk >> 35n;
+            chk = ((chk & 0x07ffffffffn) << 5n) ^ BigInt(value);
+            for (let i = 0; i < 5; i++) {
+                if ((top >> BigInt(i)) & 1n) {
+                    chk ^= GENERATOR[i];
+                }
+            }
+        }
+        return chk ^ 1n;
+    }
+    /**
+     * Expands the prefix into values for checksum computation.
+     * @param {string} prefix - The CashAddr prefix.
+     * @returns {number[]} The lower 5 bits of each character, followed by a zero separator.
+     */
+    function cashaddrPrefixExpand(prefix) {
+        return [...prefix].map((char) => char.charCodeAt(0) & 0x1f).concat([0]);
+    }
+    /**
+     * Checks the reserved bit and that the size bits match the hash length.
+     * @param {number} version - The version byte.
+     * @param {number} payloadLength - The hash length in bytes.
+     * @throws {Error} If the reserved bit is set or the size bits don't match the hash length.
+     */
+    function validateVersion(version, payloadLength) {
+        if (version & 0x80) {
+            throw new Error('Invalid CashAddr version byte, the most significant bit is reserved and must be 0');
+        }
+        if (HASH_SIZES[version & 0x07] !== payloadLength) {
+            throw new Error(`Invalid CashAddr hash size (expected: ${HASH_SIZES[version & 0x07]}, got: ${payloadLength})`);
+        }
+    }
+    /**
+     * Encodes a version byte and hash payload into a CashAddr address.
+     * @param {string} prefix - The CashAddr prefix, e.g. "bitcoincash".
+     * @param {number} version - The version byte.
+     * @param {Uint8Array} payload - The hash payload.
+     * @returns {string} The CashAddr address with its prefix.
+     */
+    function cashaddrEncode(prefix, version, payload) {
+        validateVersion(version, payload.length);
+        const data = convertBits([version, ...payload], 8, 5);
+        const polymod = cashaddrPolymod([...cashaddrPrefixExpand(prefix), ...data, 0, 0, 0, 0, 0, 0, 0, 0]);
+        const checksum = Array.from({ length: 8 }, (_, i) => Number((polymod >> BigInt(5 * (7 - i))) & 0x1fn));
+        return prefix + ':' + [...data, ...checksum].map((value) => CHARSET[value]).join('');
+    }
+    /**
+     * Decodes a CashAddr address into its prefix, version byte and hash payload.
+     *
+     * The address may omit its prefix, in which case the expected prefix is required,
+     * since the checksum covers it. Mixed case addresses are rejected.
+     *
+     * @param {string} address - The CashAddr address, with or without its prefix.
+     * @param {string} [prefix] - The expected prefix.
+     * @returns {[string, number, Uint8Array]} The prefix, version byte and hash payload.
+     * @throws {Error} If the case, prefix, characters, checksum, version byte or hash size is invalid.
+     */
+    function cashaddrDecode(address, prefix) {
+        if (address.toLowerCase() !== address && address.toUpperCase() !== address) {
+            throw new Error('Invalid CashAddr, mixed upper and lower case');
+        }
+        address = address.toLowerCase();
+        let addressPrefix, dataPart;
+        if (address.includes(':')) {
+            const index = address.indexOf(':');
+            addressPrefix = address.slice(0, index);
+            dataPart = address.slice(index + 1);
+            if (prefix !== undefined && addressPrefix !== prefix.toLowerCase()) {
+                throw new Error(`Invalid CashAddr prefix (expected: ${prefix.toLowerCase()}, got: ${addressPrefix})`);
+            }
+        }
+        else if (prefix !== undefined) {
+            addressPrefix = prefix.toLowerCase();
+            dataPart = address;
+        }
+        else {
+            throw new Error('CashAddr without a prefix needs the expected prefix to verify its checksum');
+        }
+        if (!dataPart || ![...dataPart].every((char) => CHARSET.includes(char))) {
+            throw new Error('Invalid CashAddr characters');
+        }
+        const data = [...dataPart].map((char) => CHARSET.indexOf(char));
+        if (data.length <= 8 || cashaddrPolymod([...cashaddrPrefixExpand(addressPrefix), ...data]) !== 0n) {
+            throw new Error('Invalid CashAddr checksum');
+        }
+        const decoded = convertBits(data.slice(0, -8), 5, 8, false);
+        if (decoded === null || decoded.length < 2) {
+            throw new Error('Invalid CashAddr data');
+        }
+        const version = decoded[0];
+        const payload = new Uint8Array(decoded.slice(1));
+        validateVersion(version, payload.length);
+        return [addressPrefix, version, payload];
+    }
+
+    // SPDX-License-Identifier: MIT
+    /**
+     * Class representing a Bitcoin Cash CashAddr address.
+     * Provides methods for encoding public keys to CashAddr addresses and decoding CashAddr addresses back to the public key hash.
+     */
+    class BitcoinCashAddress extends Address {
+        static hrp = BitcoinCash.NETWORKS.MAINNET.HRP;
+        static publicKeyAddressPrefix = BitcoinCash.NETWORKS.MAINNET.STD_PUBLIC_KEY_ADDRESS_PREFIX;
+        static scriptAddressPrefix = BitcoinCash.NETWORKS.MAINNET.STD_SCRIPT_ADDRESS_PREFIX;
+        /**
+         * Returns the display name of this address type.
+         * @returns {string} Name of the address type ("BitcoinCash").
+         */
+        static getName() {
+            return 'BitcoinCash';
+        }
+        /**
+         * Encodes a public key into a Bitcoin Cash CashAddr address.
+         *
+         * @param {Uint8Array | string | PublicKey} publicKey - The public key to encode.
+         * @param {AddressOptionsInterface} options - Optional encoding options:
+         *   - hrp: human-readable part (prefix) of the address
+         *   - publicKeyAddressPrefix: CashAddr version byte, 0x00 for P2PKH and 0x10 for token-aware P2PKH
+         *   - publicKeyType: whether to use compressed or uncompressed public key
+         * @returns {string} The CashAddr address.
+         */
+        static encode(publicKey, options = {
+            hrp: this.hrp,
+            publicKeyAddressPrefix: this.publicKeyAddressPrefix,
+            publicKeyType: PUBLIC_KEY_TYPES.COMPRESSED
+        }) {
+            const hrp = options.hrp ?? this.hrp;
+            const publicKeyAddressPrefix = options.publicKeyAddressPrefix ?? this.publicKeyAddressPrefix;
+            this.validatePublicKeyAddressPrefix(publicKeyAddressPrefix);
+            const pk = validateAndGetPublicKey(publicKey, SLIP10Secp256k1PublicKey);
+            const rawPubBytes = options.publicKeyType === PUBLIC_KEY_TYPES.UNCOMPRESSED
+                ? pk.getRawUncompressed() : pk.getRawCompressed();
+            return cashaddrEncode(hrp, publicKeyAddressPrefix, hash160(getBytes(rawPubBytes)));
+        }
+        /**
+         * Decodes a Bitcoin Cash CashAddr address into its public key hash.
+         *
+         * @param {string} address - The CashAddr address to decode, with or without its prefix.
+         * @param {AddressOptionsInterface} options - Optional decoding options:
+         *   - hrp: expected human-readable part (prefix)
+         *   - publicKeyAddressPrefix: expected CashAddr version byte, 0x00 for P2PKH and 0x10 for token-aware P2PKH
+         * @returns {string} The public key hash extracted from the address.
+         * @throws {AddressError} If the version byte doesn't match the expected one.
+         */
+        static decode(address, options = {
+            hrp: this.hrp,
+            publicKeyAddressPrefix: this.publicKeyAddressPrefix
+        }) {
+            const hrp = options.hrp ?? this.hrp;
+            const publicKeyAddressPrefix = options.publicKeyAddressPrefix ?? this.publicKeyAddressPrefix;
+            this.validatePublicKeyAddressPrefix(publicKeyAddressPrefix);
+            const [, version, addressHash] = cashaddrDecode(address, hrp);
+            if (version !== publicKeyAddressPrefix) {
+                throw new AddressError('Invalid CashAddr version byte', {
+                    expected: `0x${publicKeyAddressPrefix.toString(16).padStart(2, '0')}`,
+                    got: `0x${version.toString(16).padStart(2, '0')}`
+                });
+            }
+            return bytesToString(addressHash);
+        }
+        /**
+         * Checks that the prefix is a CashAddr P2PKH version byte for a 160-bit hash:
+         * 0x00 for P2PKH, or 0x10 for token-aware P2PKH (CashTokens).
+         *
+         * @param {number} publicKeyAddressPrefix - The CashAddr version byte.
+         * @throws {AddressError} If the version byte is not 0x00 or 0x10.
+         */
+        static validatePublicKeyAddressPrefix(publicKeyAddressPrefix) {
+            if (![0x00, 0x10].includes(publicKeyAddressPrefix)) {
+                throw new AddressError('Invalid CashAddr P2PKH version byte', {
+                    expected: ['0x00', '0x10'], got: `0x${publicKeyAddressPrefix.toString(16).padStart(2, '0')}`
+                });
+            }
+        }
+    }
+
+    // SPDX-License-Identifier: MIT
+    /**
+     * Class representing Ethereum blockchain addresses.
+     * Provides encoding and decoding of public keys into Ethereum addresses.
+     * Supports optional EIP-55 checksum encoding.
+     * Extends the abstract Address class.
+     */
+    class EthereumAddress extends Address {
+        static addressPrefix = Ethereum.PARAMS.ADDRESS_PREFIX;
+        /**
+        * Returns the name of the address implementation.
+        * @returns {string} 'Ethereum'
+        */
+        static getName() {
+            return 'Ethereum';
+        }
+        /**
+         * Applies EIP-55 checksum encoding to an Ethereum address.
+         * Converts specific characters to uppercase based on the Keccak-256 hash of the address.
+         *
+         * @param address Address string without prefix
+         * @returns {string} Checksummed address string
+         */
+        static checksumEncode(address) {
+            let output = '';
+            const addressHash = bytesToString(keccak256(new TextEncoder().encode(address.toLowerCase())));
+            for (let i = 0; i < address.length; i++) {
+                output += parseInt(addressHash[i], 16) >= 8
+                    ? address[i].toUpperCase()
+                    : address[i];
+            }
+            return output;
+        }
+        /**
+         * Encodes a public key into an Ethereum address.
+         * The address is generated from the last 20 bytes of the Keccak-256 hash of the uncompressed public key.
+         * Can optionally skip EIP-55 checksum encoding.
+         *
+         * @param publicKey Public key to encode (Uint8Array, string, or PublicKey)
+         * @param options Address options including skipChecksumEncode
+         * @throws {AddressError} If public key is invalid
+         * @returns {string} Encoded Ethereum address with prefix
+         */
+        static encode(publicKey, options = {
+            skipChecksumEncode: false
+        }) {
+            const pk = validateAndGetPublicKey(publicKey, SLIP10Secp256k1PublicKey);
+            const pubKeyHash = bytesToString(keccak256(pk.getRawUncompressed().slice(1))).slice(-40);
+            return this.addressPrefix + (options.skipChecksumEncode ? pubKeyHash : this.checksumEncode(pubKeyHash));
+        }
+        /**
+         * Decodes an Ethereum address back to its raw lowercase hexadecimal form (without prefix).
+         * Validates prefix, length, and optionally EIP-55 checksum encoding.
+         *
+         * @param address Ethereum address string to decode
+         * @param options Address options including skipChecksumEncode
+         * @throws {AddressError} If prefix, length, or checksum encoding is invalid
+         * @returns {string} Decoded address string in lowercase (without prefix)
+         */
+        static decode(address, options = {
+            skipChecksumEncode: false
+        }) {
+            const prefix = address.slice(0, this.addressPrefix.length);
+            if (prefix !== this.addressPrefix) {
+                throw new AddressError('Invalid address prefix', {
+                    expected: this.addressPrefix,
+                    got: prefix
+                });
+            }
+            const addressPart = address.slice(this.addressPrefix.length);
+            if (addressPart.length !== 40) {
+                throw new AddressError('Invalid length', {
+                    expected: 40,
+                    got: addressPart.length
+                });
+            }
+            if (!options.skipChecksumEncode && addressPart !== this.checksumEncode(addressPart)) {
+                throw new AddressError('Invalid checksum encode', {
+                    expected: this.checksumEncode(addressPart),
+                    got: addressPart
+                });
+            }
+            return addressPart.toLowerCase();
+        }
+    }
+
+    // SPDX-License-Identifier: MIT
     /**
      * Class representing Cosmos blockchain addresses.
      * Provides encoding and decoding of public keys using Bech32 format.
@@ -82985,7 +87870,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             hrp: this.hrp
         }) {
             const pk = validateAndGetPublicKey(publicKey, SLIP10Secp256k1PublicKey);
-            const hash = ripemd160(sha256(pk.getRawCompressed()));
+            const hash = ripemd160(sha256$1(pk.getRawCompressed()));
             const hrp = options.hrp ?? this.hrp;
             const encoded = bech32Encode(hrp, hash);
             if (encoded === null) {
@@ -83065,7 +87950,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const addressHash = bytesToString(keccak256(pk.getRawUncompressed().slice(1))).slice(-40); // last 20 bytes
             const prefixBytes = integerToBytes(options.publicKeyAddressPrefix ?? this.publicKeyAddressPrefix);
             const alphabet = options.alphabet ?? this.alphabet;
-            const payload = concatBytes(prefixBytes, hexToBytes(addressHash));
+            const payload = concatBytes$1(prefixBytes, hexToBytes$1(addressHash));
             return ensureString(checkEncode(payload, alphabet));
         }
         /**
@@ -83091,9 +87976,9 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 });
             }
             const prefixGot = decoded.slice(0, prefixBytes.length);
-            if (!equalBytes(prefixGot, prefixBytes)) {
+            if (!equalBytes$1(prefixGot, prefixBytes)) {
                 throw new AddressError('Invalid prefix', {
-                    expected: bytesToHex(prefixBytes), got: bytesToHex(prefixGot)
+                    expected: bytesToHex$1(prefixBytes), got: bytesToHex$1(prefixGot)
                 });
             }
             return bytesToString(decoded.slice(prefixBytes.length));
@@ -83452,7 +88337,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
         .join('');
     const pad = (s) => (s.length % 8 ? s + '='.repeat(8 - (s.length % 8)) : s);
     function encode(hex, customAlphabet) {
-        const bytes = hexToBytes(hex);
+        const bytes = hexToBytes$1(hex);
         const encoder = new base32Exports.Encoder({ type: 'rfc4648', alphabet: ALPHABET });
         const b32 = encoder.write(bytes).finalize().toUpperCase(); // base32.js returns lower
         return customAlphabet ? translate(b32, ALPHABET, customAlphabet) : b32;
@@ -83466,7 +88351,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             }
             const dec = new base32Exports.Decoder({ type: 'rfc4648', alphabet: ALPHABET });
             const bytes = dec.write(inp).finalize();
-            return bytesToHex(bytes);
+            return bytesToHex$1(bytes);
         }
         catch {
             throw new Error('Invalid Base32 string');
@@ -83504,7 +88389,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
          * @returns {Uint8Array} Checksum bytes (4 bytes)
          */
         static computeChecksum(pubKeyHash, addressType) {
-            return blake2b32(concatBytes(integerToBytes(addressType), pubKeyHash));
+            return blake2b32(concatBytes$1(integerToBytes(addressType), pubKeyHash));
         }
         /**
          * Encodes a public key into a Filecoin address.
@@ -83530,7 +88415,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 });
             }
             const checksum = FilecoinAddress.computeChecksum(pubKeyHash, addressType);
-            const base32Encoded = encodeNoPadding(bytesToString(concatBytes(pubKeyHash, checksum)), FilecoinAddress.alphabet);
+            const base32Encoded = encodeNoPadding(bytesToString(concatBytes$1(pubKeyHash, checksum)), FilecoinAddress.alphabet);
             return FilecoinAddress.addressPrefix + String.fromCharCode(addressType + '0'.charCodeAt(0)) + base32Encoded;
         }
         /**
@@ -83578,9 +88463,9 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const publicKeyHash = payloadBytes.slice(0, 20);
             const checksum = payloadBytes.slice(20);
             const expectedChecksum = FilecoinAddress.computeChecksum(publicKeyHash, expectedType);
-            if (!equalBytes(checksum, expectedChecksum)) {
+            if (!equalBytes$1(checksum, expectedChecksum)) {
                 throw new AddressError('Invalid checksum', {
-                    expected: bytesToHex(expectedChecksum), got: bytesToHex(checksum)
+                    expected: bytesToHex$1(expectedChecksum), got: bytesToHex$1(checksum)
                 });
             }
             return bytesToString(publicKeyHash);
@@ -83701,7 +88586,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const raw = getBytes(pk.getRawCompressed());
             const checksum = this.computeChecksum(raw);
             const prefix = options.addressPrefix ?? this.addressPrefix;
-            return prefix + ensureString(encode$1(concatBytes(raw, checksum)));
+            return prefix + ensureString(encode$1(concatBytes$1(raw, checksum)));
         }
         /**
          * Decodes an EOS address into its raw public key bytes.
@@ -83732,14 +88617,14 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const publicKeyBytes = decoded.slice(0, -this.checksumLength);
             const checksum = decoded.slice(-this.checksumLength);
             const computedChecksum = this.computeChecksum(publicKeyBytes);
-            if (!equalBytes(checksum, computedChecksum)) {
+            if (!equalBytes$1(checksum, computedChecksum)) {
                 throw new AddressError('Invalid checksum', {
-                    expected: bytesToHex(computedChecksum), got: bytesToHex(checksum)
+                    expected: bytesToHex$1(computedChecksum), got: bytesToHex$1(checksum)
                 });
             }
             if (!SLIP10Secp256k1PublicKey.isValidBytes(publicKeyBytes)) {
                 throw new AddressError('Invalid public key bytes', {
-                    got: bytesToHex(publicKeyBytes)
+                    got: bytesToHex$1(publicKeyBytes)
                 });
             }
             return bytesToString(publicKeyBytes);
@@ -83814,9 +88699,9 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             }
             const pk = validateAndGetPublicKey(publicKey, SLIP10Secp256k1PublicKey);
             const prefix = integerToBytes(addressType + networkType);
-            const addressPayload = concatBytes(prefix, pk.getRawCompressed());
+            const addressPayload = concatBytes$1(prefix, pk.getRawCompressed());
             const checksum = this.computeChecksum(addressPayload);
-            return ensureString(encode$1(concatBytes(addressPayload, checksum)));
+            return ensureString(encode$1(concatBytes$1(addressPayload, checksum)));
         }
         /**
          * Decodes an Ergo address back to the raw public key bytes.
@@ -83858,21 +88743,21 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const checksum = decoded.slice(-this.checksumLength);
             const payload = decoded.slice(0, -this.checksumLength);
             const checksumExpected = this.computeChecksum(payload);
-            if (!equalBytes(checksum, checksumExpected)) {
+            if (!equalBytes$1(checksum, checksumExpected)) {
                 throw new AddressError('Invalid checksum', {
-                    expected: bytesToHex(checksumExpected), got: bytesToHex(checksum)
+                    expected: bytesToHex$1(checksumExpected), got: bytesToHex$1(checksum)
                 });
             }
             const prefixGot = payload.slice(0, prefix.length);
-            if (!equalBytes(prefix, prefixGot)) {
+            if (!equalBytes$1(prefix, prefixGot)) {
                 throw new AddressError('Invalid prefix', {
-                    expected: bytesToHex(prefix), got: bytesToHex(prefixGot)
+                    expected: bytesToHex$1(prefix), got: bytesToHex$1(prefixGot)
                 });
             }
             const pubKey = payload.slice(prefix.length);
             if (!SLIP10Secp256k1PublicKey.isValidBytes(pubKey)) {
                 throw new AddressError('Invalid public key', {
-                    got: bytesToHex(pubKey)
+                    got: bytesToHex$1(pubKey)
                 });
             }
             return bytesToString(pubKey);
@@ -84033,7 +88918,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             hrp: this.hrp
         }) {
             const pk = validateAndGetPublicKey(publicKey, SLIP10Secp256k1PublicKey);
-            const hash = sha256(pk.getRawCompressed()).slice(-20);
+            const hash = sha256$1(pk.getRawCompressed()).slice(-20);
             const hrp = options.hrp ?? this.hrp;
             const encoded = bech32Encode(hrp, hash);
             if (!encoded) {
@@ -84236,19 +89121,19 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             if (!(addressType in this.addressTypes)) {
                 throw new AddressError('Invalid address type');
             }
-            const serialized = Q([
+            const serialized = encode$2([
                 this.addressTypes[addressType],
-                [this.addressTypes[addressType], concatBytes(publicKey.getRawCompressed().slice(1), chainCode)],
+                [this.addressTypes[addressType], concatBytes$1(publicKey.getRawCompressed().slice(1), chainCode)],
                 addressAttributes
             ]);
             const rootHash = blake2b224(sha3_256(serialized));
-            const payload = Q([
+            const payload = encode$2([
                 rootHash,
                 addressAttributes,
                 this.addressTypes[addressType]
             ]);
-            const full = Q([
-                new i$1(this.payloadTag, payload), bytesToInteger(crc32(payload))
+            const full = encode$2([
+                new Tag(this.payloadTag, payload), bytesToInteger(crc32(payload))
             ]);
             return ensureString(encode$1(full));
         }
@@ -84281,10 +89166,10 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             }
             const pk = validateAndGetPublicKey(publicKey, KholawEd25519PublicKey);
             const indexes = pathToIndexes(path);
-            const plain = concatBytes(integerToBytes(0x9f), ...indexes.map(i => Q(i)), integerToBytes(0xff));
+            const plain = concatBytes$1(integerToBytes(0x9f), ...indexes.map(i => encode$2(i)), integerToBytes(0xff));
             const { cipherText, tag } = chacha20Poly1305Encrypt(pathK, this.chacha20Poly1305Nonce, this.chacha20Poly1305AssociatedData, plain);
             const attributes = new Map();
-            attributes.set(1, Q(concatBytes(cipherText, tag)));
+            attributes.set(1, encode$2(concatBytes$1(cipherText, tag)));
             return this.encodeByron(pk, getBytes(chainCode), attributes, addressType);
         }
         /**
@@ -84297,8 +89182,8 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
          */
         static decodeByron(address, addressType = Cardano.ADDRESS_TYPES.PUBLIC_KEY) {
             const decoded = decode$1(address);
-            const outer = l(decoded);
-            if (!Array.isArray(outer) || outer.length !== 2 || !(outer[0] instanceof i$1)) {
+            const outer = decode$2(decoded);
+            if (!Array.isArray(outer) || outer.length !== 2 || !(outer[0] instanceof Tag)) {
                 throw new AddressError('Invalid address encoding');
             }
             const tag = outer[0];
@@ -84311,7 +89196,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             if (Number(crcExpected) !== Number(crcActual)) {
                 throw new AddressError('Invalid CRC', { expected: crcExpected, got: crcActual });
             }
-            const inner = l(payload);
+            const inner = decode$2(payload);
             const [rootHash, attrs, tagType] = inner;
             if (tagType !== this.addressTypes[addressType]) {
                 throw new AddressError('Invalid address type', { expected: this.addressTypes[addressType], got: tagType });
@@ -84322,10 +89207,10 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             let extra = new Uint8Array(0);
             if (attrs instanceof Map && attrs.has(1)) {
                 const attr1 = attrs.get(1);
-                const decrypted = l(attr1);
+                const decrypted = decode$2(attr1);
                 extra = typeof decrypted === 'string' ? getBytes(decrypted) : decrypted;
             }
-            return bytesToString(concatBytes(rootHash, extra));
+            return bytesToString(concatBytes$1(rootHash, extra));
         }
         /**
          * Decode Byron Icarus address.
@@ -84358,7 +89243,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const prefix = integerToBytes((this.prefixTypes['payment'] << 4) + this.networkTypes[network]);
             const hash1 = blake2b224(pk.getRawCompressed().slice(1));
             const hash2 = blake2b224(spk.getRawCompressed().slice(1));
-            return bech32Encode(this.paymentAddressHrp[network], concatBytes(prefix, hash1, hash2));
+            return bech32Encode(this.paymentAddressHrp[network], concatBytes$1(prefix, hash1, hash2));
         }
         /**
          * Decode Shelley payment address.
@@ -84373,7 +89258,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 throw new AddressError('Invalid length', { expected: 57, got: data?.length });
             }
             const prefix = integerToBytes((this.prefixTypes['payment'] << 4) + this.networkTypes[network]);
-            if (!equalBytes(data.slice(0, 1), prefix)) {
+            if (!equalBytes$1(data.slice(0, 1), prefix)) {
                 throw new AddressError('Invalid prefix');
             }
             return bytesToString(data.slice(1));
@@ -84388,7 +89273,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const pk = validateAndGetPublicKey(publicKey, KholawEd25519PublicKey);
             const prefix = integerToBytes((this.prefixTypes['reward'] << 4) + this.networkTypes[network]);
             const hash = blake2b224(pk.getRawCompressed().slice(1));
-            return bech32Encode(this.rewardAddressHrp[network], concatBytes(prefix, hash));
+            return bech32Encode(this.rewardAddressHrp[network], concatBytes$1(prefix, hash));
         }
         /**
          * Decode Shelley staking/reward address.
@@ -84403,7 +89288,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 throw new AddressError('Invalid length', { expected: 29, got: data?.length });
             }
             const prefix = integerToBytes((this.prefixTypes['reward'] << 4) + this.networkTypes[network]);
-            if (!equalBytes(data.slice(0, 1), prefix)) {
+            if (!equalBytes$1(data.slice(0, 1), prefix)) {
                 throw new AddressError('Invalid prefix');
             }
             return bytesToString(data.slice(1));
@@ -84489,9 +89374,9 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const resolvedNetwork = ensureTypeMatch(network, Network, { otherTypes: ['string'] });
             const networkName = resolvedNetwork.isValid ? resolvedNetwork.value.NAME : network;
             const version = integerToBytes(this.networks[networkName].addressTypes[addressType]);
-            const payload = concatBytes(version, spend.getRawCompressed(), view.getRawCompressed(), getBytes(paymentID ?? new Uint8Array(0)));
+            const payload = concatBytes$1(version, spend.getRawCompressed(), view.getRawCompressed(), getBytes(paymentID ?? new Uint8Array(0)));
             const checksum = this.computeChecksum(getBytes(payload));
-            return encodeMonero(getBytes(concatBytes(payload, checksum)));
+            return encodeMonero(getBytes(concatBytes$1(payload, checksum)));
         }
         /**
          * Decodes a Monero address into its spend and view public keys.
@@ -84514,7 +89399,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const checksum = decoded.subarray(-this.checksumLength);
             const payloadWithPrefix = decoded.subarray(0, -this.checksumLength);
             const computedChecksum = this.computeChecksum(payloadWithPrefix);
-            if (!equalBytes(checksum, computedChecksum)) {
+            if (!equalBytes$1(checksum, computedChecksum)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToString(checksum), got: bytesToString(computedChecksum)
                 });
@@ -84524,7 +89409,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const networkName = resolvedNetwork.isValid ? resolvedNetwork.value.NAME : network;
             const version = integerToBytes(this.networks[networkName].addressTypes[addressType]);
             const versionGot = payloadWithPrefix.subarray(0, version.length);
-            if (!equalBytes(versionGot, version)) {
+            if (!equalBytes$1(versionGot, version)) {
                 throw new AddressError('Invalid version', { expected: version, got: versionGot });
             }
             const payload = payloadWithPrefix.subarray(version.length);
@@ -84540,7 +89425,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                     throw new BaseError('Missing or invalid payment ID');
                 }
                 const paymentIDGot = payload.subarray(-this.paymentIDLength);
-                if (!equalBytes(paymentID, paymentIDGot)) {
+                if (!equalBytes$1(paymentID, paymentIDGot)) {
                     throw new BaseError('Payment ID mismatch', {
                         expected: bytesToString(paymentIDGot), got: bytesToString(paymentID)
                     });
@@ -84570,6 +89455,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
      */
     class NanoAddress extends Address {
         static addressPrefix = Nano.PARAMS.ADDRESS_PREFIX;
+        static legacyAddressPrefix = Nano.PARAMS.LEGACY_ADDRESS_PREFIX;
         static alphabet = Nano.PARAMS.ALPHABET;
         static payloadPaddingDecoded = getBytes(Nano.PARAMS.PAYLOAD_PADDING_DECODED);
         static payloadPaddingEncoded = Nano.PARAMS.PAYLOAD_PADDING_ENCODED;
@@ -84601,35 +89487,50 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const pk = validateAndGetPublicKey(publicKey, SLIP10Ed25519Blake2bPublicKey);
             const raw = pk.getRawCompressed().subarray(1);
             const checksum = this.computeChecksum(getBytes(raw));
-            const payload = concatBytes(this.payloadPaddingDecoded, raw, checksum);
+            const payload = concatBytes$1(this.payloadPaddingDecoded, raw, checksum);
             const b32 = encodeNoPadding(bytesToString(payload), this.alphabet);
             return this.addressPrefix + b32.slice(this.payloadPaddingEncoded.length);
         }
         /**
          * Decodes a Nano address back into the public key bytes.
-         * Verifies the address prefix, Base32 decoding, and checksum.
+         * Verifies the address prefix, Base32 decoding, padding and checksum. The legacy "xrb_"
+         * prefix is accepted, as the Nano node accepts it for the same accounts.
          *
          * @param {string} address - The Nano address to decode.
          * @returns {string} The public key bytes as a string.
          * @throws {AddressError} If the address is invalid or checksum verification fails.
          */
         static decode(address) {
-            const prefix = address.slice(0, this.addressPrefix.length);
-            if (prefix !== this.addressPrefix) {
-                throw new AddressError('Invalid prefix', { expected: this.addressPrefix, got: prefix });
+            let body;
+            // The legacy "xrb_" prefix is still accepted by the Nano node for the same accounts
+            if (address.startsWith(this.legacyAddressPrefix)) {
+                body = address.slice(this.legacyAddressPrefix.length);
             }
-            const body = address.slice(this.addressPrefix.length);
+            else {
+                const prefix = address.slice(0, this.addressPrefix.length);
+                if (prefix !== this.addressPrefix) {
+                    throw new AddressError('Invalid prefix', { expected: this.addressPrefix, got: prefix });
+                }
+                body = address.slice(this.addressPrefix.length);
+            }
             const fullEncoded = this.payloadPaddingEncoded + body;
             const decoded = getBytes(decode(fullEncoded, this.alphabet));
             const expectedLen = this.payloadPaddingDecoded.length + SLIP10Ed25519Blake2bPublicKey.getCompressedLength() - 1 + 5;
             if (decoded.length !== expectedLen) {
                 throw new AddressError('Invalid decoded length', { expected: expectedLen, got: decoded.length });
             }
+            // The first character only carries 1 bit of the public key; its 4 high bits must be zero
+            const paddingGot = decoded.subarray(0, this.payloadPaddingDecoded.length);
+            if (!equalBytes$1(paddingGot, this.payloadPaddingDecoded)) {
+                throw new AddressError('Invalid padding', {
+                    expected: bytesToString(this.payloadPaddingDecoded), got: bytesToString(paddingGot)
+                });
+            }
             const data = decoded.subarray(this.payloadPaddingDecoded.length);
             const pubkey = data.subarray(0, data.length - 5);
             const checksum = data.subarray(-5);
             const gotChecksum = this.computeChecksum(pubkey);
-            if (!equalBytes(checksum, gotChecksum)) {
+            if (!equalBytes$1(checksum, gotChecksum)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToString(checksum), got: bytesToString(gotChecksum)
                 });
@@ -84671,10 +89572,10 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             addressVersion: this.addressVersion, alphabet: this.alphabet
         }) {
             const pk = validateAndGetPublicKey(publicKey, SLIP10Nist256p1PublicKey);
-            const payload = concatBytes(this.addressPrefix, pk.getRawCompressed(), this.addressSuffix);
+            const payload = concatBytes$1(this.addressPrefix, pk.getRawCompressed(), this.addressSuffix);
             const hashed = hash160(payload);
             const version = getBytes(options.addressVersion ?? this.addressVersion);
-            return ensureString(checkEncode(getBytes(concatBytes(version, hashed)), options.alphabet ?? this.alphabet));
+            return ensureString(checkEncode(getBytes(concatBytes$1(version, hashed)), options.alphabet ?? this.alphabet));
         }
         /**
          * Decodes a NEO address back into a public key.
@@ -84697,7 +89598,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 });
             }
             const versionGot = decoded.subarray(0, version.length);
-            if (!equalBytes(version, versionGot)) {
+            if (!equalBytes$1(version, versionGot)) {
                 throw new AddressError('Invalid address version', {
                     expected: bytesToString(version), got: bytesToString(versionGot)
                 });
@@ -84742,7 +89643,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const pk = validateAndGetPublicKey(publicKey, SLIP10Ed25519PublicKey);
             const raw = pk.getRawCompressed().subarray(1);
             const checksum = this.computeChecksum(raw);
-            return encodeNoPadding(bytesToString(concatBytes(raw, checksum)));
+            return encodeNoPadding(bytesToString(concatBytes$1(raw, checksum)));
         }
         /**
          * Decodes an Algorand address back into its raw public key.
@@ -84762,7 +89663,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const pubkey = decoded.subarray(0, decoded.length - this.checksumLength);
             const checksum = decoded.subarray(-this.checksumLength);
             const gotChecksum = this.computeChecksum(pubkey);
-            if (!equalBytes(checksum, gotChecksum)) {
+            if (!equalBytes$1(checksum, gotChecksum)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToString(checksum), got: bytesToString(gotChecksum)
                 });
@@ -84915,9 +89816,9 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             }
             const addressType = this.addressTypes[addressTypeName];
             const pk = validateAndGetPublicKey(publicKey, SLIP10Ed25519PublicKey);
-            const payload = concatBytes(integerToBytes(addressType), pk.getRawCompressed().subarray(1));
+            const payload = concatBytes$1(integerToBytes(addressType), pk.getRawCompressed().subarray(1));
             const checksum = this.computeChecksum(payload);
-            return encodeNoPadding(bytesToString(concatBytes(payload, checksum)));
+            return encodeNoPadding(bytesToString(concatBytes$1(payload, checksum)));
         }
         /**
          * Decodes a Stellar Base32 address into the corresponding public key bytes.
@@ -84953,7 +89854,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 });
             }
             const checksumGot = this.computeChecksum(payload);
-            if (!equalBytes(checksum, checksumGot)) {
+            if (!equalBytes$1(checksum, checksumGot)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToString(checksum),
                     got: bytesToString(checksumGot)
@@ -85008,7 +89909,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             const prefix = getBytes(this.addressPrefixes[prefixKey]);
             const pk = validateAndGetPublicKey(publicKey, SLIP10Ed25519PublicKey);
             const hashed = blake2b160(pk.getRawCompressed().subarray(1));
-            return ensureString(checkEncode(getBytes(concatBytes(prefix, hashed))));
+            return ensureString(checkEncode(getBytes(concatBytes$1(prefix, hashed))));
         }
         /**
          * Decodes a Tezos address into its raw public key hash.
@@ -85036,12 +89937,160 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 });
             }
             const prefixGot = decoded.subarray(0, prefix.length);
-            if (!equalBytes(prefixGot, prefix)) {
+            if (!equalBytes$1(prefixGot, prefix)) {
                 throw new AddressError('Invalid prefix', {
                     expected: bytesToString(prefix), got: bytesToString(prefixGot)
                 });
             }
             return bytesToString(decoded.subarray(prefix.length));
+        }
+    }
+
+    // SPDX-License-Identifier: MIT
+    // Representation hash and depth of the official wallet contract code cells,
+    // https://docs.ton.org/participate/wallets/contracts
+    const WALLET_CODES = {
+        v4r2: [getBytes('feb5ff6820e2ff0d9483e7e0d62c817d846789fb4ae580c878866d959dabd5c0'), 7],
+        v5r1: [getBytes('20834b7b72b112147e1b2fb457b84e74d1a30f04f737d4f62a668e9552d2b72f'), 6]
+    };
+    /**
+     * Formats an unsigned integer as a fixed-width string of bits.
+     * @param {number | bigint} value - The unsigned integer.
+     * @param {number} width - The number of bits.
+     * @returns {string} The bits as a string of "0" and "1".
+     */
+    function toBits(value, width) {
+        return BigInt(value).toString(2).padStart(width, '0');
+    }
+    /**
+     * Computes the representation hash of an ordinary TON cell.
+     * @param {string} bits - The cell data as a string of "0" and "1".
+     * @param {[Uint8Array, number][]} refs - The [hash, depth] of each referenced cell.
+     * @returns {Uint8Array} The cell hash.
+     */
+    function cellHash(bits, refs = []) {
+        const descriptors = new Uint8Array([refs.length, Math.floor(bits.length / 8) + Math.ceil(bits.length / 8)]);
+        if (bits.length % 8) { // Pad incomplete bytes with a "1" bit followed by "0" bits
+            bits += '1' + '0'.repeat(7 - (bits.length % 8));
+        }
+        const data = new Uint8Array(bits.length / 8);
+        for (let i = 0; i < data.length; i++) {
+            data[i] = parseInt(bits.slice(i * 8, i * 8 + 8), 2);
+        }
+        return sha256$1(concatBytes$1(descriptors, data, ...refs.map(([, depth]) => integerToBytes(depth, 2)), ...refs.map(([hash]) => hash)));
+    }
+    /**
+     * Class representing a The-Open-Network (TON) user-friendly wallet address.
+     * Provides methods for encoding public keys to v4r2 or v5r1 wallet addresses and decoding them back to their account ID.
+     */
+    class TheOpenNetworkAddress extends Address {
+        static workchain = TheOpenNetwork.PARAMS.WORKCHAIN;
+        static walletVersion = TheOpenNetwork.PARAMS.DEFAULT_WALLET_VERSION;
+        /**
+         * Returns the name of the cryptocurrency.
+         * @returns {string} The name of the cryptocurrency ("The-Open-Network").
+         */
+        static getName() {
+            return 'The-Open-Network';
+        }
+        /**
+         * Computes the account ID of a wallet contract, the hash of its StateInit.
+         *
+         * @param {Uint8Array} publicKey - The 32-byte Ed25519 public key.
+         * @param {string} walletVersion - The wallet contract version, "v4r2" or "v5r1".
+         * @param {number} workchain - The workchain, 0 (basechain) or -1 (masterchain).
+         * @param {string} networkType - The network, "mainnet" or "testnet".
+         * @returns {Uint8Array} The 32-byte account ID.
+         * @throws {AddressError} If the wallet version is invalid.
+         */
+        static getAccountID(publicKey, walletVersion, workchain, networkType) {
+            if (!(walletVersion in WALLET_CODES)) {
+                throw new AddressError('Invalid wallet version', { expected: Object.keys(WALLET_CODES), got: walletVersion });
+            }
+            const publicKeyBits = toBits(BigInt('0x' + bytesToString(publicKey)), 256);
+            let dataBits;
+            if (walletVersion === 'v4r2') {
+                const walletID = (TheOpenNetwork.PARAMS.WALLET_ID + workchain) >>> 0;
+                // seqno, wallet_id, public_key, empty plugins dictionary
+                dataBits = toBits(0, 32) + toBits(walletID, 32) + publicKeyBits + '0';
+            }
+            else {
+                const globalID = networkType === 'testnet' ?
+                    TheOpenNetwork.PARAMS.TESTNET_GLOBAL_ID : TheOpenNetwork.PARAMS.MAINNET_GLOBAL_ID;
+                // Client context: 1 bit flag, workchain, wallet version 0 (v5r1) and subwallet number 0
+                const context = ((1 << 31) | ((workchain & 0xff) << 23)) >>> 0;
+                const walletID = (globalID ^ context) >>> 0;
+                // is_signature_allowed, seqno, wallet_id, public_key, empty extensions dictionary
+                dataBits = '1' + toBits(0, 32) + toBits(walletID, 32) + publicKeyBits + '0';
+            }
+            // StateInit: no split_depth, no special, code and data present, no library
+            return cellHash('00110', [WALLET_CODES[walletVersion], [cellHash(dataBits), 0]]);
+        }
+        /**
+         * Encodes a public key into a TON user-friendly wallet address.
+         *
+         * @param {Uint8Array | string | PublicKey} publicKey - The Ed25519 public key to encode.
+         * @param {AddressOptionsInterface} options - Optional encoding options:
+         *   - walletVersion: wallet contract version, "v4r2" (default) or "v5r1"
+         *   - bounceable: bounceable ("EQ...") or non-bounceable ("UQ...", default) address
+         *   - networkType: "mainnet" (default) or "testnet"
+         *   - workchain: 0 for basechain (default) or -1 for masterchain
+         * @returns {string} The base64url encoded TON address.
+         * @throws {AddressError} If the wallet version or workchain is invalid.
+         */
+        static encode(publicKey, options = {}) {
+            const pk = validateAndGetPublicKey(publicKey, SLIP10Ed25519PublicKey);
+            const walletVersion = options.walletVersion || this.walletVersion;
+            const bounceable = options.bounceable ?? TheOpenNetwork.PARAMS.DEFAULT_BOUNCEABLE;
+            const networkType = options.networkType || 'mainnet';
+            const workchain = options.workchain ?? this.workchain;
+            if (![0, -1].includes(workchain)) {
+                throw new AddressError('Invalid workchain', { expected: [0, -1], got: workchain });
+            }
+            let tag = bounceable ? TheOpenNetwork.PARAMS.BOUNCEABLE_TAG : TheOpenNetwork.PARAMS.NON_BOUNCEABLE_TAG;
+            if (networkType === 'testnet') {
+                tag |= TheOpenNetwork.PARAMS.TESTNET_FLAG;
+            }
+            const payload = concatBytes$1(new Uint8Array([tag, workchain & 0xff]), this.getAccountID(pk.getRawCompressed().slice(1), walletVersion, workchain, networkType));
+            const data = concatBytes$1(payload, xmodemCrc(payload));
+            return btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_');
+        }
+        /**
+         * Decodes a TON user-friendly address into its account ID.
+         *
+         * @param {string} address - The TON address to decode, base64url or base64 encoded.
+         * @param {AddressOptionsInterface} options - Optional decoding options:
+         *   - networkType: expected network, "mainnet" (default) or "testnet"
+         * @returns {string} The account ID as a string.
+         * @throws {AddressError} If the length, encoding, checksum, tag, network or workchain is invalid.
+         */
+        static decode(address, options = {}) {
+            const networkType = options.networkType || 'mainnet';
+            if (address.length !== 48) {
+                throw new AddressError('Invalid length', { expected: 48, got: address.length });
+            }
+            const base64 = address.replace(/-/g, '+').replace(/_/g, '/');
+            if (!/^[A-Za-z0-9+/]{48}$/.test(base64)) {
+                throw new AddressError('Invalid base64 address');
+            }
+            const data = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+            const payload = data.slice(0, 34);
+            const checksum = data.slice(34);
+            if (!equalBytes$1(xmodemCrc(payload), checksum)) {
+                throw new AddressError('Invalid checksum');
+            }
+            const tag = payload[0];
+            const isTestnet = Boolean(tag & TheOpenNetwork.PARAMS.TESTNET_FLAG);
+            if (![TheOpenNetwork.PARAMS.BOUNCEABLE_TAG, TheOpenNetwork.PARAMS.NON_BOUNCEABLE_TAG].includes(tag & ~TheOpenNetwork.PARAMS.TESTNET_FLAG)) {
+                throw new AddressError('Invalid tag', { got: `0x${tag.toString(16)}` });
+            }
+            if (isTestnet !== (networkType === 'testnet')) {
+                throw new AddressError('Invalid network', { expected: networkType, got: isTestnet ? 'testnet' : 'mainnet' });
+            }
+            if (![0x00, 0xff].includes(payload[1])) {
+                throw new AddressError('Invalid workchain', { expected: [0, -1], got: payload[1] });
+            }
+            return bytesToString(payload.slice(2));
         }
     }
 
@@ -85210,6 +90259,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             [P2WPKHInP2SHAddress.getName()]: P2WPKHInP2SHAddress,
             [P2WSHAddress.getName()]: P2WSHAddress,
             [P2WSHInP2SHAddress.getName()]: P2WSHInP2SHAddress,
+            [BitcoinCashAddress.getName()]: BitcoinCashAddress,
             [EthereumAddress.getName()]: EthereumAddress,
             [CosmosAddress.getName()]: CosmosAddress,
             [XinFinAddress.getName()]: XinFinAddress,
@@ -85233,6 +90283,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             [SolanaAddress.getName()]: SolanaAddress,
             [StellarAddress.getName()]: StellarAddress,
             [TezosAddress.getName()]: TezosAddress,
+            [TheOpenNetworkAddress.getName()]: TheOpenNetworkAddress,
             [SuiAddress.getName()]: SuiAddress,
             [AptosAddress.getName()]: AptosAddress,
             [NearAddress.getName()]: NearAddress
@@ -85284,6 +90335,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
         P2WPKHInP2SHAddress: P2WPKHInP2SHAddress,
         P2WSHAddress: P2WSHAddress,
         P2WSHInP2SHAddress: P2WSHInP2SHAddress,
+        BitcoinCashAddress: BitcoinCashAddress,
         EthereumAddress: EthereumAddress,
         CosmosAddress: CosmosAddress,
         XinFinAddress: XinFinAddress,
@@ -85307,6 +90359,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
         SolanaAddress: SolanaAddress,
         StellarAddress: StellarAddress,
         TezosAddress: TezosAddress,
+        TheOpenNetworkAddress: TheOpenNetworkAddress,
         SuiAddress: SuiAddress,
         AptosAddress: AptosAddress,
         NearAddress: NearAddress
@@ -85320,17 +90373,17 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
         }
         const prefix = integerToBytes(wifPrefix, 1);
         const compressedSuffix = integerToBytes(SLIP10_SECP256K1_CONST.PRIVATE_KEY_COMPRESSED_PREFIX, 1);
-        const uncompressedPayload = concatBytes(prefix, keyBytes);
-        const compressedPayload = concatBytes(prefix, keyBytes, compressedSuffix);
+        const uncompressedPayload = concatBytes$1(prefix, keyBytes);
+        const compressedPayload = concatBytes$1(prefix, keyBytes, compressedSuffix);
         return [
-            encode$1(concatBytes(uncompressedPayload, getChecksum(uncompressedPayload))),
-            encode$1(concatBytes(compressedPayload, getChecksum(compressedPayload)))
+            encode$1(concatBytes$1(uncompressedPayload, getChecksum(uncompressedPayload))),
+            encode$1(concatBytes$1(compressedPayload, getChecksum(compressedPayload)))
         ];
     }
     function decodeWIF(wif, wifPrefix = Bitcoin.NETWORKS.MAINNET.WIF_PREFIX) {
         const raw = decode$1(wif);
         const prefix = integerToBytes(wifPrefix, 1);
-        if (!equalBytes(raw.subarray(0, prefix.length), prefix)) {
+        if (!equalBytes$1(raw.subarray(0, prefix.length), prefix)) {
             throw new WIFError('Invalid Wallet Import Format (WIF) prefix');
         }
         const rawWithoutPrefix = raw.subarray(prefix.length);
@@ -85339,7 +90392,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
         let wifType = 'wif';
         if (privateKey.length === 33) {
             const compressedPrefix = integerToBytes(SLIP10_SECP256K1_CONST.PRIVATE_KEY_COMPRESSED_PREFIX, 1);
-            if (equalBytes(privateKey.subarray(-1), compressedPrefix)) {
+            if (equalBytes$1(privateKey.subarray(-1), compressedPrefix)) {
                 privateKey = privateKey.subarray(0, -1);
                 wifType = 'wif-compressed';
             }
@@ -85387,7 +90440,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             if (chainBytes.length !== 32) {
                 throw new ExtendedKeyError(`Chain code must be 32 bytes; got ${chainBytes.length}`);
             }
-            const raw = concatBytes(versionBytes, depthByte, parentBytes, indexBytes, chainBytes, getBytes(key));
+            const raw = concatBytes$1(versionBytes, depthByte, parentBytes, indexBytes, chainBytes, getBytes(key));
             return encoded ? checkEncode(raw) : bytesToString(raw);
         }
         catch (err) {
@@ -85424,7 +90477,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
         const [_, depth, parentFingerprint, index] = deserialize(key, encoded);
         // Check that depth === 0, parentFingerprint is all zero bytes, and index === 0
         const zeroFingerprint = new Uint8Array(4); // [0,0,0,0]
-        return depth === 0 && equalBytes(parentFingerprint, zeroFingerprint) && index === 0;
+        return depth === 0 && equalBytes$1(parentFingerprint, zeroFingerprint) && index === 0;
     }
 
     // SPDX-License-Identifier: MIT
@@ -85532,8 +90585,8 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 let kl = hmacResult.slice(0, hmacHalfLength);
                 const kr = hmacResult.slice(hmacHalfLength);
                 kl = new Uint8Array(tweakMasterKeyBits(kl));
-                const chainCode = hmacSha256(getHmac(this.ecc.NAME), concatBytes(integerToBytes(0x01), this.seed));
-                this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(concatBytes(kl, kr));
+                const chainCode = hmacSha256(getHmac(this.ecc.NAME), concatBytes$1(integerToBytes(0x01), this.seed));
+                this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(concatBytes$1(kl, kr));
                 this.rootChainCode = getBytes(chainCode);
             }
             else {
@@ -85563,7 +90616,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             if (!isValidKey(xprv, encoded)) {
                 throw new XPrivateKeyError('Invalid extended(x) private key');
             }
-            const raw = encoded ? checkDecode(xprv) : hexToBytes(xprv);
+            const raw = encoded ? checkDecode(xprv) : hexToBytes$1(xprv);
             if (![78, 110].includes(raw.length)) {
                 throw new XPrivateKeyError('Invalid extended(x) private key');
             }
@@ -85598,7 +90651,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             if (!isValidKey(xpub, encoded)) {
                 throw new XPublicKeyError('Invalid extended(x) public key');
             }
-            const raw = encoded ? checkDecode(xpub) : hexToBytes(xpub);
+            const raw = encoded ? checkDecode(xpub) : hexToBytes$1(xpub);
             if (raw.length !== 78) {
                 throw new XPublicKeyError('Invalid extended(x) public key');
             }
@@ -85729,13 +90782,17 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
          * @throws {DerivationError} If derivation fails
          */
         drive(index) {
+            // BIP32 serializes the depth as a single byte, so extended keys can't be deeper than 255
+            if (this.depth >= 255) {
+                throw new DerivationError("Derivation depth can't exceed 255");
+            }
             const hmacHalfLength = 64 / 2; // sha512 output is 64 bytes
             if (this.ecc.NAME === 'Kholaw-Ed25519') {
                 const indexBytes = integerToBytes(index, 4, 'little');
                 if (this.privateKey) {
                     if (index & 0x80000000) {
-                        const zHmac = hmacSha512(this.chainCode, concatBytes(integerToBytes(0x00, 1), this.privateKey.getRaw(), indexBytes));
-                        const hmac = hmacSha512(this.chainCode, concatBytes(integerToBytes(0x01, 1), this.privateKey.getRaw(), indexBytes));
+                        const zHmac = hmacSha512(this.chainCode, concatBytes$1(integerToBytes(0x00, 1), this.privateKey.getRaw(), indexBytes));
+                        const hmac = hmacSha512(this.chainCode, concatBytes$1(integerToBytes(0x01, 1), this.privateKey.getRaw(), indexBytes));
                         const zl = zHmac.slice(0, hmacHalfLength);
                         const zr = zHmac.slice(hmacHalfLength);
                         const kl = this.privateKey.getRaw().slice(0, hmacHalfLength);
@@ -85748,14 +90805,14 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                         }
                         const TWO_POW_256 = BigInt(1) << BigInt(256);
                         const krInt = (bytesToInteger(zr, true) + bytesToInteger(kr, true)) % TWO_POW_256;
-                        const newPrivate = KholawEd25519PrivateKey.fromBytes(concatBytes(integerToBytes(left, KholawEd25519PrivateKey.getLength() / 2, 'little'), integerToBytes(krInt, KholawEd25519PrivateKey.getLength() / 2, 'little')));
+                        const newPrivate = KholawEd25519PrivateKey.fromBytes(concatBytes$1(integerToBytes(left, KholawEd25519PrivateKey.getLength() / 2, 'little'), integerToBytes(krInt, KholawEd25519PrivateKey.getLength() / 2, 'little')));
                         this.privateKey = newPrivate;
                         this.chainCode = hmac.slice(hmacHalfLength);
                         this.publicKey = newPrivate.getPublicKey();
                     }
                     else {
-                        const zHmac = hmacSha512(this.chainCode, concatBytes(integerToBytes(0x02, 1), this.publicKey.getRawCompressed().slice(1), indexBytes));
-                        const hmac = hmacSha512(this.chainCode, concatBytes(integerToBytes(0x03, 1), this.publicKey.getRawCompressed().slice(1), indexBytes));
+                        const zHmac = hmacSha512(this.chainCode, concatBytes$1(integerToBytes(0x02, 1), this.publicKey.getRawCompressed().slice(1), indexBytes));
+                        const hmac = hmacSha512(this.chainCode, concatBytes$1(integerToBytes(0x03, 1), this.publicKey.getRawCompressed().slice(1), indexBytes));
                         const zlInt = bytesToInteger(zHmac.slice(0, 28), true);
                         const tweak = zlInt * BigInt(8);
                         const newPoint = this.publicKey.getPoint().add(this.ecc.GENERATOR.multiply(tweak));
@@ -85770,8 +90827,8 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                     if (index & 0x80000000) {
                         throw new DerivationError('Hardened derivation path is invalid for xpublic key');
                     }
-                    const zHmac = hmacSha512(this.chainCode, concatBytes(integerToBytes(0x02, 1), this.publicKey.getRawCompressed().slice(1), indexBytes));
-                    const hmac = hmacSha512(this.chainCode, concatBytes(integerToBytes(0x03, 1), this.publicKey.getRawCompressed().slice(1), indexBytes));
+                    const zHmac = hmacSha512(this.chainCode, concatBytes$1(integerToBytes(0x02, 1), this.publicKey.getRawCompressed().slice(1), indexBytes));
+                    const hmac = hmacSha512(this.chainCode, concatBytes$1(integerToBytes(0x03, 1), this.publicKey.getRawCompressed().slice(1), indexBytes));
                     const zlInt = bytesToInteger(zHmac.slice(0, 28), true);
                     const tweak = zlInt * BigInt(8);
                     const newPoint = this.publicKey.getPoint().add(this.ecc.GENERATOR.multiply(tweak));
@@ -85792,7 +90849,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                     throw new DerivationError(`On ${this.ecc.NAME} ECC, public key derivation is not supported`);
                 }
                 const indexBytes = integerToBytes(index, 4, 'big'); // struct.pack(">L", index)
-                const data = concatBytes(integerToBytes(0x00, 1), this.privateKey.getRaw(), indexBytes);
+                const data = concatBytes$1(integerToBytes(0x00, 1), this.privateKey.getRaw(), indexBytes);
                 const hmac = hmacSha512(this.chainCode, data);
                 const hmacL = hmac.slice(0, hmacHalfLength);
                 const hmacR = hmac.slice(hmacHalfLength);
@@ -85819,10 +90876,10 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                     if (!this.privateKey) {
                         throw new DerivationError('Hardened derivation path is invalid for xpublic key');
                     }
-                    data = concatBytes(integerToBytes(0x00, 1), this.privateKey.getRaw(), indexBytes);
+                    data = concatBytes$1(integerToBytes(0x00, 1), this.privateKey.getRaw(), indexBytes);
                 }
                 else {
-                    data = concatBytes(this.publicKey.getRawCompressed(), indexBytes);
+                    data = concatBytes$1(this.publicKey.getRawCompressed(), indexBytes);
                 }
                 const hmac = hmacSha512(this.chainCode, data);
                 const hmacL = hmac.slice(0, hmacHalfLength);
@@ -85956,7 +91013,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             return bytesToString(this.publicKey.getRawUncompressed());
         }
         getHash() {
-            return bytesToString(ripemd160(sha256(this.getPublicKey())));
+            return bytesToString(ripemd160(sha256$1(this.getPublicKey())));
         }
         getFingerprint() {
             return this.getHash().slice(0, 8);
@@ -86091,7 +91148,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             if (rawSeed.length < 16) {
                 throw new SeedError('Invalid seed length: expected >= 16 bytes');
             }
-            const k = sha512(rawSeed);
+            const k = sha512$1(rawSeed);
             let kL = new Uint8Array(k.slice(0, 32));
             let kR = k.slice(32, 64);
             const clampKL = (kL) => {
@@ -86106,7 +91163,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 kR = updated.slice(32, 64);
             }
             kL = new Uint8Array(clampKL(kL));
-            const chainCode = sha256(Uint8Array.from([0x01, ...rawSeed]));
+            const chainCode = sha256$1(Uint8Array.from([0x01, ...rawSeed]));
             this.seed = rawSeed;
             this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(new Uint8Array([...kL, ...kR]));
             this.rootChainCode = chainCode;
@@ -86128,6 +91185,10 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
          * @returns {this} The derived child HD instance.
          */
         drive(index) {
+            // BIP32 serializes the depth as a single byte, so extended keys can't be deeper than 255
+            if (this.depth >= 255) {
+                throw new DerivationError("Derivation depth can't exceed 255");
+            }
             const G = 9;
             const indexBytes = integerToBytes(index, 4, 'little');
             const cc = this.chainCode;
@@ -86899,12 +91960,12 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                     });
                 }
                 const digestSize = 64;
-                const data = Q(this.seed);
+                const data = encode$2(this.seed);
                 let iteration = 1;
                 while (true) {
                     const label = toBuffer(`Root Seed Chain ${iteration}`);
                     const i = hmacSha512(data, label);
-                    let il = sha512(i.slice(0, digestSize / 2));
+                    let il = sha512$1(i.slice(0, digestSize / 2));
                     const ir = i.slice(digestSize / 2);
                     il = toBuffer(tweakMasterKeyBits(il));
                     if (!areBitsSet(il[31], 0x20)) {
@@ -86937,8 +91998,8 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                 }
                 let kl = tweakMasterKeyBits(hmac.slice(0, hmacHalfLength));
                 const kr = hmac.slice(hmacHalfLength);
-                const chainCode = hmacSha256(getHmac(this.ecc.NAME), concatBytes(toBuffer([0x01]), this.seed));
-                this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(concatBytes(kl, kr));
+                const chainCode = hmacSha256(getHmac(this.ecc.NAME), concatBytes$1(toBuffer([0x01]), this.seed));
+                this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(concatBytes$1(kl, kr));
                 this.rootChainCode = chainCode;
             }
             this.rootPublicKey = this.rootPrivateKey.getPublicKey();
@@ -86997,19 +92058,23 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
          * @throws {BaseError|DerivationError} If derivation fails
          */
         drive(index) {
+            // BIP32 serializes the depth as a single byte, so extended keys can't be deeper than 255
+            if (this.depth >= 255) {
+                throw new DerivationError("Derivation depth can't exceed 255");
+            }
             const digestHalf = 32; // sha512().digest_size / 2
             const isLegacy = this.cardanoType === Cardano.TYPES.BYRON_LEGACY;
             const indexBytes = integerToBytes(index, 4, isLegacy ? 'big' : 'little');
             if (this.privateKey) {
                 let zHmac, hmac;
                 if (index & 0x80000000) {
-                    zHmac = hmacSha512(this.chainCode, concatBytes(toBuffer([0x00]), this.privateKey.getRaw(), indexBytes));
-                    hmac = hmacSha512(this.chainCode, concatBytes(toBuffer([0x01]), this.privateKey.getRaw(), indexBytes));
+                    zHmac = hmacSha512(this.chainCode, concatBytes$1(toBuffer([0x00]), this.privateKey.getRaw(), indexBytes));
+                    hmac = hmacSha512(this.chainCode, concatBytes$1(toBuffer([0x01]), this.privateKey.getRaw(), indexBytes));
                 }
                 else {
                     const pubRaw = this.publicKey.getRawCompressed().slice(1);
-                    zHmac = hmacSha512(this.chainCode, concatBytes(toBuffer([0x02]), pubRaw, indexBytes));
-                    hmac = hmacSha512(this.chainCode, concatBytes(toBuffer([0x03]), pubRaw, indexBytes));
+                    zHmac = hmacSha512(this.chainCode, concatBytes$1(toBuffer([0x02]), pubRaw, indexBytes));
+                    hmac = hmacSha512(this.chainCode, concatBytes$1(toBuffer([0x03]), pubRaw, indexBytes));
                 }
                 const zl = zHmac.slice(0, digestHalf);
                 const zr = zHmac.slice(digestHalf);
@@ -87035,7 +92100,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                         return integerToBytes(sum, KholawEd25519PrivateKey.getLength() / 2, 'little');
                     })();
                 this.parentFingerprint = getBytes(this.getFingerprint());
-                const newPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(concatBytes(left, right));
+                const newPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(concatBytes$1(left, right));
                 this.privateKey = newPrivateKey;
                 this.chainCode = _hmacr;
                 this.publicKey = newPrivateKey.getPublicKey();
@@ -87045,8 +92110,8 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                     throw new DerivationError('Hardened derivation path is invalid for xpublic key');
                 }
                 const pubRaw = this.publicKey.getRawCompressed().slice(1);
-                const zHmac = hmacSha512(this.chainCode, concatBytes(toBuffer([0x02]), pubRaw, indexBytes));
-                const hmac = hmacSha512(this.chainCode, concatBytes(toBuffer([0x03]), pubRaw, indexBytes));
+                const zHmac = hmacSha512(this.chainCode, concatBytes$1(toBuffer([0x02]), pubRaw, indexBytes));
+                const hmac = hmacSha512(this.chainCode, concatBytes$1(toBuffer([0x03]), pubRaw, indexBytes));
                 const zl = zHmac.slice(0, digestHalf);
                 const tweak = isLegacy
                     ? bytesToInteger(multiplyScalarNoCarry(zl, 8), true)
@@ -87092,7 +92157,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
          */
         getPathKey() {
             if (this.cardanoType === Cardano.TYPES.BYRON_LEGACY) {
-                return bytesToString(pbkdf2HmacSha512(concatBytes(this.rootPublicKey.getRawCompressed().slice(1), this.rootChainCode), 'address-hashing', 500, 32));
+                return bytesToString(pbkdf2HmacSha512(concatBytes$1(this.rootPublicKey.getRawCompressed().slice(1), this.rootChainCode), 'address-hashing', 500, 32));
             }
             return null;
         }
@@ -87290,7 +92355,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
          * @returns {this} Current ElectrumV1HD instance
          */
         drive(changeIndex, addressIndex) {
-            const sequence = doubleSha256(concatBytes(new TextEncoder().encode(`${addressIndex}:${changeIndex}:`), this.masterPublicKey.getRawUncompressed().slice(1)));
+            const sequence = doubleSha256(concatBytes$1(new TextEncoder().encode(`${addressIndex}:${changeIndex}:`), this.masterPublicKey.getRawUncompressed().slice(1)));
             if (this.masterPrivateKey) {
                 const privateKeyInt = (bytesToInteger(this.masterPrivateKey.getRaw()) + bytesToInteger(sequence)) % SLIP10Secp256k1ECC.ORDER;
                 this.privateKey = SLIP10Secp256k1PrivateKey.fromBytes(integerToBytes(privateKeyInt, SLIP10Secp256k1PrivateKey.getLength()));
@@ -87846,7 +92911,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             if (minorIndex === 0 && majorIndex === 0) {
                 return [this.spendPublicKey, this.viewPublicKey];
             }
-            const m = intDecode(scalarReduce(keccak256(concatBytes(toBuffer('SubAddr\x00', 'utf8'), this.viewPrivateKey.getRaw(), integerToBytes(majorIndex, 4, 'little'), integerToBytes(minorIndex, 4, 'little')))));
+            const m = intDecode(scalarReduce(keccak256(concatBytes$1(toBuffer('SubAddr\x00', 'utf8'), this.viewPrivateKey.getRaw(), integerToBytes(majorIndex, 4, 'little'), integerToBytes(minorIndex, 4, 'little')))));
             const subAddressSpendPoint = this.spendPublicKey.getPoint().add(SLIP10Ed25519MoneroECC.GENERATOR.multiply(m));
             const subAddressViewPoint = subAddressSpendPoint.multiply(bytesToInteger(this.viewPrivateKey.getRaw(), true));
             return [
@@ -88070,7 +93135,6 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
         mnemonicType;
         publicKeyType;
         cardanoType;
-        useDefaultPath = true;
         checksum = true;
         stakingPublicKey;
         paymentID;
@@ -88149,7 +93213,6 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             this.address = ADDRESSES.getAddressClass(addressName);
             this.language = options.language ?? 'english';
             this.passphrase = options.passphrase ?? null;
-            this.useDefaultPath = options.useDefaultPath ?? false;
             this.stakingPublicKey = options.stakingPublicKey;
             this.paymentID = options.paymentID;
             if (['BIP32', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'BIP141', 'Electrum-V1'].includes(hdName)) {
@@ -88932,7 +93995,22 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
             else {
                 const addressClass = ADDRESSES.getAddressClass(addressName);
                 if (['Bitcoin-Cash', 'Bitcoin-Cash-SLP', 'eCash'].includes(this.cryptocurrency.NAME)) {
-                    const addressType = options.addressType ?? this.addressType;
+                    let addressType = options.addressType ?? this.addressType;
+                    const addressTypes = this.cryptocurrency.ADDRESS_TYPES?.getAddressTypes() ?? [];
+                    if (addressType === undefined || !addressTypes.includes(addressType)) {
+                        throw new AddressError(`Wrong ${this.cryptocurrency.NAME} address type`, {
+                            expected: addressTypes, got: addressType
+                        });
+                    }
+                    if (addressType === 'token' && addressName !== 'BitcoinCash') {
+                        throw new AddressError('Token-aware addresses are only available as CashAddr', {
+                            expected: ['BitcoinCash'], got: addressName
+                        });
+                    }
+                    // CashAddr addresses use CashAddr version bytes (STD or TOKEN), never the legacy Base58 prefixes
+                    if (addressName === 'BitcoinCash' && addressType !== 'token') {
+                        addressType = 'std';
+                    }
                     return addressClass.encode(this.getPublicKey(), {
                         publicKeyAddressPrefix: this.network[`${addressType?.toUpperCase()}_PUBLIC_KEY_ADDRESS_PREFIX`],
                         scriptAddressPrefix: this.network[`${addressType?.toUpperCase()}_SCRIPT_ADDRESS_PREFIX`],
@@ -88949,7 +94027,9 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                         publicKeyType: this.getPublicKeyType(),
                         hrp: this.network.HRP,
                         addressType: options.addressType ?? this.addressType,
-                        addressPrefix: options.addressPrefix ?? this.addressPrefix
+                        addressPrefix: options.addressPrefix ?? this.addressPrefix,
+                        walletVersion: options.walletVersion, // The-Open-Network
+                        bounceable: options.bounceable // The-Open-Network
                     });
                 }
             }
@@ -89036,7 +94116,8 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                     delete derivationDump.uncompressed;
                     delete derivationDump.compressed;
                 }
-                if (this.cryptocurrency.ADDRESSES.length() > 1 || this.cryptocurrency.NAME === 'Tezos') {
+                if (this.cryptocurrency.ADDRESSES.length() > 1 ||
+                    ['Tezos', 'The-Open-Network'].includes(this.cryptocurrency.NAME)) {
                     const addresses = {};
                     if (this.cryptocurrency.NAME === 'Avalanche' && this.cryptocurrency.ADDRESS_TYPES) {
                         addresses[toCamelCase(this.cryptocurrency.ADDRESS_TYPES.C_CHAIN)] = this.getAddress({ address: 'Ethereum' });
@@ -89057,11 +94138,11 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                         this.cryptocurrency.ADDRESS_TYPES) {
                         for (const addressType of this.cryptocurrency.ADDRESS_TYPES.getAddressTypes()) {
                             for (const address of this.cryptocurrency.ADDRESSES.getAddresses()) {
-                                addresses[`${addressType}${address.split('-').join('')}`] = ADDRESSES.getAddressClass(address).encode(this.getPublicKey(), {
-                                    publicKeyAddressPrefix: this.network[`${addressType?.toUpperCase()}_PUBLIC_KEY_ADDRESS_PREFIX`],
-                                    scriptAddressPrefix: this.network[`${addressType?.toUpperCase()}_SCRIPT_ADDRESS_PREFIX`],
-                                    publicKeyType: this.getPublicKeyType(),
-                                    hrp: this.network.HRP,
+                                if (addressType === 'token' && address !== 'BitcoinCash') {
+                                    continue; // Token-aware addresses are only available as CashAddr
+                                }
+                                addresses[`${addressType}-${address.toLowerCase()}`] = this.getAddress({
+                                    address: address, addressType: addressType
                                 });
                             }
                         }
@@ -89076,6 +94157,11 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
                         addresses[this.cryptocurrency.ADDRESS_PREFIXES.TZ3] = this.getAddress({
                             addressPrefix: this.cryptocurrency.ADDRESS_PREFIXES.TZ3
                         });
+                    }
+                    else if (this.cryptocurrency.NAME === 'The-Open-Network') {
+                        for (const walletVersion of ['v4r2', 'v5r1']) {
+                            addresses[walletVersion] = this.getAddress({ walletVersion: walletVersion });
+                        }
                     }
                     else if (this.hd.getName() === 'BIP44') {
                         derivationDump['address'] = this.getAddress({ address: 'P2PKH' });
@@ -89317,7 +94403,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
     const hdwallet = {
         info,
         consts,
-        crypto: crypto$1,
+        crypto: crypto$2,
         utils,
         cryptocurrencies,
         symbols,
@@ -89334,7 +94420,7 @@ ${O$2.repeat(r.depth)}}`:r.close="}";break}case f$4.TAG:e+=String(i),e+=a(f$4.PO
     exports.HDWallet = HDWallet;
     exports.addresses = addresses;
     exports.consts = consts;
-    exports.crypto = crypto$1;
+    exports.crypto = crypto$2;
     exports.cryptocurrencies = cryptocurrencies;
     exports.derivations = derivations;
     exports.eccs = eccs;

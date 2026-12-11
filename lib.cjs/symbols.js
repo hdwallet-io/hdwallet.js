@@ -1,11 +1,11 @@
 "use strict";
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CRP = exports.CPU = exports.ATOM = exports.CMP = exports.CLUB = exports.CLAM = exports.HUA = exports.CELO = exports.ADA = exports.CCN = exports.CDN = exports.BRIT = exports.BOLI = exports.BST = exports.BND = exports.BLK = exports.BSD = exports.BTX = exports.BTCZ = exports.BSV = exports.BTCP = exports.XBC = exports.BITG = exports.BTG = exports.SLP = exports.BCH = exports.BCA = exports.BTC = exports.BTDX = exports.BNB = exports.BELA = exports.BEET = exports.BTA = exports.BASE = exports.BAND = exports.AXL = exports.AXE = exports.AVN = exports.AVAX = exports.AUR = exports.AC = exports.AYA = exports.XAX = exports.AGM = exports.ARB = exports.APT = exports.ANON = exports.ALGO = exports.AKT = exports.ACC = void 0;
-exports.INSN = exports.INJ = exports.ICX = exports.HUSH = exports.HT = exports.ZEN = exports.THC = exports.HNC = exports.ONE = exports.NLG = exports.GRS = exports.GRC = exports.GBX = exports.GCR = exports.GAME = exports.FJC = exports.FOXD = exports.FLUX = exports.FLASH = exports.FIX = exports.FRST = exports.FIRO = exports.FIL = exports.FET = exports.FTC = exports.FTM = exports.EXCL = exports.EVR = exports.ERC = exports.ETH = exports.ERG = exports.EOS = exports.NRG = exports.ELA = exports.EMC2 = exports.EFL = exports.EDRC = exports.ECN = exports.XEC = exports.DYDX = exports.DOGE = exports.DIVI = exports.DGC = exports.DGB = exports.DMD = exports.DNR = exports.DFC = exports.ONION = exports.DASH = exports.CRAVE = void 0;
-exports.PHR = exports.PSB = exports.PPC = exports.PART = exports.OSMO = exports.OP = exports.ONT = exports.ONX = exports.OMNI = exports.OKT = exports.OK = exports.NSR = exports.NBT = exports.NVC = exports.NIX = exports.NCG = exports.NYC = exports.NTRN = exports.NRO = exports.NEOS = exports.NEO = exports.NEBL = exports.NEAR = exports.NAV = exports.XNO = exports.NMC = exports.XMY = exports.EGLD = exports.MONK = exports.XMR = exports.MONA = exports.MNX = exports.METIS = exports.MEC = exports.MZC = exports.LYNX = exports.LKR = exports.LTZ = exports.LCC = exports.LTC = exports.LINX = exports.LBC = exports.LDCN = exports.KMD = exports.KOBO = exports.KAVA = exports.JBS = exports.IXC = exports.IRIS = exports.IOP = void 0;
-exports.VASH = exports.VOX = exports.VIVO = exports.VIA = exports.VTC = exports.XVG = exports.VET = exports.VC = exports.UNO = exports.USC = exports.TWINS = exports.TRX = exports.TOA = exports.THT = exports.THETA = exports.XTZ = exports.LUNA = exports.SYS = exports.SUI = exports.SUGAR = exports.STRAT = exports.XLM = exports.STASH = exports.FIS = exports.SLR = exports.SOL = exports.SMLY = exports.SLM = exports.CTK = exports.SDC = exports.SCRT = exports.SCRIBE = exports.SLS = exports.SAFE = exports.RBY = exports.RBTC = exports.RITO = exports.XRP = exports.RDD = exports.RVN = exports.RPD = exports.QTUM = exports.PUT = exports.PRJ = exports.POT = exports.POSW = exports.MATIC = exports.PIVX = exports.PINK = exports.PI = void 0;
-exports.ZBC = exports.ZIL = exports.ZET = exports.ZCL = exports.ZEC = exports.YEC = exports.XUEZ = exports.XDC = exports.WC = exports.XWC = exports.WGR = void 0;
+exports.CPU = exports.ATOM = exports.CMP = exports.CLUB = exports.CLAM = exports.HUA = exports.CELO = exports.ADA = exports.CCN = exports.CDN = exports.BRIT = exports.BOLI = exports.BST = exports.BND = exports.BLK = exports.BSD = exports.BTX = exports.BTCZ = exports.BSV = exports.BTCP = exports.XBC = exports.BITG = exports.BTG = exports.SLP = exports.BCH = exports.BCA = exports.BTC = exports.BTDX = exports.BIS = exports.BNB = exports.BELA = exports.BEET = exports.BTA = exports.BASE = exports.BAND = exports.AXL = exports.AXE = exports.AVN = exports.AVAX = exports.AUR = exports.AC = exports.AYA = exports.XAX = exports.AGM = exports.ARB = exports.APT = exports.ANON = exports.ALGO = exports.AKT = exports.ACC = void 0;
+exports.INJ = exports.ICX = exports.HUSH = exports.HT = exports.ZEN = exports.THC = exports.HNC = exports.ONE = exports.NLG = exports.GRS = exports.GRC = exports.GBX = exports.GCR = exports.GAME = exports.FJC = exports.FOXD = exports.FLUX = exports.FLASH = exports.FIX = exports.FRST = exports.FIRO = exports.FIL = exports.FET = exports.FTC = exports.FTM = exports.EXCL = exports.EVR = exports.ERC = exports.ETH = exports.ERG = exports.EOS = exports.NRG = exports.ELA = exports.EMC2 = exports.EFL = exports.EDRC = exports.ECN = exports.XEC = exports.DYDX = exports.DOGE = exports.DIVI = exports.DGC = exports.DGB = exports.DMD = exports.DNR = exports.DFC = exports.ONION = exports.DASH = exports.CRAVE = exports.CRP = void 0;
+exports.PSB = exports.PPC = exports.PART = exports.OSMO = exports.OP = exports.ONT = exports.ONX = exports.OMNI = exports.OKT = exports.OK = exports.NSR = exports.NBT = exports.NVC = exports.NIX = exports.NCG = exports.NYC = exports.NTRN = exports.NRO = exports.NEOS = exports.NEO = exports.NEBL = exports.NEAR = exports.NAV = exports.XNO = exports.NMC = exports.XMY = exports.EGLD = exports.MONK = exports.XMR = exports.MONA = exports.MNX = exports.METIS = exports.MEC = exports.MZC = exports.LYNX = exports.LKR = exports.LTZ = exports.LCC = exports.LTC = exports.LINX = exports.LBC = exports.LDCN = exports.KMD = exports.KOBO = exports.KAVA = exports.JBS = exports.IXC = exports.IRIS = exports.IOP = exports.INSN = void 0;
+exports.VIVO = exports.VIA = exports.VTC = exports.XVG = exports.VET = exports.VC = exports.UNO = exports.USC = exports.TWINS = exports.TRX = exports.TOA = exports.THT = exports.THETA = exports.TON = exports.XTZ = exports.LUNA = exports.SYS = exports.SUI = exports.SUGAR = exports.STRAT = exports.XLM = exports.STASH = exports.FIS = exports.SLR = exports.SOL = exports.SMLY = exports.SLM = exports.CTK = exports.SDC = exports.SCRT = exports.SCRIBE = exports.SLS = exports.SAFE = exports.RBY = exports.RBTC = exports.RITO = exports.XRP = exports.RDD = exports.RVN = exports.RPD = exports.QTUM = exports.PUT = exports.PRJ = exports.POT = exports.POSW = exports.MATIC = exports.PIVX = exports.PINK = exports.PI = exports.PHR = void 0;
+exports.ZBC = exports.ZIL = exports.ZET = exports.ZCL = exports.ZEC = exports.YEC = exports.XUEZ = exports.XDC = exports.WC = exports.XWC = exports.WGR = exports.VASH = exports.VOX = void 0;
 // Adcoin
 exports.ACC = 'ACC';
 // Akash-Network
@@ -48,6 +48,8 @@ exports.BEET = 'BEET';
 exports.BELA = 'BELA';
 // Binance
 exports.BNB = 'BNB';
+// Bismuth
+exports.BIS = 'BIS';
 // Bit Cloud
 exports.BTDX = 'BTDX';
 // Bitcoin
@@ -376,6 +378,8 @@ exports.SYS = 'SYS';
 exports.LUNA = 'LUNA';
 // Tezos
 exports.XTZ = 'XTZ';
+// The-Open-Network
+exports.TON = 'TON';
 // Theta
 exports.THETA = 'THETA';
 // Thought AI

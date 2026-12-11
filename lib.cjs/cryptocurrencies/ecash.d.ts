@@ -1,5 +1,5 @@
 import { SLIP10Secp256k1ECC } from '../eccs';
-import { Info, WitnessVersions, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, XPrivateKeyVersions, XPublicKeyVersions } from '../consts';
+import { Info, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, XPrivateKeyVersions, XPublicKeyVersions } from '../consts';
 import { Cryptocurrency, Network } from './cryptocurrency';
 export declare class Mainnet extends Network {
     static NAME: string;
@@ -8,7 +8,6 @@ export declare class Mainnet extends Network {
     static STD_PUBLIC_KEY_ADDRESS_PREFIX: number;
     static STD_SCRIPT_ADDRESS_PREFIX: number;
     static HRP: string;
-    static WITNESS_VERSIONS: WitnessVersions;
     static XPRIVATE_KEY_VERSIONS: XPrivateKeyVersions;
     static XPUBLIC_KEY_VERSIONS: XPublicKeyVersions;
     static WIF_PREFIX: number;
@@ -20,7 +19,6 @@ export declare class Testnet extends Network {
     static STD_PUBLIC_KEY_ADDRESS_PREFIX: number;
     static STD_SCRIPT_ADDRESS_PREFIX: number;
     static HRP: string;
-    static WITNESS_VERSIONS: WitnessVersions;
     static XPRIVATE_KEY_VERSIONS: XPrivateKeyVersions;
     static XPUBLIC_KEY_VERSIONS: XPublicKeyVersions;
     static WIF_PREFIX: number;

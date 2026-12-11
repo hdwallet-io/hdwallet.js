@@ -6,6 +6,7 @@ import { Address } from './address';
  */
 export declare class NanoAddress extends Address {
     static addressPrefix: string;
+    static legacyAddressPrefix: string;
     static alphabet: string;
     static payloadPaddingDecoded: Uint8Array;
     static payloadPaddingEncoded: string;
@@ -32,7 +33,8 @@ export declare class NanoAddress extends Address {
     static encode(publicKey: Uint8Array | string | PublicKey): string;
     /**
      * Decodes a Nano address back into the public key bytes.
-     * Verifies the address prefix, Base32 decoding, and checksum.
+     * Verifies the address prefix, Base32 decoding, padding and checksum. The legacy "xrb_"
+     * prefix is accepted, as the Nano node accepts it for the same accounts.
      *
      * @param {string} address - The Nano address to decode.
      * @returns {string} The public key bytes as a string.

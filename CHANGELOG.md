@@ -1,5 +1,51 @@
 # Changelog
 
+## [1.0.0-beta.12](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.12) (2026-12-11)
+
+[Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.0.0-beta.11...1.0.0-beta.12)
+
+**New Cryptocurrencies:**
+
+| Name                                | Symbol | Coin Type |       Networks       |
+|:------------------------------------|:------:|:---------:|:--------------------:|
+| [Bismuth](https://bismuthcoin.org)  |  BIS   |    209    | `mainnet`, `testnet` |
+| [The-Open-Network](https://ton.org) |  TON   |    607    | `mainnet`, `testnet` |
+
+**New Additions:**
+
+- Add: CashAddr addresses for Bitcoin Cash, Bitcoin-Cash-SLP & eCash (`bitcoincash:q...`), with a spec-compliant CashAddr codec
+- Add: CashTokens token-aware CashAddr addresses for Bitcoin Cash, with `addressType: 'token'` (`bitcoincash:z...`). [@hantyrram](https://github.com/hantyrram)
+- Add: Bismuth cryptocurrency with `Bis1` mainnet & `tBis` testnet P2PKH addresses. [@alias-bitsignal](https://github.com/alias-bitsignal)
+- Add: The-Open-Network cryptocurrency with `v4r2` & `v5r1` wallet addresses, bounceable and non-bounceable, on mainnet & testnet. [@itsm3abena](https://github.com/itsm3abena)
+- Add: Trust Wallet client example, which generates the Trust Wallet The-Open-Network wallet (`clients/trust-wallet.ts`)
+- Add: Algorand HD test. [@axiom90](https://github.com/axiom90)
+- Add: tests of base58, hashes, extended keys, exceptions, symbols, Stellar SEP-0005 vectors, derivation depth and hardened derivation from an xpublic key
+
+**Enhancements:**
+
+- Change: Bitcoin Cash & Bitcoin-Cash-SLP default address into CashAddr, the same as python-hdwallet
+- Change: Bitcoin Cash, Bitcoin-Cash-SLP & eCash dumps keys like python-hdwallet (`std-bitcoincash`, `token-bitcoincash`, ...)
+- Change: CI into separate tests & publish workflows; releases are published to npm with Trusted Publishing & provenance, and to GitHub with the same `dist` files
+- Update: tests on Node.js 22, 24 & 26 (Node.js 20 is end-of-life)
+- Update: documentation examples, links & tables. [@itsm3abena](https://github.com/itsm3abena)
+- Update: README donation section
+- Drop: SegWit address types of Bitcoin Cash, Bitcoin-Cash-SLP & eCash, which have no SegWit
+- Drop: unused `useDefaultPath` option of HDWallet
+
+**Fix Bugs:**
+
+- Fix: invalid Stellar addresses, which were encoded with the secret seed version byte (`S...`) instead of the account ID one (`G...`)
+- Fix: derivations deeper than 255, which serialized their extended keys as `null`; they now throw `DerivationError`
+- Fix: Nano address decode, which accepts the legacy `xrb_` prefix and rejects nonzero padding bits. [@dhyabi2](https://github.com/dhyabi2)
+- Fix: random BIP39 mnemonic language test, which failed when a mnemonic was valid in more than one wordlist
+- Fix: extended key tests, which passed `strict` as the `encoded` argument
+
+**Dependencies:**
+
+- Update: `@noble/curves` 1.9.7, `@noble/hashes` 1.8.2 & `tslib` 2.9.1 packages
+- Update: `cbor2` 2.4.0 package, pinned since newer versions can't be bundled into `dist` by Rollup 2
+- Update: `rollup` 2.80.0, `ts-jest` 29.4.15, `typedoc` 0.28.20 & `tsx` dev packages
+
 ## [1.0.0-beta.11](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.11) (2025-10-30)
 
 [Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.0.0-beta.10...1.0.0-beta.11)

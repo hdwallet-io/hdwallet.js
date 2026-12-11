@@ -26,7 +26,6 @@ export declare class HDWallet {
     private mnemonicType?;
     private publicKeyType?;
     private cardanoType?;
-    private useDefaultPath;
     private checksum;
     private stakingPublicKey?;
     private paymentID?;

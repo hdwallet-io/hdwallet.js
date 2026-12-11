@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+export const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 const CHARSET_REV = Object.fromEntries(CHARSET.split('').map((c, i) => [c, i]));
 function bech32Polymod(values) {
     const GENERATOR = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
@@ -57,7 +57,7 @@ function baseBech32Decode(bech) {
     }
     return [hrp, data.slice(0, -6)];
 }
-function convertBits(data, fromBits, toBits, pad = true) {
+export function convertBits(data, fromBits, toBits, pad = true) {
     let acc = 0;
     let bits = 0;
     const ret = [];

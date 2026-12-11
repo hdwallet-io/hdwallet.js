@@ -7,6 +7,7 @@ import { P2WPKHAddress } from './p2wpkh';
 import { P2WPKHInP2SHAddress } from './p2wpkh-in-p2sh';
 import { P2WSHAddress } from './p2wsh';
 import { P2WSHInP2SHAddress } from './p2wsh-in-p2sh';
+import { BitcoinCashAddress } from './bitcoincash';
 import { EthereumAddress } from './ethereum';
 import { CosmosAddress } from './cosmos';
 import { XinFinAddress } from './xinfin';
@@ -31,6 +32,7 @@ import { MultiversXAddress } from './multiversx';
 import { SolanaAddress } from './solana';
 import { StellarAddress } from './stellar';
 import { TezosAddress } from './tezos';
+import { TheOpenNetworkAddress } from './the-open-network';
 import { SuiAddress } from './sui';
 import { AptosAddress } from './aptos';
 import { NearAddress } from './near';
@@ -47,6 +49,7 @@ export class ADDRESSES {
         [P2WPKHInP2SHAddress.getName()]: P2WPKHInP2SHAddress,
         [P2WSHAddress.getName()]: P2WSHAddress,
         [P2WSHInP2SHAddress.getName()]: P2WSHInP2SHAddress,
+        [BitcoinCashAddress.getName()]: BitcoinCashAddress,
         [EthereumAddress.getName()]: EthereumAddress,
         [CosmosAddress.getName()]: CosmosAddress,
         [XinFinAddress.getName()]: XinFinAddress,
@@ -70,6 +73,7 @@ export class ADDRESSES {
         [SolanaAddress.getName()]: SolanaAddress,
         [StellarAddress.getName()]: StellarAddress,
         [TezosAddress.getName()]: TezosAddress,
+        [TheOpenNetworkAddress.getName()]: TheOpenNetworkAddress,
         [SuiAddress.getName()]: SuiAddress,
         [AptosAddress.getName()]: AptosAddress,
         [NearAddress.getName()]: NearAddress
@@ -109,5 +113,5 @@ export class ADDRESSES {
         return name in this.dictionary;
     }
 }
-export { Address, P2PKHAddress, P2SHAddress, P2TRAddress, P2WPKHAddress, P2WPKHInP2SHAddress, P2WSHAddress, P2WSHInP2SHAddress, EthereumAddress, CosmosAddress, XinFinAddress, TronAddress, RippleAddress, FilecoinAddress, AvalancheAddress, EOSAddress, ErgoAddress, IconAddress, OKTChainAddress, HarmonyAddress, ZilliqaAddress, InjectiveAddress, CardanoAddress, MoneroAddress, NanoAddress, NeoAddress, AlgorandAddress, MultiversXAddress, SolanaAddress, StellarAddress, TezosAddress, SuiAddress, AptosAddress, NearAddress };
+export { Address, P2PKHAddress, P2SHAddress, P2TRAddress, P2WPKHAddress, P2WPKHInP2SHAddress, P2WSHAddress, P2WSHInP2SHAddress, BitcoinCashAddress, EthereumAddress, CosmosAddress, XinFinAddress, TronAddress, RippleAddress, FilecoinAddress, AvalancheAddress, EOSAddress, ErgoAddress, IconAddress, OKTChainAddress, HarmonyAddress, ZilliqaAddress, InjectiveAddress, CardanoAddress, MoneroAddress, NanoAddress, NeoAddress, AlgorandAddress, MultiversXAddress, SolanaAddress, StellarAddress, TezosAddress, TheOpenNetworkAddress, SuiAddress, AptosAddress, NearAddress };
 //# sourceMappingURL=index.js.map

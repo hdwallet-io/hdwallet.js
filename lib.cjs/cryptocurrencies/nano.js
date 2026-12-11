@@ -56,6 +56,7 @@ class Nano extends cryptocurrency_1.Cryptocurrency {
     static DEFAULT_SEMANTIC = 'p2pkh';
     static PARAMS = new consts_1.Params({
         ADDRESS_PREFIX: 'nano_',
+        LEGACY_ADDRESS_PREFIX: 'xrb_',
         ALPHABET: '13456789abcdefghijkmnopqrstuwxyz',
         PAYLOAD_PADDING_DECODED: '000000',
         PAYLOAD_PADDING_ENCODED: '1111'

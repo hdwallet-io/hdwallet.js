@@ -41,6 +41,8 @@ export const BEET = 'BEET';
 export const BELA = 'BELA';
 // Binance
 export const BNB = 'BNB';
+// Bismuth
+export const BIS = 'BIS';
 // Bit Cloud
 export const BTDX = 'BTDX';
 // Bitcoin
@@ -369,6 +371,8 @@ export const SYS = 'SYS';
 export const LUNA = 'LUNA';
 // Tezos
 export const XTZ = 'XTZ';
+// The-Open-Network
+export const TON = 'TON';
 // Theta
 export const THETA = 'THETA';
 // Thought AI

@@ -34,7 +34,6 @@ export class HDWallet {
     mnemonicType;
     publicKeyType;
     cardanoType;
-    useDefaultPath = true;
     checksum = true;
     stakingPublicKey;
     paymentID;
@@ -113,7 +112,6 @@ export class HDWallet {
         this.address = ADDRESSES.getAddressClass(addressName);
         this.language = options.language ?? 'english';
         this.passphrase = options.passphrase ?? null;
-        this.useDefaultPath = options.useDefaultPath ?? false;
         this.stakingPublicKey = options.stakingPublicKey;
         this.paymentID = options.paymentID;
         if (['BIP32', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'BIP141', 'Electrum-V1'].includes(hdName)) {
@@ -896,7 +894,22 @@ export class HDWallet {
         else {
             const addressClass = ADDRESSES.getAddressClass(addressName);
             if (['Bitcoin-Cash', 'Bitcoin-Cash-SLP', 'eCash'].includes(this.cryptocurrency.NAME)) {
-                const addressType = options.addressType ?? this.addressType;
+                let addressType = options.addressType ?? this.addressType;
+                const addressTypes = this.cryptocurrency.ADDRESS_TYPES?.getAddressTypes() ?? [];
+                if (addressType === undefined || !addressTypes.includes(addressType)) {
+                    throw new AddressError(`Wrong ${this.cryptocurrency.NAME} address type`, {
+                        expected: addressTypes, got: addressType
+                    });
+                }
+                if (addressType === 'token' && addressName !== 'BitcoinCash') {
+                    throw new AddressError('Token-aware addresses are only available as CashAddr', {
+                        expected: ['BitcoinCash'], got: addressName
+                    });
+                }
+                // CashAddr addresses use CashAddr version bytes (STD or TOKEN), never the legacy Base58 prefixes
+                if (addressName === 'BitcoinCash' && addressType !== 'token') {
+                    addressType = 'std';
+                }
                 return addressClass.encode(this.getPublicKey(), {
                     publicKeyAddressPrefix: this.network[`${addressType?.toUpperCase()}_PUBLIC_KEY_ADDRESS_PREFIX`],
                     scriptAddressPrefix: this.network[`${addressType?.toUpperCase()}_SCRIPT_ADDRESS_PREFIX`],
@@ -913,7 +926,9 @@ export class HDWallet {
                     publicKeyType: this.getPublicKeyType(),
                     hrp: this.network.HRP,
                     addressType: options.addressType ?? this.addressType,
-                    addressPrefix: options.addressPrefix ?? this.addressPrefix
+                    addressPrefix: options.addressPrefix ?? this.addressPrefix,
+                    walletVersion: options.walletVersion, // The-Open-Network
+                    bounceable: options.bounceable // The-Open-Network
                 });
             }
         }
@@ -1000,7 +1015,8 @@ export class HDWallet {
                 delete derivationDump.uncompressed;
                 delete derivationDump.compressed;
             }
-            if (this.cryptocurrency.ADDRESSES.length() > 1 || this.cryptocurrency.NAME === 'Tezos') {
+            if (this.cryptocurrency.ADDRESSES.length() > 1 ||
+                ['Tezos', 'The-Open-Network'].includes(this.cryptocurrency.NAME)) {
                 const addresses = {};
                 if (this.cryptocurrency.NAME === 'Avalanche' && this.cryptocurrency.ADDRESS_TYPES) {
                     addresses[toCamelCase(this.cryptocurrency.ADDRESS_TYPES.C_CHAIN)] = this.getAddress({ address: 'Ethereum' });
@@ -1021,11 +1037,11 @@ export class HDWallet {
                     this.cryptocurrency.ADDRESS_TYPES) {
                     for (const addressType of this.cryptocurrency.ADDRESS_TYPES.getAddressTypes()) {
                         for (const address of this.cryptocurrency.ADDRESSES.getAddresses()) {
-                            addresses[`${addressType}${address.split('-').join('')}`] = ADDRESSES.getAddressClass(address).encode(this.getPublicKey(), {
-                                publicKeyAddressPrefix: this.network[`${addressType?.toUpperCase()}_PUBLIC_KEY_ADDRESS_PREFIX`],
-                                scriptAddressPrefix: this.network[`${addressType?.toUpperCase()}_SCRIPT_ADDRESS_PREFIX`],
-                                publicKeyType: this.getPublicKeyType(),
-                                hrp: this.network.HRP,
+                            if (addressType === 'token' && address !== 'BitcoinCash') {
+                                continue; // Token-aware addresses are only available as CashAddr
+                            }
+                            addresses[`${addressType}-${address.toLowerCase()}`] = this.getAddress({
+                                address: address, addressType: addressType
                             });
                         }
                     }
@@ -1040,6 +1056,11 @@ export class HDWallet {
                     addresses[this.cryptocurrency.ADDRESS_PREFIXES.TZ3] = this.getAddress({
                         addressPrefix: this.cryptocurrency.ADDRESS_PREFIXES.TZ3
                     });
+                }
+                else if (this.cryptocurrency.NAME === 'The-Open-Network') {
+                    for (const walletVersion of ['v4r2', 'v5r1']) {
+                        addresses[walletVersion] = this.getAddress({ walletVersion: walletVersion });
+                    }
                 }
                 else if (this.hd.getName() === 'BIP44') {
                     derivationDump['address'] = this.getAddress({ address: 'P2PKH' });

@@ -1,7 +1,7 @@
 "use strict";
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.NearAddress = exports.AptosAddress = exports.SuiAddress = exports.TezosAddress = exports.StellarAddress = exports.SolanaAddress = exports.MultiversXAddress = exports.AlgorandAddress = exports.NeoAddress = exports.NanoAddress = exports.MoneroAddress = exports.CardanoAddress = exports.InjectiveAddress = exports.ZilliqaAddress = exports.HarmonyAddress = exports.OKTChainAddress = exports.IconAddress = exports.ErgoAddress = exports.EOSAddress = exports.AvalancheAddress = exports.FilecoinAddress = exports.RippleAddress = exports.TronAddress = exports.XinFinAddress = exports.CosmosAddress = exports.EthereumAddress = exports.P2WSHInP2SHAddress = exports.P2WSHAddress = exports.P2WPKHInP2SHAddress = exports.P2WPKHAddress = exports.P2TRAddress = exports.P2SHAddress = exports.P2PKHAddress = exports.Address = exports.ADDRESSES = void 0;
+exports.NearAddress = exports.AptosAddress = exports.SuiAddress = exports.TheOpenNetworkAddress = exports.TezosAddress = exports.StellarAddress = exports.SolanaAddress = exports.MultiversXAddress = exports.AlgorandAddress = exports.NeoAddress = exports.NanoAddress = exports.MoneroAddress = exports.CardanoAddress = exports.InjectiveAddress = exports.ZilliqaAddress = exports.HarmonyAddress = exports.OKTChainAddress = exports.IconAddress = exports.ErgoAddress = exports.EOSAddress = exports.AvalancheAddress = exports.FilecoinAddress = exports.RippleAddress = exports.TronAddress = exports.XinFinAddress = exports.CosmosAddress = exports.EthereumAddress = exports.BitcoinCashAddress = exports.P2WSHInP2SHAddress = exports.P2WSHAddress = exports.P2WPKHInP2SHAddress = exports.P2WPKHAddress = exports.P2TRAddress = exports.P2SHAddress = exports.P2PKHAddress = exports.Address = exports.ADDRESSES = void 0;
 const address_1 = require("./address");
 Object.defineProperty(exports, "Address", { enumerable: true, get: function () { return address_1.Address; } });
 const p2pkh_1 = require("./p2pkh");
@@ -18,6 +18,8 @@ const p2wsh_1 = require("./p2wsh");
 Object.defineProperty(exports, "P2WSHAddress", { enumerable: true, get: function () { return p2wsh_1.P2WSHAddress; } });
 const p2wsh_in_p2sh_1 = require("./p2wsh-in-p2sh");
 Object.defineProperty(exports, "P2WSHInP2SHAddress", { enumerable: true, get: function () { return p2wsh_in_p2sh_1.P2WSHInP2SHAddress; } });
+const bitcoincash_1 = require("./bitcoincash");
+Object.defineProperty(exports, "BitcoinCashAddress", { enumerable: true, get: function () { return bitcoincash_1.BitcoinCashAddress; } });
 const ethereum_1 = require("./ethereum");
 Object.defineProperty(exports, "EthereumAddress", { enumerable: true, get: function () { return ethereum_1.EthereumAddress; } });
 const cosmos_1 = require("./cosmos");
@@ -65,6 +67,8 @@ const stellar_1 = require("./stellar");
 Object.defineProperty(exports, "StellarAddress", { enumerable: true, get: function () { return stellar_1.StellarAddress; } });
 const tezos_1 = require("./tezos");
 Object.defineProperty(exports, "TezosAddress", { enumerable: true, get: function () { return tezos_1.TezosAddress; } });
+const the_open_network_1 = require("./the-open-network");
+Object.defineProperty(exports, "TheOpenNetworkAddress", { enumerable: true, get: function () { return the_open_network_1.TheOpenNetworkAddress; } });
 const sui_1 = require("./sui");
 Object.defineProperty(exports, "SuiAddress", { enumerable: true, get: function () { return sui_1.SuiAddress; } });
 const aptos_1 = require("./aptos");
@@ -84,6 +88,7 @@ class ADDRESSES {
         [p2wpkh_in_p2sh_1.P2WPKHInP2SHAddress.getName()]: p2wpkh_in_p2sh_1.P2WPKHInP2SHAddress,
         [p2wsh_1.P2WSHAddress.getName()]: p2wsh_1.P2WSHAddress,
         [p2wsh_in_p2sh_1.P2WSHInP2SHAddress.getName()]: p2wsh_in_p2sh_1.P2WSHInP2SHAddress,
+        [bitcoincash_1.BitcoinCashAddress.getName()]: bitcoincash_1.BitcoinCashAddress,
         [ethereum_1.EthereumAddress.getName()]: ethereum_1.EthereumAddress,
         [cosmos_1.CosmosAddress.getName()]: cosmos_1.CosmosAddress,
         [xinfin_1.XinFinAddress.getName()]: xinfin_1.XinFinAddress,
@@ -107,6 +112,7 @@ class ADDRESSES {
         [solana_1.SolanaAddress.getName()]: solana_1.SolanaAddress,
         [stellar_1.StellarAddress.getName()]: stellar_1.StellarAddress,
         [tezos_1.TezosAddress.getName()]: tezos_1.TezosAddress,
+        [the_open_network_1.TheOpenNetworkAddress.getName()]: the_open_network_1.TheOpenNetworkAddress,
         [sui_1.SuiAddress.getName()]: sui_1.SuiAddress,
         [aptos_1.AptosAddress.getName()]: aptos_1.AptosAddress,
         [near_1.NearAddress.getName()]: near_1.NearAddress
