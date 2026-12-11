@@ -363,6 +363,11 @@ export class BIP32HD extends HD {
    * @throws {DerivationError} If derivation fails
    */
   drive(index: number) {
+    // BIP32 serializes the depth as a single byte, so extended keys can't be deeper than 255
+    if (this.depth >= 255) {
+      throw new DerivationError("Derivation depth can't exceed 255");
+    }
+
     const hmacHalfLength = 64 / 2; // sha512 output is 64 bytes
 
     if ((this.ecc as typeof EllipticCurveCryptography).NAME === 'Kholaw-Ed25519') {

@@ -71,7 +71,7 @@ export class Stellar extends Cryptocurrency {
     PRIVATE_KEY: 'privateKey',
     PUBLIC_KEY: 'publicKey'
   });
-  static DEFAULT_ADDRESS_TYPE = Stellar.ADDRESS_TYPES.PRIVATE_KEY;
+  static DEFAULT_ADDRESS_TYPE = Stellar.ADDRESS_TYPES.PUBLIC_KEY;
   static PARAMS = new Params({
     CHECKSUM_LENGTH: 0x02,
     ADDRESS_TYPES: {

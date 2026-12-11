@@ -91,6 +91,11 @@ export class AlgorandHD extends BIP32HD {
    * @returns {this} The derived child HD instance.
    */
   drive(index: number): this {
+    // BIP32 serializes the depth as a single byte, so extended keys can't be deeper than 255
+    if (this.depth >= 255) {
+      throw new DerivationError("Derivation depth can't exceed 255");
+    }
+
     const G = 9;
     const indexBytes = integerToBytes(index, 4, 'little');
     const cc = this.chainCode;

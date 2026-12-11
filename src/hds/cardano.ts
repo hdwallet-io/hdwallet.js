@@ -202,6 +202,10 @@ export class CardanoHD extends BIP32HD {
    * @throws {BaseError|DerivationError} If derivation fails
    */
   drive(index: number): this {
+    // BIP32 serializes the depth as a single byte, so extended keys can't be deeper than 255
+    if (this.depth >= 255) {
+      throw new DerivationError("Derivation depth can't exceed 255");
+    }
 
     const digestHalf = 32; // sha512().digest_size / 2
     const isLegacy = this.cardanoType === Cardano.TYPES.BYRON_LEGACY;
