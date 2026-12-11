@@ -18,7 +18,7 @@ describe("Cardano.ShelleyLedger.fromXPrivateKey", () => {
       cardanoType: src['cardano-type'],
       addressType: (cryptocurrency as any).ADDRESS_TYPES.STAKING
     })
-      .fromXPrivateKey(src['root-xprivate-key'], src['strict'])
+      .fromXPrivateKey(src['root-xprivate-key'], true, src['strict'])
       .fromDerivation(new (DERIVATIONS.getDerivationClass(data.Cardano.derivation.name))(
         data.Cardano.derivation.args
       ));

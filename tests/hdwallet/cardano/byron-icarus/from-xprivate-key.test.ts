@@ -18,7 +18,7 @@ describe("Cardano.ByronIcarus.fromXPrivateKey", () => {
       cardanoType: src['cardano-type'],
       addressType: (cryptocurrency as any).ADDRESS_TYPES.PUBLIC_KEY
     })
-      .fromXPrivateKey(src['root-xprivate-key'], src['strict'])
+      .fromXPrivateKey(src['root-xprivate-key'], true, src['strict'])
       .fromDerivation(new (DERIVATIONS.getDerivationClass(data.Cardano.derivation.name))(
         data.Cardano.derivation.args
       ));

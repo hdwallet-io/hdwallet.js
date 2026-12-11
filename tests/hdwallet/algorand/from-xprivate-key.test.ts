@@ -15,7 +15,7 @@ describe("Algorand.fromXPrivateKey", () => {
     const hdwallet = new HDWallet(cryptocurrency, {
       hd: HDS.getHDClass(dumps['hd'])
     })
-      .fromXPrivateKey(dumps['root-xprivate-key'], dumps['strict'])
+      .fromXPrivateKey(dumps['root-xprivate-key'], true, dumps['strict'])
       .fromDerivation(new (DERIVATIONS.getDerivationClass(data.Algorand.derivation.name))(
         data.Algorand.derivation.args
       ));

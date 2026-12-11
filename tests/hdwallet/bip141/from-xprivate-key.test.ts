@@ -17,7 +17,7 @@ describe("BIP141.fromXPrivateKey", () => {
       network: compressed['network'],
       publicKeyType: compressed['public-key-type']
     })
-      .fromXPrivateKey(compressed['root-xprivate-key'], compressed['strict'])
+      .fromXPrivateKey(compressed['root-xprivate-key'], true, compressed['strict'])
       .fromDerivation(new (DERIVATIONS.getDerivationClass(data.BIP141.derivation.name))(
         data.BIP141.derivation.args
       ));
@@ -86,7 +86,7 @@ describe("BIP141.fromXPrivateKey", () => {
       network: uncompressed['network'],
       publicKeyType: uncompressed['public-key-type']
     })
-      .fromXPrivateKey(uncompressed['root-xprivate-key'], uncompressed['strict'])
+      .fromXPrivateKey(uncompressed['root-xprivate-key'], true, uncompressed['strict'])
       .fromDerivation(new (DERIVATIONS.getDerivationClass(data.BIP141.derivation.name))(
         data.BIP141.derivation.args
       ));

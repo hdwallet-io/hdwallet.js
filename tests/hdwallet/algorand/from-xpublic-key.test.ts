@@ -15,7 +15,7 @@ describe("Algorand.fromXPublicKey", () => {
     const hdwallet = new HDWallet(cryptocurrency, {
       hd: HDS.getHDClass(dumps['hd'])
     })
-      .fromXPublicKey(dumps['root-xpublic-key'], dumps['strict'])
+      .fromXPublicKey(dumps['root-xpublic-key'], true, dumps['strict'])
       .fromDerivation(new (DERIVATIONS.getDerivationClass(data.Algorand.derivation.name))(
         data.Algorand.derivation.args
       ));

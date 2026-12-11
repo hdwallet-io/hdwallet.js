@@ -17,7 +17,7 @@ describe("BIP32.fromXPublicKey", () => {
       network: compressed['network'],
       publicKeyType: compressed['public-key-type']
     })
-      .fromXPublicKey(compressed['root-xpublic-key'], compressed['strict'])
+      .fromXPublicKey(compressed['root-xpublic-key'], true, compressed['strict'])
       .fromDerivation(new (DERIVATIONS.getDerivationClass(data.BIP32.derivation.name))(
         data.BIP32.derivation.args
       ));
@@ -133,7 +133,7 @@ describe("BIP32.fromXPublicKey", () => {
       network: uncompressed['network'],
       publicKeyType: uncompressed['public-key-type']
     })
-      .fromXPublicKey(uncompressed['root-xpublic-key'], uncompressed['strict'])
+      .fromXPublicKey(uncompressed['root-xpublic-key'], true, uncompressed['strict'])
       .fromDerivation(new (DERIVATIONS.getDerivationClass(data.BIP32.derivation.name))(
         data.BIP32.derivation.args
       ));
