@@ -118,7 +118,12 @@ describe('BIP39Mnemonic (data-driven)', () => {
 
            const inst = new BIP39Mnemonic(m);
            expect(inst.getWords()).toBe(words);
-           expect(inst.getLanguage()).toBe(language);
+           // Random mnemonics can be valid in more than one wordlist (e.g. chinese-simplified and
+           // chinese-traditional), so check the words against the requested language's wordlist
+           // instead of the detected language; the fixed mnemonics above check language detection
+           expect(BIP39Mnemonic.isValid(m)).toBe(true);
+           const wordList = new Set(BIP39Mnemonic.normalize(BIP39Mnemonic.getWordsListByLanguage(language)));
+           expect(BIP39Mnemonic.normalize(m).every((word) => wordList.has(word))).toBe(true);
         });
 
         it('throws on an unsupported word count in fromWords()', () => {
