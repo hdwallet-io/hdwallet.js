@@ -8,6 +8,7 @@ import { P2WPKHAddress } from './p2wpkh';
 import { P2WPKHInP2SHAddress } from './p2wpkh-in-p2sh';
 import { P2WSHAddress } from './p2wsh';
 import { P2WSHInP2SHAddress } from './p2wsh-in-p2sh';
+import { BitcoinCashAddress } from './bitcoincash';
 import { EthereumAddress } from './ethereum';
 import { CosmosAddress } from './cosmos';
 import { XinFinAddress } from './xinfin';
@@ -50,6 +51,7 @@ export class ADDRESSES {
     [P2WPKHInP2SHAddress.getName()]: P2WPKHInP2SHAddress,
     [P2WSHAddress.getName()]: P2WSHAddress,
     [P2WSHInP2SHAddress.getName()]: P2WSHInP2SHAddress,
+    [BitcoinCashAddress.getName()]: BitcoinCashAddress,
     [EthereumAddress.getName()]: EthereumAddress,
     [CosmosAddress.getName()]: CosmosAddress,
     [XinFinAddress.getName()]: XinFinAddress,
@@ -128,6 +130,7 @@ export {
   P2WPKHInP2SHAddress,
   P2WSHAddress,
   P2WSHInP2SHAddress,
+  BitcoinCashAddress,
   EthereumAddress,
   CosmosAddress,
   XinFinAddress,

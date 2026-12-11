@@ -1030,7 +1030,22 @@ export class HDWallet {
 
       const addressClass = ADDRESSES.getAddressClass(addressName);
       if (['Bitcoin-Cash', 'Bitcoin-Cash-SLP', 'eCash'].includes(this.cryptocurrency.NAME)) {
-        const addressType = options.addressType ?? this.addressType;
+        let addressType = options.addressType ?? this.addressType;
+        const addressTypes: string[] = this.cryptocurrency.ADDRESS_TYPES?.getAddressTypes() ?? [];
+        if (addressType === undefined || !addressTypes.includes(addressType)) {
+          throw new AddressError(`Wrong ${this.cryptocurrency.NAME} address type`, {
+            expected: addressTypes, got: addressType
+          });
+        }
+        if (addressType === 'token' && addressName !== 'BitcoinCash') {
+          throw new AddressError('Token-aware addresses are only available as CashAddr', {
+            expected: ['BitcoinCash'], got: addressName
+          });
+        }
+        // CashAddr addresses use CashAddr version bytes (STD or TOKEN), never the legacy Base58 prefixes
+        if (addressName === 'BitcoinCash' && addressType !== 'token') {
+          addressType = 'std';
+        }
         return addressClass.encode(this.getPublicKey(), {
           publicKeyAddressPrefix: (this.network as any)[
             `${addressType?.toUpperCase()}_PUBLIC_KEY_ADDRESS_PREFIX`
@@ -1168,12 +1183,11 @@ export class HDWallet {
         ) {
           for (const addressType of this.cryptocurrency.ADDRESS_TYPES.getAddressTypes()) {
             for (const address of this.cryptocurrency.ADDRESSES.getAddresses()) {
-              addresses[`${addressType}${address.split('-').join('')}`] = ADDRESSES.getAddressClass(address).encode(
-                this.getPublicKey(), {
-                publicKeyAddressPrefix: (this.network as any)[`${addressType?.toUpperCase()}_PUBLIC_KEY_ADDRESS_PREFIX`],
-                scriptAddressPrefix: (this.network as any)[`${addressType?.toUpperCase()}_SCRIPT_ADDRESS_PREFIX`],
-                publicKeyType: this.getPublicKeyType(),
-                hrp: this.network.HRP,
+              if (addressType === 'token' && address !== 'BitcoinCash') {
+                continue; // Token-aware addresses are only available as CashAddr
+              }
+              addresses[`${addressType}-${address.toLowerCase()}`] = this.getAddress({
+                address: address, addressType: addressType
               });
             }
           }

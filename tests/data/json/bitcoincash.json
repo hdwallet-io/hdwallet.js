@@ -1,0 +1,770 @@
+[
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "mainnet",
+    "public-key-type": "compressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "bitcoincash:qp63uahgrxged4z5jswyt5dn5v3lzsem6cy4spdc2h",
+    "addresses": {
+      "BitcoinCash:std": "bitcoincash:qp63uahgrxged4z5jswyt5dn5v3lzsem6cy4spdc2h",
+      "BitcoinCash:legacy": "bitcoincash:qp63uahgrxged4z5jswyt5dn5v3lzsem6cy4spdc2h",
+      "BitcoinCash:token": "bitcoincash:zp63uahgrxged4z5jswyt5dn5v3lzsem6crlrlr74y",
+      "P2PKH:std": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "P2PKH:legacy": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "P2PKH:token": null,
+      "P2SH:std": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "P2SH:legacy": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqXFmdcr",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bitcoincash:qp63uahgrxged4z5jswyt5dn5v3lzsem6cy4spdc2h",
+      "std-p2pkh": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "std-p2sh": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "legacy-bitcoincash": "bitcoincash:qp63uahgrxged4z5jswyt5dn5v3lzsem6cy4spdc2h",
+      "legacy-p2pkh": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "legacy-p2sh": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqXFmdcr",
+      "token-bitcoincash": "bitcoincash:zp63uahgrxged4z5jswyt5dn5v3lzsem6crlrlr74y"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "mainnet",
+    "public-key-type": "compressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6",
+    "addresses": {
+      "BitcoinCash:std": "bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6",
+      "BitcoinCash:legacy": "bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6",
+      "BitcoinCash:token": "bitcoincash:zqyx49mu0kkn9ftfj6hje6g2wfer34yfnqnpwfwhlf",
+      "P2PKH:std": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "P2PKH:legacy": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "P2PKH:token": null,
+      "P2SH:std": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "P2SH:legacy": "3JALx6ARmmUB79t6QyKMc4YvdQRvmkXWo5",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6",
+      "std-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "std-p2sh": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "legacy-bitcoincash": "bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6",
+      "legacy-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "legacy-p2sh": "3JALx6ARmmUB79t6QyKMc4YvdQRvmkXWo5",
+      "token-bitcoincash": "bitcoincash:zqyx49mu0kkn9ftfj6hje6g2wfer34yfnqnpwfwhlf"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "mainnet",
+    "public-key-type": "uncompressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "bitcoincash:qzgmyjle755g2v5kptrg02asx5f8k8fg55zdx7hd4l",
+    "addresses": {
+      "BitcoinCash:std": "bitcoincash:qzgmyjle755g2v5kptrg02asx5f8k8fg55zdx7hd4l",
+      "BitcoinCash:legacy": "bitcoincash:qzgmyjle755g2v5kptrg02asx5f8k8fg55zdx7hd4l",
+      "BitcoinCash:token": "bitcoincash:zzgmyjle755g2v5kptrg02asx5f8k8fg55984qet2v",
+      "P2PKH:std": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "P2PKH:legacy": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "P2PKH:token": null,
+      "P2SH:std": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "P2SH:legacy": "3DJgFhQBWVq9CdfzyJ9m5Lo6cYKh24anLh",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bitcoincash:qzgmyjle755g2v5kptrg02asx5f8k8fg55zdx7hd4l",
+      "std-p2pkh": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "std-p2sh": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "legacy-bitcoincash": "bitcoincash:qzgmyjle755g2v5kptrg02asx5f8k8fg55zdx7hd4l",
+      "legacy-p2pkh": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "legacy-p2sh": "3DJgFhQBWVq9CdfzyJ9m5Lo6cYKh24anLh",
+      "token-bitcoincash": "bitcoincash:zzgmyjle755g2v5kptrg02asx5f8k8fg55984qet2v"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "mainnet",
+    "public-key-type": "uncompressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "bitcoincash:qrenm4jcqsvkwvu5ud7zmfngd4hptkepaurqppkc5c",
+    "addresses": {
+      "BitcoinCash:std": "bitcoincash:qrenm4jcqsvkwvu5ud7zmfngd4hptkepaurqppkc5c",
+      "BitcoinCash:legacy": "bitcoincash:qrenm4jcqsvkwvu5ud7zmfngd4hptkepaurqppkc5c",
+      "BitcoinCash:token": "bitcoincash:zrenm4jcqsvkwvu5ud7zmfngd4hptkepauy2jlc7tt",
+      "P2PKH:std": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "P2PKH:legacy": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "P2PKH:token": null,
+      "P2SH:std": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "P2SH:legacy": "3KkNFbtPdd7ZBWT8bpvRrBDd86yem53SPT",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bitcoincash:qrenm4jcqsvkwvu5ud7zmfngd4hptkepaurqppkc5c",
+      "std-p2pkh": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "std-p2sh": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "legacy-bitcoincash": "bitcoincash:qrenm4jcqsvkwvu5ud7zmfngd4hptkepaurqppkc5c",
+      "legacy-p2pkh": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "legacy-p2sh": "3KkNFbtPdd7ZBWT8bpvRrBDd86yem53SPT",
+      "token-bitcoincash": "bitcoincash:zrenm4jcqsvkwvu5ud7zmfngd4hptkepauy2jlc7tt"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "testnet",
+    "public-key-type": "compressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "bchtest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cq85x00dt",
+    "addresses": {
+      "BitcoinCash:std": "bchtest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cq85x00dt",
+      "BitcoinCash:legacy": "bchtest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cq85x00dt",
+      "BitcoinCash:token": "bchtest:zp63uahgrxged4z5jswyt5dn5v3lzsem6c8d8cpfjc",
+      "P2PKH:std": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "P2PKH:legacy": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "P2PKH:token": null,
+      "P2SH:std": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "P2SH:legacy": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1EDwt5w",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bchtest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cq85x00dt",
+      "std-p2pkh": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "std-p2sh": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "legacy-bitcoincash": "bchtest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cq85x00dt",
+      "legacy-p2pkh": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "legacy-p2sh": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1EDwt5w",
+      "token-bitcoincash": "bchtest:zp63uahgrxged4z5jswyt5dn5v3lzsem6c8d8cpfjc"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "testnet",
+    "public-key-type": "compressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "bchtest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqseeszx8x",
+    "addresses": {
+      "BitcoinCash:std": "bchtest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqseeszx8x",
+      "BitcoinCash:legacy": "bchtest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqseeszx8x",
+      "BitcoinCash:token": "bchtest:zqyx49mu0kkn9ftfj6hje6g2wfer34yfnqhn2wvqc4",
+      "P2PKH:std": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "P2PKH:legacy": "mgHTPiJDAkm6zQPxeNDFQZZHJCbGBYdRkC",
+      "P2PKH:token": null,
+      "P2SH:std": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "P2SH:legacy": "2N9iZ1q6TPDyXJwWe66wEE1YBqke6cBtgh3",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bchtest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqseeszx8x",
+      "std-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "std-p2sh": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "legacy-bitcoincash": "bchtest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqseeszx8x",
+      "legacy-p2pkh": "mgHTPiJDAkm6zQPxeNDFQZZHJCbGBYdRkC",
+      "legacy-p2sh": "2N9iZ1q6TPDyXJwWe66wEE1YBqke6cBtgh3",
+      "token-bitcoincash": "bchtest:zqyx49mu0kkn9ftfj6hje6g2wfer34yfnqhn2wvqc4"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "testnet",
+    "public-key-type": "uncompressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "bchtest:qzgmyjle755g2v5kptrg02asx5f8k8fg55xlze46jr",
+    "addresses": {
+      "BitcoinCash:std": "bchtest:qzgmyjle755g2v5kptrg02asx5f8k8fg55xlze46jr",
+      "BitcoinCash:legacy": "bchtest:qzgmyjle755g2v5kptrg02asx5f8k8fg55xlze46jr",
+      "BitcoinCash:token": "bchtest:zzgmyjle755g2v5kptrg02asx5f8k8fg55p438muds",
+      "P2PKH:std": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "P2PKH:legacy": "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+      "P2PKH:token": null,
+      "P2SH:std": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "P2SH:legacy": "2N4rtKSLD7xLVQRJYeRmdhHnMptXroA2UhD",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bchtest:qzgmyjle755g2v5kptrg02asx5f8k8fg55xlze46jr",
+      "std-p2pkh": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "std-p2sh": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "legacy-bitcoincash": "bchtest:qzgmyjle755g2v5kptrg02asx5f8k8fg55xlze46jr",
+      "legacy-p2pkh": "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+      "legacy-p2sh": "2N4rtKSLD7xLVQRJYeRmdhHnMptXroA2UhD",
+      "token-bitcoincash": "bchtest:zzgmyjle755g2v5kptrg02asx5f8k8fg55p438muds"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "testnet",
+    "public-key-type": "uncompressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "bchtest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau8j9x50ny",
+    "addresses": {
+      "BitcoinCash:std": "bchtest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau8j9x50ny",
+      "BitcoinCash:legacy": "bchtest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau8j9x50ny",
+      "BitcoinCash:token": "bchtest:zrenm4jcqsvkwvu5ud7zmfngd4hptkepauqckc6fvh",
+      "P2PKH:std": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "P2PKH:legacy": "n3h6aCTdGQxL6AXf4WvguKBa8rMM66RJ4m",
+      "P2PKH:token": null,
+      "P2SH:std": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "P2SH:legacy": "2NBJaKLpRF5cuPJ5gGxYJU8CtLTBpYGjwPV",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bchtest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau8j9x50ny",
+      "std-p2pkh": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "std-p2sh": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "legacy-bitcoincash": "bchtest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau8j9x50ny",
+      "legacy-p2pkh": "n3h6aCTdGQxL6AXf4WvguKBa8rMM66RJ4m",
+      "legacy-p2sh": "2NBJaKLpRF5cuPJ5gGxYJU8CtLTBpYGjwPV",
+      "token-bitcoincash": "bchtest:zrenm4jcqsvkwvu5ud7zmfngd4hptkepauqckc6fvh"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "regtest",
+    "public-key-type": "compressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "bchreg:qp63uahgrxged4z5jswyt5dn5v3lzsem6c6mz8vuwd",
+    "addresses": {
+      "BitcoinCash:std": "bchreg:qp63uahgrxged4z5jswyt5dn5v3lzsem6c6mz8vuwd",
+      "BitcoinCash:legacy": "bchreg:qp63uahgrxged4z5jswyt5dn5v3lzsem6c6mz8vuwd",
+      "BitcoinCash:token": "bchreg:zp63uahgrxged4z5jswyt5dn5v3lzsem6ca33ez637",
+      "P2PKH:std": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "P2PKH:legacy": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "P2PKH:token": null,
+      "P2SH:std": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "P2SH:legacy": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1EDwt5w",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bchreg:qp63uahgrxged4z5jswyt5dn5v3lzsem6c6mz8vuwd",
+      "std-p2pkh": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "std-p2sh": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "legacy-bitcoincash": "bchreg:qp63uahgrxged4z5jswyt5dn5v3lzsem6c6mz8vuwd",
+      "legacy-p2pkh": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "legacy-p2sh": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1EDwt5w",
+      "token-bitcoincash": "bchreg:zp63uahgrxged4z5jswyt5dn5v3lzsem6ca33ez637"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "regtest",
+    "public-key-type": "compressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "bchreg:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq2903p4yq",
+    "addresses": {
+      "BitcoinCash:std": "bchreg:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq2903p4yq",
+      "BitcoinCash:legacy": "bchreg:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq2903p4yq",
+      "BitcoinCash:token": "bchreg:zqyx49mu0kkn9ftfj6hje6g2wfer34yfnqd0u00nmn",
+      "P2PKH:std": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "P2PKH:legacy": "mgHTPiJDAkm6zQPxeNDFQZZHJCbGBYdRkC",
+      "P2PKH:token": null,
+      "P2SH:std": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "P2SH:legacy": "2N9iZ1q6TPDyXJwWe66wEE1YBqke6cBtgh3",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bchreg:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq2903p4yq",
+      "std-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "std-p2sh": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "legacy-bitcoincash": "bchreg:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq2903p4yq",
+      "legacy-p2pkh": "mgHTPiJDAkm6zQPxeNDFQZZHJCbGBYdRkC",
+      "legacy-p2sh": "2N9iZ1q6TPDyXJwWe66wEE1YBqke6cBtgh3",
+      "token-bitcoincash": "bchreg:zqyx49mu0kkn9ftfj6hje6g2wfer34yfnqd0u00nmn"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "regtest",
+    "public-key-type": "uncompressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "bchreg:qzgmyjle755g2v5kptrg02asx5f8k8fg55ur5ckf39",
+    "addresses": {
+      "BitcoinCash:std": "bchreg:qzgmyjle755g2v5kptrg02asx5f8k8fg55ur5ckf39",
+      "BitcoinCash:legacy": "bchreg:qzgmyjle755g2v5kptrg02asx5f8k8fg55ur5ckf39",
+      "BitcoinCash:token": "bchreg:zzgmyjle755g2v5kptrg02asx5f8k8fg55mf8xc0wk",
+      "P2PKH:std": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "P2PKH:legacy": "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+      "P2PKH:token": null,
+      "P2SH:std": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "P2SH:legacy": "2N4rtKSLD7xLVQRJYeRmdhHnMptXroA2UhD",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bchreg:qzgmyjle755g2v5kptrg02asx5f8k8fg55ur5ckf39",
+      "std-p2pkh": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "std-p2sh": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "legacy-bitcoincash": "bchreg:qzgmyjle755g2v5kptrg02asx5f8k8fg55ur5ckf39",
+      "legacy-p2pkh": "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+      "legacy-p2sh": "2N4rtKSLD7xLVQRJYeRmdhHnMptXroA2UhD",
+      "token-bitcoincash": "bchreg:zzgmyjle755g2v5kptrg02asx5f8k8fg55mf8xc0wk"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash",
+    "network": "regtest",
+    "public-key-type": "uncompressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "bchreg:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauawn8husz",
+    "addresses": {
+      "BitcoinCash:std": "bchreg:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauawn8husz",
+      "BitcoinCash:legacy": "bchreg:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauawn8husz",
+      "BitcoinCash:token": "bchreg:zrenm4jcqsvkwvu5ud7zmfngd4hptkepau6yqee603",
+      "P2PKH:std": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "P2PKH:legacy": "n3h6aCTdGQxL6AXf4WvguKBa8rMM66RJ4m",
+      "P2PKH:token": null,
+      "P2SH:std": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "P2SH:legacy": "2NBJaKLpRF5cuPJ5gGxYJU8CtLTBpYGjwPV",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "bchreg:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauawn8husz",
+      "std-p2pkh": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "std-p2sh": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "legacy-bitcoincash": "bchreg:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauawn8husz",
+      "legacy-p2pkh": "n3h6aCTdGQxL6AXf4WvguKBa8rMM66RJ4m",
+      "legacy-p2sh": "2NBJaKLpRF5cuPJ5gGxYJU8CtLTBpYGjwPV",
+      "token-bitcoincash": "bchreg:zrenm4jcqsvkwvu5ud7zmfngd4hptkepau6yqee603"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash-SLP",
+    "network": "mainnet",
+    "public-key-type": "compressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "simpleledger:qp63uahgrxged4z5jswyt5dn5v3lzsem6cgwm6cc5f",
+    "addresses": {
+      "BitcoinCash:std": "simpleledger:qp63uahgrxged4z5jswyt5dn5v3lzsem6cgwm6cc5f",
+      "BitcoinCash:legacy": "simpleledger:qp63uahgrxged4z5jswyt5dn5v3lzsem6cgwm6cc5f",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "P2PKH:legacy": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "P2PKH:token": null,
+      "P2SH:std": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "P2SH:legacy": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqXFmdcr",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "simpleledger:qp63uahgrxged4z5jswyt5dn5v3lzsem6cgwm6cc5f",
+      "std-p2pkh": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "std-p2sh": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "legacy-bitcoincash": "simpleledger:qp63uahgrxged4z5jswyt5dn5v3lzsem6cgwm6cc5f",
+      "legacy-p2pkh": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "legacy-p2sh": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqXFmdcr"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash-SLP",
+    "network": "mainnet",
+    "public-key-type": "compressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "simpleledger:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqcskv437y",
+    "addresses": {
+      "BitcoinCash:std": "simpleledger:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqcskv437y",
+      "BitcoinCash:legacy": "simpleledger:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqcskv437y",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "P2PKH:legacy": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "P2PKH:token": null,
+      "P2SH:std": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "P2SH:legacy": "3JALx6ARmmUB79t6QyKMc4YvdQRvmkXWo5",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "simpleledger:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqcskv437y",
+      "std-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "std-p2sh": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "legacy-bitcoincash": "simpleledger:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqcskv437y",
+      "legacy-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "legacy-p2sh": "3JALx6ARmmUB79t6QyKMc4YvdQRvmkXWo5"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash-SLP",
+    "network": "mainnet",
+    "public-key-type": "uncompressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "simpleledger:qzgmyjle755g2v5kptrg02asx5f8k8fg55wkd9zdtp",
+    "addresses": {
+      "BitcoinCash:std": "simpleledger:qzgmyjle755g2v5kptrg02asx5f8k8fg55wkd9zdtp",
+      "BitcoinCash:legacy": "simpleledger:qzgmyjle755g2v5kptrg02asx5f8k8fg55wkd9zdtp",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "P2PKH:legacy": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "P2PKH:token": null,
+      "P2SH:std": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "P2SH:legacy": "3DJgFhQBWVq9CdfzyJ9m5Lo6cYKh24anLh",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "simpleledger:qzgmyjle755g2v5kptrg02asx5f8k8fg55wkd9zdtp",
+      "std-p2pkh": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "std-p2sh": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "legacy-bitcoincash": "simpleledger:qzgmyjle755g2v5kptrg02asx5f8k8fg55wkd9zdtp",
+      "legacy-p2pkh": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "legacy-p2sh": "3DJgFhQBWVq9CdfzyJ9m5Lo6cYKh24anLh"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash-SLP",
+    "network": "mainnet",
+    "public-key-type": "uncompressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "simpleledger:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau0m26rc2x",
+    "addresses": {
+      "BitcoinCash:std": "simpleledger:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau0m26rc2x",
+      "BitcoinCash:legacy": "simpleledger:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau0m26rc2x",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "P2PKH:legacy": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "P2PKH:token": null,
+      "P2SH:std": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "P2SH:legacy": "3KkNFbtPdd7ZBWT8bpvRrBDd86yem53SPT",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "simpleledger:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau0m26rc2x",
+      "std-p2pkh": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "std-p2sh": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "legacy-bitcoincash": "simpleledger:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau0m26rc2x",
+      "legacy-p2pkh": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "legacy-p2sh": "3KkNFbtPdd7ZBWT8bpvRrBDd86yem53SPT"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash-SLP",
+    "network": "testnet",
+    "public-key-type": "compressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "slptest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cmnna4clk",
+    "addresses": {
+      "BitcoinCash:std": "slptest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cmnna4clk",
+      "BitcoinCash:legacy": "slptest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cmnna4clk",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "P2PKH:legacy": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "P2PKH:token": null,
+      "P2SH:std": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "P2SH:legacy": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1EDwt5w",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "slptest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cmnna4clk",
+      "std-p2pkh": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "std-p2sh": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "legacy-bitcoincash": "slptest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cmnna4clk",
+      "legacy-p2pkh": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "legacy-p2sh": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1EDwt5w"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash-SLP",
+    "network": "testnet",
+    "public-key-type": "compressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "slptest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqtd7tc34m",
+    "addresses": {
+      "BitcoinCash:std": "slptest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqtd7tc34m",
+      "BitcoinCash:legacy": "slptest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqtd7tc34m",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "P2PKH:legacy": "mgHTPiJDAkm6zQPxeNDFQZZHJCbGBYdRkC",
+      "P2PKH:token": null,
+      "P2SH:std": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "P2SH:legacy": "2N9iZ1q6TPDyXJwWe66wEE1YBqke6cBtgh3",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "slptest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqtd7tc34m",
+      "std-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "std-p2sh": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "legacy-bitcoincash": "slptest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqtd7tc34m",
+      "legacy-p2pkh": "mgHTPiJDAkm6zQPxeNDFQZZHJCbGBYdRkC",
+      "legacy-p2sh": "2N9iZ1q6TPDyXJwWe66wEE1YBqke6cBtgh3"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash-SLP",
+    "network": "testnet",
+    "public-key-type": "uncompressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "slptest:qzgmyjle755g2v5kptrg02asx5f8k8fg55at9z0dq7",
+    "addresses": {
+      "BitcoinCash:std": "slptest:qzgmyjle755g2v5kptrg02asx5f8k8fg55at9z0dq7",
+      "BitcoinCash:legacy": "slptest:qzgmyjle755g2v5kptrg02asx5f8k8fg55at9z0dq7",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "P2PKH:legacy": "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+      "P2PKH:token": null,
+      "P2SH:std": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "P2SH:legacy": "2N4rtKSLD7xLVQRJYeRmdhHnMptXroA2UhD",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "slptest:qzgmyjle755g2v5kptrg02asx5f8k8fg55at9z0dq7",
+      "std-p2pkh": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "std-p2sh": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "legacy-bitcoincash": "slptest:qzgmyjle755g2v5kptrg02asx5f8k8fg55at9z0dq7",
+      "legacy-p2pkh": "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+      "legacy-p2sh": "2N4rtKSLD7xLVQRJYeRmdhHnMptXroA2UhD"
+    }
+  },
+  {
+    "cryptocurrency": "Bitcoin-Cash-SLP",
+    "network": "testnet",
+    "public-key-type": "uncompressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "slptest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauuxzawcpe",
+    "addresses": {
+      "BitcoinCash:std": "slptest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauuxzawcpe",
+      "BitcoinCash:legacy": "slptest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauuxzawcpe",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "P2PKH:legacy": "n3h6aCTdGQxL6AXf4WvguKBa8rMM66RJ4m",
+      "P2PKH:token": null,
+      "P2SH:std": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "P2SH:legacy": "2NBJaKLpRF5cuPJ5gGxYJU8CtLTBpYGjwPV",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "slptest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauuxzawcpe",
+      "std-p2pkh": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "std-p2sh": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "legacy-bitcoincash": "slptest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauuxzawcpe",
+      "legacy-p2pkh": "n3h6aCTdGQxL6AXf4WvguKBa8rMM66RJ4m",
+      "legacy-p2sh": "2NBJaKLpRF5cuPJ5gGxYJU8CtLTBpYGjwPV"
+    }
+  },
+  {
+    "cryptocurrency": "eCash",
+    "network": "mainnet",
+    "public-key-type": "compressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+    "addresses": {
+      "BitcoinCash:std": "ecash:qp63uahgrxged4z5jswyt5dn5v3lzsem6cacy2kzvq",
+      "BitcoinCash:legacy": "ecash:qp63uahgrxged4z5jswyt5dn5v3lzsem6cacy2kzvq",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "P2PKH:legacy": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "P2PKH:token": null,
+      "P2SH:std": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "P2SH:legacy": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqXFmdcr",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "ecash:qp63uahgrxged4z5jswyt5dn5v3lzsem6cacy2kzvq",
+      "std-p2pkh": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "std-p2sh": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "legacy-bitcoincash": "ecash:qp63uahgrxged4z5jswyt5dn5v3lzsem6cacy2kzvq",
+      "legacy-p2pkh": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "legacy-p2sh": "3LRW7jeCvQCRdPF8S3yUCfRAx4eqXFmdcr"
+    }
+  },
+  {
+    "cryptocurrency": "eCash",
+    "network": "mainnet",
+    "public-key-type": "compressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+    "addresses": {
+      "BitcoinCash:std": "ecash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqdxfumtxd",
+      "BitcoinCash:legacy": "ecash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqdxfumtxd",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "P2PKH:legacy": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "P2PKH:token": null,
+      "P2SH:std": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "P2SH:legacy": "3JALx6ARmmUB79t6QyKMc4YvdQRvmkXWo5",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "ecash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqdxfumtxd",
+      "std-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "std-p2sh": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "legacy-bitcoincash": "ecash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqdxfumtxd",
+      "legacy-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "legacy-p2sh": "3JALx6ARmmUB79t6QyKMc4YvdQRvmkXWo5"
+    }
+  },
+  {
+    "cryptocurrency": "eCash",
+    "network": "mainnet",
+    "public-key-type": "uncompressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+    "addresses": {
+      "BitcoinCash:std": "ecash:qzgmyjle755g2v5kptrg02asx5f8k8fg55mqj4vhng",
+      "BitcoinCash:legacy": "ecash:qzgmyjle755g2v5kptrg02asx5f8k8fg55mqj4vhng",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "P2PKH:legacy": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "P2PKH:token": null,
+      "P2SH:std": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "P2SH:legacy": "3DJgFhQBWVq9CdfzyJ9m5Lo6cYKh24anLh",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "ecash:qzgmyjle755g2v5kptrg02asx5f8k8fg55mqj4vhng",
+      "std-p2pkh": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "std-p2sh": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "legacy-bitcoincash": "ecash:qzgmyjle755g2v5kptrg02asx5f8k8fg55mqj4vhng",
+      "legacy-p2pkh": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "legacy-p2sh": "3DJgFhQBWVq9CdfzyJ9m5Lo6cYKh24anLh"
+    }
+  },
+  {
+    "cryptocurrency": "eCash",
+    "network": "mainnet",
+    "public-key-type": "uncompressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+    "addresses": {
+      "BitcoinCash:std": "ecash:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau6d42dzj0",
+      "BitcoinCash:legacy": "ecash:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau6d42dzj0",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "P2PKH:legacy": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "P2PKH:token": null,
+      "P2SH:std": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "P2SH:legacy": "3KkNFbtPdd7ZBWT8bpvRrBDd86yem53SPT",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "ecash:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau6d42dzj0",
+      "std-p2pkh": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "std-p2sh": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "legacy-bitcoincash": "ecash:qrenm4jcqsvkwvu5ud7zmfngd4hptkepau6d42dzj0",
+      "legacy-p2pkh": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "legacy-p2sh": "3KkNFbtPdd7ZBWT8bpvRrBDd86yem53SPT"
+    }
+  },
+  {
+    "cryptocurrency": "eCash",
+    "network": "testnet",
+    "public-key-type": "compressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+    "addresses": {
+      "BitcoinCash:std": "ectest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cmn623003",
+      "BitcoinCash:legacy": "ectest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cmn623003",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "P2PKH:legacy": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "P2PKH:token": null,
+      "P2SH:std": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "P2SH:legacy": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1EDwt5w",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "ectest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cmn623003",
+      "std-p2pkh": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "std-p2sh": "4YSK54Y53wb45gfPWJyRf3EXqaRfbhfyao",
+      "legacy-bitcoincash": "ectest:qp63uahgrxged4z5jswyt5dn5v3lzsem6cmn623003",
+      "legacy-p2pkh": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "legacy-p2sh": "2NByiBUaEXrhmqAsg7BbLpcQSAQs1EDwt5w"
+    }
+  },
+  {
+    "cryptocurrency": "eCash",
+    "network": "testnet",
+    "public-key-type": "compressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+    "addresses": {
+      "BitcoinCash:std": "ectest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqtdhuux9u",
+      "BitcoinCash:legacy": "ectest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqtdhuux9u",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "P2PKH:legacy": "mgHTPiJDAkm6zQPxeNDFQZZHJCbGBYdRkC",
+      "P2PKH:token": null,
+      "P2SH:std": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "P2SH:legacy": "2N9iZ1q6TPDyXJwWe66wEE1YBqke6cBtgh3",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "ectest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqtdhuux9u",
+      "std-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "std-p2sh": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "legacy-bitcoincash": "ectest:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqtdhuux9u",
+      "legacy-p2pkh": "mgHTPiJDAkm6zQPxeNDFQZZHJCbGBYdRkC",
+      "legacy-p2sh": "2N9iZ1q6TPDyXJwWe66wEE1YBqke6cBtgh3"
+    }
+  },
+  {
+    "cryptocurrency": "eCash",
+    "network": "testnet",
+    "public-key-type": "uncompressed",
+    "source": "private-key",
+    "path": "m/",
+    "default-address": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+    "addresses": {
+      "BitcoinCash:std": "ectest:qzgmyjle755g2v5kptrg02asx5f8k8fg55atv4t6se",
+      "BitcoinCash:legacy": "ectest:qzgmyjle755g2v5kptrg02asx5f8k8fg55atv4t6se",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "P2PKH:legacy": "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+      "P2PKH:token": null,
+      "P2SH:std": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "P2SH:legacy": "2N4rtKSLD7xLVQRJYeRmdhHnMptXroA2UhD",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "ectest:qzgmyjle755g2v5kptrg02asx5f8k8fg55atv4t6se",
+      "std-p2pkh": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "std-p2sh": "4RKVD2J3e3Dmew6G3Z9iXicTW46X9jCkcS",
+      "legacy-bitcoincash": "ectest:qzgmyjle755g2v5kptrg02asx5f8k8fg55atv4t6se",
+      "legacy-p2pkh": "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+      "legacy-p2sh": "2N4rtKSLD7xLVQRJYeRmdhHnMptXroA2UhD"
+    }
+  },
+  {
+    "cryptocurrency": "eCash",
+    "network": "testnet",
+    "public-key-type": "uncompressed",
+    "source": "entropy",
+    "path": "m/44'/145'/0'/0/0",
+    "default-address": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+    "addresses": {
+      "BitcoinCash:std": "ectest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauuxt22037",
+      "BitcoinCash:legacy": "ectest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauuxt22037",
+      "BitcoinCash:token": null,
+      "P2PKH:std": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "P2PKH:legacy": "n3h6aCTdGQxL6AXf4WvguKBa8rMM66RJ4m",
+      "P2PKH:token": null,
+      "P2SH:std": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "P2SH:legacy": "2NBJaKLpRF5cuPJ5gGxYJU8CtLTBpYGjwPV",
+      "P2SH:token": null
+    },
+    "dump-addresses": {
+      "std-bitcoincash": "ectest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauuxt22037",
+      "std-p2pkh": "1PB9H9NeTPX5K443LwxK5PyFGrke7BNzXw",
+      "std-p2sh": "4XmBCvnFmAWBdosPg5vPJZ2z1ckUtTeG5S",
+      "legacy-bitcoincash": "ectest:qrenm4jcqsvkwvu5ud7zmfngd4hptkepauuxt22037",
+      "legacy-p2pkh": "n3h6aCTdGQxL6AXf4WvguKBa8rMM66RJ4m",
+      "legacy-p2sh": "2NBJaKLpRF5cuPJ5gGxYJU8CtLTBpYGjwPV"
+    }
+  }
+]

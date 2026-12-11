@@ -18,6 +18,8 @@ Addresses
 	     - :js:class:`aptos.AptosAddress`
 	   * - AvalancheAddress
 	     - :js:class:`avalanche.AvalancheAddress`
+	   * - BitcoinCashAddress
+	     - :js:class:`bitcoincash.BitcoinCashAddress`
 	   * - CardanoAddress
 	     - :js:class:`cardano.CardanoAddress`
 	   * - CosmosAddress
@@ -91,6 +93,9 @@ Addresses
    :members:
 
 .. js:autoclass:: avalanche.AvalancheAddress
+   :members:
+
+.. js:autoclass:: bitcoincash.BitcoinCashAddress
    :members:
 
 .. js:autoclass:: cardano.CardanoAddress

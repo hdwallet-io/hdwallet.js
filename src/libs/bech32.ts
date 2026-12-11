@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+export const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 const CHARSET_REV: Record<string, number> = Object.fromEntries(
   CHARSET.split('').map((c, i) => [c, i])
 );
@@ -73,7 +73,7 @@ function baseBech32Decode(bech: string): [string | null, number[] | null] {
   return [hrp, data.slice(0, -6)];
 }
 
-function convertBits(data: number[] | Uint8Array, fromBits: number, toBits: number, pad = true): number[] | null {
+export function convertBits(data: number[] | Uint8Array, fromBits: number, toBits: number, pad = true): number[] | null {
   let acc = 0;
   let bits = 0;
   const ret: number[] = [];
