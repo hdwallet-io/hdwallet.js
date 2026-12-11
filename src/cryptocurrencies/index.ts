@@ -22,6 +22,7 @@ import { Bata } from './bata';
 import { BeetleCoin } from './beetlecoin';
 import { BelaCoin } from './belacoin';
 import { Binance } from './binance';
+import { Bismuth } from './bismuth';
 import { BitCloud } from './bitcloud';
 import { Bitcoin } from './bitcoin';
 import { BitcoinAtom } from './bitcoinatom';
@@ -238,6 +239,7 @@ export class CRYPTOCURRENCIES {
     [BeetleCoin.NAME]: BeetleCoin,
     [BelaCoin.NAME]: BelaCoin,
     [Binance.NAME]: Binance,
+    [Bismuth.NAME]: Bismuth,
     [BitCloud.NAME]: BitCloud,
     [Bitcoin.NAME]: Bitcoin,
     [BitcoinAtom.NAME]: BitcoinAtom,
@@ -487,6 +489,7 @@ export {
   BeetleCoin,
   BelaCoin,
   Binance,
+  Bismuth,
   BitCloud,
   Bitcoin,
   BitcoinAtom,

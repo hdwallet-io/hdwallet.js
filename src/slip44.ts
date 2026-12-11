@@ -25,6 +25,7 @@ export const CoinTypes: Record<string, number> = {
   BeetleCoin: 800,
   BelaCoin: 73,
   Binance: 714,
+  Bismuth: 209,
   BitCloud: 218,
   Bitcoin: 0,
   BitcoinAtom: 185,

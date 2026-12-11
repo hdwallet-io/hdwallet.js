@@ -42,6 +42,8 @@ export const BEET: string = 'BEET';
 export const BELA: string = 'BELA';
 // Binance
 export const BNB: string = 'BNB';
+// Bismuth
+export const BIS: string = 'BIS';
 // Bit Cloud
 export const BTDX: string = 'BTDX';
 // Bitcoin
