@@ -1,0 +1,78 @@
+# This workflow publishes tagged hdwallet.js releases to npm and GitHub, after all tests (tests.yml) pass.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-alpha.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+    secrets: inherit
+
+  publish:
+    needs: tests
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@hdwallet/core
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+    - uses: actions/checkout@v5
+    - name: Set up Node.js 24
+      uses: actions/setup-node@v5
+      with:
+        node-version: '24'
+        registry-url: 'https://registry.npmjs.org'
+        cache: npm
+    - name: Update npm
+      # npm Trusted Publishing needs npm 11.5.1 or newer
+      run: npm install -g npm@11
+    - name: Check Tag Matches Version
+      run: |
+        package_version="$(node -p "require('./package.json').version")"
+        info_version="$(sed -nE "s/^export const __version__: string = '(.+)';/\1/p" src/info.ts)"
+        test "${package_version}" = "${GITHUB_REF_NAME}" && test "${info_version}" = "${GITHUB_REF_NAME}" || {
+          echo "Tag ${GITHUB_REF_NAME} does not match the package.json (${package_version}) and src/info.ts (${info_version}) versions"; exit 1;
+        }
+    - name: Build Packages
+      run: |
+        npm ci
+        npm run build
+        npm run dist
+        tar -czf "hdwallet-${GITHUB_REF_NAME}.tar.gz" -C dist .
+        zip -9 -j "hdwallet-${GITHUB_REF_NAME}.zip" dist/*
+        npm pack --dry-run
+    - name: Extract Release Notes from CHANGELOG
+      run: |
+        awk -v tag="## [${GITHUB_REF_NAME}]" '
+          index($0, "## [") == 1 { if (found) exit; found = (index($0, tag) == 1); next }
+          found
+        ' CHANGELOG.md | sed -E '/^\[Full Changelog\]/d; s/^\*\*(.+):\*\*$/### \1/' > release-notes.md
+        test -s release-notes.md || {
+          echo "No CHANGELOG.md entry found for ${GITHUB_REF_NAME}"; exit 1;
+        }
+    - name: Publish to npm
+      # Trusted Publishing authenticates with the GitHub OIDC token and adds provenance, no npm token is needed
+      run: npm publish --provenance --access public
+    - name: Create GitHub Release
+      run: |
+        # Pre-releases are marked as such, so they never become the "Latest" release
+        prerelease=""
+        if echo "${GITHUB_REF_NAME}" | grep -q -- '-'; then prerelease="--prerelease"; fi
+        gh release create "${GITHUB_REF_NAME}" "hdwallet-${GITHUB_REF_NAME}.tar.gz" "hdwallet-${GITHUB_REF_NAME}.zip" \
+          --title "@hdwallet/core - ${GITHUB_REF_NAME}" \
+          --notes-file release-notes.md \
+          --verify-tag ${prerelease}
+      env:
+        GH_TOKEN: ${{ github.token }}

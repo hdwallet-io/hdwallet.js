@@ -1,0 +1,43 @@
+# This workflow tests hdwallet.js with a variety of Node.js versions.
+
+name: Tests
+
+on:
+  pull_request:
+    branches: [
+      master
+    ]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [
+          '22', '24', '26'
+        ]
+    steps:
+    - uses: actions/checkout@v5
+    - name: Set up Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v5
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: npm
+    - name: Install Dependencies
+      run: npm ci
+    - name: Type Check
+      run: npx tsc --noEmit -p tsconfig.esm.json
+    - name: Test with Jest with Coverage
+      run: npm run test:coverage
+    - name: Submit Coverage to Coveralls
+      if: matrix.node-version == '24' && github.event_name == 'push'
+      uses: coverallsapp/github-action@v2
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        file: ./coverage/lcov.info

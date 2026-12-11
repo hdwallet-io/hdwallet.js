@@ -2,7 +2,7 @@
 
 > This library is still under development and not ready for production use.
 
-[![Build Status](https://img.shields.io/github/actions/workflow/status/hdwallet-io/hdwallet.js/build.yml)](https://github.com/hdwallet-io/hdwallet.js/actions/workflows/build.yml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/hdwallet-io/hdwallet.js/tests.yml?label=tests)](https://github.com/hdwallet-io/hdwallet.js/actions/workflows/tests.yml)
 [![NPM Version](https://img.shields.io/npm/v/@hdwallet/core)](https://www.npmjs.com/package/@hdwallet/core)
 [![Documentation Status](https://readthedocs.org/projects/hdwallet/badge/?version=master)](https://hdwallet.readthedocs.io/projects/typescript)
 [![NPM License](https://img.shields.io/npm/l/%40hdwallet%2Fcore?color=%23000000)](https://www.npmjs.com/package/@hdwallet/core)
