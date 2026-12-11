@@ -2,7 +2,7 @@
 
 import { HDWallet } from '../../../src';
 import { CRYPTOCURRENCIES } from '../../../src/cryptocurrencies';
-import { DERIVATIONS } from '../../../src/derivations';
+import { DERIVATIONS, CustomDerivation } from '../../../src/derivations';
 import { HDS } from '../../../src/hds';
 
 const data = require('../../data/json/hdwallet.json') as any;
@@ -238,5 +238,33 @@ describe("BIP32.fromXPublicKey", () => {
       address: cryptocurrency.ADDRESSES.P2WSH_IN_P2SH,
       scriptAddressPrefix: cryptocurrency.NETWORKS.MAINNET.SCRIPT_ADDRESS_PREFIX
     })).toBe(last['addresses']['p2wsh-in-p2sh']);
+  });
+});
+
+describe("BIP32.fromXPublicKey hardened derivation", () => {
+  // An xpublic key can't derive hardened indexes (BIP32), but derives the
+  // same non-hardened public keys as its xprivate key
+  const compressed = data.BIP32['compressed'];
+  const cryptocurrency = CRYPTOCURRENCIES.getCryptocurrencyClass(compressed['cryptocurrency']);
+  const hdwallet = () => new HDWallet(cryptocurrency, {
+    hd: HDS.getHDClass(compressed['hd']), network: compressed['network']
+  });
+
+  it("rejects hardened indexes and matches the xprivate key on non-hardened ones", () => {
+    expect(() => hdwallet().fromXPublicKey(compressed['root-xpublic-key']).fromDerivation(
+      new CustomDerivation({ path: "m/0'/0" })
+    )).toThrow('Hardened derivation path is invalid for xpublic key');
+
+    const xpublicHDWallet = hdwallet().fromXPublicKey(compressed['root-xpublic-key']).fromDerivation(
+      new CustomDerivation({ path: 'm/0/1' })
+    );
+    const xprivateHDWallet = hdwallet().fromXPrivateKey(compressed['root-xprivate-key']).fromDerivation(
+      new CustomDerivation({ path: 'm/0/1' })
+    );
+
+    expect(xpublicHDWallet.getXPrivateKey()).toBeNull();
+    expect(xpublicHDWallet.getPublicKey()).toBe(xprivateHDWallet.getPublicKey());
+    expect(xpublicHDWallet.getXPublicKey()).toBe(xprivateHDWallet.getXPublicKey());
+    expect(xpublicHDWallet.getAddress()).toBe(xprivateHDWallet.getAddress());
   });
 });
