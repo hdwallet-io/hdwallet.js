@@ -189,6 +189,7 @@ export const CoinTypes: Record<string, number> = {
   Syscoin: 57,
   Terra: 330,
   Tezos: 1729,
+  TheOpenNetwork: 607,
   Theta: 500,
   ThoughtAI: 502,
   TOACoin: 159,

@@ -9,6 +9,7 @@ import {
   SolanaAddress,
   StellarAddress,
   TezosAddress,
+  TheOpenNetworkAddress,
   SuiAddress
 } from '../../src/addresses';
 
@@ -21,6 +22,7 @@ const rawVectors = require('../data/json/addresses.json') as {
       Solana: { name: string; encode: string; decode: string };
       Stellar: { name: string; encode: string; decode: string };
       Tezos: { name: string; encode: string; decode: string };
+      ['The-Open-Network']: { name: string; encode: string; decode: string };
       Sui: { name: string; encode: string; decode: string };
       Aptos: { name: string; encode: string; decode: string };
       Near: { name: string; encode: string; decode: string };
@@ -32,6 +34,7 @@ describe("SLIP10-Ed25519 based address encoders", () => {
   const group = rawVectors['SLIP10-Ed25519'];
   const pub = group['public-key'];
   const { Algorand, MultiversX, Solana, Stellar, Tezos, Sui, Aptos, Near } = group.addresses;
+  const TheOpenNetwork = group.addresses['The-Open-Network'];
 
   // ---- Algorand ----
   describe("AlgorandAddress", () => {
@@ -125,6 +128,25 @@ describe("SLIP10-Ed25519 based address encoders", () => {
       expect(RegistryClass).toBe(TezosAddress);
       expect((RegistryClass as any).encode(pub)).toBe(Tezos.encode);
       expect((RegistryClass as any).decode(Tezos.encode)).toBe(Tezos.decode);
+    });
+  });
+
+  // ---- The-Open-Network ----
+  describe("TheOpenNetworkAddress", () => {
+    it("has the correct name", () => {
+      expect(TheOpenNetworkAddress.getName()).toBe(TheOpenNetwork.name);
+    });
+
+    it("encodes/decodes correctly", () => {
+      expect(TheOpenNetworkAddress.encode(pub)).toBe(TheOpenNetwork.encode);
+      expect(TheOpenNetworkAddress.decode(TheOpenNetwork.encode)).toBe(TheOpenNetwork.decode);
+    });
+
+    it("registry returns same class and works identically", () => {
+      const RegistryClass = ADDRESSES.getAddressClass(TheOpenNetwork.name);
+      expect(RegistryClass).toBe(TheOpenNetworkAddress);
+      expect((RegistryClass as any).encode(pub)).toBe(TheOpenNetwork.encode);
+      expect((RegistryClass as any).decode(TheOpenNetwork.encode)).toBe(TheOpenNetwork.decode);
     });
   });
 

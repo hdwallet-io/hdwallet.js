@@ -187,6 +187,7 @@ import { Sui } from './sui';
 import { Syscoin } from './syscoin';
 import { Terra } from './terra';
 import { Tezos } from './tezos';
+import { TheOpenNetwork } from './theopennetwork';
 import { Theta } from './theta';
 import { ThoughtAI } from './thoughtai';
 import { TOACoin } from './toacoin';
@@ -404,6 +405,7 @@ export class CRYPTOCURRENCIES {
     [Syscoin.NAME]: Syscoin,
     [Terra.NAME]: Terra,
     [Tezos.NAME]: Tezos,
+    [TheOpenNetwork.NAME]: TheOpenNetwork,
     [Theta.NAME]: Theta,
     [ThoughtAI.NAME]: ThoughtAI,
     [TOACoin.NAME]: TOACoin,
@@ -654,6 +656,7 @@ export {
   Syscoin,
   Terra,
   Tezos,
+  TheOpenNetwork,
   Theta,
   ThoughtAI,
   TOACoin,

@@ -164,6 +164,8 @@ export interface HDAddressOptionsInterface {
 export interface HDWalletAddressOptionsInterface extends HDAddressOptionsInterface {
   versionType?: string;
   addressPrefix?: string;
+  walletVersion?: string; // The-Open-Network
+  bounceable?: boolean; // The-Open-Network
 }
 
 export interface BIP141HDSemanticOptionsInterface {
@@ -196,7 +198,10 @@ export interface AddressOptionsInterface {
   stakingPublicKey?: any;
   network?: string;
   paymentID?: string;
-  addressVersion?: string | Uint8Array
+  addressVersion?: string | Uint8Array;
+  walletVersion?: string;
+  bounceable?: boolean;
+  workchain?: number;
 }
 
 export interface EnsureTypeMatchOptionsInterface {

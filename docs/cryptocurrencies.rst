@@ -1506,6 +1506,14 @@ This library simplifies the process of generating a new HDWallet's for:
     - ``BIP44`` ``BIP32``
     - ❌
     - ``Tezos``
+  * - `The-Open-Network <https://github.com/ton-blockchain/ton>`_
+    - TON
+    - 607
+    - ``mainnet`` ``testnet``
+    - SLIP10-Ed25519
+    - ``BIP44`` ``BIP32``
+    - ❌
+    - ``The-Open-Network``
   * - `Theta <https://github.com/thetatoken>`_
     - THETA
     - 500

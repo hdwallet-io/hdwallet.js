@@ -1065,7 +1065,9 @@ export class HDWallet {
           publicKeyType: this.getPublicKeyType(),
           hrp: this.network.HRP,
           addressType: options.addressType ?? this.addressType,
-          addressPrefix: options.addressPrefix ?? this.addressPrefix
+          addressPrefix: options.addressPrefix ?? this.addressPrefix,
+          walletVersion: options.walletVersion, // The-Open-Network
+          bounceable: options.bounceable // The-Open-Network
         });
 
       }
@@ -1160,7 +1162,10 @@ export class HDWallet {
         delete derivationDump.compressed;
       }
 
-      if (this.cryptocurrency.ADDRESSES.length() > 1 || this.cryptocurrency.NAME === 'Tezos') {
+      if (
+        this.cryptocurrency.ADDRESSES.length() > 1 ||
+        ['Tezos', 'The-Open-Network'].includes(this.cryptocurrency.NAME)
+      ) {
 
         const addresses: Record<string, string | null> = { };
 
@@ -1201,6 +1206,10 @@ export class HDWallet {
           addresses[this.cryptocurrency.ADDRESS_PREFIXES.TZ3] = this.getAddress({
             addressPrefix: this.cryptocurrency.ADDRESS_PREFIXES.TZ3
           });
+        } else if (this.cryptocurrency.NAME === 'The-Open-Network') {
+          for (const walletVersion of ['v4r2', 'v5r1']) {
+            addresses[walletVersion] = this.getAddress({ walletVersion: walletVersion });
+          }
         } else if (this.hd.getName() === 'BIP44') {
           derivationDump['address'] = this.getAddress({ address: 'P2PKH' });
         } else if (this.hd.getName() === 'BIP49') {

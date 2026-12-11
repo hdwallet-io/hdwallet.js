@@ -74,6 +74,8 @@ Addresses
 	     - :js:class:`sui.SuiAddress`
 	   * - TezosAddress
 	     - :js:class:`tezos.TezosAddress`
+	   * - TheOpenNetworkAddress
+	     - :js:class:`the-open-network.TheOpenNetworkAddress`
 	   * - TronAddress
 	     - :js:class:`tron.TronAddress`
 	   * - XinFinAddress
@@ -177,6 +179,9 @@ Addresses
    :members:
 
 .. js:autoclass:: tezos.TezosAddress
+   :members:
+
+.. js:autoclass:: the-open-network.TheOpenNetworkAddress
    :members:
 
 .. js:autoclass:: tron.TronAddress

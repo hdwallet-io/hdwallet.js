@@ -33,6 +33,7 @@ import { MultiversXAddress } from './multiversx';
 import { SolanaAddress } from './solana';
 import { StellarAddress } from './stellar';
 import { TezosAddress } from './tezos';
+import { TheOpenNetworkAddress } from './the-open-network';
 import { SuiAddress } from './sui';
 import { AptosAddress } from './aptos';
 import { NearAddress } from './near';
@@ -75,6 +76,7 @@ export class ADDRESSES {
     [SolanaAddress.getName()]: SolanaAddress,
     [StellarAddress.getName()]: StellarAddress,
     [TezosAddress.getName()]: TezosAddress,
+    [TheOpenNetworkAddress.getName()]: TheOpenNetworkAddress,
     [SuiAddress.getName()]: SuiAddress,
     [AptosAddress.getName()]: AptosAddress,
     [NearAddress.getName()]: NearAddress
@@ -154,6 +156,7 @@ export {
   SolanaAddress,
   StellarAddress,
   TezosAddress,
+  TheOpenNetworkAddress,
   SuiAddress,
   AptosAddress,
   NearAddress

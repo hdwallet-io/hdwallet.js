@@ -372,6 +372,8 @@ export const SYS: string = 'SYS';
 export const LUNA: string = 'LUNA';
 // Tezos
 export const XTZ: string = 'XTZ';
+// The-Open-Network
+export const TON: string = 'TON';
 // Theta
 export const THETA: string = 'THETA';
 // Thought AI
