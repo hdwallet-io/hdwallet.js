@@ -15,6 +15,7 @@ import { Address } from './address';
 export class NanoAddress extends Address {
 
   static addressPrefix: string = Nano.PARAMS.ADDRESS_PREFIX;
+  static legacyAddressPrefix: string = Nano.PARAMS.LEGACY_ADDRESS_PREFIX;
   static alphabet: string = Nano.PARAMS.ALPHABET;
   static payloadPaddingDecoded: Uint8Array = getBytes(Nano.PARAMS.PAYLOAD_PADDING_DECODED);
   static payloadPaddingEncoded: string = Nano.PARAMS.PAYLOAD_PADDING_ENCODED;
@@ -57,25 +58,39 @@ export class NanoAddress extends Address {
 
   /**
    * Decodes a Nano address back into the public key bytes.
-   * Verifies the address prefix, Base32 decoding, and checksum.
+   * Verifies the address prefix, Base32 decoding, padding and checksum. The legacy "xrb_"
+   * prefix is accepted, as the Nano node accepts it for the same accounts.
    *
    * @param {string} address - The Nano address to decode.
    * @returns {string} The public key bytes as a string.
    * @throws {AddressError} If the address is invalid or checksum verification fails.
    */
   static decode(address: string): string {
-    const prefix = address.slice(0, this.addressPrefix.length);
-    if (prefix !== this.addressPrefix) {
-      throw new AddressError('Invalid prefix', { expected: this.addressPrefix, got: prefix });
+    let body: string;
+    // The legacy "xrb_" prefix is still accepted by the Nano node for the same accounts
+    if (address.startsWith(this.legacyAddressPrefix)) {
+      body = address.slice(this.legacyAddressPrefix.length);
+    } else {
+      const prefix = address.slice(0, this.addressPrefix.length);
+      if (prefix !== this.addressPrefix) {
+        throw new AddressError('Invalid prefix', { expected: this.addressPrefix, got: prefix });
+      }
+      body = address.slice(this.addressPrefix.length);
     }
-
-    const body = address.slice(this.addressPrefix.length);
     const fullEncoded = this.payloadPaddingEncoded + body;
     const decoded = getBytes(base32Decode(fullEncoded, this.alphabet));
 
     const expectedLen = this.payloadPaddingDecoded.length + SLIP10Ed25519Blake2bPublicKey.getCompressedLength() - 1 + 5;
     if (decoded.length !== expectedLen) {
       throw new AddressError('Invalid decoded length', { expected: expectedLen, got: decoded.length });
+    }
+
+    // The first character only carries 1 bit of the public key; its 4 high bits must be zero
+    const paddingGot = decoded.subarray(0, this.payloadPaddingDecoded.length);
+    if (!equalBytes(paddingGot, this.payloadPaddingDecoded)) {
+      throw new AddressError('Invalid padding', {
+        expected: bytesToString(this.payloadPaddingDecoded), got: bytesToString(paddingGot)
+      });
     }
 
     const data = decoded.subarray(this.payloadPaddingDecoded.length);
