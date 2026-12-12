@@ -32,6 +32,5 @@ module.exports = {
     '/dist/',
     '/lib.cjs/',
     '/lib.esm/',
-    '/online/',
   ],
 };
