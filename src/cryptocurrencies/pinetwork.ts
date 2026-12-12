@@ -68,8 +68,8 @@ export class PiNetwork extends Cryptocurrency {
   static SEMANTICS = ['p2pkh'];
   static DEFAULT_SEMANTIC = 'p2pkh';
   static ADDRESS_TYPES = new AddressTypes({
-    PRIVATE_KEY: 'private_key',
-    PUBLIC_KEY: 'public_key'
+    PRIVATE_KEY: 'privateKey',
+    PUBLIC_KEY: 'publicKey'
   });
   static DEFAULT_ADDRESS_TYPE = PiNetwork.ADDRESS_TYPES.PUBLIC_KEY;
   static PARAMS = new Params({

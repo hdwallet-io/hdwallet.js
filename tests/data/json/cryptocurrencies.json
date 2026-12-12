@@ -1,0 +1,1522 @@
+{
+  "Adcoin": {
+    "symbol": "ACC",
+    "coin-type": 161,
+    "default-path": "m/44'/161'/0'/0/0",
+    "path": "m/44'/161'/0'/0/0",
+    "address": "AUSCAT3FotrLSFi6ftDYHibNuAJ7VwbmWS"
+  },
+  "Akash-Network": {
+    "symbol": "AKT",
+    "coin-type": 118,
+    "default-path": "m/44'/118'/0'/0/0",
+    "path": "m/44'/118'/0'/0/0",
+    "address": "akash19rl4cm2hmr8afy4kldpxz3fka4jguq0a3mq6x0"
+  },
+  "Algorand": {
+    "symbol": "ALGO",
+    "coin-type": 283,
+    "default-path": "m/44'/283'/0'/0/0",
+    "path": "m/",
+    "address": "4ODON57YRNBQMRWI6XMU77TNOB5LB2ETQCUBFDQTUY44TWF4CB7HY7ABCE"
+  },
+  "Anon": {
+    "symbol": "ANON",
+    "coin-type": 220,
+    "default-path": "m/44'/220'/0'/0/0",
+    "path": "m/44'/220'/0'/0/0",
+    "address": "AnPXfnePjQ1D6mitcQmmm6ifLDy47sZ9Hr2"
+  },
+  "Aptos": {
+    "symbol": "APT",
+    "coin-type": 637,
+    "default-path": "m/44'/637'/0'/0/0",
+    "path": "m/44'/637'/0'/0/0",
+    "address": "0xae17fd3d45b656ca012b00c7f2369dc19dc76284d7423ad4cacc8a29c442afe8"
+  },
+  "Arbitrum": {
+    "symbol": "ARB",
+    "coin-type": 60,
+    "default-path": "m/44'/60'/0'/0/0",
+    "path": "m/44'/60'/0'/0/0",
+    "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94"
+  },
+  "Argoneum": {
+    "symbol": "AGM",
+    "coin-type": 421,
+    "default-path": "m/44'/421'/0'/0/0",
+    "path": "m/44'/421'/0'/0/0",
+    "address": "MVkCfFPsAn5huPi7vnQ9h2TpwYY69mzR6H"
+  },
+  "Artax": {
+    "symbol": "XAX",
+    "coin-type": 219,
+    "default-path": "m/44'/219'/0'/0/0",
+    "path": "m/44'/219'/0'/0/0",
+    "address": "AahJapXqhBneaFoUsgfmdbMPZDJ1sdnUd1"
+  },
+  "Aryacoin": {
+    "symbol": "AYA",
+    "coin-type": 357,
+    "default-path": "m/44'/357'/0'/0/0",
+    "path": "m/44'/357'/0'/0/0",
+    "address": "AenygjorqstwzZjgZKnzz23TrjbTzMiBCv"
+  },
+  "Asiacoin": {
+    "symbol": "AC",
+    "coin-type": 51,
+    "default-path": "m/44'/51'/0'/0/0",
+    "path": "m/44'/51'/0'/0/0",
+    "address": "AdPnpnvryHcHa2T4r3XhQLqubkVYB83G5U"
+  },
+  "Auroracoin": {
+    "symbol": "AUR",
+    "coin-type": 85,
+    "default-path": "m/44'/85'/0'/0/0",
+    "path": "m/44'/85'/0'/0/0",
+    "address": "AeP7V3XRg3yMzRKec7XkkaR4456pjd43Ux"
+  },
+  "Avalanche": {
+    "symbol": "AVAX",
+    "coin-type": 9000,
+    "default-path": "m/44'/9000'/0'/0/0",
+    "path": "m/44'/9000'/0'/0/0",
+    "address": "P-avax1p9575chzhvcwvmvzaqh7yeld76r3af0ha56phl",
+    "dump-addresses": {
+      "c-chain": "0x38EDC949daC6a37Cf9d825e26f64aa2cb323cd82",
+      "p-chain": "P-avax1p9575chzhvcwvmvzaqh7yeld76r3af0ha56phl",
+      "x-chain": "X-avax1p9575chzhvcwvmvzaqh7yeld76r3af0ha56phl"
+    }
+  },
+  "Avian": {
+    "symbol": "AVN",
+    "coin-type": 921,
+    "default-path": "m/44'/921'/0'/0/0",
+    "path": "m/44'/921'/0'/0/0",
+    "address": "RMBnRfw6tV7dC7LS4Lr8JBWvocokzHQNeG"
+  },
+  "Axe": {
+    "symbol": "AXE",
+    "coin-type": 4242,
+    "default-path": "m/44'/4242'/0'/0/0",
+    "path": "m/44'/4242'/0'/0/0",
+    "address": "PFsikyPACAbFFLPPcesSY8kpAMEimpKTqZ"
+  },
+  "Axelar": {
+    "symbol": "AXL",
+    "coin-type": 118,
+    "default-path": "m/44'/118'/0'/0/0",
+    "path": "m/44'/118'/0'/0/0",
+    "address": "axelar19rl4cm2hmr8afy4kldpxz3fka4jguq0acwm455"
+  },
+  "Band-Protocol": {
+    "symbol": "BAND",
+    "coin-type": 494,
+    "default-path": "m/44'/494'/0'/0/0",
+    "path": "m/44'/494'/0'/0/0",
+    "address": "band1vh8tr8ddf7g0gfep23t46yllmlvtqfjknjdd38"
+  },
+  "Base": {
+    "symbol": "BASE",
+    "coin-type": 60,
+    "default-path": "m/44'/60'/0'/0/0",
+    "path": "m/44'/60'/0'/0/0",
+    "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94"
+  },
+  "Bata": {
+    "symbol": "BTA",
+    "coin-type": 89,
+    "default-path": "m/44'/89'/0'/0/0",
+    "path": "m/44'/89'/0'/0/0",
+    "address": "BKMfgZCWxcFUpQSuWZgX2qyvHGP3NNx91q"
+  },
+  "Beetle-Coin": {
+    "symbol": "BEET",
+    "coin-type": 800,
+    "default-path": "m/44'/800'/0'/0/0",
+    "path": "m/44'/800'/0'/0/0",
+    "address": "BjWgDgqhrkX2cgfmPxY2XwJpdbKuk6o82Q"
+  },
+  "Bela-Coin": {
+    "symbol": "BELA",
+    "coin-type": 73,
+    "default-path": "m/44'/73'/0'/0/0",
+    "path": "m/44'/73'/0'/0/0",
+    "address": "BJ17oPAGJcca4r9VfBUjCwrNVpcwptKyzA"
+  },
+  "Binance": {
+    "symbol": "BNB",
+    "coin-type": 714,
+    "default-path": "m/44'/714'/0'/0/0",
+    "path": "m/44'/714'/0'/0/0",
+    "address": "bnb1rxhz5vdv4fvdjye8gxqvfv0yvg20jtlwf4f38d",
+    "dump-addresses": {
+      "chain": "bnb1rxhz5vdv4fvdjye8gxqvfv0yvg20jtlwf4f38d",
+      "smart-chain": "0xbDea481a6786aE0f036D07a093f20001AB503c22"
+    }
+  },
+  "Bismuth": {
+    "symbol": "BIS",
+    "coin-type": 209,
+    "default-path": "m/44'/209'/0'/0/0",
+    "path": "m/44'/209'/0'/0/0",
+    "address": "Bis1LenEHPex4WwY3BLxFGRmxNtsvKqgxkSbh"
+  },
+  "Bit-Cloud": {
+    "symbol": "BTDX",
+    "coin-type": 218,
+    "default-path": "m/44'/218'/0'/0/0",
+    "path": "m/44'/218'/0'/0/0",
+    "address": "B82V1vDBdL5ap71JMmCkDwnJcZRMsCY5kx"
+  },
+  "Bitcoin": {
+    "symbol": "BTC",
+    "coin-type": 0,
+    "default-path": "m/44'/0'/0'/0/0",
+    "path": "m/44'/0'/0'/0/0",
+    "address": "1LqBGSKuX5yYUonjxT5qGfpUsXKYYWeabA"
+  },
+  "Bitcoin-Atom": {
+    "symbol": "BCA",
+    "coin-type": 185,
+    "default-path": "m/44'/185'/0'/0/0",
+    "path": "m/44'/185'/0'/0/0",
+    "address": "AQ6Wvz9pyDMTaVzsKsaFGbuVBUPU9RCjTw"
+  },
+  "Bitcoin-Cash": {
+    "symbol": "BCH",
+    "coin-type": 145,
+    "default-path": "m/44'/145'/0'/0/0",
+    "path": "m/44'/145'/0'/0/0",
+    "address": "bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6",
+    "dump-addresses": {
+      "std-bitcoincash": "bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6",
+      "std-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "std-p2sh": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "legacy-bitcoincash": "bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6",
+      "legacy-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "legacy-p2sh": "3JALx6ARmmUB79t6QyKMc4YvdQRvmkXWo5",
+      "token-bitcoincash": "bitcoincash:zqyx49mu0kkn9ftfj6hje6g2wfer34yfnqnpwfwhlf"
+    }
+  },
+  "Bitcoin-Cash-SLP": {
+    "symbol": "SLP",
+    "coin-type": 145,
+    "default-path": "m/44'/145'/0'/0/0",
+    "path": "m/44'/145'/0'/0/0",
+    "address": "simpleledger:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqcskv437y",
+    "dump-addresses": {
+      "std-bitcoincash": "simpleledger:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqcskv437y",
+      "std-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "std-p2sh": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "legacy-bitcoincash": "simpleledger:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqcskv437y",
+      "legacy-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "legacy-p2sh": "3JALx6ARmmUB79t6QyKMc4YvdQRvmkXWo5"
+    }
+  },
+  "Bitcoin-Gold": {
+    "symbol": "BTG",
+    "coin-type": 156,
+    "default-path": "m/44'/156'/0'/0/0",
+    "path": "m/44'/156'/0'/0/0",
+    "address": "GeTZ7bjfXtGsyEcerSSFJNUSZwLfjtCJX9"
+  },
+  "Bitcoin-Green": {
+    "symbol": "BITG",
+    "coin-type": 222,
+    "default-path": "m/44'/222'/0'/0/0",
+    "path": "m/44'/222'/0'/0/0",
+    "address": "GUoZiMYX4z1ZAB3pAEvjFaqMTGqskjUZ2z"
+  },
+  "Bitcoin-Plus": {
+    "symbol": "XBC",
+    "coin-type": 65,
+    "default-path": "m/44'/65'/0'/0/0",
+    "path": "m/44'/65'/0'/0/0",
+    "address": "B8g5uXZn29vMWcxB7LRamC4UxCVT5Lncbv"
+  },
+  "Bitcoin-Private": {
+    "symbol": "BTCP",
+    "coin-type": 183,
+    "default-path": "m/44'/183'/0'/0/0",
+    "path": "m/44'/183'/0'/0/0",
+    "address": "b1SGV7U5kGAMHtGbkAR3mjaZqVn57SHFbiR"
+  },
+  "Bitcoin-SV": {
+    "symbol": "BSV",
+    "coin-type": 236,
+    "default-path": "m/44'/236'/0'/0/0",
+    "path": "m/44'/236'/0'/0/0",
+    "address": "1K6LZdwpKT5XkEZo2T2kW197aMXYbYMc4f"
+  },
+  "BitcoinZ": {
+    "symbol": "BTCZ",
+    "coin-type": 177,
+    "default-path": "m/44'/177'/0'/0/0",
+    "path": "m/44'/177'/0'/0/0",
+    "address": "t1SRmbNakcmfnzvcuUbfUfz42JMbGtfXQDs"
+  },
+  "Bitcore": {
+    "symbol": "BTX",
+    "coin-type": 160,
+    "default-path": "m/44'/160'/0'/0/0",
+    "path": "m/44'/160'/0'/0/0",
+    "address": "2LtDCqhcLXYyk7xQJrgDMV8YfaCiAB9TDA"
+  },
+  "Bit-Send": {
+    "symbol": "BSD",
+    "coin-type": 91,
+    "default-path": "m/44'/91'/0'/0/0",
+    "path": "m/44'/91'/0'/0/0",
+    "address": "i9MzHhXyzjY8akFnj73FTckudD7JUfoxpg"
+  },
+  "Blackcoin": {
+    "symbol": "BLK",
+    "coin-type": 10,
+    "default-path": "m/44'/10'/0'/0/0",
+    "path": "m/44'/10'/0'/0/0",
+    "address": "BDER8eEyWfnEg8g2PSeJJkUi1PSUkoHdhm"
+  },
+  "Blocknode": {
+    "symbol": "BND",
+    "coin-type": 2941,
+    "default-path": "m/44'/2941'/0'/0/0",
+    "path": "m/44'/2941'/0'/0/0",
+    "address": "BFVz3JqoLYgVB2Xr4R4asJXDBFv242cKFS"
+  },
+  "Block-Stamp": {
+    "symbol": "BST",
+    "coin-type": 254,
+    "default-path": "m/44'/254'/0'/0/0",
+    "path": "m/44'/254'/0'/0/0",
+    "address": "12qcRCahC9qgxGAZg6N2WhBQBsZnBnPZHM"
+  },
+  "Bolivarcoin": {
+    "symbol": "BOLI",
+    "coin-type": 278,
+    "default-path": "m/44'/278'/0'/0/0",
+    "path": "m/44'/278'/0'/0/0",
+    "address": "bHH3TkBGoxpCEoEXW82Bs1ZyhU73c185RV"
+  },
+  "Brit-Coin": {
+    "symbol": "BRIT",
+    "coin-type": 70,
+    "default-path": "m/44'/70'/0'/0/0",
+    "path": "m/44'/70'/0'/0/0",
+    "address": "BHJYEgie62DURNYTSv5gNqQgL9Mj7QZsLU"
+  },
+  "Canada-eCoin": {
+    "symbol": "CDN",
+    "coin-type": 34,
+    "default-path": "m/44'/34'/0'/0/0",
+    "path": "m/44'/34'/0'/0/0",
+    "address": "CaLdzPuXNq6ZhffF75V7TDDxeS1CPEvB7N"
+  },
+  "Cannacoin": {
+    "symbol": "CCN",
+    "coin-type": 19,
+    "default-path": "m/44'/19'/0'/0/0",
+    "path": "m/44'/19'/0'/0/0",
+    "address": "CbJwnVxhyBamoYbq6ENi2TtMBh2EXHnmX6"
+  },
+  "Celo": {
+    "symbol": "CELO",
+    "coin-type": 52752,
+    "default-path": "m/44'/52752'/0'/0/0",
+    "path": "m/44'/52752'/0'/0/0",
+    "address": "0xE70E8AfeF87CC8F0D7a61F58535F6EC99cd860cA"
+  },
+  "Chihuahua": {
+    "symbol": "HUA",
+    "coin-type": 118,
+    "default-path": "m/44'/118'/0'/0/0",
+    "path": "m/44'/118'/0'/0/0",
+    "address": "chihuahua19rl4cm2hmr8afy4kldpxz3fka4jguq0al4qn7h"
+  },
+  "Clams": {
+    "symbol": "CLAM",
+    "coin-type": 23,
+    "default-path": "m/44'/23'/0'/0/0",
+    "path": "m/44'/23'/0'/0/0",
+    "address": "x8m7zp2yTdwLQabrz63DXd5jQtTWMpD4us"
+  },
+  "Club-Coin": {
+    "symbol": "CLUB",
+    "coin-type": 79,
+    "default-path": "m/44'/79'/0'/0/0",
+    "path": "m/44'/79'/0'/0/0",
+    "address": "CbKhVDV9BmRFo8czKLqJ4ANAEpjsTBKjV8"
+  },
+  "Compcoin": {
+    "symbol": "CMP",
+    "coin-type": 71,
+    "default-path": "m/44'/71'/0'/0/0",
+    "path": "m/44'/71'/0'/0/0",
+    "address": "CVi7iPtqTH4e6rFYenDdtjwCQvvgbTcyPG"
+  },
+  "Cosmos": {
+    "symbol": "ATOM",
+    "coin-type": 118,
+    "default-path": "m/44'/118'/0'/0/0",
+    "path": "m/44'/118'/0'/0/0",
+    "address": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4"
+  },
+  "CPU-Chain": {
+    "symbol": "CPU",
+    "coin-type": 363,
+    "default-path": "m/44'/363'/0'/0/0",
+    "path": "m/44'/363'/0'/0/0",
+    "address": "CUTSp6ukvrN1Menmv3rGoJveCFyZqstVR4"
+  },
+  "Crane-Pay": {
+    "symbol": "CRP",
+    "coin-type": 2304,
+    "default-path": "m/44'/2304'/0'/0/0",
+    "path": "m/44'/2304'/0'/0/0",
+    "address": "CasNP5JPsXB5jcRCBU7Kffx7NaAovGsvHG"
+  },
+  "Crave": {
+    "symbol": "CRAVE",
+    "coin-type": 186,
+    "default-path": "m/44'/186'/0'/0/0",
+    "path": "m/44'/186'/0'/0/0",
+    "address": "VXUvUQCLbdQ5eKXR5EqdVQCnxwYvpCJHTR"
+  },
+  "Dash": {
+    "symbol": "DASH",
+    "coin-type": 5,
+    "default-path": "m/44'/5'/0'/0/0",
+    "path": "m/44'/5'/0'/0/0",
+    "address": "XoJA8qE3N2Y3jMLEtZ3vcN42qseZ8LvFf5"
+  },
+  "DeepOnion": {
+    "symbol": "ONION",
+    "coin-type": 305,
+    "default-path": "m/44'/305'/0'/0/0",
+    "path": "m/44'/305'/0'/0/0",
+    "address": "Dn9vSMjXugeYRs2UtCsSF4EigsqGwwbDFd"
+  },
+  "Defcoin": {
+    "symbol": "DFC",
+    "coin-type": 1337,
+    "default-path": "m/44'/1337'/0'/0/0",
+    "path": "m/44'/1337'/0'/0/0",
+    "address": "DJLW5QGGGUTcY6qECLTkyJZAeY9whHgSYE"
+  },
+  "Denarius": {
+    "symbol": "DNR",
+    "coin-type": 116,
+    "default-path": "m/44'/116'/0'/0/0",
+    "path": "m/44'/116'/0'/0/0",
+    "address": "D8vzchknyKh2EQG4AfegQsGkWkSqoW3J8P"
+  },
+  "Diamond": {
+    "symbol": "DMD",
+    "coin-type": 152,
+    "default-path": "m/44'/152'/0'/0/0",
+    "path": "m/44'/152'/0'/0/0",
+    "address": "dWKYoj3x9rWG7L8Wnp94h2j4w5Jg7vx4kr"
+  },
+  "Digi-Byte": {
+    "symbol": "DGB",
+    "coin-type": 20,
+    "default-path": "m/44'/20'/0'/0/0",
+    "path": "m/44'/20'/0'/0/0",
+    "address": "DG1KhhBKpsyWXTakHNezaDQ34focsXjN1i"
+  },
+  "Digitalcoin": {
+    "symbol": "DGC",
+    "coin-type": 18,
+    "default-path": "m/44'/18'/0'/0/0",
+    "path": "m/44'/18'/0'/0/0",
+    "address": "DJZr2C3icGTsGjc3JQdVDApZb6YJxz7pUU"
+  },
+  "Divi": {
+    "symbol": "DIVI",
+    "coin-type": 301,
+    "default-path": "m/44'/301'/0'/0/0",
+    "path": "m/44'/301'/0'/0/0",
+    "address": "DHnrKW52thFXkbftiAFNnmCjP176vkWnRK"
+  },
+  "Dogecoin": {
+    "symbol": "DOGE",
+    "coin-type": 3,
+    "default-path": "m/44'/3'/0'/0/0",
+    "path": "m/44'/3'/0'/0/0",
+    "address": "DBus3bamQjgJULBJtYXpEzDWQRwF5iwxgC"
+  },
+  "dYdX": {
+    "symbol": "DYDX",
+    "coin-type": 22000118,
+    "default-path": "m/44'/22000118'/0'/0/0",
+    "path": "m/44'/22000118'/0'/0/0",
+    "address": "dydx16258rs58pxpk73jhppswgct4xcv252las6le5j"
+  },
+  "eCash": {
+    "symbol": "XEC",
+    "coin-type": 145,
+    "default-path": "m/44'/145'/0'/0/0",
+    "path": "m/44'/145'/0'/0/0",
+    "address": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+    "dump-addresses": {
+      "std-bitcoincash": "ecash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqdxfumtxd",
+      "std-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "std-p2sh": "4WB9uR4HuJroZTJMVEKK4SNHWvCkwNxqqt",
+      "legacy-bitcoincash": "ecash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnqdxfumtxd",
+      "legacy-p2pkh": "1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg",
+      "legacy-p2sh": "3JALx6ARmmUB79t6QyKMc4YvdQRvmkXWo5"
+    }
+  },
+  "E-Coin": {
+    "symbol": "ECN",
+    "coin-type": 115,
+    "default-path": "m/44'/115'/0'/0/0",
+    "path": "m/44'/115'/0'/0/0",
+    "address": "e8ddw9hBbaSqS9kLhSzqRrXBeCfcuPvGaK"
+  },
+  "EDR-Coin": {
+    "symbol": "EDRC",
+    "coin-type": 56,
+    "default-path": "m/44'/56'/0'/0/0",
+    "path": "m/44'/56'/0'/0/0",
+    "address": "eWDB3QYX8EFnv4HZGeQuMscwmmJFQ3DfDL"
+  },
+  "e-Gulden": {
+    "symbol": "EFL",
+    "coin-type": 78,
+    "default-path": "m/44'/78'/0'/0/0",
+    "path": "m/44'/78'/0'/0/0",
+    "address": "LX8JvsBQnfpUueErrzm4bwuecDmgccPQhu"
+  },
+  "Einsteinium": {
+    "symbol": "EMC2",
+    "coin-type": 41,
+    "default-path": "m/44'/41'/0'/0/0",
+    "path": "m/44'/41'/0'/0/0",
+    "address": "Eedx2yniLNGnzzuxnefgjD2FbD3NwPKeFt"
+  },
+  "Elastos": {
+    "symbol": "ELA",
+    "coin-type": 2305,
+    "default-path": "m/44'/2305'/0'/0/0",
+    "path": "m/44'/2305'/0'/0/0",
+    "address": "EdR9bDXaNoSGGMkWjEd5ATbTwYKYbjEYiN"
+  },
+  "Energi": {
+    "symbol": "NRG",
+    "coin-type": 9797,
+    "default-path": "m/44'/9797'/0'/0/0",
+    "path": "m/44'/9797'/0'/0/0",
+    "address": "ENcJeWfG6f9JZqE3vu4eBLQscMmF73UaWT"
+  },
+  "EOS": {
+    "symbol": "EOS",
+    "coin-type": 194,
+    "default-path": "m/44'/194'/0'/0/0",
+    "path": "m/44'/194'/0'/0/0",
+    "address": "EOS6zpSNY1YoLxNt2VsvJjoDfBueU6xC1M1ERJw1UoekL1NHn8KNA"
+  },
+  "Ergo": {
+    "symbol": "ERG",
+    "coin-type": 429,
+    "default-path": "m/44'/429'/0'/0/0",
+    "path": "m/44'/429'/0'/0/0",
+    "address": "9fv2n41gttbUx8oqqhexi68qPfoETFPxnLEEbTfaTk4SmY2knYC"
+  },
+  "Ethereum": {
+    "symbol": "ETH",
+    "coin-type": 60,
+    "default-path": "m/44'/60'/0'/0/0",
+    "path": "m/44'/60'/0'/0/0",
+    "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94"
+  },
+  "Europe-Coin": {
+    "symbol": "ERC",
+    "coin-type": 151,
+    "default-path": "m/44'/151'/0'/0/0",
+    "path": "m/44'/151'/0'/0/0",
+    "address": "EL4x3g65ms557Y4UUD3NUbVyuytPzfptcd"
+  },
+  "Evrmore": {
+    "symbol": "EVR",
+    "coin-type": 175,
+    "default-path": "m/44'/175'/0'/0/0",
+    "path": "m/44'/175'/0'/0/0",
+    "address": "EMc6LdHEHRtTLRZgPQEJoEtUonJbX2D9Ew"
+  },
+  "Exclusive-Coin": {
+    "symbol": "EXCL",
+    "coin-type": 190,
+    "default-path": "m/44'/190'/0'/0/0",
+    "path": "m/44'/190'/0'/0/0",
+    "address": "EMjS2J1JA59vgWEZtrTTVRH3bAs4cWdumQ"
+  },
+  "Fantom": {
+    "symbol": "FTM",
+    "coin-type": 60,
+    "default-path": "m/44'/60'/0'/0/0",
+    "path": "m/44'/60'/0'/0/0",
+    "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94"
+  },
+  "Feathercoin": {
+    "symbol": "FTC",
+    "coin-type": 8,
+    "default-path": "m/44'/8'/0'/0/0",
+    "path": "m/44'/8'/0'/0/0",
+    "address": "6foXhTEUMC85RAhkPS2MfoxD6oS69x4rBS"
+  },
+  "Fetch.ai": {
+    "symbol": "FET",
+    "coin-type": 118,
+    "default-path": "m/44'/118'/0'/0/0",
+    "path": "m/44'/118'/0'/0/0",
+    "address": "fetch19rl4cm2hmr8afy4kldpxz3fka4jguq0a0ayeaz"
+  },
+  "Filecoin": {
+    "symbol": "FIL",
+    "coin-type": 461,
+    "default-path": "m/44'/461'/0'/0/0",
+    "path": "m/44'/461'/0'/0/0",
+    "address": "f1qode47ievxlxzk6z2viuovedabmn3tq6t57uqhq"
+  },
+  "Firo": {
+    "symbol": "FIRO",
+    "coin-type": 136,
+    "default-path": "m/44'/136'/0'/0/0",
+    "path": "m/44'/136'/0'/0/0",
+    "address": "a1bW3sVVUsLqgKuTMXtSaAHGvpxKwugxPH"
+  },
+  "Firstcoin": {
+    "symbol": "FRST",
+    "coin-type": 167,
+    "default-path": "m/44'/167'/0'/0/0",
+    "path": "m/44'/167'/0'/0/0",
+    "address": "F7HrurZYEajueqaQrirnvEP6Exrug6SZKZ"
+  },
+  "FIX": {
+    "symbol": "FIX",
+    "coin-type": 336,
+    "default-path": "m/44'/336'/0'/0/0",
+    "path": "m/44'/336'/0'/0/0",
+    "address": "FGqQny2KiP7njyWVm6FgKoe1mz5Uv6kGHp"
+  },
+  "Flashcoin": {
+    "symbol": "FLASH",
+    "coin-type": 120,
+    "default-path": "m/44'/120'/0'/0/0",
+    "path": "m/44'/120'/0'/0/0",
+    "address": "Ubk3v2w4SprqThZrvcKnMLBfawxGTJrwKK"
+  },
+  "Flux": {
+    "symbol": "FLUX",
+    "coin-type": 19167,
+    "default-path": "m/44'/19167'/0'/0/0",
+    "path": "m/44'/19167'/0'/0/0",
+    "address": "t1LBwoQo5zp2NvwA2vm1Cgygnzgzra61jeo"
+  },
+  "Foxdcoin": {
+    "symbol": "FOXD",
+    "coin-type": 175,
+    "default-path": "m/44'/175'/0'/0/0",
+    "path": "m/44'/175'/0'/0/0",
+    "address": "FAHJJqsohnpCyHqrSEtwmVS44npUsBgaxk"
+  },
+  "Fuji-Coin": {
+    "symbol": "FJC",
+    "coin-type": 75,
+    "default-path": "m/44'/75'/0'/0/0",
+    "path": "m/44'/75'/0'/0/0",
+    "address": "Fg6eun88nHeMLyaX9xDTxwHZ1zfdQhQS3o"
+  },
+  "Game-Credits": {
+    "symbol": "GAME",
+    "coin-type": 101,
+    "default-path": "m/44'/101'/0'/0/0",
+    "path": "m/44'/101'/0'/0/0",
+    "address": "GJgbzWpGhrZmSvc2V5Npqf57Kg9xfB79tj"
+  },
+  "GCR-Coin": {
+    "symbol": "GCR",
+    "coin-type": 49,
+    "default-path": "m/44'/49'/0'/0/0",
+    "path": "m/44'/49'/0'/0/0",
+    "address": "GNtWZkCMxVa9k37JHVpbCJLjvWDzMEq59t"
+  },
+  "Go-Byte": {
+    "symbol": "GBX",
+    "coin-type": 176,
+    "default-path": "m/44'/176'/0'/0/0",
+    "path": "m/44'/176'/0'/0/0",
+    "address": "GNxKiwHdexJH8rkmrPLsR1GET6dj28QNTs"
+  },
+  "Gridcoin": {
+    "symbol": "GRC",
+    "coin-type": 84,
+    "default-path": "m/44'/84'/0'/0/0",
+    "path": "m/44'/84'/0'/0/0",
+    "address": "S6oqV6G3NosYghoBmZmRcQCgmk5zD4gwVA"
+  },
+  "Groestl-Coin": {
+    "symbol": "GRS",
+    "coin-type": 17,
+    "default-path": "m/44'/17'/0'/0/0",
+    "path": "m/44'/17'/0'/0/0",
+    "address": "Fpzstx4fKWhqZYbVVmuncuhbEmgecGjj83"
+  },
+  "Gulden": {
+    "symbol": "NLG",
+    "coin-type": 87,
+    "default-path": "m/44'/87'/0'/0/0",
+    "path": "m/44'/87'/0'/0/0",
+    "address": "GY86L6vbiMG686FteykqRH8cNpd5zFjQQ1"
+  },
+  "Harmony": {
+    "symbol": "ONE",
+    "coin-type": 1023,
+    "default-path": "m/44'/1023'/0'/0/0",
+    "path": "m/44'/1023'/0'/0/0",
+    "address": "one1q6gkzcap0uruuu8r6sldxuu47pd4ww9w9t7tg6"
+  },
+  "Helleniccoin": {
+    "symbol": "HNC",
+    "coin-type": 168,
+    "default-path": "m/44'/168'/0'/0/0",
+    "path": "m/44'/168'/0'/0/0",
+    "address": "LgXck2ND9znTD1u9h4kofTrAjnJpZMruJm"
+  },
+  "Hempcoin": {
+    "symbol": "THC",
+    "coin-type": 113,
+    "default-path": "m/44'/113'/0'/0/0",
+    "path": "m/44'/113'/0'/0/0",
+    "address": "HKekcRMe6euh8ZhBbZDP3D3hQBsad81KFt"
+  },
+  "Horizen": {
+    "symbol": "ZEN",
+    "coin-type": 121,
+    "default-path": "m/44'/121'/0'/0/0",
+    "path": "m/44'/121'/0'/0/0",
+    "address": "zngWJRgpBa45KUeRuCmdMsqti4ohhe9sVwC"
+  },
+  "Huobi-Token": {
+    "symbol": "HT",
+    "coin-type": 553,
+    "default-path": "m/44'/553'/0'/0/0",
+    "path": "m/44'/553'/0'/0/0",
+    "address": "0xFFcd71E103C5119FC4078925F1b5cd9804189d6c"
+  },
+  "Hush": {
+    "symbol": "HUSH",
+    "coin-type": 197,
+    "default-path": "m/44'/197'/0'/0/0",
+    "path": "m/44'/197'/0'/0/0",
+    "address": "t1JQspCdy3XScpiJ9dknoxCzQoC5S4TexNZ"
+  },
+  "Icon": {
+    "symbol": "ICX",
+    "coin-type": 74,
+    "default-path": "m/44'/74'/0'/0/0",
+    "path": "m/44'/74'/0'/0/0",
+    "address": "hx8e825d342f8dd76af9dba2f53464c9781833d39f"
+  },
+  "Injective": {
+    "symbol": "INJ",
+    "coin-type": 60,
+    "default-path": "m/44'/60'/0'/0/0",
+    "path": "m/44'/60'/0'/0/0",
+    "address": "inj1npvwllfr9dqr8erajqqr6s0vxnk2ak55re90dz"
+  },
+  "InsaneCoin": {
+    "symbol": "INSN",
+    "coin-type": 68,
+    "default-path": "m/44'/68'/0'/0/0",
+    "path": "m/44'/68'/0'/0/0",
+    "address": "i4HhGwx2WASbTzZJCDRkKShm5ybhFTfUEn"
+  },
+  "Internet-Of-People": {
+    "symbol": "IOP",
+    "coin-type": 66,
+    "default-path": "m/44'/66'/0'/0/0",
+    "path": "m/44'/66'/0'/0/0",
+    "address": "pFoiANBMirotn45ezrCpmnpE5P4NQ8YhMz"
+  },
+  "IRISnet": {
+    "symbol": "IRIS",
+    "coin-type": 566,
+    "default-path": "m/44'/566'/0'/0/0",
+    "path": "m/44'/566'/0'/0/0",
+    "address": "iaa1xmw5y0kjhknrcqy5zx6nze4fkd9v2ekj3697lq"
+  },
+  "IX-Coin": {
+    "symbol": "IXC",
+    "coin-type": 86,
+    "default-path": "m/44'/86'/0'/0/0",
+    "path": "m/44'/86'/0'/0/0",
+    "address": "xcWaL2mAYQM2TWrGU9dQfgt6qtQqFLpwrs"
+  },
+  "Jumbucks": {
+    "symbol": "JBS",
+    "coin-type": 26,
+    "default-path": "m/44'/26'/0'/0/0",
+    "path": "m/44'/26'/0'/0/0",
+    "address": "Jc52akouxEwUxRbCLfjNVpDJwbzQrhTtCp"
+  },
+  "Kava": {
+    "symbol": "KAVA",
+    "coin-type": 459,
+    "default-path": "m/44'/459'/0'/0/0",
+    "path": "m/44'/459'/0'/0/0",
+    "address": "kava1fzgm3840v4xwme059mfnx9rc5qgzl0enq7qgac"
+  },
+  "Kobocoin": {
+    "symbol": "KOBO",
+    "coin-type": 196,
+    "default-path": "m/44'/196'/0'/0/0",
+    "path": "m/44'/196'/0'/0/0",
+    "address": "FQwDqYJ4diejWm2LQoJ85N8mMBdNQg5iYk"
+  },
+  "Komodo": {
+    "symbol": "KMD",
+    "coin-type": 141,
+    "default-path": "m/44'/141'/0'/0/0",
+    "path": "m/44'/141'/0'/0/0",
+    "address": "RW8gfgpCUdgZbkPAs1uJQF2S9681JVkGRi"
+  },
+  "Landcoin": {
+    "symbol": "LDCN",
+    "coin-type": 63,
+    "default-path": "m/44'/63'/0'/0/0",
+    "path": "m/44'/63'/0'/0/0",
+    "address": "LZ2vcZXWHKvFaMyLC9xvQc4WKkjMdbAfF1"
+  },
+  "LBRY-Credits": {
+    "symbol": "LBC",
+    "coin-type": 140,
+    "default-path": "m/44'/140'/0'/0/0",
+    "path": "m/44'/140'/0'/0/0",
+    "address": "bFgNxJBMohivwkc4e8AV3sA4ch4eYXoTz1"
+  },
+  "Linx": {
+    "symbol": "LINX",
+    "coin-type": 114,
+    "default-path": "m/44'/114'/0'/0/0",
+    "path": "m/44'/114'/0'/0/0",
+    "address": "XMmXGftHtEyL8qBQRSNsZuiX5X3KMv51sY"
+  },
+  "Litecoin": {
+    "symbol": "LTC",
+    "coin-type": 2,
+    "default-path": "m/44'/2'/0'/0/0",
+    "path": "m/44'/2'/0'/0/0",
+    "address": "LUWPbpM43E2p7ZSh8cyTBEkvpHmr3cB8Ez"
+  },
+  "Litecoin-Cash": {
+    "symbol": "LCC",
+    "coin-type": 192,
+    "default-path": "m/44'/192'/0'/0/0",
+    "path": "m/44'/192'/0'/0/0",
+    "address": "CWFGGU3TpgFkexS46YKSofrTFaUvVJNCvz"
+  },
+  "LitecoinZ": {
+    "symbol": "LTZ",
+    "coin-type": 221,
+    "default-path": "m/44'/221'/0'/0/0",
+    "path": "m/44'/221'/0'/0/0",
+    "address": "L1HC4RDakdb22Q1mjJPp2FggBsvQNhvfmKt"
+  },
+  "Lkrcoin": {
+    "symbol": "LKR",
+    "coin-type": 557,
+    "default-path": "m/44'/557'/0'/0/0",
+    "path": "m/44'/557'/0'/0/0",
+    "address": "LVjzrMAMbVRkA1qeGMD5ykAHwguMRjxpMv"
+  },
+  "Lynx": {
+    "symbol": "LYNX",
+    "coin-type": 191,
+    "default-path": "m/44'/191'/0'/0/0",
+    "path": "m/44'/191'/0'/0/0",
+    "address": "KPE8QW9pc3EFDrVURgaGj6iCYFxk75EMz6"
+  },
+  "Mazacoin": {
+    "symbol": "MZC",
+    "coin-type": 13,
+    "default-path": "m/44'/13'/0'/0/0",
+    "path": "m/44'/13'/0'/0/0",
+    "address": "MLhJ8cs5sG8YY6YcMs5rmqCV6hZjqF7LEE"
+  },
+  "Megacoin": {
+    "symbol": "MEC",
+    "coin-type": 217,
+    "default-path": "m/44'/217'/0'/0/0",
+    "path": "m/44'/217'/0'/0/0",
+    "address": "MRfwxiXbux27wXYdydb9FeHp3sDyhW3DEg"
+  },
+  "Metis": {
+    "symbol": "METIS",
+    "coin-type": 60,
+    "default-path": "m/44'/60'/0'/0/0",
+    "path": "m/44'/60'/0'/0/0",
+    "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94"
+  },
+  "Minexcoin": {
+    "symbol": "MNX",
+    "coin-type": 182,
+    "default-path": "m/44'/182'/0'/0/0",
+    "path": "m/44'/182'/0'/0/0",
+    "address": "XP4pNaBGGcC2SmqRC1oShdsXah8HPSf4RH"
+  },
+  "Monacoin": {
+    "symbol": "MONA",
+    "coin-type": 22,
+    "default-path": "m/44'/22'/0'/0/0",
+    "path": "m/44'/22'/0'/0/0",
+    "address": "MM2pSkUSMnVvbH2D2JMCZNjGMitzB9pYga"
+  },
+  "Monk": {
+    "symbol": "MONK",
+    "coin-type": 214,
+    "default-path": "m/44'/214'/0'/0/0",
+    "path": "m/44'/214'/0'/0/0",
+    "address": "MkEfj7n4G57wDBso6eT9jf9KYsCZcA2krV"
+  },
+  "MultiversX": {
+    "symbol": "EGLD",
+    "coin-type": 508,
+    "default-path": "m/44'/508'/0'/0/0",
+    "path": "m/44'/508'/0'/0/0",
+    "address": "erd1ygu4pvgzly45ssvj3j9nl63kw2ejefu5v8z8tf6nfxtxlr5atjzqntgknp"
+  },
+  "Myriadcoin": {
+    "symbol": "XMY",
+    "coin-type": 90,
+    "default-path": "m/44'/90'/0'/0/0",
+    "path": "m/44'/90'/0'/0/0",
+    "address": "MAnQoTcYgBgdfu1uY7RzTTubbF1CViVzrT"
+  },
+  "Namecoin": {
+    "symbol": "NMC",
+    "coin-type": 7,
+    "default-path": "m/44'/7'/0'/0/0",
+    "path": "m/44'/7'/0'/0/0",
+    "address": "NEmSxCFhg2zADKaoE4gGP9zgsdgT5ZigyS"
+  },
+  "Nano": {
+    "symbol": "XNO",
+    "coin-type": 165,
+    "default-path": "m/44'/165'/0'/0/0",
+    "path": "m/44'/165'/0'/0/0",
+    "address": "nano_154i31h1rwuiot9urj4fn3uodirykizhuftf6xrnmgc4ao4hhrrn5u9urgtd"
+  },
+  "Navcoin": {
+    "symbol": "NAV",
+    "coin-type": 130,
+    "default-path": "m/44'/130'/0'/0/0",
+    "path": "m/44'/130'/0'/0/0",
+    "address": "NYiM331B2wSuEjRtJNVABbUg5FdowABQMm"
+  },
+  "Near": {
+    "symbol": "NEAR",
+    "coin-type": 397,
+    "default-path": "m/44'/397'/0'/0/0",
+    "path": "m/44'/397'/0'/0/0",
+    "address": "8b3b70f9397704de50aa9c87f529419c63c5f4e139d3df3bb432d93119cfad0e"
+  },
+  "Neblio": {
+    "symbol": "NEBL",
+    "coin-type": 146,
+    "default-path": "m/44'/146'/0'/0/0",
+    "path": "m/44'/146'/0'/0/0",
+    "address": "NcbvAoFK8WWkAHbs7ZBMeWT7mRFmEEFJss"
+  },
+  "Neo": {
+    "symbol": "NEO",
+    "coin-type": 888,
+    "default-path": "m/44'/888'/0'/0/0",
+    "path": "m/44'/888'/0'/0/0",
+    "address": "AJHeWQn2qKKqD4nBE82etebgT3GEM9HDRH"
+  },
+  "Neoscoin": {
+    "symbol": "NEOS",
+    "coin-type": 25,
+    "default-path": "m/44'/25'/0'/0/0",
+    "path": "m/44'/25'/0'/0/0",
+    "address": "NPRaMxPNjcfisgLRGEQyX3wvxzi3vD5AYG"
+  },
+  "Neurocoin": {
+    "symbol": "NRO",
+    "coin-type": 110,
+    "default-path": "m/44'/110'/0'/0/0",
+    "path": "m/44'/110'/0'/0/0",
+    "address": "NaXv7CKccQMST9v16Z7Pe2nPvFGdCstx1E"
+  },
+  "Neutron": {
+    "symbol": "NTRN",
+    "coin-type": 118,
+    "default-path": "m/44'/118'/0'/0/0",
+    "path": "m/44'/118'/0'/0/0",
+    "address": "neutron19rl4cm2hmr8afy4kldpxz3fka4jguq0aclyl9j"
+  },
+  "New-York-Coin": {
+    "symbol": "NYC",
+    "coin-type": 179,
+    "default-path": "m/44'/179'/0'/0/0",
+    "path": "m/44'/179'/0'/0/0",
+    "address": "RX7itEstNy571W2TQKvjF7igvcnLeGk2Wb"
+  },
+  "Nine-Chronicles": {
+    "symbol": "NCG",
+    "coin-type": 567,
+    "default-path": "m/44'/567'/0'/0/0",
+    "path": "m/44'/567'/0'/0/0",
+    "address": "0xc9C07F7cac38932956C8953fAad49f5536dd8b69"
+  },
+  "NIX": {
+    "symbol": "NIX",
+    "coin-type": 400,
+    "default-path": "m/44'/400'/0'/0/0",
+    "path": "m/44'/400'/0'/0/0",
+    "address": "GRpn2DPiQxAczMrQFt2sK1CS8EYdnvSHxo"
+  },
+  "Novacoin": {
+    "symbol": "NVC",
+    "coin-type": 50,
+    "default-path": "m/44'/50'/0'/0/0",
+    "path": "m/44'/50'/0'/0/0",
+    "address": "4TBhvBxT7iHqVwAr9SL92vrtthtgB1jFaJ"
+  },
+  "NuBits": {
+    "symbol": "NBT",
+    "coin-type": 12,
+    "default-path": "m/44'/12'/0'/0/0",
+    "path": "m/44'/12'/0'/0/0",
+    "address": "BFN4fKus68qrrnsWA7C2Ndc6fTfpMZMA59"
+  },
+  "NuShares": {
+    "symbol": "NSR",
+    "coin-type": 11,
+    "default-path": "m/44'/11'/0'/0/0",
+    "path": "m/44'/11'/0'/0/0",
+    "address": "SWWNTwQxPSK1oz7K8i13AuLCm6Pe8FGH6x"
+  },
+  "OK-Cash": {
+    "symbol": "OK",
+    "coin-type": 69,
+    "default-path": "m/44'/69'/0'/0/0",
+    "path": "m/44'/69'/0'/0/0",
+    "address": "PLuNnvvxquq72TLrY8htVAQcTdsun19U2A"
+  },
+  "OKT-Chain": {
+    "symbol": "OKT",
+    "coin-type": 996,
+    "default-path": "m/44'/996'/0'/0/0",
+    "path": "m/44'/996'/0'/0/0",
+    "address": "ex19dhmgh5vxg9cq5f85l88jm6h4r4uklkgpamn38"
+  },
+  "Omni": {
+    "symbol": "OMNI",
+    "coin-type": 200,
+    "default-path": "m/44'/200'/0'/0/0",
+    "path": "m/44'/200'/0'/0/0",
+    "address": "12AbJBMMZr5Haoq9BVtnayjuPohQypH8cX"
+  },
+  "Onix": {
+    "symbol": "ONX",
+    "coin-type": 174,
+    "default-path": "m/44'/174'/0'/0/0",
+    "path": "m/44'/174'/0'/0/0",
+    "address": "XPogQ2aXahjFjtkyEsTky9a1t22KNLy7Ga"
+  },
+  "Ontology": {
+    "symbol": "ONT",
+    "coin-type": 1024,
+    "default-path": "m/44'/1024'/0'/0/0",
+    "path": "m/44'/1024'/0'/0/0",
+    "address": "AZMgu1jizeCvwKx89qtKq3Rd92iPXHJQ9W"
+  },
+  "Optimism": {
+    "symbol": "OP",
+    "coin-type": 60,
+    "default-path": "m/44'/60'/0'/0/0",
+    "path": "m/44'/60'/0'/0/0",
+    "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94"
+  },
+  "Osmosis": {
+    "symbol": "OSMO",
+    "coin-type": 10000118,
+    "default-path": "m/44'/10000118'/0'/0/0",
+    "path": "m/44'/10000118'/0'/0/0",
+    "address": "osmo10vdzvvusz0smtk4ju2j3m9wjp3lj53nhq20p0p"
+  },
+  "Particl": {
+    "symbol": "PART",
+    "coin-type": 44,
+    "default-path": "m/44'/44'/0'/0/0",
+    "path": "m/44'/44'/0'/0/0",
+    "address": "Pb1SLvi1FLTXrVJEx1tw6aT6GZKB7Y4eoh"
+  },
+  "Peercoin": {
+    "symbol": "PPC",
+    "coin-type": 6,
+    "default-path": "m/44'/6'/0'/0/0",
+    "path": "m/44'/6'/0'/0/0",
+    "address": "PFinP8Tm5hFJKfVnSMFfiNibPNfHgXzTDZ"
+  },
+  "Pesobit": {
+    "symbol": "PSB",
+    "coin-type": 62,
+    "default-path": "m/44'/62'/0'/0/0",
+    "path": "m/44'/62'/0'/0/0",
+    "address": "PGsdUx5uQC2kJyp3RqaiWGsfroYtsm9dCE"
+  },
+  "Phore": {
+    "symbol": "PHR",
+    "coin-type": 444,
+    "default-path": "m/44'/444'/0'/0/0",
+    "path": "m/44'/444'/0'/0/0",
+    "address": "PL9jgWunNa544fsKSFeAk4sY8rJtrMzJka"
+  },
+  "Pi-Network": {
+    "symbol": "PI",
+    "coin-type": 314159,
+    "default-path": "m/44'/314159'/0'/0/0",
+    "path": "m/44'/314159'/0'/0/0",
+    "address": "GD6774GKIQBBFOSLTHVXN3VYLWQ7H2XZK7BN2I5COX7JCIIT6RBHDMQM"
+  },
+  "Pinkcoin": {
+    "symbol": "PINK",
+    "coin-type": 117,
+    "default-path": "m/44'/117'/0'/0/0",
+    "path": "m/44'/117'/0'/0/0",
+    "address": "2P2Rie8jfDmrpu5xC6iorwF75pTy5uDuxD"
+  },
+  "Pivx": {
+    "symbol": "PIVX",
+    "coin-type": 119,
+    "default-path": "m/44'/119'/0'/0/0",
+    "path": "m/44'/119'/0'/0/0",
+    "address": "DPo9TNvPwy2ZfmVM3CRCxbBvh6NojguWXJ"
+  },
+  "Polygon": {
+    "symbol": "MATIC",
+    "coin-type": 60,
+    "default-path": "m/44'/60'/0'/0/0",
+    "path": "m/44'/60'/0'/0/0",
+    "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94"
+  },
+  "PoSW-Coin": {
+    "symbol": "POSW",
+    "coin-type": 47,
+    "default-path": "m/44'/47'/0'/0/0",
+    "path": "m/44'/47'/0'/0/0",
+    "address": "PFDuTpqUFTWTsM21Mufjkfw7RMiAega8di"
+  },
+  "Potcoin": {
+    "symbol": "POT",
+    "coin-type": 81,
+    "default-path": "m/44'/81'/0'/0/0",
+    "path": "m/44'/81'/0'/0/0",
+    "address": "PGq1kcndLjowSEAKQN4B6ofJKj9N5a3Cy5"
+  },
+  "Project-Coin": {
+    "symbol": "PRJ",
+    "coin-type": 533,
+    "default-path": "m/44'/533'/0'/0/0",
+    "path": "m/44'/533'/0'/0/0",
+    "address": "PRMK2ULsAs5ep8zyFNw33bjSdx5hsyAQbp"
+  },
+  "Putincoin": {
+    "symbol": "PUT",
+    "coin-type": 122,
+    "default-path": "m/44'/122'/0'/0/0",
+    "path": "m/44'/122'/0'/0/0",
+    "address": "PQ6aP3Rcvy4JELRKMmifQVq6zCi49eBT3e"
+  },
+  "Qtum": {
+    "symbol": "QTUM",
+    "coin-type": 2301,
+    "default-path": "m/44'/2301'/0'/0/0",
+    "path": "m/44'/2301'/0'/0/0",
+    "address": "QXykR884CoPkbYHCFZ68bNVTMRvicWAFq2"
+  },
+  "Rapids": {
+    "symbol": "RPD",
+    "coin-type": 320,
+    "default-path": "m/44'/320'/0'/0/0",
+    "path": "m/44'/320'/0'/0/0",
+    "address": "RjyrxGjhF7NBpcxCqrDvh6hSBgAKPA1mwo"
+  },
+  "Ravencoin": {
+    "symbol": "RVN",
+    "coin-type": 175,
+    "default-path": "m/44'/175'/0'/0/0",
+    "path": "m/44'/175'/0'/0/0",
+    "address": "RDjNvZL1TJQ7R8L23jDutdEioQG4eTC38V"
+  },
+  "Reddcoin": {
+    "symbol": "RDD",
+    "coin-type": 4,
+    "default-path": "m/44'/4'/0'/0/0",
+    "path": "m/44'/4'/0'/0/0",
+    "address": "RrApnweqYHLkWqaGKncpFPneTRKmQPhn4w"
+  },
+  "Ripple": {
+    "symbol": "XRP",
+    "coin-type": 144,
+    "default-path": "m/44'/144'/0'/0/0",
+    "path": "m/44'/144'/0'/0/0",
+    "address": "rHsMGQEkVNJmpGWs8XUBoTBiAAbwxZN5v3"
+  },
+  "Ritocoin": {
+    "symbol": "RITO",
+    "coin-type": 19169,
+    "default-path": "m/44'/19169'/0'/0/0",
+    "path": "m/44'/19169'/0'/0/0",
+    "address": "B6G1toxLkgtjk88q5r8zLRmpoVpKJsST9m"
+  },
+  "RSK": {
+    "symbol": "RBTC",
+    "coin-type": 137,
+    "default-path": "m/44'/137'/0'/0/0",
+    "path": "m/44'/137'/0'/0/0",
+    "address": "13GXWkY7nYLiCj4gT7xcKYh4gZuaffNdKT"
+  },
+  "Rubycoin": {
+    "symbol": "RBY",
+    "coin-type": 16,
+    "default-path": "m/44'/16'/0'/0/0",
+    "path": "m/44'/16'/0'/0/0",
+    "address": "RXVpfVo6MRyohsfShq1XTvAtWvryamW96p"
+  },
+  "Safecoin": {
+    "symbol": "SAFE",
+    "coin-type": 19165,
+    "default-path": "m/44'/19165'/0'/0/0",
+    "path": "m/44'/19165'/0'/0/0",
+    "address": "RodpVrfRuZ9AbW68RzhRJY2xwKFFfX8Roo"
+  },
+  "Saluscoin": {
+    "symbol": "SLS",
+    "coin-type": 572,
+    "default-path": "m/44'/572'/0'/0/0",
+    "path": "m/44'/572'/0'/0/0",
+    "address": "SbPvMeBG7dT8BcWAB9Eebr8GcikRgSdCvM"
+  },
+  "Scribe": {
+    "symbol": "SCRIBE",
+    "coin-type": 545,
+    "default-path": "m/44'/545'/0'/0/0",
+    "path": "m/44'/545'/0'/0/0",
+    "address": "RUfBuFWMsHNgXDa8VZFVMvJCjCSi7egaSU"
+  },
+  "Secret": {
+    "symbol": "SCRT",
+    "coin-type": 529,
+    "default-path": "m/44'/529'/0'/0/0",
+    "path": "m/44'/529'/0'/0/0",
+    "address": "secret1gkle2qetd47g4qlruxu8kx4m97875t66qsgr0p"
+  },
+  "Shadow-Cash": {
+    "symbol": "SDC",
+    "coin-type": 35,
+    "default-path": "m/44'/35'/0'/0/0",
+    "path": "m/44'/35'/0'/0/0",
+    "address": "ShvZJGUGjfLAQtyNLVxraBg16uH4M8F6jY"
+  },
+  "Shentu": {
+    "symbol": "CTK",
+    "coin-type": 118,
+    "default-path": "m/44'/118'/0'/0/0",
+    "path": "m/44'/118'/0'/0/0",
+    "address": "certik19rl4cm2hmr8afy4kldpxz3fka4jguq0amg3277"
+  },
+  "Slimcoin": {
+    "symbol": "SLM",
+    "coin-type": 63,
+    "default-path": "m/44'/63'/0'/0/0",
+    "path": "m/44'/63'/0'/0/0",
+    "address": "Sb6yPBzpw2sPqs4dZSxhgV9JmKbWJQYepQ"
+  },
+  "Smileycoin": {
+    "symbol": "SMLY",
+    "coin-type": 59,
+    "default-path": "m/44'/59'/0'/0/0",
+    "path": "m/44'/59'/0'/0/0",
+    "address": "BRDnERfjwP4tfZS4jzNNqNd3tM9V3R6Hwh"
+  },
+  "Solana": {
+    "symbol": "SOL",
+    "coin-type": 501,
+    "default-path": "m/44'/501'/0'/0'",
+    "path": "m/44'/501'/0'/0/0",
+    "address": "3EJBvTB2Nj3GpT3gwoRavrrhn5AfCe7XLEC6qzrxXGUQ"
+  },
+  "Solarcoin": {
+    "symbol": "SLR",
+    "coin-type": 58,
+    "default-path": "m/44'/58'/0'/0/0",
+    "path": "m/44'/58'/0'/0/0",
+    "address": "8acZkP3wGKk4e4YVPZujEj5UyqpXVHkTNL"
+  },
+  "Stafi": {
+    "symbol": "FIS",
+    "coin-type": 907,
+    "default-path": "m/44'/907'/0'/0/0",
+    "path": "m/44'/907'/0'/0/0",
+    "address": "stafi1hhf9afeqawpjukcl3rqwt2d3qxxa8c5udekmz8"
+  },
+  "Stash": {
+    "symbol": "STASH",
+    "coin-type": 49344,
+    "default-path": "m/44'/49344'/0'/0/0",
+    "path": "m/44'/49344'/0'/0/0",
+    "address": "Xdpy9yKkuL5y9KVFVcBFxCsXtW7LMDxbFU"
+  },
+  "Stellar": {
+    "symbol": "XLM",
+    "coin-type": 148,
+    "default-path": "m/44'/148'/0'/0/0",
+    "path": "m/44'/148'/0'/0/0",
+    "address": "GCNHXEW5XQCNZ4J22QOMJV66X5RWGIKGW4XEOKFL5RJOLVPI266JSK6W"
+  },
+  "Stratis": {
+    "symbol": "STRAT",
+    "coin-type": 105,
+    "default-path": "m/44'/105'/0'/0/0",
+    "path": "m/44'/105'/0'/0/0",
+    "address": "Sdo6x9k5AxWtfyJe5B9SZPteYTKgUoMMr1"
+  },
+  "Sugarchain": {
+    "symbol": "SUGAR",
+    "coin-type": 408,
+    "default-path": "m/44'/408'/0'/0/0",
+    "path": "m/44'/408'/0'/0/0",
+    "address": "SZrn9Y64wiWg19Tj4cfCqfPK9MKnPFxMYE"
+  },
+  "Sui": {
+    "symbol": "SUI",
+    "coin-type": 784,
+    "default-path": "m/44'/784'/0'/0/0",
+    "path": "m/44'/784'/0'/0/0",
+    "address": "0xeb0bccda802d2d6288083ea6f0f6f5cc1e305880c5312d6b930d30b7eee68b23"
+  },
+  "Syscoin": {
+    "symbol": "SYS",
+    "coin-type": 57,
+    "default-path": "m/44'/57'/0'/0/0",
+    "path": "m/44'/57'/0'/0/0",
+    "address": "SSXw6XgJeoLDJP3ahrfJdn2RZK8CpDwxFw"
+  },
+  "Terra": {
+    "symbol": "LUNA",
+    "coin-type": 330,
+    "default-path": "m/44'/330'/0'/0/0",
+    "path": "m/44'/330'/0'/0/0",
+    "address": "terra1amdttz2937a3dytmxmkany53pp6ma6dy4vsllv"
+  },
+  "Tezos": {
+    "symbol": "XTZ",
+    "coin-type": 1729,
+    "default-path": "m/44'/1729'/0'/0/0",
+    "path": "m/44'/1729'/0'/0/0",
+    "address": "tz1erWiYQ9Ag87QCEjMGzppfKjjzUd3GGq1h",
+    "dump-addresses": {
+      "tz1": "tz1erWiYQ9Ag87QCEjMGzppfKjjzUd3GGq1h",
+      "tz2": "tz2TXigkzib33s34WuQ7fTnusJzzzWNhNWkY",
+      "tz3": "tz3fYXe5taiaSVVMwAUNfRFHgftWmLZs1Kni"
+    }
+  },
+  "The-Open-Network": {
+    "symbol": "TON",
+    "coin-type": 607,
+    "default-path": "m/44'/607'/0'",
+    "path": "m/",
+    "address": "UQBql5EyfHFHHq0eULGOI7xdUWgk62w-HzLBlEcAyqYM743I",
+    "dump-addresses": {
+      "v4r2": "UQBql5EyfHFHHq0eULGOI7xdUWgk62w-HzLBlEcAyqYM743I",
+      "v5r1": "UQA3DqsQkxw3SyWdu2hfxD75e_yWOxUMJt9sS5ssa5trydWW"
+    }
+  },
+  "Theta": {
+    "symbol": "THETA",
+    "coin-type": 500,
+    "default-path": "m/44'/500'/0'/0/0",
+    "path": "m/44'/500'/0'/0/0",
+    "address": "0xB16f8D941d7D281aDCEf3e950aBF2147D7AC2D33"
+  },
+  "Thought-AI": {
+    "symbol": "THT",
+    "coin-type": 502,
+    "default-path": "m/44'/502'/0'/0/0",
+    "path": "m/44'/502'/0'/0/0",
+    "address": "3x3AEVZD9joZs2ENXnoti93udsizdSaMc5"
+  },
+  "TOA-Coin": {
+    "symbol": "TOA",
+    "coin-type": 159,
+    "default-path": "m/44'/159'/0'/0/0",
+    "path": "m/44'/159'/0'/0/0",
+    "address": "TQDci52fmecNWQvSEA441cpgtQ9hTVWzyS"
+  },
+  "Tron": {
+    "symbol": "TRX",
+    "coin-type": 195,
+    "default-path": "m/44'/195'/0'/0/0",
+    "path": "m/44'/195'/0'/0/0",
+    "address": "TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH"
+  },
+  "TWINS": {
+    "symbol": "TWINS",
+    "coin-type": 970,
+    "default-path": "m/44'/970'/0'/0/0",
+    "path": "m/44'/970'/0'/0/0",
+    "address": "WfLbJEUeffFhkQ7w4KS4t1XBD29riyGGop"
+  },
+  "Ultimate-Secure-Cash": {
+    "symbol": "USC",
+    "coin-type": 112,
+    "default-path": "m/44'/112'/0'/0/0",
+    "path": "m/44'/112'/0'/0/0",
+    "address": "UNfWVuCToH4r5H4Swdm8DLSG9hrXZt6HXx"
+  },
+  "Unobtanium": {
+    "symbol": "UNO",
+    "coin-type": 92,
+    "default-path": "m/44'/92'/0'/0/0",
+    "path": "m/44'/92'/0'/0/0",
+    "address": "ue3YHd3vFKZZ7nGNxcYifs1JveJJ9Fi6cu"
+  },
+  "Vcash": {
+    "symbol": "VC",
+    "coin-type": 127,
+    "default-path": "m/44'/127'/0'/0/0",
+    "path": "m/44'/127'/0'/0/0",
+    "address": "Vk7thRYDCXNCyCkQW59zkRSRWnr2ai9QfQ"
+  },
+  "VeChain": {
+    "symbol": "VET",
+    "coin-type": 818,
+    "default-path": "m/44'/818'/0'/0/0",
+    "path": "m/44'/818'/0'/0/0",
+    "address": "0xE5d846748409dF0b23D5bd47CEB14afc1CBbbcB3"
+  },
+  "Verge": {
+    "symbol": "XVG",
+    "coin-type": 77,
+    "default-path": "m/44'/77'/0'/0/0",
+    "path": "m/44'/77'/0'/0/0",
+    "address": "DDBxSas734KhMp1Btga3LdwWAc1igSER8o"
+  },
+  "Vertcoin": {
+    "symbol": "VTC",
+    "coin-type": 28,
+    "default-path": "m/44'/28'/0'/0/0",
+    "path": "m/44'/28'/0'/0/0",
+    "address": "Vce16eJifb7HpuoTFEBJyKNLsBJPo7fM83"
+  },
+  "Viacoin": {
+    "symbol": "VIA",
+    "coin-type": 14,
+    "default-path": "m/44'/14'/0'/0/0",
+    "path": "m/44'/14'/0'/0/0",
+    "address": "VfwB3jbDWELpfiFNzbEVgx73HsR9bAq35C"
+  },
+  "Vivo": {
+    "symbol": "VIVO",
+    "coin-type": 166,
+    "default-path": "m/44'/166'/0'/0/0",
+    "path": "m/44'/166'/0'/0/0",
+    "address": "VYAKwH9BipqantvsSPr9BSgK71i3pjgr2P"
+  },
+  "Voxels": {
+    "symbol": "VOX",
+    "coin-type": 129,
+    "default-path": "m/44'/129'/0'/0/0",
+    "path": "m/44'/129'/0'/0/0",
+    "address": "VXLXPwNxMJqd315vMw2fv3N2xECJPZ17Ji"
+  },
+  "Virtual-Cash": {
+    "symbol": "VASH",
+    "coin-type": 33,
+    "default-path": "m/44'/33'/0'/0/0",
+    "path": "m/44'/33'/0'/0/0",
+    "address": "VovgHdTfkW5GfhxjXEAdRQeXDffJgA3FF8"
+  },
+  "Wagerr": {
+    "symbol": "WGR",
+    "coin-type": 0,
+    "default-path": "m/44'/0'/0'/0/0",
+    "path": "m/44'/0'/0'/0/0",
+    "address": "WiWD9N5wMFoWBSy4k5Q6fpgupM8QUD26Fu"
+  },
+  "Whitecoin": {
+    "symbol": "XWC",
+    "coin-type": 559,
+    "default-path": "m/44'/559'/0'/0/0",
+    "path": "m/44'/559'/0'/0/0",
+    "address": "WiS2f8aVsciZiQwNHEqDcFBpDC8ueJBDLx"
+  },
+  "Wincoin": {
+    "symbol": "WC",
+    "coin-type": 181,
+    "default-path": "m/44'/181'/0'/0/0",
+    "path": "m/44'/181'/0'/0/0",
+    "address": "WePD1gRhYXJeCYjfk3mdnbkq7zpRcjWp3s"
+  },
+  "XinFin": {
+    "symbol": "XDC",
+    "coin-type": 550,
+    "default-path": "m/44'/550'/0'/0/0",
+    "path": "m/44'/550'/0'/0/0",
+    "address": "xdcF4f4Ec5A2380A1599ff802b798FC002F83a001A8"
+  },
+  "XUEZ": {
+    "symbol": "XUEZ",
+    "coin-type": 225,
+    "default-path": "m/44'/225'/0'/0/0",
+    "path": "m/44'/225'/0'/0/0",
+    "address": "XHizWEV6jNZQVhCJMsSqNBXDPAzmxmovZo"
+  },
+  "Ycash": {
+    "symbol": "YEC",
+    "coin-type": 347,
+    "default-path": "m/44'/347'/0'/0/0",
+    "path": "m/44'/347'/0'/0/0",
+    "address": "s1MZcK4dH2KUUioRkK3BycnV2vhzxUWyPa2"
+  },
+  "Zcash": {
+    "symbol": "ZEC",
+    "coin-type": 133,
+    "default-path": "m/44'/133'/0'/0/0",
+    "path": "m/44'/133'/0'/0/0",
+    "address": "t1XVXWCvpMgBvUaed4XDqWtgQgJSu1Ghz7F"
+  },
+  "ZClassic": {
+    "symbol": "ZCL",
+    "coin-type": 147,
+    "default-path": "m/44'/147'/0'/0/0",
+    "path": "m/44'/147'/0'/0/0",
+    "address": "t1Qmwyih5F7Mw6Vts4tSnXuA2o3NgJPYNgP"
+  },
+  "Zetacoin": {
+    "symbol": "ZET",
+    "coin-type": 719,
+    "default-path": "m/44'/719'/0'/0/0",
+    "path": "m/44'/719'/0'/0/0",
+    "address": "ZHQeoEaVMMEjzg7Ju95Tq7J29SYtgNsNH9"
+  },
+  "Zilliqa": {
+    "symbol": "ZIL",
+    "coin-type": 313,
+    "default-path": "m/44'/313'/0'/0/0",
+    "path": "m/44'/313'/0'/0/0",
+    "address": "zil1y8cv5w9u3l4nz4vxga3a8uuafyu0xn387npzy7"
+  },
+  "ZooBC": {
+    "symbol": "ZBC",
+    "coin-type": 883,
+    "default-path": "m/44'/883'/0'/0/0",
+    "path": "m/44'/883'/0'/0/0",
+    "address": "1AdAvHzBCfkspUfWgyicWjcEe8jrdfeVoB"
+  }
+}

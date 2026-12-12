@@ -39,7 +39,7 @@ export class Base extends Cryptocurrency {
     ]
   });
   static ECC = SLIP10Secp256k1ECC;
-  static COIN_TYPE = CoinTypes.Arbitrum;
+  static COIN_TYPE = CoinTypes.Base;
   static SUPPORT_BIP38 = false;
   static NETWORKS = new Networks({
     MAINNET: Mainnet
