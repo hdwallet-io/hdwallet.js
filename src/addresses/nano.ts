@@ -58,7 +58,7 @@ export class NanoAddress extends Address {
 
   /**
    * Decodes a Nano address back into the public key bytes.
-   * Verifies the address prefix, Base32 decoding, padding and checksum. The legacy "xrb_"
+   * Verifies the address prefix, Base32 decoding, padding and checksum. The legacy ``xrb_``
    * prefix is accepted, as the Nano node accepts it for the same accounts.
    *
    * @param {string} address - The Nano address to decode.

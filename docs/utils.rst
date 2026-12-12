@@ -77,7 +77,7 @@ Utility
 
 .. js:autofunction:: bytesReverse
 
-.. js:autofunction:: convertBits
+.. js:autofunction:: utils.convertBits
 
 .. js:autofunction:: bytesChunkToWords
 
