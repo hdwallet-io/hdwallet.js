@@ -1,1 +1,1 @@
-{"version":3,"file":"index.d.ts","sourceRoot":"","sources":["../../../../../src/mnemonics/electrum/v1/wordlists/index.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,QAAQ,IAAI,4BAA4B,EAAE,MAAM,WAAW,CAAC"}
+{"version":3,"file":"index.d.ts","sourceRoot":"","sources":["../../../../../src/mnemonics/electrum/v1/wordlists/index.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,QAAQ,IAAI,4BAA4B,EAAE,MAAM,cAAc,CAAC"}

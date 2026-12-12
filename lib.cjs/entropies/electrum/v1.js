@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ElectrumV1Entropy = exports.ELECTRUM_V1_ENTROPY_STRENGTHS = void 0;
-const entropy_1 = require("../entropy");
+const entropy_js_1 = require("../entropy.js");
 /**
  * Constants representing the allowed entropy strengths for Electrum V1.
  * @readonly
@@ -20,7 +20,7 @@ exports.ELECTRUM_V1_ENTROPY_STRENGTHS = {
  * This class inherits from the `Entropy` base class, so all base functionality
  * (entropy validation, generation, etc.) is available.
  */
-class ElectrumV1Entropy extends entropy_1.Entropy {
+class ElectrumV1Entropy extends entropy_js_1.Entropy {
     /**
      * Supported entropy strengths for Electrum V1.
      * @type {number[]}

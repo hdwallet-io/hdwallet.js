@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { NetworkError } from './exceptions';
-import { integerToBytes, bytesToInteger } from './utils';
+import { NetworkError } from './exceptions.js';
+import { integerToBytes, bytesToInteger } from './utils.js';
 /**
  * Represents a nested namespace allowing dynamic hierarchical property access.
  * @param {Set<string> | any[] | Record<string, any>} data - Data to initialize the namespace with.

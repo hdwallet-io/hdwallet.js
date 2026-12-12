@@ -1,4 +1,4 @@
-import { Entropy } from './entropy';
+import { Entropy } from './entropy.js';
 export declare const MONERO_ENTROPY_STRENGTHS: {
     readonly ONE_HUNDRED_TWENTY_EIGHT: 128;
     readonly TWO_HUNDRED_FIFTY_SIX: 256;

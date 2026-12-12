@@ -1,6 +1,6 @@
-import { Derivation } from './derivation';
-import { DerivationOptionsInterface } from '../interfaces';
-import { IndexType, DerivationType, DerivationsType } from '../types';
+import { Derivation } from './derivation.js';
+import { DerivationOptionsInterface } from '../interfaces.js';
+import { IndexType, DerivationType, DerivationsType } from '../types.js';
 export declare const CHANGES: {
     readonly EXTERNAL_CHAIN: "external-chain";
     readonly INTERNAL_CHAIN: "internal-chain";

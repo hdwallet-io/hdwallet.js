@@ -1,9 +1,9 @@
-import { Entropy } from './entropy';
-import { AlgorandEntropy, ALGORAND_ENTROPY_STRENGTHS } from './algorand';
-import { BIP39Entropy, BIP39_ENTROPY_STRENGTHS } from './bip39';
-import { ElectrumV1Entropy, ELECTRUM_V1_ENTROPY_STRENGTHS } from './electrum/v1';
-import { ElectrumV2Entropy, ELECTRUM_V2_ENTROPY_STRENGTHS } from './electrum/v2';
-import { MoneroEntropy, MONERO_ENTROPY_STRENGTHS } from './monero';
+import { Entropy } from './entropy.js';
+import { AlgorandEntropy, ALGORAND_ENTROPY_STRENGTHS } from './algorand.js';
+import { BIP39Entropy, BIP39_ENTROPY_STRENGTHS } from './bip39.js';
+import { ElectrumV1Entropy, ELECTRUM_V1_ENTROPY_STRENGTHS } from './electrum/v1.js';
+import { ElectrumV2Entropy, ELECTRUM_V2_ENTROPY_STRENGTHS } from './electrum/v2.js';
+import { MoneroEntropy, MONERO_ENTROPY_STRENGTHS } from './monero.js';
 /**
  * A class containing all supported entropy types.
  * @class

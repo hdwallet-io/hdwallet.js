@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
-import * as nacl from 'tweetnacl-blake2b';
-import { PrivateKey } from '../../../private-key';
-import { SLIP10Ed25519Blake2bPublicKey } from './public-key';
-import { SLIP10_ED25519_CONST } from '../../../../consts';
-import { getBytes } from '../../../../utils';
+import * as naclModule from 'tweetnacl-blake2b';
+import { PrivateKey } from '../../../private-key.js';
+import { SLIP10Ed25519Blake2bPublicKey } from './public-key.js';
+import { SLIP10_ED25519_CONST } from '../../../../consts.js';
+import { getBytes } from '../../../../utils.js';
+// tweetnacl-blake2b is CommonJS, which native Node.js ES modules only expose as the default export
+const nacl = naclModule.default ?? naclModule;
 /**
  * Represents a SLIP10 Ed25519 Blake2b private key.
  * @extends PrivateKey

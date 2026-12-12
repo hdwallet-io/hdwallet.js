@@ -1,4 +1,4 @@
-import { Point } from '../../point';
+import { Point } from '../../point.js';
 /**
  * Represents a point on the SLIP10-Ed25519 elliptic curve.
  * Provides encoding, arithmetic, and coordinate access methods.

@@ -1,5 +1,5 @@
-import { PrivateKey } from '../../private-key';
-import { PublicKey } from '../../public-key';
+import { PrivateKey } from '../../private-key.js';
+import { PublicKey } from '../../public-key.js';
 /**
  * Represents a private key for the SLIP10-Ed25519 elliptic curve.
  * Provides encoding, raw access, and public key derivation.

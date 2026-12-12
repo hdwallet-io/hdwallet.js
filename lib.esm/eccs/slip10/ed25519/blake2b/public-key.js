@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { SLIP10Ed25519PublicKey } from '../public-key';
-import { SLIP10Ed25519Blake2bPoint } from './point';
+import { SLIP10Ed25519PublicKey } from '../public-key.js';
+import { SLIP10Ed25519Blake2bPoint } from './point.js';
 /**
  * Represents a SLIP10 Ed25519 Blake2b public key.
  * @extends SLIP10Ed25519PublicKey

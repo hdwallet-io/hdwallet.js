@@ -1,5 +1,5 @@
-import { OKTChainAddress } from './okt-chain';
-import { Address } from './address';
+import { OKTChainAddress } from './okt-chain.js';
+import { Address } from './address.js';
 /**
  * Class representing Harmony blockchain addresses.
  * Inherits encoding/decoding logic from OKTChainAddress.

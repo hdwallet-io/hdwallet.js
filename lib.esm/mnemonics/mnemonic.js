@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { MnemonicError } from '../exceptions';
+import { MnemonicError } from '../exceptions.js';
 /**
  * Abstract base class for Mnemonic implementations.
  *

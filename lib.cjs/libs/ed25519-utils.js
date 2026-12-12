@@ -9,15 +9,15 @@ exports.pointScalarMulBase = pointScalarMulBase;
 exports.scalarReduce = scalarReduce;
 const ed25519_1 = require("@noble/curves/ed25519");
 const utils_1 = require("@noble/curves/abstract/utils");
-const utils_2 = require("../utils");
+const utils_js_1 = require("../utils.js");
 const COORD_LEN = 32;
 const CURVE = ed25519_1.ed25519.CURVE;
 const L = CURVE.n; // group order
 function intDecode(le) {
-    return (0, utils_2.bytesToInteger)(le, true); // little-endian
+    return (0, utils_js_1.bytesToInteger)(le, true); // little-endian
 }
 function intEncode(x) {
-    return (0, utils_2.integerToBytes)(x, COORD_LEN, 'little');
+    return (0, utils_js_1.integerToBytes)(x, COORD_LEN, 'little');
 }
 function scalar32(input) {
     if (input instanceof Uint8Array) {

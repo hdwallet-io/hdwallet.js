@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CIP1852Derivation = exports.ROLES = void 0;
-const derivation_1 = require("./derivation");
-const cryptocurrencies_1 = require("../cryptocurrencies");
-const utils_1 = require("../utils");
-const exceptions_1 = require("../exceptions");
+const derivation_js_1 = require("./derivation.js");
+const index_js_1 = require("../cryptocurrencies/index.js");
+const utils_js_1 = require("../utils.js");
+const exceptions_js_1 = require("../exceptions.js");
 exports.ROLES = {
     EXTERNAL_CHAIN: 'external-chain',
     INTERNAL_CHAIN: 'internal-chain',
@@ -17,7 +17,7 @@ exports.ROLES = {
  * The derivation path structure is:
  * `m / purpose' / coin_type' / account' / role / address_index`
  */
-class CIP1852Derivation extends derivation_1.Derivation {
+class CIP1852Derivation extends derivation_js_1.Derivation {
     purpose = [1852, true];
     coinType;
     account;
@@ -34,13 +34,13 @@ class CIP1852Derivation extends derivation_1.Derivation {
      * @throws {DerivationError} If the role value is invalid.
      */
     constructor(options = {
-        coinType: cryptocurrencies_1.Cardano.COIN_TYPE, account: 0, role: exports.ROLES.EXTERNAL_CHAIN, address: 0
+        coinType: index_js_1.Cardano.COIN_TYPE, account: 0, role: exports.ROLES.EXTERNAL_CHAIN, address: 0
     }) {
         super(options);
-        this.coinType = (0, utils_1.normalizeIndex)(options.coinType ?? cryptocurrencies_1.Cardano.COIN_TYPE, true);
-        this.account = (0, utils_1.normalizeIndex)(options.account ?? 0, true);
-        this.role = (0, utils_1.normalizeIndex)(this.getRoleValue(options.role ?? exports.ROLES.EXTERNAL_CHAIN), false);
-        this.address = (0, utils_1.normalizeIndex)(options.address ?? 0, false);
+        this.coinType = (0, utils_js_1.normalizeIndex)(options.coinType ?? index_js_1.Cardano.COIN_TYPE, true);
+        this.account = (0, utils_js_1.normalizeIndex)(options.account ?? 0, true);
+        this.role = (0, utils_js_1.normalizeIndex)(this.getRoleValue(options.role ?? exports.ROLES.EXTERNAL_CHAIN), false);
+        this.address = (0, utils_js_1.normalizeIndex)(options.address ?? 0, false);
         this.updateDerivation();
     }
     /**
@@ -61,7 +61,7 @@ class CIP1852Derivation extends derivation_1.Derivation {
      */
     getRoleValue(role, nameOnly = false) {
         if (Array.isArray(role)) {
-            throw new exceptions_1.DerivationError('Bad role instance', {
+            throw new exceptions_js_1.DerivationError('Bad role instance', {
                 expected: 'number | string', got: typeof role
             });
         }
@@ -72,7 +72,7 @@ class CIP1852Derivation extends derivation_1.Derivation {
             ...externalChange, ...internalChange, ...stakingKey
         ];
         if (!exceptedRole.includes(role)) {
-            throw new exceptions_1.DerivationError(`Bad ${this.getName()} role index`, {
+            throw new exceptions_js_1.DerivationError(`Bad ${this.getName()} role index`, {
                 expected: exceptedRole, got: role
             });
         }
@@ -84,11 +84,11 @@ class CIP1852Derivation extends derivation_1.Derivation {
             return nameOnly ? exports.ROLES.STAKING_KEY : 2;
     }
     updateDerivation() {
-        const [path, indexes, derivations] = (0, utils_1.normalizeDerivation)(`m/${(0, utils_1.indexTupleToString)(this.purpose)}/` +
-            `${(0, utils_1.indexTupleToString)(this.coinType)}/` +
-            `${(0, utils_1.indexTupleToString)(this.account)}/` +
-            `${(0, utils_1.indexTupleToString)(this.role)}/` +
-            `${(0, utils_1.indexTupleToString)(this.address)}`);
+        const [path, indexes, derivations] = (0, utils_js_1.normalizeDerivation)(`m/${(0, utils_js_1.indexTupleToString)(this.purpose)}/` +
+            `${(0, utils_js_1.indexTupleToString)(this.coinType)}/` +
+            `${(0, utils_js_1.indexTupleToString)(this.account)}/` +
+            `${(0, utils_js_1.indexTupleToString)(this.role)}/` +
+            `${(0, utils_js_1.indexTupleToString)(this.address)}`);
         this.derivations = derivations;
         this.indexes = indexes;
         this.path = path;
@@ -99,7 +99,7 @@ class CIP1852Derivation extends derivation_1.Derivation {
      * @returns {this} Current instance for chaining.
      */
     fromCoinType(coinType) {
-        this.coinType = (0, utils_1.normalizeIndex)(coinType, true);
+        this.coinType = (0, utils_js_1.normalizeIndex)(coinType, true);
         this.updateDerivation();
         return this;
     }
@@ -109,7 +109,7 @@ class CIP1852Derivation extends derivation_1.Derivation {
      * @returns {this} Current instance for chaining.
      */
     fromAccount(account) {
-        this.account = (0, utils_1.normalizeIndex)(account, true);
+        this.account = (0, utils_js_1.normalizeIndex)(account, true);
         this.updateDerivation();
         return this;
     }
@@ -119,7 +119,7 @@ class CIP1852Derivation extends derivation_1.Derivation {
      * @returns {this} Current instance for chaining.
      */
     fromRole(role) {
-        this.role = (0, utils_1.normalizeIndex)(this.getRoleValue(role), false);
+        this.role = (0, utils_js_1.normalizeIndex)(this.getRoleValue(role), false);
         this.updateDerivation();
         return this;
     }
@@ -129,7 +129,7 @@ class CIP1852Derivation extends derivation_1.Derivation {
      * @returns {this} Current instance for chaining.
      */
     fromAddress(address) {
-        this.address = (0, utils_1.normalizeIndex)(address, false);
+        this.address = (0, utils_js_1.normalizeIndex)(address, false);
         this.updateDerivation();
         return this;
     }
@@ -138,10 +138,10 @@ class CIP1852Derivation extends derivation_1.Derivation {
      * @returns {this} Current instance for chaining.
      */
     clean() {
-        this.coinType = (0, utils_1.normalizeIndex)(cryptocurrencies_1.Cardano.COIN_TYPE, true);
-        this.account = (0, utils_1.normalizeIndex)(0, true);
-        this.role = (0, utils_1.normalizeIndex)(this.getRoleValue(exports.ROLES.EXTERNAL_CHAIN), false);
-        this.address = (0, utils_1.normalizeIndex)(0, false);
+        this.coinType = (0, utils_js_1.normalizeIndex)(index_js_1.Cardano.COIN_TYPE, true);
+        this.account = (0, utils_js_1.normalizeIndex)(0, true);
+        this.role = (0, utils_js_1.normalizeIndex)(this.getRoleValue(exports.ROLES.EXTERNAL_CHAIN), false);
+        this.address = (0, utils_js_1.normalizeIndex)(0, false);
         this.updateDerivation();
         return this;
     }

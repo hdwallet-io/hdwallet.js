@@ -1,6 +1,6 @@
-import { BIP86Derivation } from '../derivations';
-import { BIP44HD } from './bip44';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
+import { BIP86Derivation } from '../derivations/index.js';
+import { BIP44HD } from './bip44.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
 /**
  * Implements the BIP86 hierarchical deterministic (HD) wallet standard.
  * Extends BIP44HD to support Taproot (P2TR) addresses.

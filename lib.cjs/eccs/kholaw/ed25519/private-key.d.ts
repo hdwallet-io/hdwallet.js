@@ -1,7 +1,7 @@
-import { PrivateKey } from '../../private-key';
-import { SLIP10Ed25519PrivateKey } from '../../slip10';
-import { OptionsPrivateKey } from '../../../interfaces';
-import { PublicKey } from '../../public-key';
+import { PrivateKey } from '../../private-key.js';
+import { SLIP10Ed25519PrivateKey } from '../../slip10/index.js';
+import { OptionsPrivateKey } from '../../../interfaces.js';
+import { PublicKey } from '../../public-key.js';
 /**
  * Represents a Kholaw Ed25519 private key with an extended key.
  * @extends SLIP10Ed25519PrivateKey

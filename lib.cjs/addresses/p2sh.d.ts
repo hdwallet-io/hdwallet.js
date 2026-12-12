@@ -1,6 +1,6 @@
-import { PublicKey } from '../eccs';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
+import { PublicKey } from '../eccs/index.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
 /**
  * Class representing a Bitcoin P2SH (Pay-to-Script-Hash) address.
  * Provides methods for encoding public keys to P2SH addresses and decoding P2SH addresses back to the script hash.

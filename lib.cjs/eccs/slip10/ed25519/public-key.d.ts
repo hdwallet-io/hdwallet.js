@@ -1,5 +1,5 @@
-import { PublicKey } from '../../public-key';
-import { Point } from '../../point';
+import { PublicKey } from '../../public-key.js';
+import { Point } from '../../point.js';
 /**
  * Represents a public key for the SLIP10-Ed25519 elliptic curve.
  * Provides encoding, compressed/uncompressed bytes, and point access.

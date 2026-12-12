@@ -1,6 +1,6 @@
-import { PublicKey } from '../eccs';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
+import { PublicKey } from '../eccs/index.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
 /**
  * Class representing a Monero blockchain address.
  * Supports standard, integrated, and sub-address types across mainnet, stagenet, and testnet.

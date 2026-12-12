@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AptosAddress = void 0;
-const cryptocurrencies_1 = require("../cryptocurrencies");
-const crypto_1 = require("../crypto");
-const eccs_1 = require("../eccs");
-const utils_1 = require("../utils");
-const exceptions_1 = require("../exceptions");
-const address_1 = require("./address");
+const index_js_1 = require("../cryptocurrencies/index.js");
+const crypto_js_1 = require("../crypto.js");
+const index_js_2 = require("../eccs/index.js");
+const utils_js_1 = require("../utils.js");
+const exceptions_js_1 = require("../exceptions.js");
+const address_js_1 = require("./address.js");
 /**
  * Class representing Aptos blockchain addresses.
  * Extends the abstract Address class to provide Aptos-specific encoding and decoding.
  */
-class AptosAddress extends address_1.Address {
-    static suffix = (0, utils_1.integerToBytes)(cryptocurrencies_1.Aptos.PARAMS.SUFFIX);
-    static addressPrefix = cryptocurrencies_1.Aptos.PARAMS.ADDRESS_PREFIX;
+class AptosAddress extends address_js_1.Address {
+    static suffix = (0, utils_js_1.integerToBytes)(index_js_1.Aptos.PARAMS.SUFFIX);
+    static addressPrefix = index_js_1.Aptos.PARAMS.ADDRESS_PREFIX;
     /**
      * Returns the name of the address implementation.
      *
@@ -31,11 +31,11 @@ class AptosAddress extends address_1.Address {
      * @returns {string} Encoded Aptos address
      */
     static encode(publicKey) {
-        const pk = (0, eccs_1.validateAndGetPublicKey)(publicKey, eccs_1.SLIP10Ed25519PublicKey);
+        const pk = (0, index_js_2.validateAndGetPublicKey)(publicKey, index_js_2.SLIP10Ed25519PublicKey);
         const raw = pk.getRawCompressed().subarray(1);
         const payload = new Uint8Array([...raw, ...this.suffix]);
-        const hash = (0, crypto_1.sha3_256)(payload);
-        return this.addressPrefix + (0, utils_1.bytesToString)(hash).replace(/^0+/, '');
+        const hash = (0, crypto_js_1.sha3_256)(payload);
+        return this.addressPrefix + (0, utils_js_1.bytesToString)(hash).replace(/^0+/, '');
     }
     /**
      * Decodes an Aptos address back into its raw public key hash.
@@ -47,13 +47,13 @@ class AptosAddress extends address_1.Address {
     static decode(address) {
         const prefix = address.slice(0, this.addressPrefix.length);
         if (prefix !== this.addressPrefix) {
-            throw new exceptions_1.AddressError('Invalid address prefix', {
+            throw new exceptions_js_1.AddressError('Invalid address prefix', {
                 expected: this.addressPrefix, got: prefix
             });
         }
         const body = address.slice(this.addressPrefix.length).padStart(64, '0');
         if (body.length !== 64) {
-            throw new exceptions_1.AddressError('Invalid address length', {
+            throw new exceptions_js_1.AddressError('Invalid address length', {
                 expected: 64, got: body.length
             });
         }

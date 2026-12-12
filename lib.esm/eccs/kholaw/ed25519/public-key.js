@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { SLIP10Ed25519PublicKey } from '../../slip10';
-import { KholawEd25519Point } from './point';
+import { SLIP10Ed25519PublicKey } from '../../slip10/index.js';
+import { KholawEd25519Point } from './point.js';
 /**
  * Represents a Kholaw Ed25519 public key implementation.
  * @extends SLIP10Ed25519PublicKey

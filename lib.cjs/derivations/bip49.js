@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BIP49Derivation = void 0;
-const bip44_1 = require("./bip44");
-const cryptocurrencies_1 = require("../cryptocurrencies");
+const bip44_js_1 = require("./bip44.js");
+const index_js_1 = require("../cryptocurrencies/index.js");
 /**
  * Represents the BIP49 derivation standard.
  *
@@ -12,7 +12,7 @@ const cryptocurrencies_1 = require("../cryptocurrencies");
  * P2SH). It extends BIP44 derivation and changes the purpose field to `49'`.
  *
  */
-class BIP49Derivation extends bip44_1.BIP44Derivation {
+class BIP49Derivation extends bip44_js_1.BIP44Derivation {
     purpose = [49, true];
     /**
      * Creates a new instance of the BIP49 derivation class.
@@ -25,7 +25,7 @@ class BIP49Derivation extends bip44_1.BIP44Derivation {
      * @returns {BIP49Derivation} Returns a configured instance of `BIP49Derivation`.
      */
     constructor(options = {
-        coinType: cryptocurrencies_1.Bitcoin.COIN_TYPE, account: 0, change: bip44_1.CHANGES.EXTERNAL_CHAIN, address: 0
+        coinType: index_js_1.Bitcoin.COIN_TYPE, account: 0, change: bip44_js_1.CHANGES.EXTERNAL_CHAIN, address: 0
     }) {
         super(options);
         this.updateDerivation();

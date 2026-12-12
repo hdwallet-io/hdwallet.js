@@ -1,4 +1,4 @@
-import { Entropy } from './entropy';
+import { Entropy } from './entropy.js';
 /**
  * Constants representing the allowed entropy strengths for BIP39.
  * @readonly

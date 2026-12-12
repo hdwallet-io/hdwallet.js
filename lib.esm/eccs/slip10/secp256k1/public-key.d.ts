@@ -1,5 +1,5 @@
-import { PublicKey } from '../../public-key';
-import { Point } from '../../point';
+import { PublicKey } from '../../public-key.js';
+import { Point } from '../../point.js';
 /**
  * Represents a SLIP10 Secp256k1 public key.
  * @extends PublicKey

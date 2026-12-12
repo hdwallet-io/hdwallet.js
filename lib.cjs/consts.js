@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MODES = exports.SEMANTICS = exports.WIF_TYPES = exports.PUBLIC_KEY_TYPES = exports.XPublicKeyVersions = exports.XPrivateKeyVersions = exports.ExtendedKeyVersions = exports.Params = exports.Networks = exports.AddressPrefixes = exports.AddressTypes = exports.Addresses = exports.HDs = exports.Seeds = exports.Mnemonics = exports.Entropies = exports.WitnessVersions = exports.Info = exports.SLIP10_SECP256K1_CONST = exports.KHOLAW_ED25519_CONST = exports.SLIP10_ED25519_CONST = exports.NestedNamespace = void 0;
-const exceptions_1 = require("./exceptions");
-const utils_1 = require("./utils");
+const exceptions_js_1 = require("./exceptions.js");
+const utils_js_1 = require("./utils.js");
 /**
  * Represents a nested namespace allowing dynamic hierarchical property access.
  * @param {Set<string> | any[] | Record<string, any>} data - Data to initialize the namespace with.
@@ -42,7 +42,7 @@ exports.NestedNamespace = NestedNamespace;
 /** SLIP10 constants for Ed25519 curve. */
 exports.SLIP10_ED25519_CONST = {
     PRIVATE_KEY_BYTE_LENGTH: 32,
-    PUBLIC_KEY_PREFIX: (0, utils_1.integerToBytes)(0x00),
+    PUBLIC_KEY_PREFIX: (0, utils_js_1.integerToBytes)(0x00),
     PUBLIC_KEY_BYTE_LENGTH: 32
 };
 /** KHOLAW constants for Ed25519 curve. */
@@ -56,7 +56,7 @@ exports.SLIP10_SECP256K1_CONST = {
     PRIVATE_KEY_BYTE_LENGTH: 32,
     PRIVATE_KEY_UNCOMPRESSED_PREFIX: 0x00,
     PRIVATE_KEY_COMPRESSED_PREFIX: 0x01,
-    PUBLIC_KEY_UNCOMPRESSED_PREFIX: (0, utils_1.integerToBytes)(0x04),
+    PUBLIC_KEY_UNCOMPRESSED_PREFIX: (0, utils_js_1.integerToBytes)(0x04),
     PUBLIC_KEY_COMPRESSED_BYTE_LENGTH: 33,
     PUBLIC_KEY_UNCOMPRESSED_BYTE_LENGTH: 65,
     CHECKSUM_BYTE_LENGTH: 4
@@ -269,7 +269,7 @@ class Networks extends NestedNamespace {
      */
     getNetwork(network) {
         if (!this.isNetwork(network)) {
-            throw new exceptions_1.NetworkError(`${network} network is not available`);
+            throw new exceptions_js_1.NetworkError(`${network} network is not available`);
         }
         return this[network.toUpperCase()];
     }
@@ -291,7 +291,7 @@ class ExtendedKeyVersions extends NestedNamespace {
      * @returns {boolean} True if exists, otherwise false.
      */
     isVersion(version) {
-        return Object.values(this).includes(Number((0, utils_1.bytesToInteger)(version)));
+        return Object.values(this).includes(Number((0, utils_js_1.bytesToInteger)(version)));
     }
     /**
      * Gets all version names.
@@ -314,7 +314,7 @@ class ExtendedKeyVersions extends NestedNamespace {
      * @returns {string | undefined} Version name or undefined.
      */
     getName(version) {
-        const intVer = (0, utils_1.bytesToInteger)(version);
+        const intVer = (0, utils_js_1.bytesToInteger)(version);
         return Object.entries(this).find(([, v]) => v === intVer)?.[0];
     }
 }

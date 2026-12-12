@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Entropy = void 0;
-const utils_1 = require("../utils");
-const exceptions_1 = require("../exceptions");
+const utils_js_1 = require("../utils.js");
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * Base class for entropy types.
  * @class
@@ -18,21 +18,21 @@ class Entropy {
      * @throws {EntropyError} If entropy is invalid or unsupported
      */
     constructor(entropy) {
-        const entropyBytes = (0, utils_1.getBytes)(entropy);
+        const entropyBytes = (0, utils_js_1.getBytes)(entropy);
         const strength = entropyBytes.length;
         const constructor = this.constructor;
         if (constructor.getName() === 'Electrum-V2') {
             if (!constructor.areEntropyBitsEnough(entropyBytes)) {
-                throw new exceptions_1.EntropyError('Entropy bits are not enough');
+                throw new exceptions_js_1.EntropyError('Entropy bits are not enough');
             }
-            this.strength = BigInt((0, utils_1.bytesToInteger)(entropyBytes)).toString(2).length;
+            this.strength = BigInt((0, utils_js_1.bytesToInteger)(entropyBytes)).toString(2).length;
         }
         else {
             if (!constructor.isValidBytesStrength(strength))
-                throw new exceptions_1.EntropyError('Unsupported entropy strength');
+                throw new exceptions_js_1.EntropyError('Unsupported entropy strength');
             this.strength = strength * 8;
         }
-        this.entropy = (0, utils_1.bytesToHex)(entropyBytes);
+        this.entropy = (0, utils_js_1.bytesToHex)(entropyBytes);
     }
     /**
      * Get the class name (to be overridden in subclasses)
@@ -73,7 +73,7 @@ class Entropy {
         if (!this.strengths.includes(strength)) {
             throw new Error(`Invalid strength ${strength}`);
         }
-        return (0, utils_1.bytesToHex)(crypto.getRandomValues(new Uint8Array(strength / 8)));
+        return (0, utils_js_1.bytesToHex)(crypto.getRandomValues(new Uint8Array(strength / 8)));
     }
     /**
      * Check if a string is a valid entropy.

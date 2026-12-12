@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { normalizeDerivation } from '../utils';
+import { normalizeDerivation } from '../utils.js';
 /**
  * Base abstract class for all hierarchical deterministic derivations.
  *

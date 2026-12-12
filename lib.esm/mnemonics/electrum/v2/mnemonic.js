@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
-import { Mnemonic } from '../../mnemonic';
-import { BIP39Mnemonic } from '../../bip39/mnemonic';
-import { ElectrumV1Mnemonic } from '../v1/mnemonic';
-import { ElectrumV2Entropy, ELECTRUM_V2_ENTROPY_STRENGTHS } from '../../../entropies';
-import { hmacSha512 } from '../../../crypto';
-import { getBytes, integerToBytes, bytesToInteger, bytesToString, toBuffer } from '../../../utils';
-import { EntropyError, MnemonicError } from '../../../exceptions';
-import { ELECTRUM_V2_CHINESE_SIMPLIFIED_WORDLIST, ELECTRUM_V2_ENGLISH_WORDLIST, ELECTRUM_V2_PORTUGUESE_WORDLIST, ELECTRUM_V2_SPANISH_WORDLIST } from './wordlists';
+import { Mnemonic } from '../../mnemonic.js';
+import { BIP39Mnemonic } from '../../bip39/mnemonic.js';
+import { ElectrumV1Mnemonic } from '../v1/mnemonic.js';
+import { ElectrumV2Entropy, ELECTRUM_V2_ENTROPY_STRENGTHS } from '../../../entropies/index.js';
+import { hmacSha512 } from '../../../crypto.js';
+import { getBytes, integerToBytes, bytesToInteger, bytesToString, toBuffer } from '../../../utils.js';
+import { EntropyError, MnemonicError } from '../../../exceptions.js';
+import { ELECTRUM_V2_CHINESE_SIMPLIFIED_WORDLIST, ELECTRUM_V2_ENGLISH_WORDLIST, ELECTRUM_V2_PORTUGUESE_WORDLIST, ELECTRUM_V2_SPANISH_WORDLIST } from './wordlists/index.js';
 export const ELECTRUM_V2_MNEMONIC_WORDS = {
     TWELVE: 12,
     TWENTY_FOUR: 24

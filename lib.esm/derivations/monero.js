@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { Derivation } from './derivation';
-import { normalizeIndex, normalizeDerivation, indexTupleToString } from '../utils';
+import { Derivation } from './derivation.js';
+import { normalizeIndex, normalizeDerivation, indexTupleToString } from '../utils.js';
 /**
  * MoneroDerivation implements a hierarchical derivation path for Monero wallets.
  *

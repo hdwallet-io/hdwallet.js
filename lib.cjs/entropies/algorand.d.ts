@@ -1,4 +1,4 @@
-import { Entropy } from './entropy';
+import { Entropy } from './entropy.js';
 export declare const ALGORAND_ENTROPY_STRENGTHS: {
     readonly TWO_HUNDRED_FIFTY_SIX: 256;
 };

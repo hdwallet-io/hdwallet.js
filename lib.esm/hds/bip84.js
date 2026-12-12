@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
-import { BIP84Derivation, CHANGES } from '../derivations';
-import { Bitcoin } from '../cryptocurrencies';
-import { P2WPKHAddress } from '../addresses';
-import { BIP44HD } from './bip44';
-import { PUBLIC_KEY_TYPES } from '../consts';
-import { serialize } from '../keys';
-import { integerToBytes, ensureTypeMatch } from '../utils';
-import { DerivationError } from '../exceptions';
+import { BIP84Derivation, CHANGES } from '../derivations/index.js';
+import { Bitcoin } from '../cryptocurrencies/index.js';
+import { P2WPKHAddress } from '../addresses/index.js';
+import { BIP44HD } from './bip44.js';
+import { PUBLIC_KEY_TYPES } from '../consts.js';
+import { serialize } from '../keys.js';
+import { integerToBytes, ensureTypeMatch } from '../utils.js';
+import { DerivationError } from '../exceptions.js';
 /**
  * Implements the BIP84 hierarchical deterministic (HD) wallet standard.
  * Extends BIP44HD to support native SegWit P2WPKH addresses.

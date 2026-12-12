@@ -1,6 +1,6 @@
-import { Seed } from './seed';
-import { Mnemonic } from '../mnemonics';
-import { SeedOptionsInterface } from '../interfaces';
+import { Seed } from './seed.js';
+import { Mnemonic } from '../mnemonics/index.js';
+import { SeedOptionsInterface } from '../interfaces.js';
 /**
  * BIP39Seed provides functionality for deriving a cryptographic seed
  * from a valid BIP39 mnemonic phrase using PBKDF2 with HMAC-SHA512.

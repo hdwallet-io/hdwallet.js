@@ -2,20 +2,20 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BIP44HD = void 0;
-const derivations_1 = require("../derivations");
-const cryptocurrencies_1 = require("../cryptocurrencies");
-const addresses_1 = require("../addresses");
-const bip32_1 = require("./bip32");
-const consts_1 = require("../consts");
-const utils_1 = require("../utils");
-const exceptions_1 = require("../exceptions");
+const index_js_1 = require("../derivations/index.js");
+const index_js_2 = require("../cryptocurrencies/index.js");
+const index_js_3 = require("../addresses/index.js");
+const bip32_js_1 = require("./bip32.js");
+const consts_js_1 = require("../consts.js");
+const utils_js_1 = require("../utils.js");
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * Implements the BIP44 hierarchical deterministic (HD) wallet standard.
  * Extends BIP32HD to provide multi-account, multi-coin, and change/address-level derivations.
  * Provides methods to derive keys and generate P2PKH addresses according to BIP44.
  *
  */
-class BIP44HD extends bip32_1.BIP32HD {
+class BIP44HD extends bip32_js_1.BIP32HD {
     coinType;
     /**
      * Create a new BIP44HD instance with optional configuration.
@@ -27,14 +27,14 @@ class BIP44HD extends bip32_1.BIP32HD {
      * @param options.address Address index (default: 0)
      */
     constructor(options = {
-        publicKeyType: consts_1.PUBLIC_KEY_TYPES.COMPRESSED
+        publicKeyType: consts_js_1.PUBLIC_KEY_TYPES.COMPRESSED
     }) {
         super(options);
-        this.coinType = options.coinType ?? cryptocurrencies_1.Bitcoin.COIN_TYPE;
-        this.derivation = new derivations_1.BIP44Derivation({
+        this.coinType = options.coinType ?? index_js_2.Bitcoin.COIN_TYPE;
+        this.derivation = new index_js_1.BIP44Derivation({
             coinType: this.coinType,
             account: options.account ?? 0,
-            change: options.change ?? derivations_1.CHANGES.EXTERNAL_CHAIN,
+            change: options.change ?? index_js_1.CHANGES.EXTERNAL_CHAIN,
             address: options.address ?? 0
         });
     }
@@ -97,7 +97,7 @@ class BIP44HD extends bip32_1.BIP32HD {
      */
     fromDerivation(derivation) {
         this.cleanDerivation();
-        this.derivation = (0, utils_1.ensureTypeMatch)(derivation, derivations_1.BIP44Derivation, { errorClass: exceptions_1.DerivationError });
+        this.derivation = (0, utils_js_1.ensureTypeMatch)(derivation, index_js_1.BIP44Derivation, { errorClass: exceptions_js_1.DerivationError });
         for (const index of this.derivation.getIndexes()) {
             this.drive(index);
         }
@@ -110,10 +110,10 @@ class BIP44HD extends bip32_1.BIP32HD {
      * @returns {string} Encoded P2PKH address
      */
     getAddress(options = {
-        publicKeyAddressPrefix: cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX
+        publicKeyAddressPrefix: index_js_2.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX
     }) {
-        return addresses_1.P2PKHAddress.encode(this.publicKey, {
-            publicKeyAddressPrefix: options.publicKeyAddressPrefix ?? cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX,
+        return index_js_3.P2PKHAddress.encode(this.publicKey, {
+            publicKeyAddressPrefix: options.publicKeyAddressPrefix ?? index_js_2.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX,
             publicKeyType: this.publicKeyType
         });
     }

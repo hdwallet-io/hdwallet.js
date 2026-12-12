@@ -1,6 +1,6 @@
-import { KholawEd25519ECC } from '../eccs';
-import { Info, NestedNamespace, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, Params, XPrivateKeyVersions, XPublicKeyVersions } from '../consts';
-import { Cryptocurrency, Network } from './cryptocurrency';
+import { KholawEd25519ECC } from '../eccs/index.js';
+import { Info, NestedNamespace, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, Params, XPrivateKeyVersions, XPublicKeyVersions } from '../consts.js';
+import { Cryptocurrency, Network } from './cryptocurrency.js';
 export declare class Types extends NestedNamespace {
     getCardanoTypes(): string[];
     isCardanoType(type: string): boolean;

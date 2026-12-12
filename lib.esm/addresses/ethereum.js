@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-import { SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { Ethereum } from '../cryptocurrencies';
-import { keccak256 } from '../crypto';
-import { bytesToString } from '../utils';
-import { AddressError } from '../exceptions';
-import { Address } from './address';
+import { SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { Ethereum } from '../cryptocurrencies/index.js';
+import { keccak256 } from '../crypto.js';
+import { bytesToString } from '../utils.js';
+import { AddressError } from '../exceptions.js';
+import { Address } from './address.js';
 /**
  * Class representing Ethereum blockchain addresses.
  * Provides encoding and decoding of public keys into Ethereum addresses.

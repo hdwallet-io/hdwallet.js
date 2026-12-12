@@ -3,13 +3,13 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SLIP10Secp256k1Point = void 0;
 const secp256k1_1 = require("@noble/curves/secp256k1");
-const point_1 = require("../../point");
-const utils_1 = require("../../../utils");
+const point_js_1 = require("../../point.js");
+const utils_js_1 = require("../../../utils.js");
 /**
  * Represents a point on the SLIP10 Secp256k1 elliptic curve.
  * @extends Point
  */
-class SLIP10Secp256k1Point extends point_1.Point {
+class SLIP10Secp256k1Point extends point_js_1.Point {
     /**
      * Returns the name of the elliptic curve.
      * @returns {string} Curve name.
@@ -25,7 +25,7 @@ class SLIP10Secp256k1Point extends point_1.Point {
      */
     static fromBytes(point) {
         try {
-            const pubPoint = secp256k1_1.secp256k1.Point.fromHex((0, utils_1.getBytes)(point));
+            const pubPoint = secp256k1_1.secp256k1.Point.fromHex((0, utils_js_1.getBytes)(point));
             return new SLIP10Secp256k1Point(pubPoint);
         }
         catch {

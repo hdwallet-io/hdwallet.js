@@ -1,5 +1,5 @@
-import { PublicKey } from '../../public-key';
-import { Point } from '../../point';
+import { PublicKey } from '../../public-key.js';
+import { Point } from '../../point.js';
 /**
  * Represents a public key on the SLIP10 NIST P-256 elliptic curve.
  * @extends PublicKey

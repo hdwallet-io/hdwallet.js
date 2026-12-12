@@ -1,6 +1,6 @@
-import { PublicKey } from '../eccs';
-import { Address } from './address';
-import { AddressOptionsInterface } from '../interfaces';
+import { PublicKey } from '../eccs/index.js';
+import { Address } from './address.js';
+import { AddressOptionsInterface } from '../interfaces.js';
 /**
  * Class representing a Bitcoin Cash CashAddr address.
  * Provides methods for encoding public keys to CashAddr addresses and decoding CashAddr addresses back to the public key hash.

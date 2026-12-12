@@ -1,4 +1,4 @@
-import { Derivation } from './derivation';
+import { Derivation } from './derivation.js';
 /**
  * Represents a custom derivation path that does not conform to a specific standard (like BIP44).
  *

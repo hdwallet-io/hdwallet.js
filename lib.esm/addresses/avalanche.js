@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { CosmosAddress } from './cosmos';
-import { Avalanche } from '../cryptocurrencies';
-import { Address } from './address';
-import { AddressError } from '../exceptions';
+import { CosmosAddress } from './cosmos.js';
+import { Avalanche } from '../cryptocurrencies/index.js';
+import { Address } from './address.js';
+import { AddressError } from '../exceptions.js';
 /**
  * Class representing Avalanche blockchain addresses.
  * Extends the abstract Address class and provides Avalanche-specific encoding and decoding.

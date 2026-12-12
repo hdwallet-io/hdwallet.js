@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { CoinTypes } from '../slip44';
-import { KholawEd25519ECC } from '../eccs';
-import { Info, NestedNamespace, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, Params, XPrivateKeyVersions, XPublicKeyVersions } from '../consts';
-import { Cryptocurrency, Network } from './cryptocurrency';
+import { CoinTypes } from '../slip44.js';
+import { KholawEd25519ECC } from '../eccs/index.js';
+import { Info, NestedNamespace, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, Params, XPrivateKeyVersions, XPublicKeyVersions } from '../consts.js';
+import { Cryptocurrency, Network } from './cryptocurrency.js';
 export class Types extends NestedNamespace {
     getCardanoTypes() {
         return Object.values(this);

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MoneroSeed = void 0;
-const mnemonics_1 = require("../mnemonics");
-const exceptions_1 = require("../exceptions");
-const seed_1 = require("./seed");
+const index_js_1 = require("../mnemonics/index.js");
+const exceptions_js_1 = require("../exceptions.js");
+const seed_js_1 = require("./seed.js");
 /**
  * Represents the Monero-specific seed derivation implementation.
  *
@@ -13,7 +13,7 @@ const seed_1 = require("./seed");
  *
  * Each Monero seed follows the Monero-specific encoding and decoding scheme.
  */
-class MoneroSeed extends seed_1.Seed {
+class MoneroSeed extends seed_js_1.Seed {
     /**
      * Returns the name of the seed type.
      *
@@ -31,10 +31,10 @@ class MoneroSeed extends seed_1.Seed {
      */
     static fromMnemonic(mnemonic) {
         const phrase = typeof mnemonic === 'string' ? mnemonic : mnemonic.getMnemonic();
-        if (!mnemonics_1.MoneroMnemonic.isValid(phrase)) {
-            throw new exceptions_1.MnemonicError(`Invalid ${this.getName()} mnemonic words`);
+        if (!index_js_1.MoneroMnemonic.isValid(phrase)) {
+            throw new exceptions_js_1.MnemonicError(`Invalid ${this.getName()} mnemonic words`);
         }
-        return mnemonics_1.MoneroMnemonic.decode(phrase);
+        return index_js_1.MoneroMnemonic.decode(phrase);
     }
 }
 exports.MoneroSeed = MoneroSeed;

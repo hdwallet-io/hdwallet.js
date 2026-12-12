@@ -1,6 +1,6 @@
-import { PublicKey, SLIP10Secp256k1Point } from '../eccs';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
+import { PublicKey, SLIP10Secp256k1Point } from '../eccs/index.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
 /**
  * Class representing a Bitcoin P2TR (Pay-to-Taproot) address.
  * Implements Taproot address generation, tweaking, encoding, and decoding according to BIP-341.

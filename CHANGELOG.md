@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.0.0-beta.13](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.13) (2026-12-12)
+
+[Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.0.0-beta.12...1.0.0-beta.13)
+
+**New Additions:**
+
+- Add: native Node.js ES module support, so `import` works in Node.js and not only in bundlers & CommonJS
+- Add: tests of all cryptocurrencies against python-hdwallet v3.7.0 addresses, coin types & paths
+
+**Fix Bugs:**
+
+- Fix: Neutron coin type, which was missing, so Neutron used `m/44'/undefined'/0'/0/0` and a wrong address
+- Fix: Pi-Network address types, which made every Pi-Network address fail
+- Fix: Base coin type into its own SLIP-44 entry, instead of the Arbitrum one with the same value
+
+**Enhancements:**
+
+- Drop: online web app, moved into [hdwallet-online](https://github.com/hdwallet-io/hdwallet-online)
+
 ## [1.0.0-beta.12](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.12) (2026-12-11)
 
 [Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.0.0-beta.11...1.0.0-beta.12)

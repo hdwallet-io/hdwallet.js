@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-import { checkEncode } from '../libs/base58';
-import { PUBLIC_KEY_TYPES } from '../consts';
-import { SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { hash160 } from '../crypto';
-import { getBytes, integerToBytes, bytesToString, concatBytes, ensureString } from '../utils';
-import { P2SHAddress } from './p2sh';
+import { checkEncode } from '../libs/base58.js';
+import { PUBLIC_KEY_TYPES } from '../consts.js';
+import { SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { hash160 } from '../crypto.js';
+import { getBytes, integerToBytes, bytesToString, concatBytes, ensureString } from '../utils.js';
+import { P2SHAddress } from './p2sh.js';
 /**
  * Class representing a P2WPKH-in-P2SH (Pay-to-Witness-Public-Key-Hash nested in P2SH) Bitcoin address.
  * Inherits from P2SHAddress and overrides the encoding method to implement P2WPKH redemption.

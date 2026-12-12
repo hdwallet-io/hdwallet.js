@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.HD = void 0;
-const exceptions_1 = require("../exceptions");
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * Base class for Hierarchical Deterministic (HD) wallets.
  * Provides a common interface for key and address derivation across multiple blockchain protocols.
@@ -16,7 +16,7 @@ class HD {
      */
     constructor(options = {}) {
         if (!options.ecc) {
-            throw new exceptions_1.ECCError('Elliptic Curve Cryptography (ECC) is required');
+            throw new exceptions_js_1.ECCError('Elliptic Curve Cryptography (ECC) is required');
         }
         this.ecc = options.ecc;
     }

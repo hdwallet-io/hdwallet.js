@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { randomBytes as nobleRandomBytes } from '@noble/hashes/utils';
-import { TypeError, DerivationError } from './exceptions';
+import { TypeError, DerivationError } from './exceptions.js';
 /**
  * Converts input data to a Uint8Array.
  * @param data - Input data as a string, number array, Uint8Array, or null/undefined.

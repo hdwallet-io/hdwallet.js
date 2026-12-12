@@ -1,5 +1,5 @@
-import { BIP141HDSemanticOptionsInterface, HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
-import { BIP32HD } from './bip32';
+import { BIP141HDSemanticOptionsInterface, HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
+import { BIP32HD } from './bip32.js';
 /**
  * Implements BIP141 hierarchical deterministic wallet functionality.
  */

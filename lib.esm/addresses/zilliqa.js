@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-import { bech32Encode, bech32Decode } from '../libs/bech32';
-import { SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { Zilliqa } from '../cryptocurrencies';
-import { sha256 } from '../crypto';
-import { bytesToString } from '../utils';
-import { Address } from './address';
-import { AddressError } from '../exceptions';
+import { bech32Encode, bech32Decode } from '../libs/bech32.js';
+import { SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { Zilliqa } from '../cryptocurrencies/index.js';
+import { sha256 } from '../crypto.js';
+import { bytesToString } from '../utils.js';
+import { Address } from './address.js';
+import { AddressError } from '../exceptions.js';
 /**
  * Class representing a Zilliqa blockchain address.
  * Uses Bech32 encoding for addresses and derives addresses from the compressed public key.

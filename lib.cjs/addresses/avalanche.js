@@ -2,20 +2,20 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AvalancheAddress = void 0;
-const cosmos_1 = require("./cosmos");
-const cryptocurrencies_1 = require("../cryptocurrencies");
-const address_1 = require("./address");
-const exceptions_1 = require("../exceptions");
+const cosmos_js_1 = require("./cosmos.js");
+const index_js_1 = require("../cryptocurrencies/index.js");
+const address_js_1 = require("./address.js");
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * Class representing Avalanche blockchain addresses.
  * Extends the abstract Address class and provides Avalanche-specific encoding and decoding.
  */
-class AvalancheAddress extends address_1.Address {
-    static hrp = cryptocurrencies_1.Avalanche.NETWORKS.MAINNET.HRP;
-    static addressType = cryptocurrencies_1.Avalanche.DEFAULT_ADDRESS_TYPE;
+class AvalancheAddress extends address_js_1.Address {
+    static hrp = index_js_1.Avalanche.NETWORKS.MAINNET.HRP;
+    static addressType = index_js_1.Avalanche.DEFAULT_ADDRESS_TYPE;
     static addressTypes = {
-        'p-chain': cryptocurrencies_1.Avalanche.PARAMS.ADDRESS_TYPES.P_CHAIN,
-        'x-chain': cryptocurrencies_1.Avalanche.PARAMS.ADDRESS_TYPES.X_CHAIN
+        'p-chain': index_js_1.Avalanche.PARAMS.ADDRESS_TYPES.P_CHAIN,
+        'x-chain': index_js_1.Avalanche.PARAMS.ADDRESS_TYPES.X_CHAIN
     };
     /**
      * Returns the name of the address implementation.
@@ -39,11 +39,11 @@ class AvalancheAddress extends address_1.Address {
         const typeKey = options.addressType ?? this.addressType;
         const addressType = AvalancheAddress.addressTypes[typeKey];
         if (!addressType) {
-            throw new exceptions_1.AddressError('Invalid Avalanche address type', {
+            throw new exceptions_js_1.AddressError('Invalid Avalanche address type', {
                 expected: Object.keys(AvalancheAddress.addressTypes), got: typeKey
             });
         }
-        const base = cosmos_1.CosmosAddress.encode(publicKey, {
+        const base = cosmos_js_1.CosmosAddress.encode(publicKey, {
             hrp: options.hrp ?? this.hrp
         });
         return addressType + base;
@@ -62,18 +62,18 @@ class AvalancheAddress extends address_1.Address {
         const typeKey = options.addressType ?? this.addressType;
         const addressType = AvalancheAddress.addressTypes[typeKey];
         if (!addressType) {
-            throw new exceptions_1.AddressError('Invalid Avalanche address type', {
+            throw new exceptions_js_1.AddressError('Invalid Avalanche address type', {
                 expected: Object.keys(AvalancheAddress.addressTypes), got: typeKey
             });
         }
         const prefix = address.slice(0, addressType.length);
         if (prefix !== addressType) {
-            throw new exceptions_1.AddressError('Invalid prefix', {
+            throw new exceptions_js_1.AddressError('Invalid prefix', {
                 expected: addressType, got: prefix
             });
         }
         const rest = address.slice(addressType.length);
-        return cosmos_1.CosmosAddress.decode(rest, { hrp: options.hrp ?? this.hrp });
+        return cosmos_js_1.CosmosAddress.decode(rest, { hrp: options.hrp ?? this.hrp });
     }
 }
 exports.AvalancheAddress = AvalancheAddress;

@@ -1,8 +1,8 @@
-import { HD } from '../hd';
-import { ElectrumDerivation } from '../../derivations';
-import { BIP32HD } from '../bip32';
-import { Seed } from '../../seeds';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../../interfaces';
+import { HD } from '../hd.js';
+import { ElectrumDerivation } from '../../derivations/index.js';
+import { BIP32HD } from '../bip32.js';
+import { Seed } from '../../seeds/index.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../../interfaces.js';
 /**
  * Electrum V2 hierarchical deterministic (HD) wallet.
  * Supports standard (P2PKH) and SegWit (P2WPKH) modes.

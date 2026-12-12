@@ -1,6 +1,6 @@
-import { PublicKey } from '../eccs';
-import { Address } from './address';
-import { AddressOptionsInterface } from '../interfaces';
+import { PublicKey } from '../eccs/index.js';
+import { Address } from './address.js';
+import { AddressOptionsInterface } from '../interfaces.js';
 /**
  * Class representing a Zilliqa blockchain address.
  * Uses Bech32 encoding for addresses and derives addresses from the compressed public key.

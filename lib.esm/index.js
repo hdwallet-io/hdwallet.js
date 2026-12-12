@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: MIT
-import * as info from './info';
-import * as consts from './consts';
-import * as crypto from './crypto';
-import * as utils from './utils';
-import * as cryptocurrencies from './cryptocurrencies';
-import * as symbols from './symbols';
-import * as entropies from './entropies';
-import * as mnemonics from './mnemonics';
-import * as seeds from './seeds';
-import * as eccs from './eccs';
-import * as derivations from './derivations';
-import * as hds from './hds';
-import * as addresses from './addresses';
-import { HDWallet } from './hdwallet';
+import * as info from './info.js';
+import * as consts from './consts.js';
+import * as crypto from './crypto.js';
+import * as utils from './utils.js';
+import * as cryptocurrencies from './cryptocurrencies/index.js';
+import * as symbols from './symbols.js';
+import * as entropies from './entropies/index.js';
+import * as mnemonics from './mnemonics/index.js';
+import * as seeds from './seeds/index.js';
+import * as eccs from './eccs/index.js';
+import * as derivations from './derivations/index.js';
+import * as hds from './hds/index.js';
+import * as addresses from './addresses/index.js';
+import { HDWallet } from './hdwallet.js';
 const hdwallet = {
     info,
     consts,

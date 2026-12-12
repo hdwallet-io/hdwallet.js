@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { ed25519 } from '@noble/curves/ed25519';
-import { PublicKey } from '../../public-key';
-import { SLIP10_ED25519_CONST } from '../../../consts';
-import { SLIP10Ed25519Point } from './point';
-import { concatBytes } from '../../../utils';
+import { PublicKey } from '../../public-key.js';
+import { SLIP10_ED25519_CONST } from '../../../consts.js';
+import { SLIP10Ed25519Point } from './point.js';
+import { concatBytes } from '../../../utils.js';
 /**
  * Represents a public key for the SLIP10-Ed25519 elliptic curve.
  * Provides encoding, compressed/uncompressed bytes, and point access.

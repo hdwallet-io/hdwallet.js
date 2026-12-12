@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-import { Mnemonic } from '../mnemonic';
-import { BIP39Entropy, BIP39_ENTROPY_STRENGTHS } from '../../entropies';
-import { sha256 } from '../../crypto';
-import { hexToBytes, bytesToBinaryString, integerToBinaryString, binaryStringToBytes, bytesToHex } from '../../utils';
-import { MnemonicError, EntropyError, ChecksumError } from '../../exceptions';
-import { BIP39_CHINESE_SIMPLIFIED_WORDLIST, BIP39_CHINESE_TRADITIONAL_WORDLIST, BIP39_CZECH_WORDLIST, BIP39_ENGLISH_WORDLIST, BIP39_FRENCH_WORDLIST, BIP39_ITALIAN_WORDLIST, BIP39_JAPANESE_WORDLIST, BIP39_KOREAN_WORDLIST, BIP39_PORTUGUESE_WORDLIST, BIP39_RUSSIAN_WORDLIST, BIP39_SPANISH_WORDLIST, BIP39_TURKISH_WORDLIST } from './wordlists';
+import { Mnemonic } from '../mnemonic.js';
+import { BIP39Entropy, BIP39_ENTROPY_STRENGTHS } from '../../entropies/index.js';
+import { sha256 } from '../../crypto.js';
+import { hexToBytes, bytesToBinaryString, integerToBinaryString, binaryStringToBytes, bytesToHex } from '../../utils.js';
+import { MnemonicError, EntropyError, ChecksumError } from '../../exceptions.js';
+import { BIP39_CHINESE_SIMPLIFIED_WORDLIST, BIP39_CHINESE_TRADITIONAL_WORDLIST, BIP39_CZECH_WORDLIST, BIP39_ENGLISH_WORDLIST, BIP39_FRENCH_WORDLIST, BIP39_ITALIAN_WORDLIST, BIP39_JAPANESE_WORDLIST, BIP39_KOREAN_WORDLIST, BIP39_PORTUGUESE_WORDLIST, BIP39_RUSSIAN_WORDLIST, BIP39_SPANISH_WORDLIST, BIP39_TURKISH_WORDLIST } from './wordlists/index.js';
 export const BIP39_MNEMONIC_WORDS = {
     TWELVE: 12,
     FIFTEEN: 15,

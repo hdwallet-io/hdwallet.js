@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AlgorandEntropy = exports.ALGORAND_ENTROPY_STRENGTHS = void 0;
-const entropy_1 = require("./entropy");
+const entropy_js_1 = require("./entropy.js");
 exports.ALGORAND_ENTROPY_STRENGTHS = {
     TWO_HUNDRED_FIFTY_SIX: 256
 };
@@ -16,7 +16,7 @@ exports.ALGORAND_ENTROPY_STRENGTHS = {
  *
  * @extends Entropy
  */
-class AlgorandEntropy extends entropy_1.Entropy {
+class AlgorandEntropy extends entropy_js_1.Entropy {
     /**
     * List of supported entropy strengths for Algorand.
     *

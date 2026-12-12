@@ -9,8 +9,8 @@ exports.checkDecode = checkDecode;
 exports.pad = pad;
 exports.encodeMonero = encodeMonero;
 exports.decodeMonero = decodeMonero;
-const crypto_1 = require("../crypto");
-const utils_1 = require("../utils");
+const crypto_js_1 = require("../crypto.js");
+const utils_js_1 = require("../utils.js");
 function checksumEncode(address, crypto = 'eth') {
     const prefix = crypto === 'eth' ? '0x' : 'xdc';
     // lower-case and strip “0x” or “xdc” prefix
@@ -20,7 +20,7 @@ function checksumEncode(address, crypto = 'eth') {
     for (let i = 0; i < addr.length; i++) {
         asciiBytes[i] = addr.charCodeAt(i);
     }
-    const hashHex = (0, utils_1.bytesToString)((0, crypto_1.keccak256)(asciiBytes)); // 64-char hex of the 32-byte keccak
+    const hashHex = (0, utils_js_1.bytesToString)((0, crypto_js_1.keccak256)(asciiBytes)); // 64-char hex of the 32-byte keccak
     let out = '';
     for (let i = 0; i < addr.length; i++) {
         const c = addr[i];
@@ -30,8 +30,8 @@ function checksumEncode(address, crypto = 'eth') {
     return prefix + out;
 }
 function encode(data, alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz') {
-    const buf = typeof data === 'string' ? (0, utils_1.hexToBytes)(data) : data;
-    let val = (0, utils_1.stringToInteger)(buf);
+    const buf = typeof data === 'string' ? (0, utils_js_1.hexToBytes)(data) : data;
+    let val = (0, utils_js_1.stringToInteger)(buf);
     const base = BigInt(alphabet.length);
     let enc = '';
     // convert to Base58 digits
@@ -54,11 +54,11 @@ function encode(data, alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmn
     return alphabet[0].repeat(leading) + enc;
 }
 function checkEncode(raw, alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz') {
-    const buf = typeof raw === 'string' ? (0, utils_1.hexToBytes)(raw) : raw;
-    const hash1 = (0, crypto_1.sha256)(buf);
-    const hash2 = (0, crypto_1.sha256)(hash1);
+    const buf = typeof raw === 'string' ? (0, utils_js_1.hexToBytes)(raw) : raw;
+    const hash1 = (0, crypto_js_1.sha256)(buf);
+    const hash2 = (0, crypto_js_1.sha256)(hash1);
     const chk = hash2.slice(0, 4); // first 4 bytes
-    const payload = (0, utils_1.concatBytes)(buf, chk);
+    const payload = (0, utils_js_1.concatBytes)(buf, chk);
     return encode(payload, alphabet);
 }
 function decode(input, alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz') {
@@ -95,10 +95,10 @@ function checkDecode(enc, alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghi
     }
     const raw = full.slice(0, full.length - 4);
     const chk = full.slice(full.length - 4);
-    const hash1 = (0, crypto_1.sha256)(raw);
-    const hash2 = (0, crypto_1.sha256)(hash1);
+    const hash1 = (0, crypto_js_1.sha256)(raw);
+    const hash2 = (0, crypto_js_1.sha256)(hash1);
     const expected = hash2.slice(0, 4);
-    if (!(0, utils_1.equalBytes)(chk, expected)) {
+    if (!(0, utils_js_1.equalBytes)(chk, expected)) {
         throw new Error('Base58Check checksum failed');
     }
     return raw;

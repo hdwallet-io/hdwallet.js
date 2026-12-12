@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { p256 } from '@noble/curves/p256';
 import { bytesToNumberBE } from '@noble/curves/abstract/utils';
-import { Point } from '../../point';
-import { SLIP10_SECP256K1_CONST } from '../../../consts';
-import { getBytes } from '../../../utils';
+import { Point } from '../../point.js';
+import { SLIP10_SECP256K1_CONST } from '../../../consts.js';
+import { getBytes } from '../../../utils.js';
 /**
  * Represents a point on the SLIP10 NIST P-256 elliptic curve.
  * @extends Point

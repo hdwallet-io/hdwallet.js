@@ -2,23 +2,23 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ElectrumV2HD = void 0;
-const hd_1 = require("../hd");
-const derivations_1 = require("../../derivations");
-const consts_1 = require("../../consts");
-const addresses_1 = require("../../addresses");
-const wif_1 = require("../../wif");
-const cryptocurrencies_1 = require("../../cryptocurrencies");
-const bip32_1 = require("../bip32");
-const utils_1 = require("../../utils");
-const exceptions_1 = require("../../exceptions");
-const eccs_1 = require("../../eccs");
+const hd_js_1 = require("../hd.js");
+const index_js_1 = require("../../derivations/index.js");
+const consts_js_1 = require("../../consts.js");
+const index_js_2 = require("../../addresses/index.js");
+const wif_js_1 = require("../../wif.js");
+const index_js_3 = require("../../cryptocurrencies/index.js");
+const bip32_js_1 = require("../bip32.js");
+const utils_js_1 = require("../../utils.js");
+const exceptions_js_1 = require("../../exceptions.js");
+const index_js_4 = require("../../eccs/index.js");
 /**
  * Electrum V2 hierarchical deterministic (HD) wallet.
  * Supports standard (P2PKH) and SegWit (P2WPKH) modes.
  * Wraps a BIP32HD instance and provides Electrum-specific derivation logic.
  *
  */
-class ElectrumV2HD extends hd_1.HD {
+class ElectrumV2HD extends hd_js_1.HD {
     mode;
     wifType;
     publicKeyType;
@@ -35,35 +35,35 @@ class ElectrumV2HD extends hd_1.HD {
      * @throws {BaseError} If mode or public key type is invalid
      */
     constructor(options = {
-        publicKeyType: consts_1.PUBLIC_KEY_TYPES.UNCOMPRESSED,
-        mode: consts_1.MODES.STANDARD
+        publicKeyType: consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED,
+        mode: consts_js_1.MODES.STANDARD
     }) {
-        super({ ecc: eccs_1.SLIP10Secp256k1ECC, ...options });
-        this.mode = options.mode ?? consts_1.MODES.STANDARD;
-        if (!consts_1.MODES.getTypes().includes(this.mode)) {
-            throw new exceptions_1.BaseError(`Invalid ${this.getName()} mode`, {
-                expected: consts_1.MODES.getTypes(),
+        super({ ecc: index_js_4.SLIP10Secp256k1ECC, ...options });
+        this.mode = options.mode ?? consts_js_1.MODES.STANDARD;
+        if (!consts_js_1.MODES.getTypes().includes(this.mode)) {
+            throw new exceptions_js_1.BaseError(`Invalid ${this.getName()} mode`, {
+                expected: consts_js_1.MODES.getTypes(),
                 got: this.mode
             });
         }
-        this.publicKeyType = options.publicKeyType ?? consts_1.PUBLIC_KEY_TYPES.UNCOMPRESSED;
-        if (this.publicKeyType === consts_1.PUBLIC_KEY_TYPES.UNCOMPRESSED) {
-            this.wifType = consts_1.WIF_TYPES.WIF;
+        this.publicKeyType = options.publicKeyType ?? consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED;
+        if (this.publicKeyType === consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED) {
+            this.wifType = consts_js_1.WIF_TYPES.WIF;
         }
-        else if (this.publicKeyType === consts_1.PUBLIC_KEY_TYPES.COMPRESSED) {
-            this.wifType = consts_1.WIF_TYPES.WIF_COMPRESSED;
+        else if (this.publicKeyType === consts_js_1.PUBLIC_KEY_TYPES.COMPRESSED) {
+            this.wifType = consts_js_1.WIF_TYPES.WIF_COMPRESSED;
         }
         else {
-            throw new exceptions_1.BaseError('Invalid public key type', {
-                expected: consts_1.PUBLIC_KEY_TYPES.getTypes(), got: this.publicKeyType
+            throw new exceptions_js_1.BaseError('Invalid public key type', {
+                expected: consts_js_1.PUBLIC_KEY_TYPES.getTypes(), got: this.publicKeyType
             });
         }
-        this.wifPrefix = options.wifPrefix ?? cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.WIF_PREFIX;
-        this.derivation = new derivations_1.ElectrumDerivation({
+        this.wifPrefix = options.wifPrefix ?? index_js_3.Bitcoin.NETWORKS.MAINNET.WIF_PREFIX;
+        this.derivation = new index_js_1.ElectrumDerivation({
             change: options.change, address: options.address
         });
-        this.bip32HD = new bip32_1.BIP32HD({
-            ecc: cryptocurrencies_1.Bitcoin.ECC, publicKeyType: this.publicKeyType
+        this.bip32HD = new bip32_js_1.BIP32HD({
+            ecc: index_js_3.Bitcoin.ECC, publicKeyType: this.publicKeyType
         });
     }
     /**
@@ -90,7 +90,7 @@ class ElectrumV2HD extends hd_1.HD {
      * @throws {DerivationError} If derivation is invalid
      */
     fromDerivation(derivation) {
-        this.derivation = (0, utils_1.ensureTypeMatch)(derivation, derivations_1.ElectrumDerivation, { errorClass: exceptions_1.DerivationError });
+        this.derivation = (0, utils_js_1.ensureTypeMatch)(derivation, index_js_1.ElectrumDerivation, { errorClass: exceptions_js_1.DerivationError });
         this.drive(derivation.getChange(), derivation.getAddress());
         return this;
     }
@@ -120,8 +120,8 @@ class ElectrumV2HD extends hd_1.HD {
      * @returns {this} Current ElectrumV2HD instance
      */
     drive(changeIndex, addressIndex) {
-        const custom = new derivations_1.CustomDerivation();
-        if (this.mode === consts_1.MODES.SEGWIT) {
+        const custom = new index_js_1.CustomDerivation();
+        if (this.mode === consts_js_1.MODES.SEGWIT) {
             custom.fromIndex(0, true); // Hardened
         }
         custom.fromIndex(changeIndex);
@@ -159,7 +159,7 @@ class ElectrumV2HD extends hd_1.HD {
         if (this.wifPrefix == null)
             return null;
         const type = wifType ?? this.wifType;
-        return (0, wif_1.privateKeyToWIF)(this.getMasterPrivateKey(), type, this.wifPrefix);
+        return (0, wif_js_1.privateKeyToWIF)(this.getMasterPrivateKey(), type, this.wifPrefix);
     }
     /**
      * Returns master public key as string.
@@ -185,7 +185,7 @@ class ElectrumV2HD extends hd_1.HD {
         if (this.wifPrefix == null)
             return null;
         const type = wifType ?? this.wifType;
-        return (0, wif_1.privateKeyToWIF)(this.getPrivateKey(), type, this.wifPrefix);
+        return (0, wif_js_1.privateKeyToWIF)(this.getPrivateKey(), type, this.wifPrefix);
     }
     /**
      * Returns the WIF type used by this instance.
@@ -236,25 +236,25 @@ class ElectrumV2HD extends hd_1.HD {
      * @throws {AddressError} If mode is invalid
      */
     getAddress(options = {
-        publicKeyAddressPrefix: cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX,
-        hrp: cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.HRP,
-        witnessVersion: cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH
+        publicKeyAddressPrefix: index_js_3.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX,
+        hrp: index_js_3.Bitcoin.NETWORKS.MAINNET.HRP,
+        witnessVersion: index_js_3.Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH
     }) {
-        if (this.mode === consts_1.MODES.STANDARD) {
-            return addresses_1.P2PKHAddress.encode(this.getPublicKey(), {
-                publicKeyAddressPrefix: options.publicKeyAddressPrefix ?? cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX,
+        if (this.mode === consts_js_1.MODES.STANDARD) {
+            return index_js_2.P2PKHAddress.encode(this.getPublicKey(), {
+                publicKeyAddressPrefix: options.publicKeyAddressPrefix ?? index_js_3.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX,
                 publicKeyType: this.publicKeyType
             });
         }
-        else if (this.mode === consts_1.MODES.SEGWIT) {
-            return addresses_1.P2WPKHAddress.encode(this.getPublicKey(), {
-                hrp: options.hrp ?? cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.HRP,
-                witnessVersion: options.witnessVersion ?? cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH,
+        else if (this.mode === consts_js_1.MODES.SEGWIT) {
+            return index_js_2.P2WPKHAddress.encode(this.getPublicKey(), {
+                hrp: options.hrp ?? index_js_3.Bitcoin.NETWORKS.MAINNET.HRP,
+                witnessVersion: options.witnessVersion ?? index_js_3.Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH,
                 publicKeyType: this.publicKeyType
             });
         }
-        throw new exceptions_1.AddressError(`Invalid ${this.getName()} mode`, {
-            expected: consts_1.MODES.getTypes(), got: this.mode
+        throw new exceptions_js_1.AddressError(`Invalid ${this.getName()} mode`, {
+            expected: consts_js_1.MODES.getTypes(), got: this.mode
         });
     }
 }

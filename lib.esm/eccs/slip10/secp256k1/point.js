@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { secp256k1 } from '@noble/curves/secp256k1';
-import { Point } from '../../point';
-import { getBytes } from '../../../utils';
+import { Point } from '../../point.js';
+import { getBytes } from '../../../utils.js';
 /**
  * Represents a point on the SLIP10 Secp256k1 elliptic curve.
  * @extends Point

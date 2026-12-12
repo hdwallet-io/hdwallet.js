@@ -1,7 +1,7 @@
-import { PublicKey } from '../eccs';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
-import { P2WPKHAddress } from './p2wpkh';
+import { PublicKey } from '../eccs/index.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
+import { P2WPKHAddress } from './p2wpkh.js';
 /**
  * Class representing a P2WSH (Pay-to-Witness-Script-Hash) Bitcoin address.
  * Extends the P2WPKHAddress class and implements SegWit P2WSH encoding using compressed/uncompressed public keys.

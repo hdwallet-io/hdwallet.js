@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-import { MoneroMnemonic } from '../mnemonics';
-import { MnemonicError } from '../exceptions';
-import { Seed } from './seed';
+import { MoneroMnemonic } from '../mnemonics/index.js';
+import { MnemonicError } from '../exceptions.js';
+import { Seed } from './seed.js';
 /**
  * Represents the Monero-specific seed derivation implementation.
  *

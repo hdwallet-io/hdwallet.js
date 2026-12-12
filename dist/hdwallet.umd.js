@@ -5,9 +5,24 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     (global = typeof globalThis !== 'undefined' ? globalThis : global || self, factory(global.hdwallet = {}));
 })(this, (function (exports) { 'use strict';
 
+    function _mergeNamespaces(n, m) {
+        m.forEach(function (e) {
+            e && typeof e !== 'string' && !Array.isArray(e) && Object.keys(e).forEach(function (k) {
+                if (k !== 'default' && !(k in n)) {
+                    var d = Object.getOwnPropertyDescriptor(e, k);
+                    Object.defineProperty(n, k, d.get ? d : {
+                        enumerable: true,
+                        get: function () { return e[k]; }
+                    });
+                }
+            });
+        });
+        return Object.freeze(n);
+    }
+
     // SPDX-License-Identifier: MIT
     const __name__ = 'hdwallet';
-    const __version__ = '1.0.0-beta.12';
+    const __version__ = '1.0.0-beta.13';
     const __license__ = 'MIT';
     const __author__ = 'Meheret Tesfaye Batu';
     const __email__ = 'meherett.batu@gmail.com';
@@ -4187,6 +4202,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         Axe: 4242,
         Axelar: 118,
         BandProtocol: 494,
+        Base: 60, // Ethereum
         Bata: 89,
         BeetleCoin: 800,
         BelaCoin: 73,
@@ -4303,6 +4319,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         Neo: 888,
         Neoscoin: 25,
         Neurocoin: 110,
+        Neutron: 118, // Cosmos
         NewYorkCoin: 179,
         NineChronicles: 567,
         NIX: 400,
@@ -7506,6 +7523,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
     }
 
+    function getDefaultExportFromCjs (x) {
+    	return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, 'default') ? x['default'] : x;
+    }
+
     function getAugmentedNamespace(n) {
       if (Object.prototype.hasOwnProperty.call(n, '__esModule')) return n;
       var f = n.default;
@@ -7539,7 +7560,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     	throw new Error('Could not dynamically require "' + path + '". Please configure the dynamicRequireTargets or/and ignoreDynamicRequires option of @rollup/plugin-commonjs appropriately for this require call to work.');
     }
 
-    var naclFast = {exports: {}};
+    var naclFast$1 = {exports: {}};
 
     var util;
     var hasRequiredUtil;
@@ -8017,12 +8038,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     var require$$1 = /*@__PURE__*/getAugmentedNamespace(_nodeResolve_empty$1);
 
-    naclFast.exports;
+    naclFast$1.exports;
 
     var hasRequiredNaclFast;
 
     function requireNaclFast () {
-    	if (hasRequiredNaclFast) return naclFast.exports;
+    	if (hasRequiredNaclFast) return naclFast$1.exports;
     	hasRequiredNaclFast = 1;
     	(function (module) {
     		const blake2b = requireBlake2b();
@@ -9960,13 +9981,21 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     		})();
 
     		})(module.exports ? module.exports : (self.nacl = self.nacl || {})); 
-    	} (naclFast));
-    	return naclFast.exports;
+    	} (naclFast$1));
+    	return naclFast$1.exports;
     }
 
     var naclFastExports = requireNaclFast();
+    var naclFast = /*@__PURE__*/getDefaultExportFromCjs(naclFastExports);
+
+    var naclModule = /*#__PURE__*/_mergeNamespaces({
+        __proto__: null,
+        'default': naclFast
+    }, [naclFastExports]);
 
     // SPDX-License-Identifier: MIT
+    // tweetnacl-blake2b is CommonJS, which native Node.js ES modules only expose as the default export
+    const nacl = naclFast ?? naclModule;
     /**
      * Represents a SLIP10 Ed25519 Blake2b private key.
      * @extends PrivateKey
@@ -9990,7 +10019,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new Error('Invalid private key bytes length');
             }
             try {
-                const kp = naclFastExports.sign.keyPair.fromSeed(getBytes(privateKey));
+                const kp = nacl.sign.keyPair.fromSeed(getBytes(privateKey));
                 return new this(kp);
             }
             catch {
@@ -10010,7 +10039,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          */
         getRaw() {
             const secret = this.privateKey.secretKey;
-            return new Uint8Array(secret.subarray(0, naclFastExports.sign.seedLength));
+            return new Uint8Array(secret.subarray(0, nacl.sign.seedLength));
         }
         /**
          * Returns the underlying private key object.
@@ -13357,7 +13386,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             ]
         });
         static ECC = SLIP10Secp256k1ECC;
-        static COIN_TYPE = CoinTypes.Arbitrum;
+        static COIN_TYPE = CoinTypes.Base;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
             MAINNET: Mainnet$34
@@ -21636,8 +21665,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static SEMANTICS = ['p2pkh'];
         static DEFAULT_SEMANTIC = 'p2pkh';
         static ADDRESS_TYPES = new AddressTypes({
-            PRIVATE_KEY: 'private_key',
-            PUBLIC_KEY: 'public_key'
+            PRIVATE_KEY: 'privateKey',
+            PUBLIC_KEY: 'publicKey'
         });
         static DEFAULT_ADDRESS_TYPE = PiNetwork.ADDRESS_TYPES.PUBLIC_KEY;
         static PARAMS = new Params({
@@ -88002,12 +88031,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
     }
 
-    var base32 = {};
+    var base32$2 = {};
 
     var hasRequiredBase32;
 
     function requireBase32 () {
-    	if (hasRequiredBase32) return base32;
+    	if (hasRequiredBase32) return base32$2;
     	hasRequiredBase32 = 1;
     	(function (exports) {
 
@@ -88321,13 +88350,21 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     		exports.crockford = crockford;
     		exports.rfc4648 = rfc4648;
     		exports.base32hex = base32hex; 
-    	} (base32));
-    	return base32;
+    	} (base32$2));
+    	return base32$2;
     }
 
     var base32Exports = requireBase32();
+    var base32$1 = /*@__PURE__*/getDefaultExportFromCjs(base32Exports);
+
+    var base32Module = /*#__PURE__*/_mergeNamespaces({
+        __proto__: null,
+        'default': base32$1
+    }, [base32Exports]);
 
     // SPDX-License-Identifier: MIT
+    // base32.js is CommonJS, which native Node.js ES modules only expose as the default export
+    const base32 = base32$1 ?? base32Module;
     const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
     const translate = (s, from, to) => s.split('')
         .map(c => {
@@ -88338,7 +88375,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const pad = (s) => (s.length % 8 ? s + '='.repeat(8 - (s.length % 8)) : s);
     function encode(hex, customAlphabet) {
         const bytes = hexToBytes$1(hex);
-        const encoder = new base32Exports.Encoder({ type: 'rfc4648', alphabet: ALPHABET });
+        const encoder = new base32.Encoder({ type: 'rfc4648', alphabet: ALPHABET });
         const b32 = encoder.write(bytes).finalize().toUpperCase(); // base32.js returns lower
         return customAlphabet ? translate(b32, ALPHABET, customAlphabet) : b32;
     }
@@ -88349,7 +88386,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             if (customAlphabet) {
                 inp = translate(inp, customAlphabet, ALPHABET);
             }
-            const dec = new base32Exports.Decoder({ type: 'rfc4648', alphabet: ALPHABET });
+            const dec = new base32.Decoder({ type: 'rfc4648', alphabet: ALPHABET });
             const bytes = dec.write(inp).finalize();
             return bytesToHex$1(bytes);
         }

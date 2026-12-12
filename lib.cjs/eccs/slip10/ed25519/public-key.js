@@ -3,16 +3,16 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SLIP10Ed25519PublicKey = void 0;
 const ed25519_1 = require("@noble/curves/ed25519");
-const public_key_1 = require("../../public-key");
-const consts_1 = require("../../../consts");
-const point_1 = require("./point");
-const utils_1 = require("../../../utils");
+const public_key_js_1 = require("../../public-key.js");
+const consts_js_1 = require("../../../consts.js");
+const point_js_1 = require("./point.js");
+const utils_js_1 = require("../../../utils.js");
 /**
  * Represents a public key for the SLIP10-Ed25519 elliptic curve.
  * Provides encoding, compressed/uncompressed bytes, and point access.
  * @extends PublicKey
  */
-class SLIP10Ed25519PublicKey extends public_key_1.PublicKey {
+class SLIP10Ed25519PublicKey extends public_key_js_1.PublicKey {
     /** @returns {string} The name of the elliptic curve. */
     getName() {
         return 'SLIP10-Ed25519';
@@ -25,12 +25,12 @@ class SLIP10Ed25519PublicKey extends public_key_1.PublicKey {
      */
     static fromBytes(publicKey) {
         let data = publicKey;
-        const prefix = consts_1.SLIP10_ED25519_CONST.PUBLIC_KEY_PREFIX;
-        if (data.length === prefix.length + consts_1.SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH &&
+        const prefix = consts_js_1.SLIP10_ED25519_CONST.PUBLIC_KEY_PREFIX;
+        if (data.length === prefix.length + consts_js_1.SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH &&
             data[0] === prefix[0]) {
             data = data.slice(prefix.length);
         }
-        if (data.length !== consts_1.SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH) {
+        if (data.length !== consts_js_1.SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH) {
             throw new Error('Invalid key bytes length');
         }
         try {
@@ -52,7 +52,7 @@ class SLIP10Ed25519PublicKey extends public_key_1.PublicKey {
     }
     /** @returns {number} The length of the compressed public key in bytes. */
     static getCompressedLength() {
-        return consts_1.SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH + consts_1.SLIP10_ED25519_CONST.PUBLIC_KEY_PREFIX.length;
+        return consts_js_1.SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH + consts_js_1.SLIP10_ED25519_CONST.PUBLIC_KEY_PREFIX.length;
     }
     /** @returns {number} The length of the uncompressed public key in bytes. */
     static getUncompressedLength() {
@@ -64,7 +64,7 @@ class SLIP10Ed25519PublicKey extends public_key_1.PublicKey {
     }
     /** @returns {Uint8Array} The compressed public key bytes. */
     getRawCompressed() {
-        return (0, utils_1.concatBytes)(consts_1.SLIP10_ED25519_CONST.PUBLIC_KEY_PREFIX, this.publicKey.toRawBytes());
+        return (0, utils_js_1.concatBytes)(consts_js_1.SLIP10_ED25519_CONST.PUBLIC_KEY_PREFIX, this.publicKey.toRawBytes());
     }
     /** @returns {Uint8Array} The uncompressed public key bytes (same as compressed). */
     getRawUncompressed() {
@@ -72,7 +72,7 @@ class SLIP10Ed25519PublicKey extends public_key_1.PublicKey {
     }
     /** @returns {Point} The elliptic curve point corresponding to this public key. */
     getPoint() {
-        return new point_1.SLIP10Ed25519Point(this.publicKey);
+        return new point_js_1.SLIP10Ed25519Point(this.publicKey);
     }
 }
 exports.SLIP10Ed25519PublicKey = SLIP10Ed25519PublicKey;

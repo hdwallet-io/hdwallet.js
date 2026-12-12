@@ -1,5 +1,5 @@
-import { Point } from '../../../point';
-import { SLIP10Ed25519PublicKey } from '../../ed25519';
+import { Point } from '../../../point.js';
+import { SLIP10Ed25519PublicKey } from '../../ed25519/index.js';
 /**
  * Represents a public key for the SLIP10 Ed25519 Monero curve.
  * @extends SLIP10Ed25519PublicKey

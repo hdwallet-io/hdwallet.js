@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { Derivation } from './derivation';
-import { normalizeIndex, normalizeDerivation, indexTupleToString, ensureTypeMatch } from '../utils';
-import { EllipticCurveCryptography, SLIP10Secp256k1ECC, SLIP10Ed25519ECC, SLIP10Nist256p1ECC, KholawEd25519ECC, SLIP10Ed25519Blake2bECC, SLIP10Ed25519MoneroECC } from '../eccs';
-import { DerivationError } from '../exceptions';
+import { Derivation } from './derivation.js';
+import { normalizeIndex, normalizeDerivation, indexTupleToString, ensureTypeMatch } from '../utils.js';
+import { EllipticCurveCryptography, SLIP10Secp256k1ECC, SLIP10Ed25519ECC, SLIP10Nist256p1ECC, KholawEd25519ECC, SLIP10Ed25519Blake2bECC, SLIP10Ed25519MoneroECC } from '../eccs/index.js';
+import { DerivationError } from '../exceptions.js';
 /**
  * HDWDerivation implements a generic hierarchical deterministic wallet derivation
  * supporting multiple elliptic curves.

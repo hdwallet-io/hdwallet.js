@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.HDWallet = void 0;
-const entropies_1 = require("./entropies");
-const mnemonics_1 = require("./mnemonics");
-const seeds_1 = require("./seeds");
-const hds_1 = require("./hds");
-const consts_1 = require("./consts");
-const cryptocurrency_1 = require("./cryptocurrencies/cryptocurrency");
-const keys_1 = require("./keys");
-const utils_1 = require("./utils");
-const exceptions_1 = require("./exceptions");
-const derivations_1 = require("./derivations");
-const addresses_1 = require("./addresses");
-const base58_1 = require("./libs/base58");
-const cryptocurrencies_1 = require("./cryptocurrencies");
+const index_js_1 = require("./entropies/index.js");
+const index_js_2 = require("./mnemonics/index.js");
+const index_js_3 = require("./seeds/index.js");
+const index_js_4 = require("./hds/index.js");
+const consts_js_1 = require("./consts.js");
+const cryptocurrency_js_1 = require("./cryptocurrencies/cryptocurrency.js");
+const keys_js_1 = require("./keys.js");
+const utils_js_1 = require("./utils.js");
+const exceptions_js_1 = require("./exceptions.js");
+const index_js_5 = require("./derivations/index.js");
+const index_js_6 = require("./addresses/index.js");
+const base58_js_1 = require("./libs/base58.js");
+const index_js_7 = require("./cryptocurrencies/index.js");
 /**
  * HDWallet class for managing hierarchical deterministic wallets.
  */
@@ -46,22 +46,22 @@ class HDWallet {
      * @param options - Optional wallet settings.
      */
     constructor(cryptocurrency, options = {}) {
-        this.cryptocurrency = (0, utils_1.ensureTypeMatch)(cryptocurrency, cryptocurrency_1.Cryptocurrency, { errorClass: exceptions_1.CryptocurrencyError });
+        this.cryptocurrency = (0, utils_js_1.ensureTypeMatch)(cryptocurrency, cryptocurrency_js_1.Cryptocurrency, { errorClass: exceptions_js_1.CryptocurrencyError });
         this.ecc = options.ecc ?? this.cryptocurrency.ECC;
         const _hd = options.hd ?? this.cryptocurrency.DEFAULT_HD;
-        const resolvedHD = (0, utils_1.ensureTypeMatch)(_hd, hds_1.HD, { otherTypes: ['string'] });
+        const resolvedHD = (0, utils_js_1.ensureTypeMatch)(_hd, index_js_4.HD, { otherTypes: ['string'] });
         const hdName = resolvedHD.isValid ? resolvedHD.value.getName() : _hd;
         if (!this.cryptocurrency.HDS.isHD(hdName)) {
-            throw new exceptions_1.HDError(`${this.cryptocurrency.NAME} doesn't support HD type`, {
+            throw new exceptions_js_1.HDError(`${this.cryptocurrency.NAME} doesn't support HD type`, {
                 expected: this.cryptocurrency.HDS.getHDS(), got: hdName
             });
         }
-        const hdClass = hds_1.HDS.getHDClass(hdName);
+        const hdClass = index_js_4.HDS.getHDClass(hdName);
         const _network = options.network ?? this.cryptocurrency.DEFAULT_NETWORK.NAME;
-        const resolvedNetwork = (0, utils_1.ensureTypeMatch)(_network, cryptocurrency_1.Network, { otherTypes: ['string'] });
+        const resolvedNetwork = (0, utils_js_1.ensureTypeMatch)(_network, cryptocurrency_js_1.Network, { otherTypes: ['string'] });
         const networkName = resolvedNetwork.isValid ? resolvedNetwork.value.NAME : _network;
         if (!this.cryptocurrency.NETWORKS.isNetwork(networkName)) {
-            throw new exceptions_1.NetworkError(`${this.cryptocurrency.NAME} doesn't support network type`, {
+            throw new exceptions_js_1.NetworkError(`${this.cryptocurrency.NAME} doesn't support network type`, {
                 expected: this.cryptocurrency.NETWORKS.getNetworks(), got: networkName
             });
         }
@@ -70,10 +70,10 @@ class HDWallet {
             this.semantic = options.semantic ?? this.cryptocurrency.DEFAULT_SEMANTIC;
         }
         else if (hdName === 'BIP49') {
-            this.semantic = options.semantic ?? consts_1.SEMANTICS.P2WPKH_IN_P2SH;
+            this.semantic = options.semantic ?? consts_js_1.SEMANTICS.P2WPKH_IN_P2SH;
         }
         else if (['BIP84', 'BIP141'].includes(hdName)) {
-            this.semantic = options.semantic ?? consts_1.SEMANTICS.P2WPKH;
+            this.semantic = options.semantic ?? consts_js_1.SEMANTICS.P2WPKH;
         }
         else {
             this.semantic = undefined;
@@ -91,42 +91,42 @@ class HDWallet {
                 _address = 'P2TR';
             }
             else if (hdName === 'BIP141') {
-                if (this.semantic === consts_1.SEMANTICS.P2WPKH) {
+                if (this.semantic === consts_js_1.SEMANTICS.P2WPKH) {
                     _address = 'P2WPKH';
                 }
-                else if (this.semantic === consts_1.SEMANTICS.P2WPKH_IN_P2SH) {
+                else if (this.semantic === consts_js_1.SEMANTICS.P2WPKH_IN_P2SH) {
                     _address = 'P2WPKH-In-P2SH';
                 }
-                else if (this.semantic === consts_1.SEMANTICS.P2WSH) {
+                else if (this.semantic === consts_js_1.SEMANTICS.P2WSH) {
                     _address = 'P2WSH';
                 }
-                else if (this.semantic === consts_1.SEMANTICS.P2WSH_IN_P2SH) {
+                else if (this.semantic === consts_js_1.SEMANTICS.P2WSH_IN_P2SH) {
                     _address = 'P2WSH-In-P2SH';
                 }
             }
         }
-        const resolvedAddress = (0, utils_1.ensureTypeMatch)(_address, addresses_1.Address, { otherTypes: ['string'] });
+        const resolvedAddress = (0, utils_js_1.ensureTypeMatch)(_address, index_js_6.Address, { otherTypes: ['string'] });
         const addressName = resolvedAddress.isValid ? resolvedAddress.value.getName() : _address;
         if (!this.cryptocurrency.ADDRESSES.isAddress(addressName)) {
-            throw new exceptions_1.AddressError(`${this.cryptocurrency.NAME} doesn't support address type`, {
+            throw new exceptions_js_1.AddressError(`${this.cryptocurrency.NAME} doesn't support address type`, {
                 expected: this.cryptocurrency.ADDRESSES.getAddresses(), got: addressName
             });
         }
-        this.address = addresses_1.ADDRESSES.getAddressClass(addressName);
+        this.address = index_js_6.ADDRESSES.getAddressClass(addressName);
         this.language = options.language ?? 'english';
         this.passphrase = options.passphrase ?? null;
         this.stakingPublicKey = options.stakingPublicKey;
         this.paymentID = options.paymentID;
         if (['BIP32', 'BIP44', 'BIP49', 'BIP84', 'BIP86', 'BIP141', 'Electrum-V1'].includes(hdName)) {
-            this.publicKeyType = options.publicKeyType ?? (hdName === 'Electrum-V1' ? consts_1.PUBLIC_KEY_TYPES.UNCOMPRESSED : consts_1.PUBLIC_KEY_TYPES.COMPRESSED);
+            this.publicKeyType = options.publicKeyType ?? (hdName === 'Electrum-V1' ? consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED : consts_js_1.PUBLIC_KEY_TYPES.COMPRESSED);
         }
         else if (hdName === 'Cardano') {
             this.cardanoType = options.cardanoType;
         }
         else if (hdName === 'Electrum-V2') {
-            this.mode = options.mode ?? consts_1.MODES.STANDARD;
-            this.mnemonicType = options.mnemonicType ?? mnemonics_1.ELECTRUM_V2_MNEMONIC_TYPES.STANDARD;
-            this.publicKeyType = options.publicKeyType ?? consts_1.PUBLIC_KEY_TYPES.UNCOMPRESSED;
+            this.mode = options.mode ?? consts_js_1.MODES.STANDARD;
+            this.mnemonicType = options.mnemonicType ?? index_js_2.ELECTRUM_V2_MNEMONIC_TYPES.STANDARD;
+            this.publicKeyType = options.publicKeyType ?? consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED;
         }
         else if (hdName === 'Monero') {
             this.checksum = options.checksum ?? false;
@@ -154,22 +154,22 @@ class HDWallet {
      */
     fromEntropy(entropy) {
         if (!this.cryptocurrency.ENTROPIES.isEntropy(entropy.getName())) {
-            throw new exceptions_1.EntropyError(`${this.cryptocurrency.NAME} cryptocurrency doesn't support Entropy type`, {
+            throw new exceptions_js_1.EntropyError(`${this.cryptocurrency.NAME} cryptocurrency doesn't support Entropy type`, {
                 expected: this.cryptocurrency.ENTROPIES.getEntropies(), got: entropy.getName()
             });
         }
         this.entropy = entropy;
         let mnemonic;
         if (this.entropy.getName() === 'Electrum-V2') {
-            mnemonic = mnemonics_1.ElectrumV2Mnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { mnemonicType: this.mnemonicType });
+            mnemonic = index_js_2.ElectrumV2Mnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { mnemonicType: this.mnemonicType });
         }
         else if (this.entropy.getName() === 'Monero') {
-            mnemonic = mnemonics_1.MoneroMnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { checksum: this.checksum });
+            mnemonic = index_js_2.MoneroMnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { checksum: this.checksum });
         }
         else {
-            mnemonic = mnemonics_1.MNEMONICS.getMnemonicClass(this.entropy.getName()).fromEntropy(this.entropy.getEntropy(), this.language);
+            mnemonic = index_js_2.MNEMONICS.getMnemonicClass(this.entropy.getName()).fromEntropy(this.entropy.getEntropy(), this.language);
         }
-        const mnemonicClass = mnemonics_1.MNEMONICS.getMnemonicClass(this.entropy.getName());
+        const mnemonicClass = index_js_2.MNEMONICS.getMnemonicClass(this.entropy.getName());
         return this.fromMnemonic(this.entropy.getName() === 'Electrum-V2' ?
             new mnemonicClass(mnemonic, { mnemonicType: this.mnemonicType }) :
             new mnemonicClass(mnemonic));
@@ -181,43 +181,43 @@ class HDWallet {
      */
     fromMnemonic(mnemonic) {
         if (!this.cryptocurrency.MNEMONICS.isMnemonic(mnemonic.getName())) {
-            throw new exceptions_1.EntropyError(`${this.cryptocurrency.NAME} cryptocurrency doesn't support Mnemonic type`, {
+            throw new exceptions_js_1.EntropyError(`${this.cryptocurrency.NAME} cryptocurrency doesn't support Mnemonic type`, {
                 expected: this.cryptocurrency.MNEMONICS.getMnemonics(), got: mnemonic.getName()
             });
         }
         this.mnemonic = mnemonic;
         if (this.mnemonic.getName() === 'Electrum-V2') {
-            const entropyBytes = mnemonics_1.MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(this.mnemonic.getMnemonic(), { mnemonicType: this.mnemonicType });
-            const entropyClass = entropies_1.ENTROPIES.getEntropyClass(this.mnemonic.getName());
+            const entropyBytes = index_js_2.MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(this.mnemonic.getMnemonic(), { mnemonicType: this.mnemonicType });
+            const entropyClass = index_js_1.ENTROPIES.getEntropyClass(this.mnemonic.getName());
             this.entropy = new entropyClass(entropyBytes);
         }
         else {
-            const entropyBytes = mnemonics_1.MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(this.mnemonic.getMnemonic());
-            const entropyClass = entropies_1.ENTROPIES.getEntropyClass(this.mnemonic.getName());
+            const entropyBytes = index_js_2.MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(this.mnemonic.getMnemonic());
+            const entropyClass = index_js_1.ENTROPIES.getEntropyClass(this.mnemonic.getName());
             this.entropy = new entropyClass(entropyBytes);
         }
         let seed;
         if (this.mnemonic.getName() === 'BIP39' && this.hd.getName() === 'Cardano') {
-            seed = seeds_1.CardanoSeed.fromMnemonic(this.mnemonic.getMnemonic(), {
+            seed = index_js_3.CardanoSeed.fromMnemonic(this.mnemonic.getMnemonic(), {
                 passphrase: this.passphrase,
                 cardanoType: this.cardanoType
             });
         }
-        else if (this.mnemonic.getName() === seeds_1.BIP39Seed.getName()) {
-            seed = seeds_1.BIP39Seed.fromMnemonic(this.mnemonic.getMnemonic(), {
+        else if (this.mnemonic.getName() === index_js_3.BIP39Seed.getName()) {
+            seed = index_js_3.BIP39Seed.fromMnemonic(this.mnemonic.getMnemonic(), {
                 passphrase: this.passphrase
             });
         }
-        else if (this.mnemonic.getName() === seeds_1.ElectrumV2Seed.getName()) {
-            seed = seeds_1.ElectrumV2Seed.fromMnemonic(this.mnemonic.getMnemonic(), {
+        else if (this.mnemonic.getName() === index_js_3.ElectrumV2Seed.getName()) {
+            seed = index_js_3.ElectrumV2Seed.fromMnemonic(this.mnemonic.getMnemonic(), {
                 passphrase: this.passphrase,
                 mnemonicType: this.mnemonicType
             });
         }
         else {
-            seed = seeds_1.SEEDS.getSeedClass(this.mnemonic.getName()).fromMnemonic(this.mnemonic.getMnemonic());
+            seed = index_js_3.SEEDS.getSeedClass(this.mnemonic.getName()).fromMnemonic(this.mnemonic.getMnemonic());
         }
-        const seedClass = seeds_1.SEEDS.getSeedClass(this.hd.getName() === 'Cardano' ? 'Cardano' : this.mnemonic.getName());
+        const seedClass = index_js_3.SEEDS.getSeedClass(this.hd.getName() === 'Cardano' ? 'Cardano' : this.mnemonic.getName());
         return this.fromSeed(new seedClass(seed));
     }
     /**
@@ -227,7 +227,7 @@ class HDWallet {
      */
     fromSeed(seed) {
         if (!this.cryptocurrency.SEEDS.isSeed(seed.getName())) {
-            throw new exceptions_1.EntropyError(`${this.cryptocurrency.NAME} cryptocurrency doesn't support Seed type`, {
+            throw new exceptions_js_1.EntropyError(`${this.cryptocurrency.NAME} cryptocurrency doesn't support Seed type`, {
                 expected: this.cryptocurrency.SEEDS.getSeeds(), got: seed.getName()
             });
         }
@@ -250,15 +250,15 @@ class HDWallet {
      */
     fromXPrivateKey(xprivateKey, encoded = true, strict = false) {
         if (['Electrum-V1', 'Monero'].includes(this.hd.getName())) {
-            throw new exceptions_1.XPrivateKeyError(`Support for XPrivate-Key conversion is not implemented in ${this.hd.getName()} HD type`);
+            throw new exceptions_js_1.XPrivateKeyError(`Support for XPrivate-Key conversion is not implemented in ${this.hd.getName()} HD type`);
         }
-        if (!(0, keys_1.isValidKey)(xprivateKey, encoded)) {
-            throw new exceptions_1.XPrivateKeyError('Invalid XPrivate-Key data');
+        if (!(0, keys_js_1.isValidKey)(xprivateKey, encoded)) {
+            throw new exceptions_js_1.XPrivateKeyError('Invalid XPrivate-Key data');
         }
-        const [version, , , , ,] = (0, keys_1.deserialize)(xprivateKey, encoded);
-        const decodedLen = encoded ? (0, base58_1.checkDecode)(xprivateKey).length : xprivateKey.length;
+        const [version, , , , ,] = (0, keys_js_1.deserialize)(xprivateKey, encoded);
+        const decodedLen = encoded ? (0, base58_js_1.checkDecode)(xprivateKey).length : xprivateKey.length;
         if (!this.network.XPRIVATE_KEY_VERSIONS.isVersion(version) || ![78, 110].includes(decodedLen)) {
-            throw new exceptions_1.XPrivateKeyError(`Invalid XPrivate-Key for ${this.cryptocurrency.NAME}`);
+            throw new exceptions_js_1.XPrivateKeyError(`Invalid XPrivate-Key for ${this.cryptocurrency.NAME}`);
         }
         this.hd.fromXPrivateKey(xprivateKey, encoded, strict);
         return this;
@@ -272,18 +272,18 @@ class HDWallet {
      */
     fromXPublicKey(xpublicKey, encoded = true, strict = false) {
         if (['Electrum-V1', 'Monero'].includes(this.hd.getName())) {
-            throw new exceptions_1.XPublicKeyError(`Support for XPublic-Key conversion is not implemented in ${this.hd.getName()} HD type`);
+            throw new exceptions_js_1.XPublicKeyError(`Support for XPublic-Key conversion is not implemented in ${this.hd.getName()} HD type`);
         }
         else if (this.hd.getName() === 'Cardano' && this.cardanoType === 'byron-legacy') {
-            throw new exceptions_1.XPublicKeyError(`Conversion from XPublic-Key is unavailable in ${this.cardanoType} mode for ${this.hd.getName()} HD type`);
+            throw new exceptions_js_1.XPublicKeyError(`Conversion from XPublic-Key is unavailable in ${this.cardanoType} mode for ${this.hd.getName()} HD type`);
         }
-        if (!(0, keys_1.isValidKey)(xpublicKey, encoded)) {
-            throw new exceptions_1.XPublicKeyError("Invalid XPublic-Key data");
+        if (!(0, keys_js_1.isValidKey)(xpublicKey, encoded)) {
+            throw new exceptions_js_1.XPublicKeyError("Invalid XPublic-Key data");
         }
-        const [version, , , , ,] = (0, keys_1.deserialize)(xpublicKey, encoded);
-        const decodedLen = encoded ? (0, base58_1.checkDecode)(xpublicKey).length : xpublicKey.length;
+        const [version, , , , ,] = (0, keys_js_1.deserialize)(xpublicKey, encoded);
+        const decodedLen = encoded ? (0, base58_js_1.checkDecode)(xpublicKey).length : xpublicKey.length;
         if (!this.network.XPUBLIC_KEY_VERSIONS.isVersion(version) || ![78, 110].includes(decodedLen)) {
-            throw new exceptions_1.XPublicKeyError(`Invalid XPublic-Key for ${this.cryptocurrency.NAME}`);
+            throw new exceptions_js_1.XPublicKeyError(`Invalid XPublic-Key for ${this.cryptocurrency.NAME}`);
         }
         this.hd.fromXPublicKey(xpublicKey, encoded, strict);
         return this;
@@ -333,10 +333,10 @@ class HDWallet {
      */
     fromWIF(wif) {
         if (['Algorand', 'Cardano', 'Monero'].includes(this.hd.getName())) {
-            throw new exceptions_1.WIFError(`WIF is not supported by ${this.hd.getName()} HD type`);
+            throw new exceptions_js_1.WIFError(`WIF is not supported by ${this.hd.getName()} HD type`);
         }
         if (this.network.WIF_PREFIX === null) {
-            throw new exceptions_1.WIFError(`WIF is not supported by ${this.cryptocurrency.NAME} cryptocurrency`);
+            throw new exceptions_js_1.WIFError(`WIF is not supported by ${this.cryptocurrency.NAME} cryptocurrency`);
         }
         this.hd.fromWIF(wif);
         return this;
@@ -348,7 +348,7 @@ class HDWallet {
      */
     fromPublicKey(publicKey) {
         if (this.hd.getName() === 'Monero') {
-            throw new exceptions_1.PublicKeyError(`From Public-Key is not supported by ${this.hd.getName()} HD type`);
+            throw new exceptions_js_1.PublicKeyError(`From Public-Key is not supported by ${this.hd.getName()} HD type`);
         }
         this.hd.fromPublicKey(publicKey);
         return this;
@@ -360,7 +360,7 @@ class HDWallet {
      */
     fromSpendPrivateKey(spendPrivateKey) {
         if (this.hd.getName() !== 'Monero') {
-            throw new exceptions_1.PrivateKeyError(`From Spend-Private-Key is only supported by ${this.hd.getName()} HD type`);
+            throw new exceptions_js_1.PrivateKeyError(`From Spend-Private-Key is only supported by ${this.hd.getName()} HD type`);
         }
         this.hd.fromSpendPrivateKey(spendPrivateKey);
         return this;
@@ -373,7 +373,7 @@ class HDWallet {
      */
     fromWatchOnly(viewPrivateKey, spendPublicKey) {
         if (this.hd.getName() !== 'Monero') {
-            throw new exceptions_1.PublicKeyError(`From Watch-Only is only supported by ${this.hd.getName()} HD type`);
+            throw new exceptions_js_1.PublicKeyError(`From Watch-Only is only supported by ${this.hd.getName()} HD type`);
         }
         this.hd.fromWatchOnly(viewPrivateKey, spendPublicKey);
         return this;
@@ -853,10 +853,10 @@ class HDWallet {
      */
     getAddress(options = {}) {
         const _address = options.address ?? this.address;
-        const resolvedAddress = (0, utils_1.ensureTypeMatch)(_address, addresses_1.Address, { otherTypes: ['string'] });
+        const resolvedAddress = (0, utils_js_1.ensureTypeMatch)(_address, index_js_6.Address, { otherTypes: ['string'] });
         const addressName = resolvedAddress.isValid ? resolvedAddress.value.getName() : _address;
         if (!this.cryptocurrency.ADDRESSES.isAddress(addressName)) {
-            throw new exceptions_1.AddressError(`${this.cryptocurrency.NAME} doesn't support address type`, {
+            throw new exceptions_js_1.AddressError(`${this.cryptocurrency.NAME} doesn't support address type`, {
                 expected: this.cryptocurrency.ADDRESSES.getAddresses(), got: addressName
             });
         }
@@ -895,17 +895,17 @@ class HDWallet {
             }
         }
         else {
-            const addressClass = addresses_1.ADDRESSES.getAddressClass(addressName);
+            const addressClass = index_js_6.ADDRESSES.getAddressClass(addressName);
             if (['Bitcoin-Cash', 'Bitcoin-Cash-SLP', 'eCash'].includes(this.cryptocurrency.NAME)) {
                 let addressType = options.addressType ?? this.addressType;
                 const addressTypes = this.cryptocurrency.ADDRESS_TYPES?.getAddressTypes() ?? [];
                 if (addressType === undefined || !addressTypes.includes(addressType)) {
-                    throw new exceptions_1.AddressError(`Wrong ${this.cryptocurrency.NAME} address type`, {
+                    throw new exceptions_js_1.AddressError(`Wrong ${this.cryptocurrency.NAME} address type`, {
                         expected: addressTypes, got: addressType
                     });
                 }
                 if (addressType === 'token' && addressName !== 'BitcoinCash') {
-                    throw new exceptions_1.AddressError('Token-aware addresses are only available as CashAddr', {
+                    throw new exceptions_js_1.AddressError('Token-aware addresses are only available as CashAddr', {
                         expected: ['BitcoinCash'], got: addressName
                     });
                 }
@@ -935,7 +935,7 @@ class HDWallet {
                 });
             }
         }
-        throw new exceptions_1.AddressError(`Could not resolve address for ${hdName} HD type`);
+        throw new exceptions_js_1.AddressError(`Could not resolve address for ${hdName} HD type`);
     }
     /**
      * Get full dump of wallet data.
@@ -1022,17 +1022,17 @@ class HDWallet {
                 ['Tezos', 'The-Open-Network'].includes(this.cryptocurrency.NAME)) {
                 const addresses = {};
                 if (this.cryptocurrency.NAME === 'Avalanche' && this.cryptocurrency.ADDRESS_TYPES) {
-                    addresses[(0, utils_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.C_CHAIN)] = this.getAddress({ address: 'Ethereum' });
-                    addresses[(0, utils_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.P_CHAIN)] = this.getAddress({
+                    addresses[(0, utils_js_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.C_CHAIN)] = this.getAddress({ address: 'Ethereum' });
+                    addresses[(0, utils_js_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.P_CHAIN)] = this.getAddress({
                         address: 'Avalanche', addressType: this.cryptocurrency.ADDRESS_TYPES.P_CHAIN
                     });
-                    addresses[(0, utils_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.X_CHAIN)] = this.getAddress({
+                    addresses[(0, utils_js_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.X_CHAIN)] = this.getAddress({
                         address: 'Avalanche', addressType: this.cryptocurrency.ADDRESS_TYPES.X_CHAIN
                     });
                 }
                 else if (this.cryptocurrency.NAME === 'Binance' && this.cryptocurrency.ADDRESS_TYPES) {
-                    addresses[(0, utils_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.CHAIN)] = this.getAddress({ address: 'Cosmos' });
-                    addresses[(0, utils_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.SMART_CHAIN)] = this.getAddress({ address: 'Ethereum' });
+                    addresses[(0, utils_js_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.CHAIN)] = this.getAddress({ address: 'Cosmos' });
+                    addresses[(0, utils_js_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.SMART_CHAIN)] = this.getAddress({ address: 'Ethereum' });
                 }
                 else if ((this.cryptocurrency.NAME === 'Bitcoin-Cash' ||
                     this.cryptocurrency.NAME === 'Bitcoin-Cash-SLP' ||
@@ -1078,16 +1078,16 @@ class HDWallet {
                     derivationDump['address'] = this.getAddress({ address: 'P2TR' });
                 }
                 else if (this.hd.getName() === 'BIP141') {
-                    if (this.semantic === consts_1.SEMANTICS.P2WPKH) {
+                    if (this.semantic === consts_js_1.SEMANTICS.P2WPKH) {
                         derivationDump['address'] = this.getAddress({ address: 'P2WPKH' });
                     }
-                    else if (this.semantic === consts_1.SEMANTICS.P2WPKH_IN_P2SH) {
+                    else if (this.semantic === consts_js_1.SEMANTICS.P2WPKH_IN_P2SH) {
                         derivationDump['address'] = this.getAddress({ address: 'P2WPKH-In-P2SH' });
                     }
-                    else if (this.semantic === consts_1.SEMANTICS.P2WSH) {
+                    else if (this.semantic === consts_js_1.SEMANTICS.P2WSH) {
                         derivationDump['address'] = this.getAddress({ address: 'P2WSH' });
                     }
-                    else if (this.semantic === consts_1.SEMANTICS.P2WSH_IN_P2SH) {
+                    else if (this.semantic === consts_js_1.SEMANTICS.P2WSH_IN_P2SH) {
                         derivationDump['address'] = this.getAddress({ address: 'P2WSH-In-P2SH' });
                     }
                 }
@@ -1102,7 +1102,7 @@ class HDWallet {
             }
             else {
                 if (this.cryptocurrency.NAME === 'Cardano' && [
-                    cryptocurrencies_1.Cardano.TYPES.SHELLEY_ICARUS, cryptocurrencies_1.Cardano.TYPES.SHELLEY_LEDGER
+                    index_js_7.Cardano.TYPES.SHELLEY_ICARUS, index_js_7.Cardano.TYPES.SHELLEY_LEDGER
                 ].includes(this.cardanoType)) {
                     derivationDump['address'] = this.getAddress({
                         network: this.network.NAME,
@@ -1132,7 +1132,7 @@ class HDWallet {
             delete derivationDump['at'];
         }
         if (exclude.includes('root')) {
-            return (0, utils_1.excludeKeys)(derivationDump, exclude);
+            return (0, utils_js_1.excludeKeys)(derivationDump, exclude);
         }
         const root = {
             'cryptocurrency': this.getCryptocurrency(),
@@ -1174,7 +1174,7 @@ class HDWallet {
                 delete root['root-wif'];
                 delete root['public-key-type'];
                 delete root['wif-type'];
-                if (this.cardanoType !== cryptocurrencies_1.Cardano.TYPES.BYRON_LEGACY) {
+                if (this.cardanoType !== index_js_7.Cardano.TYPES.BYRON_LEGACY) {
                     delete root['path-key'];
                 }
             }
@@ -1211,7 +1211,7 @@ class HDWallet {
         if (!exclude.includes('derivation')) {
             root['derivation'] = derivationDump;
         }
-        return (0, utils_1.excludeKeys)(root, exclude);
+        return (0, utils_js_1.excludeKeys)(root, exclude);
     }
     /**
      * Get dumps for derivation ranges.
@@ -1229,7 +1229,7 @@ class HDWallet {
             const driveHelper = (derivations, current = []) => {
                 if (derivations.length === 0) {
                     const derivationName = this.derivation.getName();
-                    const derivationClass = derivations_1.DERIVATIONS.getDerivationClass(derivationName);
+                    const derivationClass = index_js_5.DERIVATIONS.getDerivationClass(derivationName);
                     let derivation;
                     if (['BIP44', 'BIP49', 'BIP84', 'BIP86'].includes(derivationName)) {
                         derivation = new derivationClass({
@@ -1297,7 +1297,7 @@ class HDWallet {
         if (!exclude.includes('derivations')) {
             rootDump['derivations'] = derivationsList;
         }
-        return (0, utils_1.excludeKeys)(rootDump, exclude);
+        return (0, utils_js_1.excludeKeys)(rootDump, exclude);
     }
 }
 exports.HDWallet = HDWallet;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { ed25519 } from '@noble/curves/ed25519';
 import { bytesToNumberLE } from '@noble/curves/abstract/utils';
-import { bytesToInteger, integerToBytes } from '../utils';
+import { bytesToInteger, integerToBytes } from '../utils.js';
 const COORD_LEN = 32;
 const CURVE = ed25519.CURVE;
 const L = CURVE.n; // group order

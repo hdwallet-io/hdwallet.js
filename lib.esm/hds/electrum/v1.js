@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
-import { HD } from '../hd';
-import { ElectrumDerivation } from '../../derivations';
-import { Bitcoin } from '../../cryptocurrencies';
-import { SLIP10Secp256k1ECC, SLIP10Secp256k1PrivateKey, SLIP10Secp256k1PublicKey } from '../../eccs';
-import { getBytes, bytesToString, bytesToInteger, integerToBytes, ensureTypeMatch, concatBytes } from '../../utils';
-import { doubleSha256 } from '../../crypto';
-import { WIF_TYPES, PUBLIC_KEY_TYPES } from '../../consts';
-import { privateKeyToWIF, wifToPrivateKey } from '../../wif';
-import { P2PKHAddress } from '../../addresses';
-import { SeedError, DerivationError, PrivateKeyError, PublicKeyError, WIFError, BaseError } from '../../exceptions';
-import { Seed } from '../../seeds';
+import { HD } from '../hd.js';
+import { ElectrumDerivation } from '../../derivations/index.js';
+import { Bitcoin } from '../../cryptocurrencies/index.js';
+import { SLIP10Secp256k1ECC, SLIP10Secp256k1PrivateKey, SLIP10Secp256k1PublicKey } from '../../eccs/index.js';
+import { getBytes, bytesToString, bytesToInteger, integerToBytes, ensureTypeMatch, concatBytes } from '../../utils.js';
+import { doubleSha256 } from '../../crypto.js';
+import { WIF_TYPES, PUBLIC_KEY_TYPES } from '../../consts.js';
+import { privateKeyToWIF, wifToPrivateKey } from '../../wif.js';
+import { P2PKHAddress } from '../../addresses/index.js';
+import { SeedError, DerivationError, PrivateKeyError, PublicKeyError, WIFError, BaseError } from '../../exceptions.js';
+import { Seed } from '../../seeds/index.js';
 /**
  * Implements Electrum V1 hierarchical deterministic (HD) wallet.
  * Provides methods to derive private/public keys, WIF, and P2PKH addresses

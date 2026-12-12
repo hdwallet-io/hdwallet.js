@@ -1,6 +1,6 @@
-import { Mnemonic } from '../../mnemonic';
-import { Entropy } from '../../../entropies';
-import { MnemonicOptionsInterface, ElectrumV1MnemonicLanguagesInterface, ElectrumV1MnemonicWordsInterface } from '../../../interfaces';
+import { Mnemonic } from '../../mnemonic.js';
+import { Entropy } from '../../../entropies/index.js';
+import { MnemonicOptionsInterface, ElectrumV1MnemonicLanguagesInterface, ElectrumV1MnemonicWordsInterface } from '../../../interfaces.js';
 export declare const ELECTRUM_V1_MNEMONIC_WORDS: ElectrumV1MnemonicWordsInterface;
 export declare const ELECTRUM_V1_MNEMONIC_LANGUAGES: ElectrumV1MnemonicLanguagesInterface;
 /**

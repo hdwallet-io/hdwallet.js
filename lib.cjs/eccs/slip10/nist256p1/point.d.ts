@@ -1,4 +1,4 @@
-import { Point } from '../../point';
+import { Point } from '../../point.js';
 /**
  * Represents a point on the SLIP10 NIST P-256 elliptic curve.
  * @extends Point

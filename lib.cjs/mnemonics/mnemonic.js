@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Mnemonic = void 0;
-const exceptions_1 = require("../exceptions");
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * Abstract base class for Mnemonic implementations.
  *
@@ -34,7 +34,7 @@ class Mnemonic {
         const constructor = this.constructor;
         const words = constructor.normalize(mnemonic);
         if (!constructor.isValid(words, options)) {
-            throw new exceptions_1.MnemonicError('Invalid mnemonic words');
+            throw new exceptions_js_1.MnemonicError('Invalid mnemonic words');
         }
         const [_, language] = constructor.findLanguage(words, options.wordLists);
         this.mnemonic = words;
@@ -152,7 +152,7 @@ class Mnemonic {
     static getWordsListByLanguage(language, wordLists) {
         const wordList = (wordLists ?? this.wordLists)[language];
         if (!wordList) {
-            throw new exceptions_1.MnemonicError(`No wordlist for language '${language}'`);
+            throw new exceptions_js_1.MnemonicError(`No wordlist for language '${language}'`);
         }
         return wordList;
     }
@@ -171,7 +171,7 @@ class Mnemonic {
                 const map = new Set(list);
                 for (const w of mnemonic) {
                     if (!map.has(w)) {
-                        throw new exceptions_1.MnemonicError(`Unknown word '${w}'`);
+                        throw new exceptions_js_1.MnemonicError(`Unknown word '${w}'`);
                     }
                 }
                 return [list, language];
@@ -180,7 +180,7 @@ class Mnemonic {
                 continue;
             }
         }
-        throw new exceptions_1.MnemonicError(`Invalid language for mnemonic: '${mnemonic.join(' ')}'`);
+        throw new exceptions_js_1.MnemonicError(`Invalid language for mnemonic: '${mnemonic.join(' ')}'`);
     }
     /**
      * Validate if a mnemonic is correct for its scheme.

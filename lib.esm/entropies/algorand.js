@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { Entropy } from './entropy';
+import { Entropy } from './entropy.js';
 export const ALGORAND_ENTROPY_STRENGTHS = {
     TWO_HUNDRED_FIFTY_SIX: 256
 };

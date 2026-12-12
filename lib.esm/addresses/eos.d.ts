@@ -1,6 +1,6 @@
-import { PublicKey } from '../eccs';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
+import { PublicKey } from '../eccs/index.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
 /**
  * Class representing EOS blockchain addresses.
  * Provides encoding and decoding of public keys into EOS addresses using Base58 with a checksum.

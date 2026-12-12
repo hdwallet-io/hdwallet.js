@@ -1,5 +1,5 @@
-import { PublicKey } from '../eccs';
-import { Address } from './address';
+import { PublicKey } from '../eccs/index.js';
+import { Address } from './address.js';
 /**
  * Class representing a Sui blockchain address.
  * Provides encoding and decoding functionality for Sui addresses based on Ed25519 public keys.

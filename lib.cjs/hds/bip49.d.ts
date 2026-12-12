@@ -1,6 +1,6 @@
-import { BIP49Derivation } from '../derivations';
-import { BIP44HD } from './bip44';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
+import { BIP49Derivation } from '../derivations/index.js';
+import { BIP44HD } from './bip44.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
 /**
  * Implements the BIP49 hierarchical deterministic (HD) wallet standard.
  * Extends BIP44HD to support P2WPKH-in-P2SH addresses (SegWit wrapped in P2SH).

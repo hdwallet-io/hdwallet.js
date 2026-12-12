@@ -23,6 +23,7 @@ exports.CoinTypes = {
     Axe: 4242,
     Axelar: 118,
     BandProtocol: 494,
+    Base: 60, // Ethereum
     Bata: 89,
     BeetleCoin: 800,
     BelaCoin: 73,
@@ -139,6 +140,7 @@ exports.CoinTypes = {
     Neo: 888,
     Neoscoin: 25,
     Neurocoin: 110,
+    Neutron: 118, // Cosmos
     NewYorkCoin: 179,
     NineChronicles: 567,
     NIX: 400,

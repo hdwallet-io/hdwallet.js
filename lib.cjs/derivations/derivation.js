@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Derivation = void 0;
-const utils_1 = require("../utils");
+const utils_js_1 = require("../utils.js");
 /**
  * Base abstract class for all hierarchical deterministic derivations.
  *
@@ -25,7 +25,7 @@ class Derivation {
      * @param {number[]} [options.indexes] - Array of derivation indexes.
      */
     constructor(options = {}) {
-        const [path, indexes, derivations] = (0, utils_1.normalizeDerivation)(options?.path, options?.indexes);
+        const [path, indexes, derivations] = (0, utils_js_1.normalizeDerivation)(options?.path, options?.indexes);
         this.derivations = derivations;
         this.indexes = indexes;
         this.path = path;

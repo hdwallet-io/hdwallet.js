@@ -1,5 +1,5 @@
-import { DerivationOptionsInterface } from '../interfaces';
-import { DerivationsType, DerivationType } from '../types';
+import { DerivationOptionsInterface } from '../interfaces.js';
+import { DerivationsType, DerivationType } from '../types.js';
 /**
  * Base abstract class for all hierarchical deterministic derivations.
  *

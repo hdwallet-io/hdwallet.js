@@ -1,6 +1,6 @@
-import { Seed } from '../seed';
-import { Mnemonic } from '../../mnemonics';
-import { SeedOptionsInterface } from '../../interfaces';
+import { Seed } from '../seed.js';
+import { Mnemonic } from '../../mnemonics/index.js';
+import { SeedOptionsInterface } from '../../interfaces.js';
 /**
  * Represents an Electrum-V2 seed derived from an Electrum V2 mnemonic phrase.
  *

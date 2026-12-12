@@ -1,5 +1,5 @@
-import { DerivationsType, IndexType } from './types';
-import { EnsureTypeMatchOptionsInterface } from './interfaces';
+import { DerivationsType, IndexType } from './types.js';
+import { EnsureTypeMatchOptionsInterface } from './interfaces.js';
 /**
  * Converts input data to a Uint8Array.
  * @param data - Input data as a string, number array, Uint8Array, or null/undefined.

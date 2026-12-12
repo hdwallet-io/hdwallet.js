@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { p256 } from '@noble/curves/p256';
-import { EllipticCurveCryptography } from '../../ecc';
-import { SLIP10Nist256p1Point as _SLIP10Nist256p1Point } from './point';
-import { SLIP10Nist256p1PublicKey as _SLIP10Nist256p1PublicKey } from './public-key';
-import { SLIP10Nist256p1PrivateKey as _SLIP10Nist256p1PrivateKey } from './private-key';
+import { EllipticCurveCryptography } from '../../ecc.js';
+import { SLIP10Nist256p1Point as _SLIP10Nist256p1Point } from './point.js';
+import { SLIP10Nist256p1PublicKey as _SLIP10Nist256p1PublicKey } from './public-key.js';
+import { SLIP10Nist256p1PrivateKey as _SLIP10Nist256p1PrivateKey } from './private-key.js';
 /**
  * Represents the SLIP10 NIST P-256 elliptic curve cryptography implementation.
  * @extends EllipticCurveCryptography

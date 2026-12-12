@@ -3,17 +3,17 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TheOpenNetworkAddress = void 0;
 exports.cellHash = cellHash;
-const cryptocurrencies_1 = require("../cryptocurrencies");
-const crypto_1 = require("../crypto");
-const eccs_1 = require("../eccs");
-const utils_1 = require("../utils");
-const exceptions_1 = require("../exceptions");
-const address_1 = require("./address");
+const index_js_1 = require("../cryptocurrencies/index.js");
+const crypto_js_1 = require("../crypto.js");
+const index_js_2 = require("../eccs/index.js");
+const utils_js_1 = require("../utils.js");
+const exceptions_js_1 = require("../exceptions.js");
+const address_js_1 = require("./address.js");
 // Representation hash and depth of the official wallet contract code cells,
 // https://docs.ton.org/participate/wallets/contracts
 const WALLET_CODES = {
-    v4r2: [(0, utils_1.getBytes)('feb5ff6820e2ff0d9483e7e0d62c817d846789fb4ae580c878866d959dabd5c0'), 7],
-    v5r1: [(0, utils_1.getBytes)('20834b7b72b112147e1b2fb457b84e74d1a30f04f737d4f62a668e9552d2b72f'), 6]
+    v4r2: [(0, utils_js_1.getBytes)('feb5ff6820e2ff0d9483e7e0d62c817d846789fb4ae580c878866d959dabd5c0'), 7],
+    v5r1: [(0, utils_js_1.getBytes)('20834b7b72b112147e1b2fb457b84e74d1a30f04f737d4f62a668e9552d2b72f'), 6]
 };
 /**
  * Formats an unsigned integer as a fixed-width string of bits.
@@ -39,15 +39,15 @@ function cellHash(bits, refs = []) {
     for (let i = 0; i < data.length; i++) {
         data[i] = parseInt(bits.slice(i * 8, i * 8 + 8), 2);
     }
-    return (0, crypto_1.sha256)((0, utils_1.concatBytes)(descriptors, data, ...refs.map(([, depth]) => (0, utils_1.integerToBytes)(depth, 2)), ...refs.map(([hash]) => hash)));
+    return (0, crypto_js_1.sha256)((0, utils_js_1.concatBytes)(descriptors, data, ...refs.map(([, depth]) => (0, utils_js_1.integerToBytes)(depth, 2)), ...refs.map(([hash]) => hash)));
 }
 /**
  * Class representing a The-Open-Network (TON) user-friendly wallet address.
  * Provides methods for encoding public keys to v4r2 or v5r1 wallet addresses and decoding them back to their account ID.
  */
-class TheOpenNetworkAddress extends address_1.Address {
-    static workchain = cryptocurrencies_1.TheOpenNetwork.PARAMS.WORKCHAIN;
-    static walletVersion = cryptocurrencies_1.TheOpenNetwork.PARAMS.DEFAULT_WALLET_VERSION;
+class TheOpenNetworkAddress extends address_js_1.Address {
+    static workchain = index_js_1.TheOpenNetwork.PARAMS.WORKCHAIN;
+    static walletVersion = index_js_1.TheOpenNetwork.PARAMS.DEFAULT_WALLET_VERSION;
     /**
      * Returns the name of the cryptocurrency.
      * @returns {string} The name of the cryptocurrency ("The-Open-Network").
@@ -67,18 +67,18 @@ class TheOpenNetworkAddress extends address_1.Address {
      */
     static getAccountID(publicKey, walletVersion, workchain, networkType) {
         if (!(walletVersion in WALLET_CODES)) {
-            throw new exceptions_1.AddressError('Invalid wallet version', { expected: Object.keys(WALLET_CODES), got: walletVersion });
+            throw new exceptions_js_1.AddressError('Invalid wallet version', { expected: Object.keys(WALLET_CODES), got: walletVersion });
         }
-        const publicKeyBits = toBits(BigInt('0x' + (0, utils_1.bytesToString)(publicKey)), 256);
+        const publicKeyBits = toBits(BigInt('0x' + (0, utils_js_1.bytesToString)(publicKey)), 256);
         let dataBits;
         if (walletVersion === 'v4r2') {
-            const walletID = (cryptocurrencies_1.TheOpenNetwork.PARAMS.WALLET_ID + workchain) >>> 0;
+            const walletID = (index_js_1.TheOpenNetwork.PARAMS.WALLET_ID + workchain) >>> 0;
             // seqno, wallet_id, public_key, empty plugins dictionary
             dataBits = toBits(0, 32) + toBits(walletID, 32) + publicKeyBits + '0';
         }
         else {
             const globalID = networkType === 'testnet' ?
-                cryptocurrencies_1.TheOpenNetwork.PARAMS.TESTNET_GLOBAL_ID : cryptocurrencies_1.TheOpenNetwork.PARAMS.MAINNET_GLOBAL_ID;
+                index_js_1.TheOpenNetwork.PARAMS.TESTNET_GLOBAL_ID : index_js_1.TheOpenNetwork.PARAMS.MAINNET_GLOBAL_ID;
             // Client context: 1 bit flag, workchain, wallet version 0 (v5r1) and subwallet number 0
             const context = ((1 << 31) | ((workchain & 0xff) << 23)) >>> 0;
             const walletID = (globalID ^ context) >>> 0;
@@ -101,20 +101,20 @@ class TheOpenNetworkAddress extends address_1.Address {
      * @throws {AddressError} If the wallet version or workchain is invalid.
      */
     static encode(publicKey, options = {}) {
-        const pk = (0, eccs_1.validateAndGetPublicKey)(publicKey, eccs_1.SLIP10Ed25519PublicKey);
+        const pk = (0, index_js_2.validateAndGetPublicKey)(publicKey, index_js_2.SLIP10Ed25519PublicKey);
         const walletVersion = options.walletVersion || this.walletVersion;
-        const bounceable = options.bounceable ?? cryptocurrencies_1.TheOpenNetwork.PARAMS.DEFAULT_BOUNCEABLE;
+        const bounceable = options.bounceable ?? index_js_1.TheOpenNetwork.PARAMS.DEFAULT_BOUNCEABLE;
         const networkType = options.networkType || 'mainnet';
         const workchain = options.workchain ?? this.workchain;
         if (![0, -1].includes(workchain)) {
-            throw new exceptions_1.AddressError('Invalid workchain', { expected: [0, -1], got: workchain });
+            throw new exceptions_js_1.AddressError('Invalid workchain', { expected: [0, -1], got: workchain });
         }
-        let tag = bounceable ? cryptocurrencies_1.TheOpenNetwork.PARAMS.BOUNCEABLE_TAG : cryptocurrencies_1.TheOpenNetwork.PARAMS.NON_BOUNCEABLE_TAG;
+        let tag = bounceable ? index_js_1.TheOpenNetwork.PARAMS.BOUNCEABLE_TAG : index_js_1.TheOpenNetwork.PARAMS.NON_BOUNCEABLE_TAG;
         if (networkType === 'testnet') {
-            tag |= cryptocurrencies_1.TheOpenNetwork.PARAMS.TESTNET_FLAG;
+            tag |= index_js_1.TheOpenNetwork.PARAMS.TESTNET_FLAG;
         }
-        const payload = (0, utils_1.concatBytes)(new Uint8Array([tag, workchain & 0xff]), this.getAccountID(pk.getRawCompressed().slice(1), walletVersion, workchain, networkType));
-        const data = (0, utils_1.concatBytes)(payload, (0, crypto_1.xmodemCrc)(payload));
+        const payload = (0, utils_js_1.concatBytes)(new Uint8Array([tag, workchain & 0xff]), this.getAccountID(pk.getRawCompressed().slice(1), walletVersion, workchain, networkType));
+        const data = (0, utils_js_1.concatBytes)(payload, (0, crypto_js_1.xmodemCrc)(payload));
         return btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_');
     }
     /**
@@ -129,30 +129,30 @@ class TheOpenNetworkAddress extends address_1.Address {
     static decode(address, options = {}) {
         const networkType = options.networkType || 'mainnet';
         if (address.length !== 48) {
-            throw new exceptions_1.AddressError('Invalid length', { expected: 48, got: address.length });
+            throw new exceptions_js_1.AddressError('Invalid length', { expected: 48, got: address.length });
         }
         const base64 = address.replace(/-/g, '+').replace(/_/g, '/');
         if (!/^[A-Za-z0-9+/]{48}$/.test(base64)) {
-            throw new exceptions_1.AddressError('Invalid base64 address');
+            throw new exceptions_js_1.AddressError('Invalid base64 address');
         }
         const data = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
         const payload = data.slice(0, 34);
         const checksum = data.slice(34);
-        if (!(0, utils_1.equalBytes)((0, crypto_1.xmodemCrc)(payload), checksum)) {
-            throw new exceptions_1.AddressError('Invalid checksum');
+        if (!(0, utils_js_1.equalBytes)((0, crypto_js_1.xmodemCrc)(payload), checksum)) {
+            throw new exceptions_js_1.AddressError('Invalid checksum');
         }
         const tag = payload[0];
-        const isTestnet = Boolean(tag & cryptocurrencies_1.TheOpenNetwork.PARAMS.TESTNET_FLAG);
-        if (![cryptocurrencies_1.TheOpenNetwork.PARAMS.BOUNCEABLE_TAG, cryptocurrencies_1.TheOpenNetwork.PARAMS.NON_BOUNCEABLE_TAG].includes(tag & ~cryptocurrencies_1.TheOpenNetwork.PARAMS.TESTNET_FLAG)) {
-            throw new exceptions_1.AddressError('Invalid tag', { got: `0x${tag.toString(16)}` });
+        const isTestnet = Boolean(tag & index_js_1.TheOpenNetwork.PARAMS.TESTNET_FLAG);
+        if (![index_js_1.TheOpenNetwork.PARAMS.BOUNCEABLE_TAG, index_js_1.TheOpenNetwork.PARAMS.NON_BOUNCEABLE_TAG].includes(tag & ~index_js_1.TheOpenNetwork.PARAMS.TESTNET_FLAG)) {
+            throw new exceptions_js_1.AddressError('Invalid tag', { got: `0x${tag.toString(16)}` });
         }
         if (isTestnet !== (networkType === 'testnet')) {
-            throw new exceptions_1.AddressError('Invalid network', { expected: networkType, got: isTestnet ? 'testnet' : 'mainnet' });
+            throw new exceptions_js_1.AddressError('Invalid network', { expected: networkType, got: isTestnet ? 'testnet' : 'mainnet' });
         }
         if (![0x00, 0xff].includes(payload[1])) {
-            throw new exceptions_1.AddressError('Invalid workchain', { expected: [0, -1], got: payload[1] });
+            throw new exceptions_js_1.AddressError('Invalid workchain', { expected: [0, -1], got: payload[1] });
         }
-        return (0, utils_1.bytesToString)(payload.slice(2));
+        return (0, utils_js_1.bytesToString)(payload.slice(2));
     }
 }
 exports.TheOpenNetworkAddress = TheOpenNetworkAddress;

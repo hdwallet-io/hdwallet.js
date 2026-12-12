@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MoneroEntropy = exports.MONERO_ENTROPY_STRENGTHS = void 0;
-const entropy_1 = require("./entropy");
+const entropy_js_1 = require("./entropy.js");
 exports.MONERO_ENTROPY_STRENGTHS = {
     ONE_HUNDRED_TWENTY_EIGHT: 128,
     TWO_HUNDRED_FIFTY_SIX: 256
@@ -17,7 +17,7 @@ exports.MONERO_ENTROPY_STRENGTHS = {
  *
  * @extends Entropy
  */
-class MoneroEntropy extends entropy_1.Entropy {
+class MoneroEntropy extends entropy_js_1.Entropy {
     /**
      * List of supported entropy strengths for Monero.
      *

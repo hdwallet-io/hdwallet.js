@@ -1,6 +1,6 @@
-import { Mnemonic } from '../mnemonic';
-import { Entropy } from '../../entropies';
-import { MnemonicOptionsInterface, AlgorandMnemonicLanguagesInterface, AlgorandMnemonicWordsInterface } from '../../interfaces';
+import { Mnemonic } from '../mnemonic.js';
+import { Entropy } from '../../entropies/index.js';
+import { MnemonicOptionsInterface, AlgorandMnemonicLanguagesInterface, AlgorandMnemonicWordsInterface } from '../../interfaces.js';
 export declare const ALGORAND_MNEMONIC_WORDS: AlgorandMnemonicWordsInterface;
 export declare const ALGORAND_MNEMONIC_LANGUAGES: AlgorandMnemonicLanguagesInterface;
 /**

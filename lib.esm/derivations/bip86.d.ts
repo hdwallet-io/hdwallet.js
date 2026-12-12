@@ -1,6 +1,6 @@
-import { BIP44Derivation } from './bip44';
-import { DerivationType } from '../types';
-import { DerivationOptionsInterface } from '../interfaces';
+import { BIP44Derivation } from './bip44.js';
+import { DerivationType } from '../types.js';
+import { DerivationOptionsInterface } from '../interfaces.js';
 /**
  * Implements the BIP86 hierarchical deterministic derivation standard.
  *

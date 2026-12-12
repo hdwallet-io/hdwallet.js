@@ -1,5 +1,5 @@
-import { PublicKey } from '../eccs';
-import { Address } from './address';
+import { PublicKey } from '../eccs/index.js';
+import { Address } from './address.js';
 /**
  * Class representing Aptos blockchain addresses.
  * Extends the abstract Address class to provide Aptos-specific encoding and decoding.

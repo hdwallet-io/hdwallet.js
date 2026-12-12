@@ -1,7 +1,7 @@
-import { PublicKey } from '../eccs';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
-import { P2SHAddress } from './p2sh';
+import { PublicKey } from '../eccs/index.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
+import { P2SHAddress } from './p2sh.js';
 /**
  * Class representing a P2WPKH-in-P2SH (Pay-to-Witness-Public-Key-Hash nested in P2SH) Bitcoin address.
  * Inherits from P2SHAddress and overrides the encoding method to implement P2WPKH redemption.

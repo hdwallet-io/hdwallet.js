@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { SLIP10Ed25519Point } from '../point';
+import { SLIP10Ed25519Point } from '../point.js';
 /**
  * Represents a point on the SLIP10 Ed25519 Monero elliptic curve.
  * @extends SLIP10Ed25519Point

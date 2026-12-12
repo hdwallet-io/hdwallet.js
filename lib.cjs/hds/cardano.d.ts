@@ -1,6 +1,6 @@
-import { BIP32HD } from './bip32';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
-import { Seed } from '../seeds';
+import { BIP32HD } from './bip32.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
+import { Seed } from '../seeds/index.js';
 /**
  * Implements hierarchical deterministic (HD) wallet logic for Cardano.
  * Supports multiple Cardano derivation types including Byron Legacy, Icarus, Shelley, and Ledger.

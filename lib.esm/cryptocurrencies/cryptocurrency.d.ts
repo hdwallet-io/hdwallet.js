@@ -1,5 +1,5 @@
-import { EllipticCurveCryptography } from '../eccs';
-import { Info, WitnessVersions, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, AddressPrefixes, Networks, Params, XPrivateKeyVersions, XPublicKeyVersions } from '../consts';
+import { EllipticCurveCryptography } from '../eccs/index.js';
+import { Info, WitnessVersions, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, AddressPrefixes, Networks, Params, XPrivateKeyVersions, XPublicKeyVersions } from '../consts.js';
 export declare class Network {
     static NAME: string;
     static PUBLIC_KEY_ADDRESS_PREFIX?: number;

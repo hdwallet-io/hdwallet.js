@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-import { Tezos } from '../cryptocurrencies';
-import { checkEncode, checkDecode } from '../libs/base58';
-import { SLIP10Ed25519PublicKey, validateAndGetPublicKey } from '../eccs';
-import { blake2b160 } from '../crypto';
-import { bytesToString, concatBytes, getBytes, ensureString, equalBytes } from '../utils';
-import { AddressError } from '../exceptions';
-import { Address } from './address';
+import { Tezos } from '../cryptocurrencies/index.js';
+import { checkEncode, checkDecode } from '../libs/base58.js';
+import { SLIP10Ed25519PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { blake2b160 } from '../crypto.js';
+import { bytesToString, concatBytes, getBytes, ensureString, equalBytes } from '../utils.js';
+import { AddressError } from '../exceptions.js';
+import { Address } from './address.js';
 /**
  * Class representing a Tezos blockchain address.
  * Supports encoding and decoding of Tezos addresses using Ed25519 public keys.

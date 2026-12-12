@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { sha256, keccak256 } from '../crypto';
-import { bytesToString, stringToInteger, concatBytes, hexToBytes, equalBytes } from '../utils';
+import { sha256, keccak256 } from '../crypto.js';
+import { bytesToString, stringToInteger, concatBytes, hexToBytes, equalBytes } from '../utils.js';
 export function checksumEncode(address, crypto = 'eth') {
     const prefix = crypto === 'eth' ? '0x' : 'xdc';
     // lower-case and strip “0x” or “xdc” prefix

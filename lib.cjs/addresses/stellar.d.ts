@@ -1,6 +1,6 @@
-import { PublicKey } from '../eccs';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
+import { PublicKey } from '../eccs/index.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
 /**
  * Class representing a Stellar (XLM) address.
  * Provides encoding and decoding methods for Stellar public keys and private keys using Base32.

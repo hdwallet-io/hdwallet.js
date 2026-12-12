@@ -1,6 +1,6 @@
-import { Seed } from './seed';
-import { SeedOptionsInterface } from '../interfaces';
-import { Mnemonic } from '../mnemonics';
+import { Seed } from './seed.js';
+import { SeedOptionsInterface } from '../interfaces.js';
+import { Mnemonic } from '../mnemonics/index.js';
 /**
  * Represents a Cardano seed generator, supporting multiple
  * derivation standards including Byron (Icarus, Ledger, Legacy)

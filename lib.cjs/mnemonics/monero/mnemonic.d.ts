@@ -1,6 +1,6 @@
-import { Mnemonic } from '../mnemonic';
-import { Entropy } from '../../entropies';
-import { MnemonicOptionsInterface, MoneroMnemonicLanguagesInterface, MoneroMnemonicWordsInterface } from '../../interfaces';
+import { Mnemonic } from '../mnemonic.js';
+import { Entropy } from '../../entropies/index.js';
+import { MnemonicOptionsInterface, MoneroMnemonicLanguagesInterface, MoneroMnemonicWordsInterface } from '../../interfaces.js';
 export declare const MONERO_MNEMONIC_WORDS: MoneroMnemonicWordsInterface;
 export declare const MONERO_MNEMONIC_LANGUAGES: MoneroMnemonicLanguagesInterface;
 /**

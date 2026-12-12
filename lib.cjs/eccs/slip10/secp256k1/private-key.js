@@ -4,15 +4,15 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SLIP10Secp256k1PrivateKey = void 0;
 const secp256k1_1 = require("@noble/curves/secp256k1");
 const utils_1 = require("@noble/curves/abstract/utils");
-const private_key_1 = require("../../private-key");
-const public_key_1 = require("./public-key");
-const consts_1 = require("../../../consts");
-const utils_2 = require("../../../utils");
+const private_key_js_1 = require("../../private-key.js");
+const public_key_js_1 = require("./public-key.js");
+const consts_js_1 = require("../../../consts.js");
+const utils_js_1 = require("../../../utils.js");
 /**
  * Represents a SLIP10 Secp256k1 private key.
  * @extends PrivateKey
  */
-class SLIP10Secp256k1PrivateKey extends private_key_1.PrivateKey {
+class SLIP10Secp256k1PrivateKey extends private_key_js_1.PrivateKey {
     /**
      * Returns the name of the elliptic curve.
      * @returns {string} Curve name.
@@ -27,11 +27,11 @@ class SLIP10Secp256k1PrivateKey extends private_key_1.PrivateKey {
      * @throws {Error} If the bytes are invalid or wrong length.
      */
     static fromBytes(privateKey) {
-        if (privateKey.length !== consts_1.SLIP10_SECP256K1_CONST.PRIVATE_KEY_BYTE_LENGTH) {
+        if (privateKey.length !== consts_js_1.SLIP10_SECP256K1_CONST.PRIVATE_KEY_BYTE_LENGTH) {
             throw new Error('Invalid private key bytes length');
         }
         try {
-            const priv = (0, utils_1.bytesToNumberBE)((0, utils_2.getBytes)(privateKey));
+            const priv = (0, utils_1.bytesToNumberBE)((0, utils_js_1.getBytes)(privateKey));
             const point = secp256k1_1.secp256k1.Point.BASE.multiply(priv);
             return new SLIP10Secp256k1PrivateKey({ priv, point });
         }
@@ -44,14 +44,14 @@ class SLIP10Secp256k1PrivateKey extends private_key_1.PrivateKey {
      * @returns {number} Private key byte length.
      */
     static getLength() {
-        return consts_1.SLIP10_SECP256K1_CONST.PRIVATE_KEY_BYTE_LENGTH;
+        return consts_js_1.SLIP10_SECP256K1_CONST.PRIVATE_KEY_BYTE_LENGTH;
     }
     /**
      * Returns the raw bytes of the private key.
      * @returns {Uint8Array} Raw private key bytes.
      */
     getRaw() {
-        return (0, utils_1.numberToBytesBE)(this.privateKey.priv, consts_1.SLIP10_SECP256K1_CONST.PRIVATE_KEY_BYTE_LENGTH);
+        return (0, utils_1.numberToBytesBE)(this.privateKey.priv, consts_js_1.SLIP10_SECP256K1_CONST.PRIVATE_KEY_BYTE_LENGTH);
     }
     /**
      * Returns the underlying private key object.
@@ -65,7 +65,7 @@ class SLIP10Secp256k1PrivateKey extends private_key_1.PrivateKey {
      * @returns {PublicKey} Public key instance.
      */
     getPublicKey() {
-        return new public_key_1.SLIP10Secp256k1PublicKey(this.privateKey.point);
+        return new public_key_js_1.SLIP10Secp256k1PublicKey(this.privateKey.point);
     }
 }
 exports.SLIP10Secp256k1PrivateKey = SLIP10Secp256k1PrivateKey;

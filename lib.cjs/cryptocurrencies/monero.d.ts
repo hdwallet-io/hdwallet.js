@@ -1,6 +1,6 @@
-import { SLIP10Ed25519MoneroECC } from '../eccs';
-import { Info, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, Params } from '../consts';
-import { Cryptocurrency, Network } from './cryptocurrency';
+import { SLIP10Ed25519MoneroECC } from '../eccs/index.js';
+import { Info, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, Params } from '../consts.js';
+import { Cryptocurrency, Network } from './cryptocurrency.js';
 export declare class Mainnet extends Network {
     static NAME: string;
     static STANDARD: number;

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-import { MultiversX } from '../cryptocurrencies';
-import { bech32Encode, bech32Decode } from '../libs/bech32';
-import { SLIP10Ed25519PublicKey, validateAndGetPublicKey } from '../eccs';
-import { bytesToString, getBytes } from '../utils';
-import { AddressError } from '../exceptions';
-import { Address } from './address';
+import { MultiversX } from '../cryptocurrencies/index.js';
+import { bech32Encode, bech32Decode } from '../libs/bech32.js';
+import { SLIP10Ed25519PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { bytesToString, getBytes } from '../utils.js';
+import { AddressError } from '../exceptions.js';
+import { Address } from './address.js';
 /**
  * Class representing a MultiversX (formerly Elrond) blockchain address.
  * Supports Bech32 encoding with configurable human-readable part (HRP) for different networks.

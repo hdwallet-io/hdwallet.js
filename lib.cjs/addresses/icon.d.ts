@@ -1,5 +1,5 @@
-import { PublicKey } from '../eccs';
-import { Address } from './address';
+import { PublicKey } from '../eccs/index.js';
+import { Address } from './address.js';
 /**
  * Class representing Icon blockchain addresses.
  * Handles encoding and decoding of addresses using SHA3-256 hashing of the public key.

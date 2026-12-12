@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { Entropy } from './entropy';
+import { Entropy } from './entropy.js';
 export const MONERO_ENTROPY_STRENGTHS = {
     ONE_HUNDRED_TWENTY_EIGHT: 128,
     TWO_HUNDRED_FIFTY_SIX: 256

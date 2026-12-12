@@ -1,5 +1,5 @@
-import { Seed } from '../seed';
-import { Mnemonic } from '../../mnemonics';
+import { Seed } from '../seed.js';
+import { Mnemonic } from '../../mnemonics/index.js';
 /**
  * Represents the Electrum-V1 seed generation process.
  *

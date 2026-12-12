@@ -3,15 +3,15 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SLIP10Ed25519Point = void 0;
 const ed25519_1 = require("@noble/curves/ed25519");
-const point_1 = require("../../point");
-const consts_1 = require("../../../consts");
-const utils_1 = require("../../../utils");
+const point_js_1 = require("../../point.js");
+const consts_js_1 = require("../../../consts.js");
+const utils_js_1 = require("../../../utils.js");
 /**
  * Represents a point on the SLIP10-Ed25519 elliptic curve.
  * Provides encoding, arithmetic, and coordinate access methods.
  * @extends Point
  */
-class SLIP10Ed25519Point extends point_1.Point {
+class SLIP10Ed25519Point extends point_js_1.Point {
     /** @returns {string} The name of the elliptic curve point. */
     getName() {
         return 'SLIP10-Ed25519';
@@ -23,7 +23,7 @@ class SLIP10Ed25519Point extends point_1.Point {
      * @throws {Error} If the byte length is invalid or data is invalid.
      */
     static fromBytes(point) {
-        if (point.length !== consts_1.SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH) {
+        if (point.length !== consts_js_1.SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH) {
             throw new Error('Invalid point bytes length');
         }
         try {
@@ -70,7 +70,7 @@ class SLIP10Ed25519Point extends point_1.Point {
     getRawDecoded() {
         const xBytes = this.point.x.toString(16).padStart(64, '0');
         const yBytes = this.point.y.toString(16).padStart(64, '0');
-        return Uint8Array.from((0, utils_1.toBuffer)(xBytes + yBytes, 'hex'));
+        return Uint8Array.from((0, utils_js_1.toBuffer)(xBytes + yBytes, 'hex'));
     }
     /**
      * Add another point to this point.

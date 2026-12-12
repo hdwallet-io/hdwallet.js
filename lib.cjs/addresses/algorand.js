@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AlgorandAddress = void 0;
-const cryptocurrencies_1 = require("../cryptocurrencies");
-const base32_1 = require("../libs/base32");
-const crypto_1 = require("../crypto");
-const eccs_1 = require("../eccs");
-const utils_1 = require("../utils");
-const exceptions_1 = require("../exceptions");
-const address_1 = require("./address");
+const index_js_1 = require("../cryptocurrencies/index.js");
+const base32_js_1 = require("../libs/base32.js");
+const crypto_js_1 = require("../crypto.js");
+const index_js_2 = require("../eccs/index.js");
+const utils_js_1 = require("../utils.js");
+const exceptions_js_1 = require("../exceptions.js");
+const address_js_1 = require("./address.js");
 /**
  * Class representing Algorand addresses.
  * Extends the abstract Address class to provide Algorand-specific encoding and decoding.
  */
-class AlgorandAddress extends address_1.Address {
-    static checksumLength = cryptocurrencies_1.Algorand.PARAMS.CHECKSUM_LENGTH;
+class AlgorandAddress extends address_js_1.Address {
+    static checksumLength = index_js_1.Algorand.PARAMS.CHECKSUM_LENGTH;
     /**
      * Returns the name of the address implementation.
      *
@@ -31,7 +31,7 @@ class AlgorandAddress extends address_1.Address {
      * @returns {Uint8Array} 4-byte checksum
      */
     static computeChecksum(publicKey) {
-        return (0, crypto_1.sha512_256)(publicKey).subarray(-4);
+        return (0, crypto_js_1.sha512_256)(publicKey).subarray(-4);
     }
     /**
      * Encodes a public key into an Algorand address.
@@ -41,10 +41,10 @@ class AlgorandAddress extends address_1.Address {
      * @returns {string} Encoded Algorand address
      */
     static encode(publicKey) {
-        const pk = (0, eccs_1.validateAndGetPublicKey)(publicKey, eccs_1.SLIP10Ed25519PublicKey);
+        const pk = (0, index_js_2.validateAndGetPublicKey)(publicKey, index_js_2.SLIP10Ed25519PublicKey);
         const raw = pk.getRawCompressed().subarray(1);
         const checksum = this.computeChecksum(raw);
-        return (0, base32_1.encodeNoPadding)((0, utils_1.bytesToString)((0, utils_1.concatBytes)(raw, checksum)));
+        return (0, base32_js_1.encodeNoPadding)((0, utils_js_1.bytesToString)((0, utils_js_1.concatBytes)(raw, checksum)));
     }
     /**
      * Decodes an Algorand address back into its raw public key.
@@ -54,25 +54,25 @@ class AlgorandAddress extends address_1.Address {
      * @returns {string} Raw public key as a string
      */
     static decode(address) {
-        const decoded = (0, utils_1.getBytes)((0, base32_1.decode)(address));
-        const expectedLength = eccs_1.SLIP10Ed25519PublicKey.getCompressedLength() - 1 + this.checksumLength;
+        const decoded = (0, utils_js_1.getBytes)((0, base32_js_1.decode)(address));
+        const expectedLength = index_js_2.SLIP10Ed25519PublicKey.getCompressedLength() - 1 + this.checksumLength;
         if (decoded.length !== expectedLength) {
-            throw new exceptions_1.AddressError('Invalid decoded length', {
+            throw new exceptions_js_1.AddressError('Invalid decoded length', {
                 expected: expectedLength, got: decoded.length
             });
         }
         const pubkey = decoded.subarray(0, decoded.length - this.checksumLength);
         const checksum = decoded.subarray(-this.checksumLength);
         const gotChecksum = this.computeChecksum(pubkey);
-        if (!(0, utils_1.equalBytes)(checksum, gotChecksum)) {
-            throw new exceptions_1.AddressError('Invalid checksum', {
-                expected: (0, utils_1.bytesToString)(checksum), got: (0, utils_1.bytesToString)(gotChecksum)
+        if (!(0, utils_js_1.equalBytes)(checksum, gotChecksum)) {
+            throw new exceptions_js_1.AddressError('Invalid checksum', {
+                expected: (0, utils_js_1.bytesToString)(checksum), got: (0, utils_js_1.bytesToString)(gotChecksum)
             });
         }
-        if (!eccs_1.SLIP10Ed25519PublicKey.isValidBytes(pubkey)) {
-            throw new exceptions_1.AddressError('Invalid public key');
+        if (!index_js_2.SLIP10Ed25519PublicKey.isValidBytes(pubkey)) {
+            throw new exceptions_js_1.AddressError('Invalid public key');
         }
-        return (0, utils_1.bytesToString)(pubkey);
+        return (0, utils_js_1.bytesToString)(pubkey);
     }
 }
 exports.AlgorandAddress = AlgorandAddress;

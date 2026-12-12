@@ -1,5 +1,5 @@
-import { Entropy } from '../entropies';
-import { MnemonicOptionsInterface } from '../interfaces';
+import { Entropy } from '../entropies/index.js';
+import { MnemonicOptionsInterface } from '../interfaces.js';
 /**
  * Abstract base class for Mnemonic implementations.
  *

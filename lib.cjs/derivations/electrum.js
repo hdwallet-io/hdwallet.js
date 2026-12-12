@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ElectrumDerivation = void 0;
-const derivation_1 = require("./derivation");
-const utils_1 = require("../utils");
+const derivation_js_1 = require("./derivation.js");
+const utils_js_1 = require("../utils.js");
 /**
  * Implements Electrum-style derivation for hierarchical deterministic wallets.
  *
  * Electrum derivation paths are simplified as:
  * `m / change / address_index`
  */
-class ElectrumDerivation extends derivation_1.Derivation {
+class ElectrumDerivation extends derivation_js_1.Derivation {
     change;
     address;
     /**
@@ -24,8 +24,8 @@ class ElectrumDerivation extends derivation_1.Derivation {
         change: 0, address: 0
     }) {
         super(options);
-        this.change = (0, utils_1.normalizeIndex)(options.change ?? 0, false);
-        this.address = (0, utils_1.normalizeIndex)(options.address ?? 0, false);
+        this.change = (0, utils_js_1.normalizeIndex)(options.change ?? 0, false);
+        this.address = (0, utils_js_1.normalizeIndex)(options.address ?? 0, false);
         this.updateDerivation();
     }
     /**
@@ -36,8 +36,8 @@ class ElectrumDerivation extends derivation_1.Derivation {
         return 'Electrum';
     }
     updateDerivation() {
-        const [path, indexes, derivations] = (0, utils_1.normalizeDerivation)(`m/${(0, utils_1.indexTupleToString)(this.change)}/` +
-            `${(0, utils_1.indexTupleToString)(this.address)}`);
+        const [path, indexes, derivations] = (0, utils_js_1.normalizeDerivation)(`m/${(0, utils_js_1.indexTupleToString)(this.change)}/` +
+            `${(0, utils_js_1.indexTupleToString)(this.address)}`);
         this.derivations = derivations;
         this.indexes = indexes;
         this.path = path;
@@ -48,7 +48,7 @@ class ElectrumDerivation extends derivation_1.Derivation {
      * @returns {this} Current instance for chaining.
      */
     fromChange(change) {
-        this.change = (0, utils_1.normalizeIndex)(change, false);
+        this.change = (0, utils_js_1.normalizeIndex)(change, false);
         this.updateDerivation();
         return this;
     }
@@ -58,7 +58,7 @@ class ElectrumDerivation extends derivation_1.Derivation {
      * @returns {this} Current instance for chaining.
      */
     fromAddress(address) {
-        this.address = (0, utils_1.normalizeIndex)(address, false);
+        this.address = (0, utils_js_1.normalizeIndex)(address, false);
         this.updateDerivation();
         return this;
     }
@@ -67,8 +67,8 @@ class ElectrumDerivation extends derivation_1.Derivation {
      * @returns {this} Current instance for chaining.
      */
     clean() {
-        this.change = (0, utils_1.normalizeIndex)(0, false);
-        this.address = (0, utils_1.normalizeIndex)(0, false);
+        this.change = (0, utils_js_1.normalizeIndex)(0, false);
+        this.address = (0, utils_js_1.normalizeIndex)(0, false);
         this.updateDerivation();
         return this;
     }

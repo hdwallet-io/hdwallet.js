@@ -1,5 +1,5 @@
-import { PrivateKey } from '../../private-key';
-import { PublicKey } from '../../public-key';
+import { PrivateKey } from '../../private-key.js';
+import { PublicKey } from '../../public-key.js';
 /**
  * Represents a private key on the SLIP10 NIST P-256 elliptic curve.
  * @extends PrivateKey

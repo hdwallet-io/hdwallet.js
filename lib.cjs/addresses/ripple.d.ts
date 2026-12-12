@@ -1,5 +1,5 @@
-import { P2PKHAddress } from './p2pkh';
-import { Address } from './address';
+import { P2PKHAddress } from './p2pkh.js';
+import { Address } from './address.js';
 /**
  * Class representing a Ripple (XRP) address.
  * Extends P2PKHAddress since Ripple addresses are derived from a public key hash

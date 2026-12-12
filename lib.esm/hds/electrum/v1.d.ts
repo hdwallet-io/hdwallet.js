@@ -1,8 +1,8 @@
-import { HD } from '../hd';
-import { ElectrumDerivation } from '../../derivations';
-import { PublicKey, PrivateKey } from '../../eccs';
-import { Seed } from '../../seeds';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../../interfaces';
+import { HD } from '../hd.js';
+import { ElectrumDerivation } from '../../derivations/index.js';
+import { PublicKey, PrivateKey } from '../../eccs/index.js';
+import { Seed } from '../../seeds/index.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../../interfaces.js';
 /**
  * Implements Electrum V1 hierarchical deterministic (HD) wallet.
  * Provides methods to derive private/public keys, WIF, and P2PKH addresses

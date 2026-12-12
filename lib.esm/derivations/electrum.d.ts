@@ -1,6 +1,6 @@
-import { Derivation } from './derivation';
-import { DerivationOptionsInterface } from '../interfaces';
-import { IndexType } from '../types';
+import { Derivation } from './derivation.js';
+import { DerivationOptionsInterface } from '../interfaces.js';
+import { IndexType } from '../types.js';
 /**
  * Implements Electrum-style derivation for hierarchical deterministic wallets.
  *

@@ -1,5 +1,5 @@
-import { PrivateKey } from '../../../private-key';
-import { PublicKey } from '../../../public-key';
+import { PrivateKey } from '../../../private-key.js';
+import { PublicKey } from '../../../public-key.js';
 /**
  * Represents a SLIP10 Ed25519 Blake2b private key.
  * @extends PrivateKey

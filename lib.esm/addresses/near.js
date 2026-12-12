@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { AddressError } from '../exceptions';
-import { SLIP10Ed25519PublicKey, validateAndGetPublicKey } from '../eccs';
-import { bytesToString, getBytes } from '../utils';
-import { Address } from './address';
+import { AddressError } from '../exceptions.js';
+import { SLIP10Ed25519PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { bytesToString, getBytes } from '../utils.js';
+import { Address } from './address.js';
 /**
  * Class representing a NEAR Protocol blockchain address.
  * Handles encoding and decoding of public keys in NEAR format.

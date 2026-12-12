@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { EthereumAddress } from './ethereum';
-import { XinFin } from '../cryptocurrencies';
+import { EthereumAddress } from './ethereum.js';
+import { XinFin } from '../cryptocurrencies/index.js';
 /**
  * Class representing a XinFin blockchain address.
  * Inherits from EthereumAddress since XinFin uses Ethereum-compatible addresses (hexadecimal with "0x" prefix).

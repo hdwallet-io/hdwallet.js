@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CustomDerivation = void 0;
-const derivation_1 = require("./derivation");
-const utils_1 = require("../utils");
-const exceptions_1 = require("../exceptions");
+const derivation_js_1 = require("./derivation.js");
+const utils_js_1 = require("../utils.js");
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * Represents a custom derivation path that does not conform to a specific standard (like BIP44).
  *
@@ -14,7 +14,7 @@ const exceptions_1 = require("../exceptions");
  *
  * @extends Derivation
  */
-class CustomDerivation extends derivation_1.Derivation {
+class CustomDerivation extends derivation_js_1.Derivation {
     /**
      * Returns the derivation name.
      *
@@ -34,9 +34,9 @@ class CustomDerivation extends derivation_1.Derivation {
      */
     fromPath(path) {
         if (!path.startsWith('m/')) {
-            throw new exceptions_1.DerivationError('Bad path format', { expected: "like this type of path \'m/0'/0\'", got: path });
+            throw new exceptions_js_1.DerivationError('Bad path format', { expected: "like this type of path \'m/0'/0\'", got: path });
         }
-        const [_path, indexes, derivations] = (0, utils_1.normalizeDerivation)(path, undefined);
+        const [_path, indexes, derivations] = (0, utils_js_1.normalizeDerivation)(path, undefined);
         this.derivations = derivations;
         this.indexes = indexes;
         this.path = _path;
@@ -51,7 +51,7 @@ class CustomDerivation extends derivation_1.Derivation {
      * @returns {this} The current instance for chaining.
      */
     fromIndexes(indexes) {
-        const [path, _indexes, derivations] = (0, utils_1.normalizeDerivation)(undefined, indexes);
+        const [path, _indexes, derivations] = (0, utils_js_1.normalizeDerivation)(undefined, indexes);
         this.derivations = derivations;
         this.indexes = _indexes;
         this.path = path;
@@ -76,7 +76,7 @@ class CustomDerivation extends derivation_1.Derivation {
      * @returns {this} The current instance for chaining.
      */
     clean() {
-        const [path, indexes, derivations] = (0, utils_1.normalizeDerivation)(undefined, undefined);
+        const [path, indexes, derivations] = (0, utils_js_1.normalizeDerivation)(undefined, undefined);
         this.derivations = derivations;
         this.indexes = indexes;
         this.path = path;

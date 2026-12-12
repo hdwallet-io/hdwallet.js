@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-import { Neo } from '../cryptocurrencies';
-import { checkEncode, checkDecode } from '../libs/base58';
-import { hash160 } from '../crypto';
-import { SLIP10Nist256p1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { integerToBytes, bytesToString, concatBytes, getBytes, ensureString, equalBytes } from '../utils';
-import { AddressError } from '../exceptions';
-import { Address } from './address';
+import { Neo } from '../cryptocurrencies/index.js';
+import { checkEncode, checkDecode } from '../libs/base58.js';
+import { hash160 } from '../crypto.js';
+import { SLIP10Nist256p1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { integerToBytes, bytesToString, concatBytes, getBytes, ensureString, equalBytes } from '../utils.js';
+import { AddressError } from '../exceptions.js';
+import { Address } from './address.js';
 /**
  * Class representing a NEO blockchain address.
  * Handles encoding and decoding of public keys according to NEO's address format.

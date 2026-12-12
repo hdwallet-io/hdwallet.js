@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { randomBytes, integerToBytes, bytesToHex, hexToBytes, bytesToInteger, bytesToString } from '../../utils';
-import { Entropy } from '../entropy';
+import { randomBytes, integerToBytes, bytesToHex, hexToBytes, bytesToInteger, bytesToString } from '../../utils.js';
+import { Entropy } from '../entropy.js';
 /**
  * Constants representing the allowed entropy strengths for Electrum V2.
  * @readonly

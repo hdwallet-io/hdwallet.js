@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-import { Seed } from '../seed';
-import { ElectrumV2Mnemonic, ELECTRUM_V2_MNEMONIC_TYPES } from '../../mnemonics';
-import { pbkdf2HmacSha512 } from '../../crypto';
-import { bytesToString } from '../../utils';
-import { MnemonicError, SeedError } from '../../exceptions';
+import { Seed } from '../seed.js';
+import { ElectrumV2Mnemonic, ELECTRUM_V2_MNEMONIC_TYPES } from '../../mnemonics/index.js';
+import { pbkdf2HmacSha512 } from '../../crypto.js';
+import { bytesToString } from '../../utils.js';
+import { MnemonicError, SeedError } from '../../exceptions.js';
 /**
  * Represents an Electrum-V2 seed derived from an Electrum V2 mnemonic phrase.
  *

@@ -3,15 +3,15 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SLIP10Nist256p1PublicKey = void 0;
 const p256_1 = require("@noble/curves/p256");
-const public_key_1 = require("../../public-key");
-const point_1 = require("./point");
-const consts_1 = require("../../../consts");
-const utils_1 = require("../../../utils");
+const public_key_js_1 = require("../../public-key.js");
+const point_js_1 = require("./point.js");
+const consts_js_1 = require("../../../consts.js");
+const utils_js_1 = require("../../../utils.js");
 /**
  * Represents a public key on the SLIP10 NIST P-256 elliptic curve.
  * @extends PublicKey
  */
-class SLIP10Nist256p1PublicKey extends public_key_1.PublicKey {
+class SLIP10Nist256p1PublicKey extends public_key_js_1.PublicKey {
     /**
      * Returns the name of the public key curve.
      * @returns {string} Curve name.
@@ -27,7 +27,7 @@ class SLIP10Nist256p1PublicKey extends public_key_1.PublicKey {
      */
     static fromBytes(publicKey) {
         try {
-            const point = p256_1.p256.Point.fromHex((0, utils_1.getBytes)(publicKey));
+            const point = p256_1.p256.Point.fromHex((0, utils_js_1.getBytes)(publicKey));
             return new SLIP10Nist256p1PublicKey(point);
         }
         catch {
@@ -48,14 +48,14 @@ class SLIP10Nist256p1PublicKey extends public_key_1.PublicKey {
      * @returns {number} Compressed key length.
      */
     static getCompressedLength() {
-        return consts_1.SLIP10_SECP256K1_CONST.PUBLIC_KEY_COMPRESSED_BYTE_LENGTH;
+        return consts_js_1.SLIP10_SECP256K1_CONST.PUBLIC_KEY_COMPRESSED_BYTE_LENGTH;
     }
     /**
      * Returns the length of the uncompressed public key in bytes.
      * @returns {number} Uncompressed key length.
      */
     static getUncompressedLength() {
-        return consts_1.SLIP10_SECP256K1_CONST.PUBLIC_KEY_UNCOMPRESSED_BYTE_LENGTH;
+        return consts_js_1.SLIP10_SECP256K1_CONST.PUBLIC_KEY_UNCOMPRESSED_BYTE_LENGTH;
     }
     /**
      * Returns the underlying public key object.
@@ -90,7 +90,7 @@ class SLIP10Nist256p1PublicKey extends public_key_1.PublicKey {
      * @returns {Point} Elliptic curve point.
      */
     getPoint() {
-        return new point_1.SLIP10Nist256p1Point(this.publicKey);
+        return new point_js_1.SLIP10Nist256p1Point(this.publicKey);
     }
 }
 exports.SLIP10Nist256p1PublicKey = SLIP10Nist256p1PublicKey;

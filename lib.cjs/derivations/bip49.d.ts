@@ -1,6 +1,6 @@
-import { BIP44Derivation } from './bip44';
-import { DerivationType } from '../types';
-import { DerivationOptionsInterface } from '../interfaces';
+import { BIP44Derivation } from './bip44.js';
+import { DerivationType } from '../types.js';
+import { DerivationOptionsInterface } from '../interfaces.js';
 /**
  * Represents the BIP49 derivation standard.
  *

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
-import { segwitEncode, segwitDecode } from '../libs/segwit-bech32';
-import { PUBLIC_KEY_TYPES } from '../consts';
-import { SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { Bitcoin } from '../cryptocurrencies';
-import { hash160 } from '../crypto';
-import { bytesToString, ensureString } from '../utils';
-import { Address } from './address';
-import { AddressError } from '../exceptions';
+import { segwitEncode, segwitDecode } from '../libs/segwit-bech32.js';
+import { PUBLIC_KEY_TYPES } from '../consts.js';
+import { SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { Bitcoin } from '../cryptocurrencies/index.js';
+import { hash160 } from '../crypto.js';
+import { bytesToString, ensureString } from '../utils.js';
+import { Address } from './address.js';
+import { AddressError } from '../exceptions.js';
 /**
  * Class representing a P2WPKH (Pay-to-Witness-Public-Key-Hash) Bitcoin address.
  * Implements native SegWit address encoding and decoding.

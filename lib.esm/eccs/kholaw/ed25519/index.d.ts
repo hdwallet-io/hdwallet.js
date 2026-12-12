@@ -1,7 +1,7 @@
-import { EllipticCurveCryptography, Point, PublicKey, PrivateKey } from '../../ecc';
-import { KholawEd25519Point as _KholawEd25519Point } from './point';
-import { KholawEd25519PublicKey as _KholawEd25519PublicKey } from './public-key';
-import { KholawEd25519PrivateKey as _KholawEd25519PrivateKey } from './private-key';
+import { EllipticCurveCryptography, Point, PublicKey, PrivateKey } from '../../ecc.js';
+import { KholawEd25519Point as _KholawEd25519Point } from './point.js';
+import { KholawEd25519PublicKey as _KholawEd25519PublicKey } from './public-key.js';
+import { KholawEd25519PrivateKey as _KholawEd25519PrivateKey } from './private-key.js';
 /**
  * Represents the Kholaw-Ed25519 elliptic curve cryptography implementation.
  * Extends the SLIP10-Ed25519 curve with Kholaw-specific key handling.

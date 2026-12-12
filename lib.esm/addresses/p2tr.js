@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-import { segwitEncode, segwitDecode } from '../libs/segwit-bech32';
-import { SLIP10Secp256k1ECC, SLIP10Secp256k1Point, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { Bitcoin } from '../cryptocurrencies';
-import { sha256 } from '../crypto';
-import { getBytes, integerToBytes, bytesToInteger, bytesToString } from '../utils';
-import { Address } from './address';
+import { segwitEncode, segwitDecode } from '../libs/segwit-bech32.js';
+import { SLIP10Secp256k1ECC, SLIP10Secp256k1Point, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { Bitcoin } from '../cryptocurrencies/index.js';
+import { sha256 } from '../crypto.js';
+import { getBytes, integerToBytes, bytesToInteger, bytesToString } from '../utils.js';
+import { Address } from './address.js';
 /**
  * Class representing a Bitcoin P2TR (Pay-to-Taproot) address.
  * Implements Taproot address generation, tweaking, encoding, and decoding according to BIP-341.

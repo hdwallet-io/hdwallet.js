@@ -1,5 +1,5 @@
-import { Point } from '../../../point';
-import { SLIP10Ed25519PublicKey } from '../public-key';
+import { Point } from '../../../point.js';
+import { SLIP10Ed25519PublicKey } from '../public-key.js';
 /**
  * Represents a SLIP10 Ed25519 Blake2b public key.
  * @extends SLIP10Ed25519PublicKey

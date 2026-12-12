@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BIP84Derivation = void 0;
-const bip44_1 = require("./bip44");
-const cryptocurrencies_1 = require("../cryptocurrencies");
+const bip44_js_1 = require("./bip44.js");
+const index_js_1 = require("../cryptocurrencies/index.js");
 /**
  * Implements the BIP84 hierarchical deterministic derivation standard.
  *
@@ -12,7 +12,7 @@ const cryptocurrencies_1 = require("../cryptocurrencies");
  *
  * This class extends BIP44Derivation but uses purpose `84` (native SegWit addresses).
  */
-class BIP84Derivation extends bip44_1.BIP44Derivation {
+class BIP84Derivation extends bip44_js_1.BIP44Derivation {
     purpose = [84, true];
     /**
      * Creates a new BIP84 derivation path.
@@ -24,7 +24,7 @@ class BIP84Derivation extends bip44_1.BIP44Derivation {
      * @param {number} [options.address=0] - Address index.
      */
     constructor(options = {
-        coinType: cryptocurrencies_1.Bitcoin.COIN_TYPE, account: 0, change: bip44_1.CHANGES.EXTERNAL_CHAIN, address: 0
+        coinType: index_js_1.Bitcoin.COIN_TYPE, account: 0, change: bip44_js_1.CHANGES.EXTERNAL_CHAIN, address: 0
     }) {
         super(options);
         this.updateDerivation();

@@ -1,5 +1,5 @@
-import { Mnemonic } from '../mnemonics';
-import { Seed } from './seed';
+import { Mnemonic } from '../mnemonics/index.js';
+import { Seed } from './seed.js';
 /**
  * Represents the Monero-specific seed derivation implementation.
  *

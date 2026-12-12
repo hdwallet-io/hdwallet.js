@@ -44,7 +44,7 @@ exports.wordsToBytesChunk = wordsToBytesChunk;
 exports.toCamelCase = toCamelCase;
 exports.ensureTypeMatch = ensureTypeMatch;
 const utils_1 = require("@noble/hashes/utils");
-const exceptions_1 = require("./exceptions");
+const exceptions_js_1 = require("./exceptions.js");
 /**
  * Converts input data to a Uint8Array.
  * @param data - Input data as a string, number array, Uint8Array, or null/undefined.
@@ -207,7 +207,7 @@ function ensureString(data) {
     if (typeof data === 'string') {
         return data;
     }
-    throw new exceptions_1.TypeError('Invalid value for string');
+    throw new exceptions_js_1.TypeError('Invalid value for string');
 }
 /**
  * Converts a string or Uint8Array to a bigint.
@@ -470,7 +470,7 @@ function getHmac(eccName) {
     else if (eccName === 'SLIP10-Secp256k1') {
         return encoder.encode('Bitcoin seed');
     }
-    throw new exceptions_1.DerivationError('Unknown ECC name');
+    throw new exceptions_js_1.DerivationError('Unknown ECC name');
 }
 /**
  * Excludes specific keys from nested objects recursively.
@@ -508,7 +508,7 @@ function pathToIndexes(path) {
     if (path === 'm' || path === 'm/')
         return [];
     if (!path.startsWith('m/')) {
-        throw new exceptions_1.DerivationError(`Bad path format, expected 'm/0'/0', got '${path}'`);
+        throw new exceptions_js_1.DerivationError(`Bad path format, expected 'm/0'/0', got '${path}'`);
     }
     return path
         .slice(2)
@@ -540,37 +540,37 @@ function indexesToPath(indexes) {
 function normalizeIndex(index, hardened = false) {
     if (typeof index === 'number') {
         if (index < 0)
-            throw new exceptions_1.DerivationError(`Bad index: ${index}`);
+            throw new exceptions_js_1.DerivationError(`Bad index: ${index}`);
         return [index, hardened];
     }
     if (typeof index === 'string') {
         const m = index.match(/^(\d+)(?:-(\d+))?$/);
         if (!m) {
-            throw new exceptions_1.DerivationError(`Bad index format, got '${index}'`);
+            throw new exceptions_js_1.DerivationError(`Bad index format, got '${index}'`);
         }
         const from = parseInt(m[1], 10);
         const to = m[2] ? parseInt(m[2], 10) : undefined;
         if (to === undefined)
             return [from, hardened];
         if (from > to) {
-            throw new exceptions_1.DerivationError(`Range start ${from} > end ${to}`);
+            throw new exceptions_js_1.DerivationError(`Range start ${from} > end ${to}`);
         }
         return [from, to, hardened];
     }
     if (Array.isArray(index)) {
         const [a, b] = index;
         if (index.length !== 2 || typeof a !== 'number' || typeof b !== 'number') {
-            throw new exceptions_1.DerivationError(`Bad index tuple: ${JSON.stringify(index)}`);
+            throw new exceptions_js_1.DerivationError(`Bad index tuple: ${JSON.stringify(index)}`);
         }
         if (a < 0 || b < 0) {
-            throw new exceptions_1.DerivationError(`Negative in tuple: ${index}`);
+            throw new exceptions_js_1.DerivationError(`Negative in tuple: ${index}`);
         }
         if (a > b) {
-            throw new exceptions_1.DerivationError(`Range start ${a} > end ${b}`);
+            throw new exceptions_js_1.DerivationError(`Range start ${a} > end ${b}`);
         }
         return [a, b, hardened];
     }
-    throw new exceptions_1.DerivationError(`Invalid index instance, got ${typeof index}`);
+    throw new exceptions_js_1.DerivationError(`Invalid index instance, got ${typeof index}`);
 }
 /**
  * Normalize a derivation path string or numeric indexes.
@@ -584,7 +584,7 @@ function normalizeDerivation(path, indexes) {
     const _indexes = [];
     const _deriv = [];
     if (indexes && path) {
-        throw new exceptions_1.DerivationError('Provide either path or indexes, not both');
+        throw new exceptions_js_1.DerivationError('Provide either path or indexes, not both');
     }
     if (indexes) {
         path = indexesToPath(indexes);
@@ -593,7 +593,7 @@ function normalizeDerivation(path, indexes) {
         return [`${_path}/`, _indexes, _deriv];
     }
     if (!path.startsWith('m/')) {
-        throw new exceptions_1.DerivationError(`Bad path format, got '${path}'`);
+        throw new exceptions_js_1.DerivationError(`Bad path format, got '${path}'`);
     }
     for (const seg of path.slice(2).split('/')) {
         const hardened = seg.endsWith("'");
@@ -602,7 +602,7 @@ function normalizeDerivation(path, indexes) {
         if (parts.length === 2) {
             const [from, to] = parts;
             if (from > to) {
-                throw new exceptions_1.DerivationError(`Range start ${from} > end ${to}`);
+                throw new exceptions_js_1.DerivationError(`Range start ${from} > end ${to}`);
             }
             _deriv.push([from, to, hardened]);
             _indexes.push(to + (hardened ? 0x80000000 : 0));
@@ -666,7 +666,7 @@ function indexStringToTuple(i) {
  */
 function xor(a, b) {
     if (a.length !== b.length)
-        throw new exceptions_1.DerivationError('Uint8Arrays must match length for XOR');
+        throw new exceptions_js_1.DerivationError('Uint8Arrays must match length for XOR');
     return getBytes(a.map((x, i) => x ^ b[i]));
 }
 /**
@@ -678,7 +678,7 @@ function xor(a, b) {
  */
 function addNoCarry(a, b) {
     if (a.length !== b.length)
-        throw new exceptions_1.DerivationError('Uint8Arrays must match length for addNoCarry');
+        throw new exceptions_js_1.DerivationError('Uint8Arrays must match length for addNoCarry');
     return getBytes(a.map((x, i) => (x + b[i]) & 0xff));
 }
 /**
@@ -836,7 +836,7 @@ function ensureTypeMatch(instanceOrClass, expectedType, options = {}) {
             });
         }
         else {
-            throw new exceptions_1.TypeError(`Invalid type`, {
+            throw new exceptions_js_1.TypeError(`Invalid type`, {
                 expected: expectedNames, got: gotName
             });
         }

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AlgorandSeed = void 0;
-const seed_1 = require("./seed");
-const mnemonics_1 = require("../mnemonics");
-const exceptions_1 = require("../exceptions");
+const seed_js_1 = require("./seed.js");
+const index_js_1 = require("../mnemonics/index.js");
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * Represents the **Algorand** seed implementation.
  *
@@ -14,7 +14,7 @@ const exceptions_1 = require("../exceptions");
  * This class primarily handles conversion from mnemonic phrases
  * (either as plain strings or `Mnemonic` instances) into seed bytes.
  */
-class AlgorandSeed extends seed_1.Seed {
+class AlgorandSeed extends seed_js_1.Seed {
     /**
      * Returns the name identifier for this seed type.
      *
@@ -35,10 +35,10 @@ class AlgorandSeed extends seed_1.Seed {
      */
     static fromMnemonic(mnemonic) {
         const phrase = typeof mnemonic === 'string' ? mnemonic : mnemonic.getMnemonic();
-        if (!mnemonics_1.AlgorandMnemonic.isValid(phrase)) {
-            throw new exceptions_1.MnemonicError(`Invalid ${this.getName()} mnemonic words`);
+        if (!index_js_1.AlgorandMnemonic.isValid(phrase)) {
+            throw new exceptions_js_1.MnemonicError(`Invalid ${this.getName()} mnemonic words`);
         }
-        return mnemonics_1.AlgorandMnemonic.decode(phrase);
+        return index_js_1.AlgorandMnemonic.decode(phrase);
     }
 }
 exports.AlgorandSeed = AlgorandSeed;

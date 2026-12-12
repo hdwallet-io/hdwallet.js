@@ -1,6 +1,6 @@
-import { Mnemonic } from '../mnemonic';
-import { Entropy } from '../../entropies';
-import { MnemonicOptionsInterface, BIP39MnemonicLanguagesInterface, BIP39MnemonicWordsInterface } from '../../interfaces';
+import { Mnemonic } from '../mnemonic.js';
+import { Entropy } from '../../entropies/index.js';
+import { MnemonicOptionsInterface, BIP39MnemonicLanguagesInterface, BIP39MnemonicWordsInterface } from '../../interfaces.js';
 export declare const BIP39_MNEMONIC_WORDS: BIP39MnemonicWordsInterface;
 export declare const BIP39_MNEMONIC_LANGUAGES: BIP39MnemonicLanguagesInterface;
 /**

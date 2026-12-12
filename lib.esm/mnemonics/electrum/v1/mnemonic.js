@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-import { Mnemonic } from '../../mnemonic';
-import { ElectrumV1Entropy, ELECTRUM_V1_ENTROPY_STRENGTHS } from '../../../entropies';
-import { hexToBytes, integerToBytes, bytesToInteger, bytesToHex, getBytes, concatBytes } from '../../../utils';
-import { MnemonicError, EntropyError } from '../../../exceptions';
-import { ELECTRUM_V1_ENGLISH_WORDLIST } from './wordlists';
+import { Mnemonic } from '../../mnemonic.js';
+import { ElectrumV1Entropy, ELECTRUM_V1_ENTROPY_STRENGTHS } from '../../../entropies/index.js';
+import { hexToBytes, integerToBytes, bytesToInteger, bytesToHex, getBytes, concatBytes } from '../../../utils.js';
+import { MnemonicError, EntropyError } from '../../../exceptions.js';
+import { ELECTRUM_V1_ENGLISH_WORDLIST } from './wordlists/index.js';
 export const ELECTRUM_V1_MNEMONIC_WORDS = {
     TWELVE: 12,
 };

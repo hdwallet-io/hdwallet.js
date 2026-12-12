@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { BIP44Derivation, CHANGES } from './bip44';
-import { Bitcoin } from '../cryptocurrencies';
+import { BIP44Derivation, CHANGES } from './bip44.js';
+import { Bitcoin } from '../cryptocurrencies/index.js';
 /**
  * Implements the BIP86 hierarchical deterministic derivation standard.
  *

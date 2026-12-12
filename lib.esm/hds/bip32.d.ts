@@ -1,8 +1,8 @@
-import { HD } from './hd';
-import { Derivation } from '../derivations';
-import { PublicKey, PrivateKey } from '../eccs';
-import { Seed } from '../seeds';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
+import { HD } from './hd.js';
+import { Derivation } from '../derivations/index.js';
+import { PublicKey, PrivateKey } from '../eccs/index.js';
+import { Seed } from '../seeds/index.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
 /**
  * Implements the BIP32 hierarchical deterministic (HD) wallet standard.
  * Provides methods for key derivation, serialization, address generation, and working

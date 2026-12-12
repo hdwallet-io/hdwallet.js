@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
-import { HD } from '../hd';
-import { ElectrumDerivation, CustomDerivation } from '../../derivations';
-import { PUBLIC_KEY_TYPES, MODES, WIF_TYPES } from '../../consts';
-import { P2PKHAddress, P2WPKHAddress } from '../../addresses';
-import { privateKeyToWIF } from '../../wif';
-import { Bitcoin } from '../../cryptocurrencies';
-import { BIP32HD } from '../bip32';
-import { ensureTypeMatch } from '../../utils';
-import { BaseError, AddressError, DerivationError } from '../../exceptions';
-import { SLIP10Secp256k1ECC } from '../../eccs';
+import { HD } from '../hd.js';
+import { ElectrumDerivation, CustomDerivation } from '../../derivations/index.js';
+import { PUBLIC_KEY_TYPES, MODES, WIF_TYPES } from '../../consts.js';
+import { P2PKHAddress, P2WPKHAddress } from '../../addresses/index.js';
+import { privateKeyToWIF } from '../../wif.js';
+import { Bitcoin } from '../../cryptocurrencies/index.js';
+import { BIP32HD } from '../bip32.js';
+import { ensureTypeMatch } from '../../utils.js';
+import { BaseError, AddressError, DerivationError } from '../../exceptions.js';
+import { SLIP10Secp256k1ECC } from '../../eccs/index.js';
 /**
  * Electrum V2 hierarchical deterministic (HD) wallet.
  * Supports standard (P2PKH) and SegWit (P2WPKH) modes.

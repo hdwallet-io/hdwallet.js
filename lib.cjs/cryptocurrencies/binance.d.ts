@@ -1,6 +1,6 @@
-import { SLIP10Secp256k1ECC } from '../eccs';
-import { Info, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, XPrivateKeyVersions, XPublicKeyVersions } from '../consts';
-import { Cryptocurrency, Network } from './cryptocurrency';
+import { SLIP10Secp256k1ECC } from '../eccs/index.js';
+import { Info, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, XPrivateKeyVersions, XPublicKeyVersions } from '../consts.js';
+import { Cryptocurrency, Network } from './cryptocurrency.js';
 export declare class Mainnet extends Network {
     static NAME: string;
     static HRP: string;

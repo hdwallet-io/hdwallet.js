@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.HDWDerivation = void 0;
-const derivation_1 = require("./derivation");
-const utils_1 = require("../utils");
-const eccs_1 = require("../eccs");
-const exceptions_1 = require("../exceptions");
+const derivation_js_1 = require("./derivation.js");
+const utils_js_1 = require("../utils.js");
+const index_js_1 = require("../eccs/index.js");
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * HDWDerivation implements a generic hierarchical deterministic wallet derivation
  * supporting multiple elliptic curves.
  *
  **/
-class HDWDerivation extends derivation_1.Derivation {
+class HDWDerivation extends derivation_js_1.Derivation {
     account;
     ecc;
     address;
@@ -20,12 +20,12 @@ class HDWDerivation extends derivation_1.Derivation {
      * @param options - Options including account, ECC type, and address.
      */
     constructor(options = {
-        account: 0, ecc: eccs_1.SLIP10Secp256k1ECC, address: 0
+        account: 0, ecc: index_js_1.SLIP10Secp256k1ECC, address: 0
     }) {
         super(options);
-        this.account = (0, utils_1.normalizeIndex)(options.account ?? 0, true);
-        this.ecc = (0, utils_1.normalizeIndex)(this.getECCValue(options.ecc ?? eccs_1.SLIP10Secp256k1ECC), false);
-        this.address = (0, utils_1.normalizeIndex)(options.address ?? 0, false);
+        this.account = (0, utils_js_1.normalizeIndex)(options.account ?? 0, true);
+        this.ecc = (0, utils_js_1.normalizeIndex)(this.getECCValue(options.ecc ?? index_js_1.SLIP10Secp256k1ECC), false);
+        this.address = (0, utils_js_1.normalizeIndex)(options.address ?? 0, false);
         this.updateDerivation();
     }
     /**
@@ -43,40 +43,40 @@ class HDWDerivation extends derivation_1.Derivation {
      * @throws {DerivationError} If the ECC type is invalid.
      */
     getECCValue(ecc, nameOnly = false) {
-        const { value, isValid } = (0, utils_1.ensureTypeMatch)(ecc, eccs_1.EllipticCurveCryptography, { otherTypes: ['string', 'number'] });
+        const { value, isValid } = (0, utils_js_1.ensureTypeMatch)(ecc, index_js_1.EllipticCurveCryptography, { otherTypes: ['string', 'number'] });
         const curve = isValid ? value.NAME : ecc;
-        const slip10Secp256k1 = [eccs_1.SLIP10Secp256k1ECC.NAME, 0, '0'];
-        const slip10Ed25519 = [eccs_1.SLIP10Ed25519ECC.NAME, 1, '1'];
-        const slip10Nist256p1 = [eccs_1.SLIP10Nist256p1ECC.NAME, 2, '2'];
-        const kholawEd25519 = [eccs_1.KholawEd25519ECC.NAME, 3, '3'];
-        const slip10Ed25519Blake2b = [eccs_1.SLIP10Ed25519Blake2bECC.NAME, 4, '4'];
-        const slip10Ed25519Monero = [eccs_1.SLIP10Ed25519MoneroECC.NAME, 5, '5'];
+        const slip10Secp256k1 = [index_js_1.SLIP10Secp256k1ECC.NAME, 0, '0'];
+        const slip10Ed25519 = [index_js_1.SLIP10Ed25519ECC.NAME, 1, '1'];
+        const slip10Nist256p1 = [index_js_1.SLIP10Nist256p1ECC.NAME, 2, '2'];
+        const kholawEd25519 = [index_js_1.KholawEd25519ECC.NAME, 3, '3'];
+        const slip10Ed25519Blake2b = [index_js_1.SLIP10Ed25519Blake2bECC.NAME, 4, '4'];
+        const slip10Ed25519Monero = [index_js_1.SLIP10Ed25519MoneroECC.NAME, 5, '5'];
         const exceptedECC = [
             ...slip10Secp256k1, ...slip10Ed25519, ...slip10Nist256p1,
             ...kholawEd25519, ...slip10Ed25519Blake2b, ...slip10Ed25519Monero
         ];
         if (!exceptedECC.includes(curve)) {
-            throw new exceptions_1.DerivationError(`Bad ${this.getName()} ECC index`, {
+            throw new exceptions_js_1.DerivationError(`Bad ${this.getName()} ECC index`, {
                 expected: exceptedECC, got: curve
             });
         }
         if (slip10Secp256k1.includes(curve))
-            return nameOnly ? eccs_1.SLIP10Secp256k1ECC.NAME : 0;
+            return nameOnly ? index_js_1.SLIP10Secp256k1ECC.NAME : 0;
         if (slip10Ed25519.includes(curve))
-            return nameOnly ? eccs_1.SLIP10Ed25519ECC.NAME : 1;
+            return nameOnly ? index_js_1.SLIP10Ed25519ECC.NAME : 1;
         if (slip10Nist256p1.includes(curve))
-            return nameOnly ? eccs_1.SLIP10Nist256p1ECC.NAME : 2;
+            return nameOnly ? index_js_1.SLIP10Nist256p1ECC.NAME : 2;
         if (kholawEd25519.includes(curve))
-            return nameOnly ? eccs_1.KholawEd25519ECC.NAME : 3;
+            return nameOnly ? index_js_1.KholawEd25519ECC.NAME : 3;
         if (slip10Ed25519Blake2b.includes(curve))
-            return nameOnly ? eccs_1.SLIP10Ed25519Blake2bECC.NAME : 4;
+            return nameOnly ? index_js_1.SLIP10Ed25519Blake2bECC.NAME : 4;
         if (slip10Ed25519Monero.includes(curve))
-            return nameOnly ? eccs_1.SLIP10Ed25519MoneroECC.NAME : 5;
+            return nameOnly ? index_js_1.SLIP10Ed25519MoneroECC.NAME : 5;
     }
     updateDerivation() {
-        const [path, indexes, derivations] = (0, utils_1.normalizeDerivation)(`m/${(0, utils_1.indexTupleToString)(this.account)}/` +
-            `${(0, utils_1.indexTupleToString)(this.ecc)}/` +
-            `${(0, utils_1.indexTupleToString)(this.address)}`);
+        const [path, indexes, derivations] = (0, utils_js_1.normalizeDerivation)(`m/${(0, utils_js_1.indexTupleToString)(this.account)}/` +
+            `${(0, utils_js_1.indexTupleToString)(this.ecc)}/` +
+            `${(0, utils_js_1.indexTupleToString)(this.address)}`);
         this.derivations = derivations;
         this.indexes = indexes;
         this.path = path;
@@ -87,7 +87,7 @@ class HDWDerivation extends derivation_1.Derivation {
      * @returns {this} - Returns the derivation instance for chaining.
      */
     fromAccount(account) {
-        this.account = (0, utils_1.normalizeIndex)(account, true);
+        this.account = (0, utils_js_1.normalizeIndex)(account, true);
         this.updateDerivation();
         return this;
     }
@@ -97,7 +97,7 @@ class HDWDerivation extends derivation_1.Derivation {
      * @returns {this} - Returns the derivation instance for chaining.
      */
     fromECC(ecc) {
-        this.ecc = (0, utils_1.normalizeIndex)(this.getECCValue(ecc), false);
+        this.ecc = (0, utils_js_1.normalizeIndex)(this.getECCValue(ecc), false);
         this.updateDerivation();
         return this;
     }
@@ -107,7 +107,7 @@ class HDWDerivation extends derivation_1.Derivation {
      * @returns {this} - Returns the derivation instance for chaining.
      */
     fromAddress(address) {
-        this.address = (0, utils_1.normalizeIndex)(address, false);
+        this.address = (0, utils_js_1.normalizeIndex)(address, false);
         this.updateDerivation();
         return this;
     }
@@ -116,9 +116,9 @@ class HDWDerivation extends derivation_1.Derivation {
      * @returns {this} - Returns the derivation instance for chaining.
      */
     clean() {
-        this.account = (0, utils_1.normalizeIndex)(0, true);
-        this.ecc = (0, utils_1.normalizeIndex)(this.getECCValue(eccs_1.SLIP10Secp256k1ECC), false);
-        this.address = (0, utils_1.normalizeIndex)(0, false);
+        this.account = (0, utils_js_1.normalizeIndex)(0, true);
+        this.ecc = (0, utils_js_1.normalizeIndex)(this.getECCValue(index_js_1.SLIP10Secp256k1ECC), false);
+        this.address = (0, utils_js_1.normalizeIndex)(0, false);
         this.updateDerivation();
         return this;
     }

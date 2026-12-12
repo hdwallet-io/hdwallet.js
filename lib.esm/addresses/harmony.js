@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { OKTChainAddress } from './okt-chain';
-import { Harmony } from '../cryptocurrencies';
+import { OKTChainAddress } from './okt-chain.js';
+import { Harmony } from '../cryptocurrencies/index.js';
 /**
  * Class representing Harmony blockchain addresses.
  * Inherits encoding/decoding logic from OKTChainAddress.

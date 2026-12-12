@@ -4,14 +4,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SLIP10Nist256p1Point = void 0;
 const p256_1 = require("@noble/curves/p256");
 const utils_1 = require("@noble/curves/abstract/utils");
-const point_1 = require("../../point");
-const consts_1 = require("../../../consts");
-const utils_2 = require("../../../utils");
+const point_js_1 = require("../../point.js");
+const consts_js_1 = require("../../../consts.js");
+const utils_js_1 = require("../../../utils.js");
 /**
  * Represents a point on the SLIP10 NIST P-256 elliptic curve.
  * @extends Point
  */
-class SLIP10Nist256p1Point extends point_1.Point {
+class SLIP10Nist256p1Point extends point_js_1.Point {
     /**
      * Returns the name of the curve point.
      * @returns {string} Curve point name.
@@ -27,13 +27,13 @@ class SLIP10Nist256p1Point extends point_1.Point {
      */
     static fromBytes(point) {
         try {
-            const pt = p256_1.p256.Point.fromHex((0, utils_2.getBytes)(point));
+            const pt = p256_1.p256.Point.fromHex((0, utils_js_1.getBytes)(point));
             return new SLIP10Nist256p1Point(pt);
         }
         catch {
-            if (point.length === consts_1.SLIP10_SECP256K1_CONST.POINT_COORDINATE_BYTE_LENGTH * 2) {
-                const x = (0, utils_1.bytesToNumberBE)(point.slice(0, consts_1.SLIP10_SECP256K1_CONST.POINT_COORDINATE_BYTE_LENGTH));
-                const y = (0, utils_1.bytesToNumberBE)(point.slice(consts_1.SLIP10_SECP256K1_CONST.POINT_COORDINATE_BYTE_LENGTH));
+            if (point.length === consts_js_1.SLIP10_SECP256K1_CONST.POINT_COORDINATE_BYTE_LENGTH * 2) {
+                const x = (0, utils_1.bytesToNumberBE)(point.slice(0, consts_js_1.SLIP10_SECP256K1_CONST.POINT_COORDINATE_BYTE_LENGTH));
+                const y = (0, utils_1.bytesToNumberBE)(point.slice(consts_js_1.SLIP10_SECP256K1_CONST.POINT_COORDINATE_BYTE_LENGTH));
                 return SLIP10Nist256p1Point.fromCoordinates(BigInt(x), BigInt(y));
             }
             throw new Error('Invalid point bytes');

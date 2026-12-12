@@ -1,5 +1,5 @@
-import { PublicKey } from '../eccs';
-import { Address } from './address';
+import { PublicKey } from '../eccs/index.js';
+import { Address } from './address.js';
 /**
  * Class representing Algorand addresses.
  * Extends the abstract Address class to provide Algorand-specific encoding and decoding.

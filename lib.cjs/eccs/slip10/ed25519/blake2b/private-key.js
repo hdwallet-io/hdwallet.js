@@ -3,16 +3,18 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SLIP10Ed25519Blake2bPrivateKey = void 0;
 const tslib_1 = require("tslib");
-const nacl = tslib_1.__importStar(require("tweetnacl-blake2b"));
-const private_key_1 = require("../../../private-key");
-const public_key_1 = require("./public-key");
-const consts_1 = require("../../../../consts");
-const utils_1 = require("../../../../utils");
+const naclModule = tslib_1.__importStar(require("tweetnacl-blake2b"));
+const private_key_js_1 = require("../../../private-key.js");
+const public_key_js_1 = require("./public-key.js");
+const consts_js_1 = require("../../../../consts.js");
+const utils_js_1 = require("../../../../utils.js");
+// tweetnacl-blake2b is CommonJS, which native Node.js ES modules only expose as the default export
+const nacl = naclModule.default ?? naclModule;
 /**
  * Represents a SLIP10 Ed25519 Blake2b private key.
  * @extends PrivateKey
  */
-class SLIP10Ed25519Blake2bPrivateKey extends private_key_1.PrivateKey {
+class SLIP10Ed25519Blake2bPrivateKey extends private_key_js_1.PrivateKey {
     /**
      * Returns the name of the private key curve.
      * @returns {string} Curve name.
@@ -27,11 +29,11 @@ class SLIP10Ed25519Blake2bPrivateKey extends private_key_1.PrivateKey {
      * @throws {Error} If the bytes are invalid or length is incorrect.
      */
     static fromBytes(privateKey) {
-        if (privateKey.length !== consts_1.SLIP10_ED25519_CONST.PRIVATE_KEY_BYTE_LENGTH) {
+        if (privateKey.length !== consts_js_1.SLIP10_ED25519_CONST.PRIVATE_KEY_BYTE_LENGTH) {
             throw new Error('Invalid private key bytes length');
         }
         try {
-            const kp = nacl.sign.keyPair.fromSeed((0, utils_1.getBytes)(privateKey));
+            const kp = nacl.sign.keyPair.fromSeed((0, utils_js_1.getBytes)(privateKey));
             return new this(kp);
         }
         catch {
@@ -43,7 +45,7 @@ class SLIP10Ed25519Blake2bPrivateKey extends private_key_1.PrivateKey {
      * @returns {number} Private key byte length.
      */
     static getLength() {
-        return consts_1.SLIP10_ED25519_CONST.PRIVATE_KEY_BYTE_LENGTH;
+        return consts_js_1.SLIP10_ED25519_CONST.PRIVATE_KEY_BYTE_LENGTH;
     }
     /**
      * Returns the raw private key bytes.
@@ -66,7 +68,7 @@ class SLIP10Ed25519Blake2bPrivateKey extends private_key_1.PrivateKey {
      */
     getPublicKey() {
         const publicKey = this.privateKey.publicKey;
-        return public_key_1.SLIP10Ed25519Blake2bPublicKey.fromBytes(publicKey);
+        return public_key_js_1.SLIP10Ed25519Blake2bPublicKey.fromBytes(publicKey);
     }
 }
 exports.SLIP10Ed25519Blake2bPrivateKey = SLIP10Ed25519Blake2bPrivateKey;

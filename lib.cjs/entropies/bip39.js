@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BIP39Entropy = exports.BIP39_ENTROPY_STRENGTHS = void 0;
-const entropy_1 = require("./entropy");
+const entropy_js_1 = require("./entropy.js");
 /**
  * Constants representing the allowed entropy strengths for BIP39.
  * @readonly
@@ -24,7 +24,7 @@ exports.BIP39_ENTROPY_STRENGTHS = {
  * This class inherits from the `Entropy` base class, so all base functionality
  * (entropy validation, generation, etc.) is available.
  */
-class BIP39Entropy extends entropy_1.Entropy {
+class BIP39Entropy extends entropy_js_1.Entropy {
     /**
      * Supported entropy strengths for BIP39.
      * @type {number[]}

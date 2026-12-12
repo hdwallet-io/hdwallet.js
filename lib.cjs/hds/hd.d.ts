@@ -1,6 +1,6 @@
-import { Derivation } from '../derivations';
-import { HDOptionsInterface } from '../interfaces';
-import { EllipticCurveCryptography } from '../eccs';
+import { Derivation } from '../derivations/index.js';
+import { HDOptionsInterface } from '../interfaces.js';
+import { EllipticCurveCryptography } from '../eccs/index.js';
 /**
  * Base class for Hierarchical Deterministic (HD) wallets.
  * Provides a common interface for key and address derivation across multiple blockchain protocols.

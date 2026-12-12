@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
-import { Monero } from '../cryptocurrencies';
-import { decodeMonero, encodeMonero } from '../libs/base58';
-import { keccak256 } from '../crypto';
-import { SLIP10Ed25519MoneroPublicKey, validateAndGetPublicKey } from '../eccs';
-import { bytesToString, concatBytes, ensureTypeMatch, getBytes, integerToBytes, equalBytes } from '../utils';
-import { Network } from '../cryptocurrencies/cryptocurrency';
-import { AddressError, BaseError } from '../exceptions';
-import { Address } from './address';
+import { Monero } from '../cryptocurrencies/index.js';
+import { decodeMonero, encodeMonero } from '../libs/base58.js';
+import { keccak256 } from '../crypto.js';
+import { SLIP10Ed25519MoneroPublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { bytesToString, concatBytes, ensureTypeMatch, getBytes, integerToBytes, equalBytes } from '../utils.js';
+import { Network } from '../cryptocurrencies/cryptocurrency.js';
+import { AddressError, BaseError } from '../exceptions.js';
+import { Address } from './address.js';
 /**
  * Class representing a Monero blockchain address.
  * Supports standard, integrated, and sub-address types across mainnet, stagenet, and testnet.

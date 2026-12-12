@@ -1,7 +1,7 @@
-import { Derivation } from './derivation';
-import { EllipticCurveCryptography } from '../eccs';
-import { DerivationOptionsInterface } from '../interfaces';
-import { IndexType } from '../types';
+import { Derivation } from './derivation.js';
+import { EllipticCurveCryptography } from '../eccs/index.js';
+import { DerivationOptionsInterface } from '../interfaces.js';
+import { IndexType } from '../types.js';
 /**
  * HDWDerivation implements a generic hierarchical deterministic wallet derivation
  * supporting multiple elliptic curves.

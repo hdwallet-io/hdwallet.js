@@ -8,7 +8,7 @@ exports.cashaddrDecode = cashaddrDecode;
  * CashAddr address format, as specified in
  * https://github.com/bitcoincashorg/bitcoincash.org/blob/master/spec/cashaddr.md
  */
-const bech32_1 = require("./bech32");
+const bech32_js_1 = require("./bech32.js");
 // The CashAddr checksum is 40 bits, beyond the 32-bit bitwise operators, so it uses BigInt
 const GENERATOR = [0x98f2bc8e61n, 0x79b76d99e2n, 0xf33e5fb3c4n, 0xae2eabe2a8n, 0x1e4f43e470n];
 // Hash size in bytes, indexed by the 3 size bits of the version byte
@@ -62,10 +62,10 @@ function validateVersion(version, payloadLength) {
  */
 function cashaddrEncode(prefix, version, payload) {
     validateVersion(version, payload.length);
-    const data = (0, bech32_1.convertBits)([version, ...payload], 8, 5);
+    const data = (0, bech32_js_1.convertBits)([version, ...payload], 8, 5);
     const polymod = cashaddrPolymod([...cashaddrPrefixExpand(prefix), ...data, 0, 0, 0, 0, 0, 0, 0, 0]);
     const checksum = Array.from({ length: 8 }, (_, i) => Number((polymod >> BigInt(5 * (7 - i))) & 0x1fn));
-    return prefix + ':' + [...data, ...checksum].map((value) => bech32_1.CHARSET[value]).join('');
+    return prefix + ':' + [...data, ...checksum].map((value) => bech32_js_1.CHARSET[value]).join('');
 }
 /**
  * Decodes a CashAddr address into its prefix, version byte and hash payload.
@@ -99,14 +99,14 @@ function cashaddrDecode(address, prefix) {
     else {
         throw new Error('CashAddr without a prefix needs the expected prefix to verify its checksum');
     }
-    if (!dataPart || ![...dataPart].every((char) => bech32_1.CHARSET.includes(char))) {
+    if (!dataPart || ![...dataPart].every((char) => bech32_js_1.CHARSET.includes(char))) {
         throw new Error('Invalid CashAddr characters');
     }
-    const data = [...dataPart].map((char) => bech32_1.CHARSET.indexOf(char));
+    const data = [...dataPart].map((char) => bech32_js_1.CHARSET.indexOf(char));
     if (data.length <= 8 || cashaddrPolymod([...cashaddrPrefixExpand(addressPrefix), ...data]) !== 0n) {
         throw new Error('Invalid CashAddr checksum');
     }
-    const decoded = (0, bech32_1.convertBits)(data.slice(0, -8), 5, 8, false);
+    const decoded = (0, bech32_js_1.convertBits)(data.slice(0, -8), 5, 8, false);
     if (decoded === null || decoded.length < 2) {
         throw new Error('Invalid CashAddr data');
     }

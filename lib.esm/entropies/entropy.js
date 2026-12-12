@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { getBytes, bytesToHex, bytesToInteger } from '../utils';
-import { EntropyError } from '../exceptions';
+import { getBytes, bytesToHex, bytesToInteger } from '../utils.js';
+import { EntropyError } from '../exceptions.js';
 /**
  * Base class for entropy types.
  * @class

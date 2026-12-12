@@ -1,5 +1,5 @@
-import { Mnemonic } from '../mnemonics';
-import { SeedOptionsInterface } from '../interfaces';
+import { Mnemonic } from '../mnemonics/index.js';
+import { SeedOptionsInterface } from '../interfaces.js';
 export declare class Seed {
     protected seed: string;
     protected options: SeedOptionsInterface;

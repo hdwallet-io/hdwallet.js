@@ -1,5 +1,5 @@
-import { Point } from '../../point';
-import { SLIP10Ed25519PublicKey } from '../../slip10';
+import { Point } from '../../point.js';
+import { SLIP10Ed25519PublicKey } from '../../slip10/index.js';
 /**
  * Represents a Kholaw Ed25519 public key implementation.
  * @extends SLIP10Ed25519PublicKey

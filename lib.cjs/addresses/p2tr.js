@@ -2,21 +2,21 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.P2TRAddress = void 0;
-const segwit_bech32_1 = require("../libs/segwit-bech32");
-const eccs_1 = require("../eccs");
-const cryptocurrencies_1 = require("../cryptocurrencies");
-const crypto_1 = require("../crypto");
-const utils_1 = require("../utils");
-const address_1 = require("./address");
+const segwit_bech32_js_1 = require("../libs/segwit-bech32.js");
+const index_js_1 = require("../eccs/index.js");
+const index_js_2 = require("../cryptocurrencies/index.js");
+const crypto_js_1 = require("../crypto.js");
+const utils_js_1 = require("../utils.js");
+const address_js_1 = require("./address.js");
 /**
  * Class representing a Bitcoin P2TR (Pay-to-Taproot) address.
  * Implements Taproot address generation, tweaking, encoding, and decoding according to BIP-341.
  */
-class P2TRAddress extends address_1.Address {
-    static hrp = cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.HRP;
-    static fieldSize = BigInt(cryptocurrencies_1.Bitcoin.PARAMS.FIELD_SIZE);
-    static tapTweakTagHash = (0, utils_1.getBytes)(cryptocurrencies_1.Bitcoin.PARAMS.TAP_TWEAK_SHA256);
-    static witnessVersion = cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2TR;
+class P2TRAddress extends address_js_1.Address {
+    static hrp = index_js_2.Bitcoin.NETWORKS.MAINNET.HRP;
+    static fieldSize = BigInt(index_js_2.Bitcoin.PARAMS.FIELD_SIZE);
+    static tapTweakTagHash = (0, utils_js_1.getBytes)(index_js_2.Bitcoin.PARAMS.TAP_TWEAK_SHA256);
+    static witnessVersion = index_js_2.Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2TR;
     /**
      * Returns the display name of this address type.
      * @returns {string} Name of the address type ("P2TR").
@@ -31,8 +31,8 @@ class P2TRAddress extends address_1.Address {
      * @returns {Uint8Array} Resulting tagged hash.
      */
     static taggedHash(tag, data) {
-        const tagHash = typeof tag === 'string' ? (0, crypto_1.sha256)(tag) : tag;
-        return (0, crypto_1.sha256)(new Uint8Array([...tagHash, ...tagHash, ...data]));
+        const tagHash = typeof tag === 'string' ? (0, crypto_js_1.sha256)(tag) : tag;
+        return (0, crypto_js_1.sha256)(new Uint8Array([...tagHash, ...tagHash, ...data]));
     }
     /**
      * Computes the Taproot tweak for a given public key.
@@ -41,7 +41,7 @@ class P2TRAddress extends address_1.Address {
      */
     static hashTapTweak(pubKey) {
         const x = BigInt(pubKey.getPoint().getX());
-        return this.taggedHash(this.tapTweakTagHash, (0, utils_1.integerToBytes)(x));
+        return this.taggedHash(this.tapTweakTagHash, (0, utils_js_1.integerToBytes)(x));
     }
     /**
      * Lifts an X-coordinate to a secp256k1 point on the curve.
@@ -61,7 +61,7 @@ class P2TRAddress extends address_1.Address {
         if (ySquared !== c)
             throw new Error('Unable to compute LiftX point');
         const evenY = y % BigInt(2) === BigInt(0) ? y : p - y;
-        return eccs_1.SLIP10Secp256k1Point.fromCoordinates(x, evenY);
+        return index_js_1.SLIP10Secp256k1Point.fromCoordinates(x, evenY);
     }
     /**
      * Tweaks a secp256k1 public key for Taproot addresses.
@@ -69,10 +69,10 @@ class P2TRAddress extends address_1.Address {
      * @returns {Uint8Array} Tweaked X-coordinate of the public key.
      */
     static tweakPublicKey(pubKey) {
-        const tweak = BigInt((0, utils_1.bytesToInteger)(this.hashTapTweak(pubKey)));
+        const tweak = BigInt((0, utils_js_1.bytesToInteger)(this.hashTapTweak(pubKey)));
         const lifted = this.liftX(pubKey);
-        const tweaked = lifted.add(eccs_1.SLIP10Secp256k1ECC.GENERATOR.multiply(tweak));
-        return (0, utils_1.integerToBytes)(BigInt(tweaked.getX()));
+        const tweaked = lifted.add(index_js_1.SLIP10Secp256k1ECC.GENERATOR.multiply(tweak));
+        return (0, utils_js_1.integerToBytes)(BigInt(tweaked.getX()));
     }
     /**
      * Encodes a public key into a P2TR Bech32 address.
@@ -84,8 +84,8 @@ class P2TRAddress extends address_1.Address {
         hrp: this.hrp,
         witnessVersion: this.witnessVersion
     }) {
-        const pubKey = (0, eccs_1.validateAndGetPublicKey)(publicKey, eccs_1.SLIP10Secp256k1PublicKey);
-        return (0, segwit_bech32_1.segwitEncode)(options.hrp ?? this.hrp, options.witnessVersion ?? this.witnessVersion, this.tweakPublicKey(pubKey));
+        const pubKey = (0, index_js_1.validateAndGetPublicKey)(publicKey, index_js_1.SLIP10Secp256k1PublicKey);
+        return (0, segwit_bech32_js_1.segwitEncode)(options.hrp ?? this.hrp, options.witnessVersion ?? this.witnessVersion, this.tweakPublicKey(pubKey));
     }
     /**
      * Decodes a P2TR Bech32 address into its tweaked public key bytes.
@@ -95,15 +95,15 @@ class P2TRAddress extends address_1.Address {
      * @throws {Error} If the address is invalid or length/witness version mismatch occurs.
      */
     static decode(address, options = { hrp: this.hrp }) {
-        const [witnessVersion, data] = (0, segwit_bech32_1.segwitDecode)(options.hrp ?? this.hrp, address);
-        const expectedLength = eccs_1.SLIP10Secp256k1PublicKey.getCompressedLength() - 1;
+        const [witnessVersion, data] = (0, segwit_bech32_js_1.segwitDecode)(options.hrp ?? this.hrp, address);
+        const expectedLength = index_js_1.SLIP10Secp256k1PublicKey.getCompressedLength() - 1;
         if (data?.length !== expectedLength) {
             throw new Error(`Invalid length (expected: ${expectedLength}, got: ${data?.length})`);
         }
         if (witnessVersion !== this.witnessVersion) {
             throw new Error(`Invalid witness version (expected: ${this.witnessVersion}, got: ${witnessVersion})`);
         }
-        return (0, utils_1.bytesToString)(data);
+        return (0, utils_js_1.bytesToString)(data);
     }
     /**
     * Computes modular exponentiation (base^exponent mod modulus).

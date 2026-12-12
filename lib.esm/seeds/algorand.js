@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-import { Seed } from './seed';
-import { AlgorandMnemonic } from '../mnemonics';
-import { MnemonicError } from '../exceptions';
+import { Seed } from './seed.js';
+import { AlgorandMnemonic } from '../mnemonics/index.js';
+import { MnemonicError } from '../exceptions.js';
 /**
  * Represents the **Algorand** seed implementation.
  *

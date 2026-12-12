@@ -2,24 +2,24 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ElectrumV1HD = void 0;
-const hd_1 = require("../hd");
-const derivations_1 = require("../../derivations");
-const cryptocurrencies_1 = require("../../cryptocurrencies");
-const eccs_1 = require("../../eccs");
-const utils_1 = require("../../utils");
-const crypto_1 = require("../../crypto");
-const consts_1 = require("../../consts");
-const wif_1 = require("../../wif");
-const addresses_1 = require("../../addresses");
-const exceptions_1 = require("../../exceptions");
-const seeds_1 = require("../../seeds");
+const hd_js_1 = require("../hd.js");
+const index_js_1 = require("../../derivations/index.js");
+const index_js_2 = require("../../cryptocurrencies/index.js");
+const index_js_3 = require("../../eccs/index.js");
+const utils_js_1 = require("../../utils.js");
+const crypto_js_1 = require("../../crypto.js");
+const consts_js_1 = require("../../consts.js");
+const wif_js_1 = require("../../wif.js");
+const index_js_4 = require("../../addresses/index.js");
+const exceptions_js_1 = require("../../exceptions.js");
+const index_js_5 = require("../../seeds/index.js");
 /**
  * Implements Electrum V1 hierarchical deterministic (HD) wallet.
  * Provides methods to derive private/public keys, WIF, and P2PKH addresses
  * according to Electrum V1 derivation rules.
  *
  */
-class ElectrumV1HD extends hd_1.HD {
+class ElectrumV1HD extends hd_js_1.HD {
     seed;
     masterPrivateKey;
     masterPublicKey;
@@ -38,23 +38,23 @@ class ElectrumV1HD extends hd_1.HD {
      * @throws {BaseError} If public key type is invalid
      */
     constructor(options = {
-        publicKeyType: consts_1.PUBLIC_KEY_TYPES.UNCOMPRESSED
+        publicKeyType: consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED
     }) {
-        super({ ecc: eccs_1.SLIP10Secp256k1ECC, ...options });
-        this.publicKeyType = options.publicKeyType ?? consts_1.PUBLIC_KEY_TYPES.UNCOMPRESSED;
-        if (this.publicKeyType === consts_1.PUBLIC_KEY_TYPES.UNCOMPRESSED) {
-            this.wifType = consts_1.WIF_TYPES.WIF;
+        super({ ecc: index_js_3.SLIP10Secp256k1ECC, ...options });
+        this.publicKeyType = options.publicKeyType ?? consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED;
+        if (this.publicKeyType === consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED) {
+            this.wifType = consts_js_1.WIF_TYPES.WIF;
         }
-        else if (this.publicKeyType === consts_1.PUBLIC_KEY_TYPES.COMPRESSED) {
-            this.wifType = consts_1.WIF_TYPES.WIF_COMPRESSED;
+        else if (this.publicKeyType === consts_js_1.PUBLIC_KEY_TYPES.COMPRESSED) {
+            this.wifType = consts_js_1.WIF_TYPES.WIF_COMPRESSED;
         }
         else {
-            throw new exceptions_1.BaseError('Invalid public key type', {
-                expected: consts_1.PUBLIC_KEY_TYPES.getTypes(), got: this.publicKeyType
+            throw new exceptions_js_1.BaseError('Invalid public key type', {
+                expected: consts_js_1.PUBLIC_KEY_TYPES.getTypes(), got: this.publicKeyType
             });
         }
-        this.wifPrefix = options.wifPrefix ?? cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.WIF_PREFIX;
-        this.derivation = new derivations_1.ElectrumDerivation({
+        this.wifPrefix = options.wifPrefix ?? index_js_2.Bitcoin.NETWORKS.MAINNET.WIF_PREFIX;
+        this.derivation = new index_js_1.ElectrumDerivation({
             change: options.change, address: options.address
         });
     }
@@ -73,11 +73,11 @@ class ElectrumV1HD extends hd_1.HD {
      */
     fromSeed(seed) {
         try {
-            this.seed = (0, utils_1.getBytes)(seed instanceof seeds_1.Seed ? seed.getSeed() : seed);
+            this.seed = (0, utils_js_1.getBytes)(seed instanceof index_js_5.Seed ? seed.getSeed() : seed);
             return this.fromPrivateKey(this.seed);
         }
         catch {
-            throw new exceptions_1.SeedError('Invalid seed data');
+            throw new exceptions_js_1.SeedError('Invalid seed data');
         }
     }
     /**
@@ -88,13 +88,13 @@ class ElectrumV1HD extends hd_1.HD {
      */
     fromPrivateKey(key) {
         try {
-            this.masterPrivateKey = eccs_1.SLIP10Secp256k1PrivateKey.fromBytes((0, utils_1.getBytes)(key));
+            this.masterPrivateKey = index_js_3.SLIP10Secp256k1PrivateKey.fromBytes((0, utils_js_1.getBytes)(key));
             this.masterPublicKey = this.masterPrivateKey.getPublicKey();
             this.fromDerivation(this.derivation);
             return this;
         }
         catch {
-            throw new exceptions_1.PrivateKeyError('Invalid private key data');
+            throw new exceptions_js_1.PrivateKeyError('Invalid private key data');
         }
     }
     /**
@@ -105,8 +105,8 @@ class ElectrumV1HD extends hd_1.HD {
      */
     fromWIF(wif) {
         if (this.wifPrefix == null)
-            throw new exceptions_1.WIFError('WIF prefix is required');
-        return this.fromPrivateKey((0, wif_1.wifToPrivateKey)(wif, this.wifPrefix));
+            throw new exceptions_js_1.WIFError('WIF prefix is required');
+        return this.fromPrivateKey((0, wif_js_1.wifToPrivateKey)(wif, this.wifPrefix));
     }
     /**
      * Initializes the wallet from a public key.
@@ -116,12 +116,12 @@ class ElectrumV1HD extends hd_1.HD {
      */
     fromPublicKey(key) {
         try {
-            this.masterPublicKey = eccs_1.SLIP10Secp256k1PublicKey.fromBytes((0, utils_1.getBytes)(key));
+            this.masterPublicKey = index_js_3.SLIP10Secp256k1PublicKey.fromBytes((0, utils_js_1.getBytes)(key));
             this.fromDerivation(this.derivation);
             return this;
         }
         catch {
-            throw new exceptions_1.PublicKeyError('Invalid public key error');
+            throw new exceptions_js_1.PublicKeyError('Invalid public key error');
         }
     }
     /**
@@ -131,7 +131,7 @@ class ElectrumV1HD extends hd_1.HD {
      * @throws {DerivationError} If derivation is invalid
      */
     fromDerivation(derivation) {
-        this.derivation = (0, utils_1.ensureTypeMatch)(derivation, derivations_1.ElectrumDerivation, { errorClass: exceptions_1.DerivationError });
+        this.derivation = (0, utils_js_1.ensureTypeMatch)(derivation, index_js_1.ElectrumDerivation, { errorClass: exceptions_js_1.DerivationError });
         this.drive(derivation.getChange(), derivation.getAddress());
         return this;
     }
@@ -160,14 +160,14 @@ class ElectrumV1HD extends hd_1.HD {
      * @returns {this} Current ElectrumV1HD instance
      */
     drive(changeIndex, addressIndex) {
-        const sequence = (0, crypto_1.doubleSha256)((0, utils_1.concatBytes)(new TextEncoder().encode(`${addressIndex}:${changeIndex}:`), this.masterPublicKey.getRawUncompressed().slice(1)));
+        const sequence = (0, crypto_js_1.doubleSha256)((0, utils_js_1.concatBytes)(new TextEncoder().encode(`${addressIndex}:${changeIndex}:`), this.masterPublicKey.getRawUncompressed().slice(1)));
         if (this.masterPrivateKey) {
-            const privateKeyInt = ((0, utils_1.bytesToInteger)(this.masterPrivateKey.getRaw()) + (0, utils_1.bytesToInteger)(sequence)) % eccs_1.SLIP10Secp256k1ECC.ORDER;
-            this.privateKey = eccs_1.SLIP10Secp256k1PrivateKey.fromBytes((0, utils_1.integerToBytes)(privateKeyInt, eccs_1.SLIP10Secp256k1PrivateKey.getLength()));
+            const privateKeyInt = ((0, utils_js_1.bytesToInteger)(this.masterPrivateKey.getRaw()) + (0, utils_js_1.bytesToInteger)(sequence)) % index_js_3.SLIP10Secp256k1ECC.ORDER;
+            this.privateKey = index_js_3.SLIP10Secp256k1PrivateKey.fromBytes((0, utils_js_1.integerToBytes)(privateKeyInt, index_js_3.SLIP10Secp256k1PrivateKey.getLength()));
             this.publicKey = this.privateKey.getPublicKey();
         }
         else {
-            this.publicKey = eccs_1.SLIP10Secp256k1PublicKey.fromPoint(this.masterPublicKey.getPoint().add(eccs_1.SLIP10Secp256k1ECC.GENERATOR.multiply((0, utils_1.bytesToInteger)(sequence))));
+            this.publicKey = index_js_3.SLIP10Secp256k1PublicKey.fromPoint(this.masterPublicKey.getPoint().add(index_js_3.SLIP10Secp256k1ECC.GENERATOR.multiply((0, utils_js_1.bytesToInteger)(sequence))));
         }
         return this;
     }
@@ -176,14 +176,14 @@ class ElectrumV1HD extends hd_1.HD {
      * @returns {string|null} Seed or null if not set
      */
     getSeed() {
-        return this.seed ? (0, utils_1.bytesToString)(this.seed) : null;
+        return this.seed ? (0, utils_js_1.bytesToString)(this.seed) : null;
     }
     /**
      * Returns master private key as string.
      * @returns {string|null} Master private key
      */
     getMasterPrivateKey() {
-        return this.masterPrivateKey ? (0, utils_1.bytesToString)(this.masterPrivateKey.getRaw()) : null;
+        return this.masterPrivateKey ? (0, utils_js_1.bytesToString)(this.masterPrivateKey.getRaw()) : null;
     }
     /**
      * Returns master private key in WIF format.
@@ -194,7 +194,7 @@ class ElectrumV1HD extends hd_1.HD {
         if (!this.masterPrivateKey || this.wifPrefix == null)
             return null;
         const type = wifType ?? this.wifType;
-        return (0, wif_1.privateKeyToWIF)(this.getMasterPrivateKey(), type, this.wifPrefix);
+        return (0, wif_js_1.privateKeyToWIF)(this.getMasterPrivateKey(), type, this.wifPrefix);
     }
     /**
      * Returns master public key as string.
@@ -203,14 +203,14 @@ class ElectrumV1HD extends hd_1.HD {
      * @throws {BaseError} If public key type is invalid
      */
     getMasterPublicKey(publicKeyType = this.publicKeyType) {
-        if (publicKeyType === consts_1.PUBLIC_KEY_TYPES.UNCOMPRESSED) {
-            return (0, utils_1.bytesToString)(this.masterPublicKey.getRawUncompressed());
+        if (publicKeyType === consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED) {
+            return (0, utils_js_1.bytesToString)(this.masterPublicKey.getRawUncompressed());
         }
-        else if (publicKeyType === consts_1.PUBLIC_KEY_TYPES.COMPRESSED) {
-            return (0, utils_1.bytesToString)(this.masterPublicKey.getRawCompressed());
+        else if (publicKeyType === consts_js_1.PUBLIC_KEY_TYPES.COMPRESSED) {
+            return (0, utils_js_1.bytesToString)(this.masterPublicKey.getRawCompressed());
         }
-        throw new exceptions_1.BaseError(`Invalid ${this.getName()} public key type`, {
-            expected: Object.values(consts_1.PUBLIC_KEY_TYPES), got: publicKeyType
+        throw new exceptions_js_1.BaseError(`Invalid ${this.getName()} public key type`, {
+            expected: Object.values(consts_js_1.PUBLIC_KEY_TYPES), got: publicKeyType
         });
     }
     /**
@@ -218,7 +218,7 @@ class ElectrumV1HD extends hd_1.HD {
      * @returns {string|null} Derived private key
      */
     getPrivateKey() {
-        return this.privateKey ? (0, utils_1.bytesToString)(this.privateKey.getRaw()) : null;
+        return this.privateKey ? (0, utils_js_1.bytesToString)(this.privateKey.getRaw()) : null;
     }
     /**
      * Returns derived private key in WIF format.
@@ -229,7 +229,7 @@ class ElectrumV1HD extends hd_1.HD {
         if (!this.privateKey || this.wifPrefix == null)
             return null;
         const type = wifType ?? this.wifType;
-        return (0, wif_1.privateKeyToWIF)(this.getPrivateKey(), type, this.wifPrefix);
+        return (0, wif_js_1.privateKeyToWIF)(this.getPrivateKey(), type, this.wifPrefix);
     }
     /**
      * Returns the WIF type used by this instance.
@@ -245,14 +245,14 @@ class ElectrumV1HD extends hd_1.HD {
      * @throws {BaseError} If public key type is invalid
      */
     getPublicKey(publicKeyType = this.publicKeyType) {
-        if (publicKeyType === consts_1.PUBLIC_KEY_TYPES.UNCOMPRESSED) {
-            return (0, utils_1.bytesToString)(this.publicKey.getRawUncompressed());
+        if (publicKeyType === consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED) {
+            return (0, utils_js_1.bytesToString)(this.publicKey.getRawUncompressed());
         }
-        else if (publicKeyType === consts_1.PUBLIC_KEY_TYPES.COMPRESSED) {
-            return (0, utils_1.bytesToString)(this.publicKey.getRawCompressed());
+        else if (publicKeyType === consts_js_1.PUBLIC_KEY_TYPES.COMPRESSED) {
+            return (0, utils_js_1.bytesToString)(this.publicKey.getRawCompressed());
         }
-        throw new exceptions_1.BaseError(`Invalid ${this.getName()} public key type`, {
-            expected: Object.values(consts_1.PUBLIC_KEY_TYPES), got: publicKeyType
+        throw new exceptions_js_1.BaseError(`Invalid ${this.getName()} public key type`, {
+            expected: Object.values(consts_js_1.PUBLIC_KEY_TYPES), got: publicKeyType
         });
     }
     /**
@@ -267,14 +267,14 @@ class ElectrumV1HD extends hd_1.HD {
      * @returns {string} Compressed public key
      */
     getCompressed() {
-        return (0, utils_1.bytesToString)(this.publicKey.getRawCompressed());
+        return (0, utils_js_1.bytesToString)(this.publicKey.getRawCompressed());
     }
     /**
      * Returns the derived public key in uncompressed format.
      * @returns {string} Uncompressed public key
      */
     getUncompressed() {
-        return (0, utils_1.bytesToString)(this.publicKey.getRawUncompressed());
+        return (0, utils_js_1.bytesToString)(this.publicKey.getRawUncompressed());
     }
     /**
      * Generates P2PKH address from the derived public key.
@@ -283,10 +283,10 @@ class ElectrumV1HD extends hd_1.HD {
      * @returns {string} Encoded P2PKH address
      */
     getAddress(options = {
-        publicKeyAddressPrefix: cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX
+        publicKeyAddressPrefix: index_js_2.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX
     }) {
-        return addresses_1.P2PKHAddress.encode(this.publicKey, {
-            publicKeyAddressPrefix: options.publicKeyAddressPrefix ?? cryptocurrencies_1.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX,
+        return index_js_4.P2PKHAddress.encode(this.publicKey, {
+            publicKeyAddressPrefix: options.publicKeyAddressPrefix ?? index_js_2.Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX,
             publicKeyType: this.publicKeyType
         });
     }

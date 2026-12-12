@@ -1,4 +1,4 @@
-import { ErrorOptionsInterface } from './interfaces';
+import { ErrorOptionsInterface } from './interfaces.js';
 export declare class BaseError extends Error {
     constructor(message: string, options?: ErrorOptionsInterface);
 }

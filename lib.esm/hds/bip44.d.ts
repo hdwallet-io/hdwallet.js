@@ -1,6 +1,6 @@
-import { BIP44Derivation } from '../derivations';
-import { BIP32HD } from './bip32';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
+import { BIP44Derivation } from '../derivations/index.js';
+import { BIP32HD } from './bip32.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
 /**
  * Implements the BIP44 hierarchical deterministic (HD) wallet standard.
  * Extends BIP32HD to provide multi-account, multi-coin, and change/address-level derivations.

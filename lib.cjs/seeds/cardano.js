@@ -3,19 +3,19 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CardanoSeed = void 0;
 const cbor2_1 = require("cbor2");
-const seed_1 = require("./seed");
-const bip39_1 = require("./bip39");
-const cryptocurrencies_1 = require("../cryptocurrencies");
-const mnemonics_1 = require("../mnemonics");
-const crypto_1 = require("../crypto");
-const utils_1 = require("../utils");
-const exceptions_1 = require("../exceptions");
+const seed_js_1 = require("./seed.js");
+const bip39_js_1 = require("./bip39.js");
+const index_js_1 = require("../cryptocurrencies/index.js");
+const index_js_2 = require("../mnemonics/index.js");
+const crypto_js_1 = require("../crypto.js");
+const utils_js_1 = require("../utils.js");
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * Represents a Cardano seed generator, supporting multiple
  * derivation standards including Byron (Icarus, Ledger, Legacy)
  * and Shelley (Icarus, Ledger).
  */
-class CardanoSeed extends seed_1.Seed {
+class CardanoSeed extends seed_js_1.Seed {
     /**
      * Creates a new instance of CardanoSeed.
      *
@@ -24,11 +24,11 @@ class CardanoSeed extends seed_1.Seed {
      * @throws {SeedError} If the provided cardanoType is invalid.
      */
     constructor(seed, options = {
-        cardanoType: cryptocurrencies_1.Cardano.TYPES.BYRON_ICARUS
+        cardanoType: index_js_1.Cardano.TYPES.BYRON_ICARUS
     }) {
-        if (options.cardanoType && !cryptocurrencies_1.Cardano.TYPES.isCardanoType(options.cardanoType)) {
-            throw new exceptions_1.SeedError('Invalid Cardano type', {
-                expected: cryptocurrencies_1.Cardano.TYPES.getCardanoTypes(), got: options.cardanoType
+        if (options.cardanoType && !index_js_1.Cardano.TYPES.isCardanoType(options.cardanoType)) {
+            throw new exceptions_js_1.SeedError('Invalid Cardano type', {
+                expected: index_js_1.Cardano.TYPES.getCardanoTypes(), got: options.cardanoType
             });
         }
         super(seed, options);
@@ -49,7 +49,7 @@ class CardanoSeed extends seed_1.Seed {
      */
     getCardanoType() {
         if (!this.options?.cardanoType) {
-            throw new exceptions_1.SeedError('cardanoType is not found');
+            throw new exceptions_js_1.SeedError('cardanoType is not found');
         }
         return this.options?.cardanoType;
     }
@@ -63,22 +63,22 @@ class CardanoSeed extends seed_1.Seed {
      * @throws {SeedError} If the Cardano type is invalid.
      */
     static fromMnemonic(mnemonic, options = {
-        cardanoType: cryptocurrencies_1.Cardano.TYPES.BYRON_ICARUS
+        cardanoType: index_js_1.Cardano.TYPES.BYRON_ICARUS
     }) {
         switch (options.cardanoType) {
-            case cryptocurrencies_1.Cardano.TYPES.BYRON_ICARUS:
+            case index_js_1.Cardano.TYPES.BYRON_ICARUS:
                 return this.generateByronIcarus(mnemonic);
-            case cryptocurrencies_1.Cardano.TYPES.BYRON_LEDGER:
+            case index_js_1.Cardano.TYPES.BYRON_LEDGER:
                 return this.generateByronLedger(mnemonic, options.passphrase);
-            case cryptocurrencies_1.Cardano.TYPES.BYRON_LEGACY:
+            case index_js_1.Cardano.TYPES.BYRON_LEGACY:
                 return this.generateByronLegacy(mnemonic);
-            case cryptocurrencies_1.Cardano.TYPES.SHELLEY_ICARUS:
+            case index_js_1.Cardano.TYPES.SHELLEY_ICARUS:
                 return this.generateShelleyIcarus(mnemonic);
-            case cryptocurrencies_1.Cardano.TYPES.SHELLEY_LEDGER:
+            case index_js_1.Cardano.TYPES.SHELLEY_LEDGER:
                 return this.generateShelleyLedger(mnemonic, options.passphrase);
             default:
-                throw new exceptions_1.SeedError('Invalid Cardano type', {
-                    expected: cryptocurrencies_1.Cardano.TYPES.getCardanoTypes(), got: options.cardanoType
+                throw new exceptions_js_1.SeedError('Invalid Cardano type', {
+                    expected: index_js_1.Cardano.TYPES.getCardanoTypes(), got: options.cardanoType
                 });
         }
     }
@@ -91,10 +91,10 @@ class CardanoSeed extends seed_1.Seed {
      */
     static generateByronIcarus(mnemonic) {
         const phrase = typeof mnemonic === 'string' ? mnemonic : mnemonic.getMnemonic();
-        if (!mnemonics_1.BIP39Mnemonic.isValid(phrase)) {
-            throw new exceptions_1.MnemonicError(`Invalid Cardano mnemonic words`);
+        if (!index_js_2.BIP39Mnemonic.isValid(phrase)) {
+            throw new exceptions_js_1.MnemonicError(`Invalid Cardano mnemonic words`);
         }
-        return mnemonics_1.BIP39Mnemonic.decode(phrase);
+        return index_js_2.BIP39Mnemonic.decode(phrase);
     }
     /**
      * Generates a Byron-Ledger seed using PBKDF2-HMAC-SHA512.
@@ -105,7 +105,7 @@ class CardanoSeed extends seed_1.Seed {
      */
     static generateByronLedger(mnemonic, passphrase) {
         const phrase = typeof mnemonic === 'string' ? mnemonic : mnemonic.getMnemonic();
-        return bip39_1.BIP39Seed.fromMnemonic(phrase, { passphrase: passphrase });
+        return bip39_js_1.BIP39Seed.fromMnemonic(phrase, { passphrase: passphrase });
     }
     /**
      * Generates a Byron-Legacy seed by CBOR encoding and hashing the decoded mnemonic.
@@ -116,14 +116,14 @@ class CardanoSeed extends seed_1.Seed {
      */
     static generateByronLegacy(mnemonic) {
         const phrase = typeof mnemonic === 'string' ? mnemonic : mnemonic.getMnemonic();
-        if (!mnemonics_1.BIP39Mnemonic.isValid(phrase)) {
-            throw new exceptions_1.MnemonicError(`Invalid Cardano mnemonic words`);
+        if (!index_js_2.BIP39Mnemonic.isValid(phrase)) {
+            throw new exceptions_js_1.MnemonicError(`Invalid Cardano mnemonic words`);
         }
-        const decoded = mnemonics_1.BIP39Mnemonic.decode(phrase);
-        const rawBytes = (0, utils_1.hexToBytes)(decoded);
+        const decoded = index_js_2.BIP39Mnemonic.decode(phrase);
+        const rawBytes = (0, utils_js_1.hexToBytes)(decoded);
         const cborBytes = (0, cbor2_1.encode)(rawBytes);
-        const hash = (0, crypto_1.blake2b256)(cborBytes);
-        return (0, utils_1.bytesToString)(hash);
+        const hash = (0, crypto_js_1.blake2b256)(cborBytes);
+        return (0, utils_js_1.bytesToString)(hash);
     }
     /**
      * Generates a Shelley-Icarus seed (same as Byron-Icarus).

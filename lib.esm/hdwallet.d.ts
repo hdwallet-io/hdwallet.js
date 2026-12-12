@@ -1,9 +1,9 @@
-import { Entropy } from './entropies';
-import { Mnemonic } from './mnemonics';
-import { Seed } from './seeds';
-import { Cryptocurrency } from './cryptocurrencies/cryptocurrency';
-import { HDWalletAddressOptionsInterface, HDWalletOptionsInterface } from './interfaces';
-import { Derivation } from './derivations';
+import { Entropy } from './entropies/index.js';
+import { Mnemonic } from './mnemonics/index.js';
+import { Seed } from './seeds/index.js';
+import { Cryptocurrency } from './cryptocurrencies/cryptocurrency.js';
+import { HDWalletAddressOptionsInterface, HDWalletOptionsInterface } from './interfaces.js';
+import { Derivation } from './derivations/index.js';
 /**
  * HDWallet class for managing hierarchical deterministic wallets.
  */

@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Voxels = exports.Mainnet = void 0;
-const slip44_1 = require("../slip44");
-const eccs_1 = require("../eccs");
-const consts_1 = require("../consts");
-const cryptocurrency_1 = require("./cryptocurrency");
-class Mainnet extends cryptocurrency_1.Network {
+const slip44_js_1 = require("../slip44.js");
+const index_js_1 = require("../eccs/index.js");
+const consts_js_1 = require("../consts.js");
+const cryptocurrency_js_1 = require("./cryptocurrency.js");
+class Mainnet extends cryptocurrency_js_1.Network {
     static NAME = 'mainnet';
     static PUBLIC_KEY_ADDRESS_PREFIX = 0x46;
     static SCRIPT_ADDRESS_PREFIX = 0x05;
-    static XPRIVATE_KEY_VERSIONS = new consts_1.XPrivateKeyVersions({
+    static XPRIVATE_KEY_VERSIONS = new consts_js_1.XPrivateKeyVersions({
         P2PKH: 0x0488ade4,
         P2SH: 0x0488ade4
     });
-    static XPUBLIC_KEY_VERSIONS = new consts_1.XPublicKeyVersions({
+    static XPUBLIC_KEY_VERSIONS = new consts_js_1.XPublicKeyVersions({
         P2PKH: 0x0488b21e,
         P2SH: 0x0488b21e
     });
@@ -22,38 +22,38 @@ class Mainnet extends cryptocurrency_1.Network {
     static WIF_PREFIX = 0xc6;
 }
 exports.Mainnet = Mainnet;
-class Voxels extends cryptocurrency_1.Cryptocurrency {
+class Voxels extends cryptocurrency_js_1.Cryptocurrency {
     static NAME = 'Voxels';
     static SYMBOL = 'VOX';
-    static INFO = new consts_1.Info({
+    static INFO = new consts_js_1.Info({
         WEBSITES: [
             'http://revolutionvr.live',
             'https://thevoxel.com'
         ]
     });
-    static ECC = eccs_1.SLIP10Secp256k1ECC;
-    static COIN_TYPE = slip44_1.CoinTypes.Voxels;
+    static ECC = index_js_1.SLIP10Secp256k1ECC;
+    static COIN_TYPE = slip44_js_1.CoinTypes.Voxels;
     static SUPPORT_BIP38 = true;
-    static NETWORKS = new consts_1.Networks({
+    static NETWORKS = new consts_js_1.Networks({
         MAINNET: Mainnet
     });
     static DEFAULT_NETWORK = Voxels.NETWORKS.MAINNET;
-    static ENTROPIES = new consts_1.Entropies([
+    static ENTROPIES = new consts_js_1.Entropies([
         'BIP39'
     ]);
-    static MNEMONICS = new consts_1.Mnemonics([
+    static MNEMONICS = new consts_js_1.Mnemonics([
         'BIP39'
     ]);
-    static SEEDS = new consts_1.Seeds([
+    static SEEDS = new consts_js_1.Seeds([
         'BIP39'
     ]);
-    static HDS = new consts_1.HDs([
+    static HDS = new consts_js_1.HDs([
         'BIP32',
         'BIP44'
     ]);
     static DEFAULT_HD = Voxels.HDS.BIP44;
     static DEFAULT_PATH = `m/44'/${Voxels.COIN_TYPE}'/0'/0/0`;
-    static ADDRESSES = new consts_1.Addresses([
+    static ADDRESSES = new consts_js_1.Addresses([
         'P2PKH',
         'P2SH'
     ]);

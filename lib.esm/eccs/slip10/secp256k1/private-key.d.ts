@@ -1,5 +1,5 @@
-import { PrivateKey } from '../../private-key';
-import { PublicKey } from '../../public-key';
+import { PrivateKey } from '../../private-key.js';
+import { PublicKey } from '../../public-key.js';
 /**
  * Represents a SLIP10 Secp256k1 private key.
  * @extends PrivateKey

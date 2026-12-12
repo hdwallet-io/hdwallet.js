@@ -1,6 +1,6 @@
-import { Derivation } from './derivation';
-import { DerivationOptionsInterface } from '../interfaces';
-import { IndexType, DerivationType } from '../types';
+import { Derivation } from './derivation.js';
+import { DerivationOptionsInterface } from '../interfaces.js';
+import { IndexType, DerivationType } from '../types.js';
 export declare const ROLES: {
     readonly EXTERNAL_CHAIN: "external-chain";
     readonly INTERNAL_CHAIN: "internal-chain";

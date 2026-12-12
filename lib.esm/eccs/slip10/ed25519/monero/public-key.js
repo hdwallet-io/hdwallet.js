@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-import { SLIP10Ed25519MoneroPoint } from './point';
-import { SLIP10Ed25519PublicKey } from '../../ed25519';
-import { SLIP10_ED25519_CONST } from '../../../../consts';
+import { SLIP10Ed25519MoneroPoint } from './point.js';
+import { SLIP10Ed25519PublicKey } from '../../ed25519/index.js';
+import { SLIP10_ED25519_CONST } from '../../../../consts.js';
 /**
  * Represents a public key for the SLIP10 Ed25519 Monero curve.
  * @extends SLIP10Ed25519PublicKey

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 import { encode } from 'cbor2';
-import { Seed } from './seed';
-import { BIP39Seed } from './bip39';
-import { Cardano } from '../cryptocurrencies';
-import { BIP39Mnemonic } from '../mnemonics';
-import { blake2b256 } from '../crypto';
-import { bytesToString, hexToBytes } from '../utils';
-import { MnemonicError, SeedError } from '../exceptions';
+import { Seed } from './seed.js';
+import { BIP39Seed } from './bip39.js';
+import { Cardano } from '../cryptocurrencies/index.js';
+import { BIP39Mnemonic } from '../mnemonics/index.js';
+import { blake2b256 } from '../crypto.js';
+import { bytesToString, hexToBytes } from '../utils.js';
+import { MnemonicError, SeedError } from '../exceptions.js';
 /**
  * Represents a Cardano seed generator, supporting multiple
  * derivation standards including Byron (Icarus, Ledger, Legacy)

@@ -2,24 +2,24 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MONERO_ENTROPY_STRENGTHS = exports.MoneroEntropy = exports.ELECTRUM_V2_ENTROPY_STRENGTHS = exports.ElectrumV2Entropy = exports.ELECTRUM_V1_ENTROPY_STRENGTHS = exports.ElectrumV1Entropy = exports.BIP39_ENTROPY_STRENGTHS = exports.BIP39Entropy = exports.ALGORAND_ENTROPY_STRENGTHS = exports.AlgorandEntropy = exports.Entropy = exports.ENTROPIES = void 0;
-const entropy_1 = require("./entropy");
-Object.defineProperty(exports, "Entropy", { enumerable: true, get: function () { return entropy_1.Entropy; } });
-const algorand_1 = require("./algorand");
-Object.defineProperty(exports, "AlgorandEntropy", { enumerable: true, get: function () { return algorand_1.AlgorandEntropy; } });
-Object.defineProperty(exports, "ALGORAND_ENTROPY_STRENGTHS", { enumerable: true, get: function () { return algorand_1.ALGORAND_ENTROPY_STRENGTHS; } });
-const bip39_1 = require("./bip39");
-Object.defineProperty(exports, "BIP39Entropy", { enumerable: true, get: function () { return bip39_1.BIP39Entropy; } });
-Object.defineProperty(exports, "BIP39_ENTROPY_STRENGTHS", { enumerable: true, get: function () { return bip39_1.BIP39_ENTROPY_STRENGTHS; } });
-const v1_1 = require("./electrum/v1");
-Object.defineProperty(exports, "ElectrumV1Entropy", { enumerable: true, get: function () { return v1_1.ElectrumV1Entropy; } });
-Object.defineProperty(exports, "ELECTRUM_V1_ENTROPY_STRENGTHS", { enumerable: true, get: function () { return v1_1.ELECTRUM_V1_ENTROPY_STRENGTHS; } });
-const v2_1 = require("./electrum/v2");
-Object.defineProperty(exports, "ElectrumV2Entropy", { enumerable: true, get: function () { return v2_1.ElectrumV2Entropy; } });
-Object.defineProperty(exports, "ELECTRUM_V2_ENTROPY_STRENGTHS", { enumerable: true, get: function () { return v2_1.ELECTRUM_V2_ENTROPY_STRENGTHS; } });
-const monero_1 = require("./monero");
-Object.defineProperty(exports, "MoneroEntropy", { enumerable: true, get: function () { return monero_1.MoneroEntropy; } });
-Object.defineProperty(exports, "MONERO_ENTROPY_STRENGTHS", { enumerable: true, get: function () { return monero_1.MONERO_ENTROPY_STRENGTHS; } });
-const exceptions_1 = require("../exceptions");
+const entropy_js_1 = require("./entropy.js");
+Object.defineProperty(exports, "Entropy", { enumerable: true, get: function () { return entropy_js_1.Entropy; } });
+const algorand_js_1 = require("./algorand.js");
+Object.defineProperty(exports, "AlgorandEntropy", { enumerable: true, get: function () { return algorand_js_1.AlgorandEntropy; } });
+Object.defineProperty(exports, "ALGORAND_ENTROPY_STRENGTHS", { enumerable: true, get: function () { return algorand_js_1.ALGORAND_ENTROPY_STRENGTHS; } });
+const bip39_js_1 = require("./bip39.js");
+Object.defineProperty(exports, "BIP39Entropy", { enumerable: true, get: function () { return bip39_js_1.BIP39Entropy; } });
+Object.defineProperty(exports, "BIP39_ENTROPY_STRENGTHS", { enumerable: true, get: function () { return bip39_js_1.BIP39_ENTROPY_STRENGTHS; } });
+const v1_js_1 = require("./electrum/v1.js");
+Object.defineProperty(exports, "ElectrumV1Entropy", { enumerable: true, get: function () { return v1_js_1.ElectrumV1Entropy; } });
+Object.defineProperty(exports, "ELECTRUM_V1_ENTROPY_STRENGTHS", { enumerable: true, get: function () { return v1_js_1.ELECTRUM_V1_ENTROPY_STRENGTHS; } });
+const v2_js_1 = require("./electrum/v2.js");
+Object.defineProperty(exports, "ElectrumV2Entropy", { enumerable: true, get: function () { return v2_js_1.ElectrumV2Entropy; } });
+Object.defineProperty(exports, "ELECTRUM_V2_ENTROPY_STRENGTHS", { enumerable: true, get: function () { return v2_js_1.ELECTRUM_V2_ENTROPY_STRENGTHS; } });
+const monero_js_1 = require("./monero.js");
+Object.defineProperty(exports, "MoneroEntropy", { enumerable: true, get: function () { return monero_js_1.MoneroEntropy; } });
+Object.defineProperty(exports, "MONERO_ENTROPY_STRENGTHS", { enumerable: true, get: function () { return monero_js_1.MONERO_ENTROPY_STRENGTHS; } });
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * A class containing all supported entropy types.
  * @class
@@ -30,11 +30,11 @@ class ENTROPIES {
      * @type {Record<string, typeof Entropy>}
      */
     static dictionary = {
-        [algorand_1.AlgorandEntropy.getName()]: algorand_1.AlgorandEntropy,
-        [bip39_1.BIP39Entropy.getName()]: bip39_1.BIP39Entropy,
-        [v1_1.ElectrumV1Entropy.getName()]: v1_1.ElectrumV1Entropy,
-        [v2_1.ElectrumV2Entropy.getName()]: v2_1.ElectrumV2Entropy,
-        [monero_1.MoneroEntropy.getName()]: monero_1.MoneroEntropy
+        [algorand_js_1.AlgorandEntropy.getName()]: algorand_js_1.AlgorandEntropy,
+        [bip39_js_1.BIP39Entropy.getName()]: bip39_js_1.BIP39Entropy,
+        [v1_js_1.ElectrumV1Entropy.getName()]: v1_js_1.ElectrumV1Entropy,
+        [v2_js_1.ElectrumV2Entropy.getName()]: v2_js_1.ElectrumV2Entropy,
+        [monero_js_1.MoneroEntropy.getName()]: monero_js_1.MoneroEntropy
     };
     /**
      * Return all entropy names.
@@ -58,7 +58,7 @@ class ENTROPIES {
      */
     static getEntropyClass(name) {
         if (!this.isEntropy(name)) {
-            throw new exceptions_1.EntropyError('Invalid Entropy name', { expected: this.getNames(), got: name });
+            throw new exceptions_js_1.EntropyError('Invalid Entropy name', { expected: this.getNames(), got: name });
         }
         return this.dictionary[name];
     }

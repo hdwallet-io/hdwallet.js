@@ -1,6 +1,6 @@
-import { PublicKey } from '../eccs';
-import { Address } from './address';
-import { AddressOptionsInterface } from '../interfaces';
+import { PublicKey } from '../eccs/index.js';
+import { Address } from './address.js';
+import { AddressOptionsInterface } from '../interfaces.js';
 /**
  * Class representing a Tron blockchain address.
  * Provides methods for encoding a public key to a Tron address and decoding a Tron address to its raw hash.

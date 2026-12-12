@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-import { Seed } from './seed';
-import { BIP39Mnemonic } from '../mnemonics';
-import { pbkdf2HmacSha512 } from '../crypto';
-import { bytesToString } from '../utils';
-import { MnemonicError } from '../exceptions';
+import { Seed } from './seed.js';
+import { BIP39Mnemonic } from '../mnemonics/index.js';
+import { pbkdf2HmacSha512 } from '../crypto.js';
+import { bytesToString } from '../utils.js';
+import { MnemonicError } from '../exceptions.js';
 /**
  * BIP39Seed provides functionality for deriving a cryptographic seed
  * from a valid BIP39 mnemonic phrase using PBKDF2 with HMAC-SHA512.

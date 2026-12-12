@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OKTChainAddress = void 0;
-const ethereum_1 = require("./ethereum");
-const bech32_1 = require("../libs/bech32");
-const cryptocurrencies_1 = require("../cryptocurrencies");
-const utils_1 = require("../utils");
-const address_1 = require("./address");
-const exceptions_1 = require("../exceptions");
+const ethereum_js_1 = require("./ethereum.js");
+const bech32_js_1 = require("../libs/bech32.js");
+const index_js_1 = require("../cryptocurrencies/index.js");
+const utils_js_1 = require("../utils.js");
+const address_js_1 = require("./address.js");
+const exceptions_js_1 = require("../exceptions.js");
 /**
  * Class representing an OKT-Chain blockchain address.
  * Uses Ethereum-style addresses as the base and encodes them in Bech32 format for OKT-Chain.
  */
-class OKTChainAddress extends address_1.Address {
-    static hrp = cryptocurrencies_1.OKTChain.NETWORKS.MAINNET.HRP;
+class OKTChainAddress extends address_js_1.Address {
+    static hrp = index_js_1.OKTChain.NETWORKS.MAINNET.HRP;
     /**
      * Returns the display name of this address type.
      * @returns {string} Name of the address type ("OKT-Chain").
@@ -34,15 +34,15 @@ class OKTChainAddress extends address_1.Address {
     static encode(publicKey, options = {
         hrp: this.hrp
     }) {
-        const baseEth = ethereum_1.EthereumAddress.encode(publicKey, {
+        const baseEth = ethereum_js_1.EthereumAddress.encode(publicKey, {
             skipChecksumEncode: true
         });
         const ethHexWithoutPrefix = baseEth.slice(2); // strip "0x"
-        const bytes = (0, utils_1.getBytes)(ethHexWithoutPrefix);
+        const bytes = (0, utils_js_1.getBytes)(ethHexWithoutPrefix);
         const hrp = options.hrp ?? this.hrp;
-        const encoded = (0, bech32_1.bech32Encode)(hrp, bytes);
+        const encoded = (0, bech32_js_1.bech32Encode)(hrp, bytes);
         if (!encoded) {
-            throw new exceptions_1.AddressError('Failed to encode OKTChain Bech32 address');
+            throw new exceptions_js_1.AddressError('Failed to encode OKTChain Bech32 address');
         }
         return encoded;
     }
@@ -58,12 +58,12 @@ class OKTChainAddress extends address_1.Address {
         hrp: this.hrp
     }) {
         const hrp = options.hrp ?? this.hrp;
-        const [decodedHrp, data] = (0, bech32_1.bech32Decode)(hrp, address);
+        const [decodedHrp, data] = (0, bech32_js_1.bech32Decode)(hrp, address);
         if (!decodedHrp || !data) {
-            throw new exceptions_1.AddressError('Failed to decode OKTChain Bech32 address');
+            throw new exceptions_js_1.AddressError('Failed to decode OKTChain Bech32 address');
         }
-        const ethHex = ethereum_1.EthereumAddress.addressPrefix + (0, utils_1.bytesToString)(data);
-        return ethereum_1.EthereumAddress.decode(ethHex, {
+        const ethHex = ethereum_js_1.EthereumAddress.addressPrefix + (0, utils_js_1.bytesToString)(data);
+        return ethereum_js_1.EthereumAddress.decode(ethHex, {
             skipChecksumEncode: true
         });
     }

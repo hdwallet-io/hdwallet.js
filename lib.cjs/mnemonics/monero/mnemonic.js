@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MoneroMnemonic = exports.MONERO_MNEMONIC_LANGUAGES = exports.MONERO_MNEMONIC_WORDS = void 0;
-const mnemonic_1 = require("../mnemonic");
-const entropies_1 = require("../../entropies");
-const crypto_1 = require("../../crypto");
-const utils_1 = require("../../utils");
-const exceptions_1 = require("../../exceptions");
-const wordlists_1 = require("./wordlists");
+const mnemonic_js_1 = require("../mnemonic.js");
+const index_js_1 = require("../../entropies/index.js");
+const crypto_js_1 = require("../../crypto.js");
+const utils_js_1 = require("../../utils.js");
+const exceptions_js_1 = require("../../exceptions.js");
+const index_js_2 = require("./wordlists/index.js");
 exports.MONERO_MNEMONIC_WORDS = {
     TWELVE: 12,
     THIRTEEN: 13,
@@ -33,7 +33,7 @@ exports.MONERO_MNEMONIC_LANGUAGES = {
  * and variable word counts (12, 13, 24, or 25 words). Provides encoding and decoding
  * between entropy and mnemonic phrases with optional checksum validation.
  */
-class MoneroMnemonic extends mnemonic_1.Mnemonic {
+class MoneroMnemonic extends mnemonic_js_1.Mnemonic {
     static wordBitLength = 11;
     static wordsList = [
         exports.MONERO_MNEMONIC_WORDS.TWELVE,
@@ -42,10 +42,10 @@ class MoneroMnemonic extends mnemonic_1.Mnemonic {
         exports.MONERO_MNEMONIC_WORDS.TWENTY_FIVE
     ];
     static wordsToStrength = {
-        12: entropies_1.MONERO_ENTROPY_STRENGTHS.ONE_HUNDRED_TWENTY_EIGHT,
-        13: entropies_1.MONERO_ENTROPY_STRENGTHS.ONE_HUNDRED_TWENTY_EIGHT,
-        24: entropies_1.MONERO_ENTROPY_STRENGTHS.TWO_HUNDRED_FIFTY_SIX,
-        25: entropies_1.MONERO_ENTROPY_STRENGTHS.TWO_HUNDRED_FIFTY_SIX
+        12: index_js_1.MONERO_ENTROPY_STRENGTHS.ONE_HUNDRED_TWENTY_EIGHT,
+        13: index_js_1.MONERO_ENTROPY_STRENGTHS.ONE_HUNDRED_TWENTY_EIGHT,
+        24: index_js_1.MONERO_ENTROPY_STRENGTHS.TWO_HUNDRED_FIFTY_SIX,
+        25: index_js_1.MONERO_ENTROPY_STRENGTHS.TWO_HUNDRED_FIFTY_SIX
     };
     static checksumWordCounts = [
         exports.MONERO_MNEMONIC_WORDS.THIRTEEN,
@@ -65,16 +65,16 @@ class MoneroMnemonic extends mnemonic_1.Mnemonic {
         [exports.MONERO_MNEMONIC_LANGUAGES.SPANISH]: 4,
     };
     static wordLists = {
-        [exports.MONERO_MNEMONIC_LANGUAGES.CHINESE_SIMPLIFIED]: wordlists_1.MONERO_CHINESE_SIMPLIFIED_WORDLIST,
-        [exports.MONERO_MNEMONIC_LANGUAGES.DUTCH]: wordlists_1.MONERO_DUTCH_WORDLIST,
-        [exports.MONERO_MNEMONIC_LANGUAGES.ENGLISH]: wordlists_1.MONERO_ENGLISH_WORDLIST,
-        [exports.MONERO_MNEMONIC_LANGUAGES.FRENCH]: wordlists_1.MONERO_FRENCH_WORDLIST,
-        [exports.MONERO_MNEMONIC_LANGUAGES.GERMAN]: wordlists_1.MONERO_GERMAN_WORDLIST,
-        [exports.MONERO_MNEMONIC_LANGUAGES.ITALIAN]: wordlists_1.MONERO_ITALIAN_WORDLIST,
-        [exports.MONERO_MNEMONIC_LANGUAGES.JAPANESE]: wordlists_1.MONERO_JAPANESE_WORDLIST,
-        [exports.MONERO_MNEMONIC_LANGUAGES.PORTUGUESE]: wordlists_1.MONERO_PORTUGUESE_WORDLIST,
-        [exports.MONERO_MNEMONIC_LANGUAGES.RUSSIAN]: wordlists_1.MONERO_RUSSIAN_WORDLIST,
-        [exports.MONERO_MNEMONIC_LANGUAGES.SPANISH]: wordlists_1.MONERO_SPANISH_WORDLIST
+        [exports.MONERO_MNEMONIC_LANGUAGES.CHINESE_SIMPLIFIED]: index_js_2.MONERO_CHINESE_SIMPLIFIED_WORDLIST,
+        [exports.MONERO_MNEMONIC_LANGUAGES.DUTCH]: index_js_2.MONERO_DUTCH_WORDLIST,
+        [exports.MONERO_MNEMONIC_LANGUAGES.ENGLISH]: index_js_2.MONERO_ENGLISH_WORDLIST,
+        [exports.MONERO_MNEMONIC_LANGUAGES.FRENCH]: index_js_2.MONERO_FRENCH_WORDLIST,
+        [exports.MONERO_MNEMONIC_LANGUAGES.GERMAN]: index_js_2.MONERO_GERMAN_WORDLIST,
+        [exports.MONERO_MNEMONIC_LANGUAGES.ITALIAN]: index_js_2.MONERO_ITALIAN_WORDLIST,
+        [exports.MONERO_MNEMONIC_LANGUAGES.JAPANESE]: index_js_2.MONERO_JAPANESE_WORDLIST,
+        [exports.MONERO_MNEMONIC_LANGUAGES.PORTUGUESE]: index_js_2.MONERO_PORTUGUESE_WORDLIST,
+        [exports.MONERO_MNEMONIC_LANGUAGES.RUSSIAN]: index_js_2.MONERO_RUSSIAN_WORDLIST,
+        [exports.MONERO_MNEMONIC_LANGUAGES.SPANISH]: index_js_2.MONERO_SPANISH_WORDLIST
     };
     /**
      * Returns the name of this mnemonic type.
@@ -93,14 +93,14 @@ class MoneroMnemonic extends mnemonic_1.Mnemonic {
      */
     static fromWords(count, language) {
         if (!this.wordsList.includes(count)) {
-            throw new exceptions_1.MnemonicError('Invalid word count', { expected: this.wordsList, got: count });
+            throw new exceptions_js_1.MnemonicError('Invalid word count', { expected: this.wordsList, got: count });
         }
         let options = {};
         if (this.checksumWordCounts.includes(count)) {
             options = { checksum: true };
         }
         const strength = this.wordsToStrength[count];
-        const entropyBytes = entropies_1.MoneroEntropy.generate(strength);
+        const entropyBytes = index_js_1.MoneroEntropy.generate(strength);
         return this.encode(entropyBytes, language, options);
     }
     /**
@@ -114,13 +114,13 @@ class MoneroMnemonic extends mnemonic_1.Mnemonic {
     static fromEntropy(entropy, language, options = {}) {
         let raw;
         if (typeof entropy === 'string') {
-            raw = (0, utils_1.hexToBytes)(entropy);
+            raw = (0, utils_js_1.hexToBytes)(entropy);
         }
         else if (entropy instanceof Uint8Array) {
             raw = entropy;
         }
         else {
-            raw = (0, utils_1.hexToBytes)(entropy.getEntropy());
+            raw = (0, utils_js_1.hexToBytes)(entropy.getEntropy());
         }
         return this.encode(raw, language, options);
     }
@@ -135,9 +135,9 @@ class MoneroMnemonic extends mnemonic_1.Mnemonic {
      * @throws {Error} If the wordlist length is incorrect.
      */
     static encode(entropy, language, options = {}) {
-        const entropyBytes = (0, utils_1.getBytes)(entropy);
-        if (!entropies_1.MoneroEntropy.isValidBytesStrength(entropyBytes.length)) {
-            throw new exceptions_1.EntropyError('Wrong entropy strength', { expected: entropies_1.MoneroEntropy.strengths, got: entropyBytes.length * 8 });
+        const entropyBytes = (0, utils_js_1.getBytes)(entropy);
+        if (!index_js_1.MoneroEntropy.isValidBytesStrength(entropyBytes.length)) {
+            throw new exceptions_js_1.EntropyError('Wrong entropy strength', { expected: index_js_1.MoneroEntropy.strengths, got: entropyBytes.length * 8 });
         }
         const rawList = this.getWordsListByLanguage(language, this.wordLists);
         const wordList = this.normalize(rawList);
@@ -147,13 +147,13 @@ class MoneroMnemonic extends mnemonic_1.Mnemonic {
         const mnemonic = [];
         for (let i = 0; i < entropyBytes.length; i += 4) {
             const chunk = entropyBytes.slice(i, i + 4);
-            mnemonic.push(...(0, utils_1.bytesChunkToWords)(chunk, wordList, 'little'));
+            mnemonic.push(...(0, utils_js_1.bytesChunkToWords)(chunk, wordList, 'little'));
         }
         if (options.checksum) {
             const prefixLen = this.languageUniquePrefixLengths[language];
             const prefixes = mnemonic.map(w => w.slice(0, prefixLen)).join('');
             const lenBig = BigInt(mnemonic.length);
-            const idxBig = (0, utils_1.bytesToInteger)((0, crypto_1.crc32)(prefixes)) % lenBig;
+            const idxBig = (0, utils_js_1.bytesToInteger)((0, crypto_js_1.crc32)(prefixes)) % lenBig;
             const idx = Number(idxBig);
             mnemonic.push(mnemonic[idx]);
         }
@@ -172,7 +172,7 @@ class MoneroMnemonic extends mnemonic_1.Mnemonic {
         const words = this.normalize(input);
         const count = words.length;
         if (!this.wordsList.includes(count)) {
-            throw new exceptions_1.MnemonicError('Invalid word count', { expected: this.wordsList, got: count });
+            throw new exceptions_js_1.MnemonicError('Invalid word count', { expected: this.wordsList, got: count });
         }
         const [wordsList, language] = this.findLanguage(words, this.wordLists);
         if (wordsList.length !== 1626) {
@@ -184,20 +184,20 @@ class MoneroMnemonic extends mnemonic_1.Mnemonic {
             const prefixLen = this.languageUniquePrefixLengths[language];
             const prefixes = phraseWords.map(w => w.slice(0, prefixLen)).join('');
             const lenBig = BigInt(phraseWords.length);
-            const idxBig = (0, utils_1.bytesToInteger)((0, crypto_1.crc32)(prefixes)) % lenBig;
+            const idxBig = (0, utils_js_1.bytesToInteger)((0, crypto_js_1.crc32)(prefixes)) % lenBig;
             const idx = Number(idxBig);
             const expected = phraseWords[idx];
             if (last !== expected) {
-                throw new exceptions_1.ChecksumError('Invalid checksum', { expected, got: last });
+                throw new exceptions_js_1.ChecksumError('Invalid checksum', { expected, got: last });
             }
         }
         const buffers = [];
         for (let i = 0; i < phraseWords.length; i += 3) {
             const [w1, w2, w3] = phraseWords.slice(i, i + 3);
-            const chunk = (0, utils_1.wordsToBytesChunk)(w1, w2, w3, wordsList, 'little');
-            buffers.push((0, utils_1.getBytes)(chunk));
+            const chunk = (0, utils_js_1.wordsToBytesChunk)(w1, w2, w3, wordsList, 'little');
+            buffers.push((0, utils_js_1.getBytes)(chunk));
         }
-        return (0, utils_1.bytesToHex)((0, utils_1.concatBytes)(...buffers), false);
+        return (0, utils_js_1.bytesToHex)((0, utils_js_1.concatBytes)(...buffers), false);
     }
     /**
      * Normalizes mnemonic input into a lowercase word array.

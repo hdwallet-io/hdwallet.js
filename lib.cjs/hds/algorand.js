@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AlgorandHD = void 0;
-const crypto_1 = require("../crypto");
-const utils_1 = require("../utils");
-const eccs_1 = require("../eccs");
-const exceptions_1 = require("../exceptions");
-const addresses_1 = require("../addresses");
-const cryptocurrencies_1 = require("../cryptocurrencies");
-const bip32_1 = require("./bip32");
+const crypto_js_1 = require("../crypto.js");
+const utils_js_1 = require("../utils.js");
+const index_js_1 = require("../eccs/index.js");
+const exceptions_js_1 = require("../exceptions.js");
+const index_js_2 = require("../addresses/index.js");
+const index_js_3 = require("../cryptocurrencies/index.js");
+const bip32_js_1 = require("./bip32.js");
 /**
  * Hierarchical Deterministic (HD) wallet implementation for the **Algorand** blockchain.
  *
@@ -17,9 +17,9 @@ const bip32_1 = require("./bip32");
  * and key validation for the Ed25519 curve used by Algorand.
  *
  */
-class AlgorandHD extends bip32_1.BIP32HD {
+class AlgorandHD extends bip32_js_1.BIP32HD {
     constructor() {
-        super({ ecc: eccs_1.KholawEd25519ECC });
+        super({ ecc: index_js_1.KholawEd25519ECC });
     }
     /**
      * Returns the human-readable name of this HD scheme.
@@ -37,11 +37,11 @@ class AlgorandHD extends bip32_1.BIP32HD {
      * @returns {this} The initialized AlgorandHD instance.
      */
     fromSeed(seed) {
-        const rawSeed = (0, utils_1.getBytes)(seed.getSeed?.() ?? seed);
+        const rawSeed = (0, utils_js_1.getBytes)(seed.getSeed?.() ?? seed);
         if (rawSeed.length < 16) {
-            throw new exceptions_1.SeedError('Invalid seed length: expected >= 16 bytes');
+            throw new exceptions_js_1.SeedError('Invalid seed length: expected >= 16 bytes');
         }
-        const k = (0, crypto_1.sha512)(rawSeed);
+        const k = (0, crypto_js_1.sha512)(rawSeed);
         let kL = new Uint8Array(k.slice(0, 32));
         let kR = k.slice(32, 64);
         const clampKL = (kL) => {
@@ -51,12 +51,12 @@ class AlgorandHD extends bip32_1.BIP32HD {
             return kL;
         };
         while ((kL[31] & 0b00100000) !== 0) {
-            const updated = (0, crypto_1.hmacSha512)(kL, kR);
+            const updated = (0, crypto_js_1.hmacSha512)(kL, kR);
             kL = new Uint8Array(updated.slice(0, 32));
             kR = updated.slice(32, 64);
         }
         kL = new Uint8Array(clampKL(kL));
-        const chainCode = (0, crypto_1.sha256)(Uint8Array.from([0x01, ...rawSeed]));
+        const chainCode = (0, crypto_js_1.sha256)(Uint8Array.from([0x01, ...rawSeed]));
         this.seed = rawSeed;
         this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(new Uint8Array([...kL, ...kR]));
         this.rootChainCode = chainCode;
@@ -80,13 +80,13 @@ class AlgorandHD extends bip32_1.BIP32HD {
     drive(index) {
         // BIP32 serializes the depth as a single byte, so extended keys can't be deeper than 255
         if (this.depth >= 255) {
-            throw new exceptions_1.DerivationError("Derivation depth can't exceed 255");
+            throw new exceptions_js_1.DerivationError("Derivation depth can't exceed 255");
         }
         const G = 9;
-        const indexBytes = (0, utils_1.integerToBytes)(index, 4, 'little');
+        const indexBytes = (0, utils_js_1.integerToBytes)(index, 4, 'little');
         const cc = this.chainCode;
         if (!cc)
-            throw new exceptions_1.DerivationError('Chain code is not set');
+            throw new exceptions_js_1.DerivationError('Chain code is not set');
         const trunc256MinusGBits = (buf, g) => {
             const out = buf.slice();
             let remaining = g;
@@ -106,42 +106,42 @@ class AlgorandHD extends bip32_1.BIP32HD {
         // Hardened
         if (index & 0x80000000) {
             if (!this.privateKey)
-                throw new exceptions_1.DerivationError('Private key required for hardened derivation');
+                throw new exceptions_js_1.DerivationError('Private key required for hardened derivation');
             const rawKey = this.privateKey.getRaw();
             const kL = rawKey.slice(0, 32);
             const kR = rawKey.slice(32);
-            const z = (0, crypto_1.hmacSha512)(cc, Uint8Array.from([0x00, ...kL, ...kR, ...indexBytes]));
+            const z = (0, crypto_js_1.hmacSha512)(cc, Uint8Array.from([0x00, ...kL, ...kR, ...indexBytes]));
             const zL = trunc256MinusGBits(z.slice(0, 32), G);
             const zR = z.slice(32);
-            childCC = (0, crypto_1.hmacSha512)(cc, Uint8Array.from([0x01, ...kL, ...kR, ...indexBytes])).slice(32);
-            const kLInt = (0, utils_1.bytesToInteger)(kL, true);
-            const zLInt = (0, utils_1.bytesToInteger)(zL, true);
-            const newKL = (0, utils_1.integerToBytes)(kLInt + BigInt(8) * zLInt, 32, 'little');
-            const newKR = (0, utils_1.integerToBytes)(((0, utils_1.bytesToInteger)(kR, true) + (0, utils_1.bytesToInteger)(zR, true)) % BigInt(2 ** 256), 32, 'little');
-            if ((0, utils_1.bytesToInteger)(newKL, true) >= 2 ** 255) {
-                throw new exceptions_1.DerivationError('zL * 8 + kL exceeds Ed25519 scalar limit');
+            childCC = (0, crypto_js_1.hmacSha512)(cc, Uint8Array.from([0x01, ...kL, ...kR, ...indexBytes])).slice(32);
+            const kLInt = (0, utils_js_1.bytesToInteger)(kL, true);
+            const zLInt = (0, utils_js_1.bytesToInteger)(zL, true);
+            const newKL = (0, utils_js_1.integerToBytes)(kLInt + BigInt(8) * zLInt, 32, 'little');
+            const newKR = (0, utils_js_1.integerToBytes)(((0, utils_js_1.bytesToInteger)(kR, true) + (0, utils_js_1.bytesToInteger)(zR, true)) % BigInt(2 ** 256), 32, 'little');
+            if ((0, utils_js_1.bytesToInteger)(newKL, true) >= 2 ** 255) {
+                throw new exceptions_js_1.DerivationError('zL * 8 + kL exceeds Ed25519 scalar limit');
             }
             const childKey = this.ecc.PRIVATE_KEY.fromBytes(new Uint8Array([...newKL, ...newKR]));
             this.privateKey = childKey;
-            this.parentFingerprint = (0, utils_1.getBytes)(this.getFingerprint());
+            this.parentFingerprint = (0, utils_js_1.getBytes)(this.getFingerprint());
             this.publicKey = childKey.getPublicKey();
         }
         else {
             if (!this.publicKey)
-                throw new exceptions_1.DerivationError('Public key required for non-hardened derivation');
+                throw new exceptions_js_1.DerivationError('Public key required for non-hardened derivation');
             const A = this.publicKey.getRawCompressed().slice(1);
-            const z = (0, crypto_1.hmacSha512)(cc, Uint8Array.from([0x02, ...A, ...indexBytes]));
+            const z = (0, crypto_js_1.hmacSha512)(cc, Uint8Array.from([0x02, ...A, ...indexBytes]));
             const zL = trunc256MinusGBits(z.slice(0, 32), G);
-            childCC = (0, crypto_1.hmacSha512)(cc, Uint8Array.from([0x03, ...A, ...indexBytes])).slice(32);
-            const scalar = BigInt(8) * (0, utils_1.bytesToInteger)(zL, true);
+            childCC = (0, crypto_js_1.hmacSha512)(cc, Uint8Array.from([0x03, ...A, ...indexBytes])).slice(32);
+            const scalar = BigInt(8) * (0, utils_js_1.bytesToInteger)(zL, true);
             const point = this.publicKey.getPoint().add(this.ecc.GENERATOR.multiply(scalar));
-            this.parentFingerprint = (0, utils_1.getBytes)(this.getFingerprint());
+            this.parentFingerprint = (0, utils_js_1.getBytes)(this.getFingerprint());
             this.publicKey = this.ecc.PUBLIC_KEY.fromPoint(point);
         }
         this.chainCode = childCC;
         this.depth += 1;
         this.index = index;
-        this.fingerprint = (0, utils_1.getBytes)(this.getFingerprint());
+        this.fingerprint = (0, utils_js_1.getBytes)(this.getFingerprint());
         return this;
     }
     /**
@@ -152,7 +152,7 @@ class AlgorandHD extends bip32_1.BIP32HD {
      * @param {boolean} [encoded=true] Whether to return the base58-encoded key string.
      * @returns {string | null} The root xprv or `null` if unavailable.
      */
-    getRootXPrivateKey(version = cryptocurrencies_1.Algorand.NETWORKS.MAINNET.XPRIVATE_KEY_VERSIONS.P2PKH, encoded = true) {
+    getRootXPrivateKey(version = index_js_3.Algorand.NETWORKS.MAINNET.XPRIVATE_KEY_VERSIONS.P2PKH, encoded = true) {
         return super.getRootXPrivateKey(version, encoded);
     }
     /**
@@ -163,7 +163,7 @@ class AlgorandHD extends bip32_1.BIP32HD {
      * @param {boolean} [encoded=true] Whether to return the base58-encoded key string.
      * @returns {string | null} The xprv string or `null` if not set.
      */
-    getXPrivateKey(version = cryptocurrencies_1.Algorand.NETWORKS.MAINNET.XPRIVATE_KEY_VERSIONS.P2PKH, encoded = true) {
+    getXPrivateKey(version = index_js_3.Algorand.NETWORKS.MAINNET.XPRIVATE_KEY_VERSIONS.P2PKH, encoded = true) {
         return super.getXPrivateKey(version, encoded);
     }
     /**
@@ -172,7 +172,7 @@ class AlgorandHD extends bip32_1.BIP32HD {
      * @returns {string} The encoded Algorand address.
      */
     getAddress() {
-        return addresses_1.AlgorandAddress.encode(this.publicKey);
+        return index_js_2.AlgorandAddress.encode(this.publicKey);
     }
 }
 exports.AlgorandHD = AlgorandHD;

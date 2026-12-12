@@ -1,5 +1,5 @@
-import { EthereumAddress } from './ethereum';
-import { Address } from './address';
+import { EthereumAddress } from './ethereum.js';
+import { Address } from './address.js';
 /**
  * Class representing a XinFin blockchain address.
  * Inherits from EthereumAddress since XinFin uses Ethereum-compatible addresses (hexadecimal with "0x" prefix).

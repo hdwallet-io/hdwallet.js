@@ -1,5 +1,5 @@
-import { Seed } from '../seeds';
-import { BIP32HD } from './bip32';
+import { Seed } from '../seeds/index.js';
+import { BIP32HD } from './bip32.js';
 /**
  * Hierarchical Deterministic (HD) wallet implementation for the **Algorand** blockchain.
  *

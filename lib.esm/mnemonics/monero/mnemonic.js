@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-import { Mnemonic } from '../mnemonic';
-import { MoneroEntropy, MONERO_ENTROPY_STRENGTHS } from '../../entropies';
-import { crc32 } from '../../crypto';
-import { hexToBytes, bytesToHex, bytesToInteger, bytesChunkToWords, wordsToBytesChunk, getBytes, concatBytes } from '../../utils';
-import { MnemonicError, EntropyError, ChecksumError } from '../../exceptions';
-import { MONERO_CHINESE_SIMPLIFIED_WORDLIST, MONERO_DUTCH_WORDLIST, MONERO_ENGLISH_WORDLIST, MONERO_FRENCH_WORDLIST, MONERO_GERMAN_WORDLIST, MONERO_ITALIAN_WORDLIST, MONERO_JAPANESE_WORDLIST, MONERO_PORTUGUESE_WORDLIST, MONERO_RUSSIAN_WORDLIST, MONERO_SPANISH_WORDLIST } from './wordlists';
+import { Mnemonic } from '../mnemonic.js';
+import { MoneroEntropy, MONERO_ENTROPY_STRENGTHS } from '../../entropies/index.js';
+import { crc32 } from '../../crypto.js';
+import { hexToBytes, bytesToHex, bytesToInteger, bytesChunkToWords, wordsToBytesChunk, getBytes, concatBytes } from '../../utils.js';
+import { MnemonicError, EntropyError, ChecksumError } from '../../exceptions.js';
+import { MONERO_CHINESE_SIMPLIFIED_WORDLIST, MONERO_DUTCH_WORDLIST, MONERO_ENGLISH_WORDLIST, MONERO_FRENCH_WORDLIST, MONERO_GERMAN_WORDLIST, MONERO_ITALIAN_WORDLIST, MONERO_JAPANESE_WORDLIST, MONERO_PORTUGUESE_WORDLIST, MONERO_RUSSIAN_WORDLIST, MONERO_SPANISH_WORDLIST } from './wordlists/index.js';
 export const MONERO_MNEMONIC_WORDS = {
     TWELVE: 12,
     THIRTEEN: 13,

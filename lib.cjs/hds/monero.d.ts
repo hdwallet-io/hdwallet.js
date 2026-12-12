@@ -1,9 +1,9 @@
-import { Seed } from '../seeds';
-import { PrivateKey, PublicKey } from '../eccs';
-import { MoneroDerivation } from '../derivations';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
-import { Network } from '../cryptocurrencies/cryptocurrency';
-import { HD } from './hd';
+import { Seed } from '../seeds/index.js';
+import { PrivateKey, PublicKey } from '../eccs/index.js';
+import { MoneroDerivation } from '../derivations/index.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
+import { Network } from '../cryptocurrencies/cryptocurrency.js';
+import { HD } from './hd.js';
 /**
  * Implements hierarchical deterministic (HD) wallet logic for Monero.
  * Supports primary, integrated, and subaddresses according to Monero's key derivation rules.

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { CoinTypes } from '../slip44';
-import { SLIP10Ed25519ECC } from '../eccs';
-import { Info, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, Params, XPrivateKeyVersions, XPublicKeyVersions } from '../consts';
-import { Cryptocurrency, Network } from './cryptocurrency';
+import { CoinTypes } from '../slip44.js';
+import { SLIP10Ed25519ECC } from '../eccs/index.js';
+import { Info, Entropies, Mnemonics, Seeds, HDs, Addresses, AddressTypes, Networks, Params, XPrivateKeyVersions, XPublicKeyVersions } from '../consts.js';
+import { Cryptocurrency, Network } from './cryptocurrency.js';
 export class Mainnet extends Network {
     static NAME = 'mainnet';
     static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -51,8 +51,8 @@ export class PiNetwork extends Cryptocurrency {
     static SEMANTICS = ['p2pkh'];
     static DEFAULT_SEMANTIC = 'p2pkh';
     static ADDRESS_TYPES = new AddressTypes({
-        PRIVATE_KEY: 'private_key',
-        PUBLIC_KEY: 'public_key'
+        PRIVATE_KEY: 'privateKey',
+        PUBLIC_KEY: 'publicKey'
     });
     static DEFAULT_ADDRESS_TYPE = PiNetwork.ADDRESS_TYPES.PUBLIC_KEY;
     static PARAMS = new Params({

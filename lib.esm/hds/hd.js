@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { ECCError } from '../exceptions';
+import { ECCError } from '../exceptions.js';
 /**
  * Base class for Hierarchical Deterministic (HD) wallets.
  * Provides a common interface for key and address derivation across multiple blockchain protocols.

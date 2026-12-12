@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-import { Derivation } from './derivation';
-import { normalizeDerivation } from '../utils';
-import { DerivationError } from '../exceptions';
+import { Derivation } from './derivation.js';
+import { normalizeDerivation } from '../utils.js';
+import { DerivationError } from '../exceptions.js';
 /**
  * Represents a custom derivation path that does not conform to a specific standard (like BIP44).
  *

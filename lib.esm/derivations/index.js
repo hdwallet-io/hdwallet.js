@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
-import { Derivation } from './derivation';
-import { CustomDerivation } from './custom';
-import { BIP44Derivation, CHANGES } from './bip44';
-import { BIP49Derivation } from './bip49';
-import { BIP84Derivation } from './bip84';
-import { BIP86Derivation } from './bip86';
-import { CIP1852Derivation, ROLES } from './cip1852';
-import { ElectrumDerivation } from './electrum';
-import { MoneroDerivation } from './monero';
-import { HDWDerivation } from './hdw';
-import { DerivationError } from '../exceptions';
+import { Derivation } from './derivation.js';
+import { CustomDerivation } from './custom.js';
+import { BIP44Derivation, CHANGES } from './bip44.js';
+import { BIP49Derivation } from './bip49.js';
+import { BIP84Derivation } from './bip84.js';
+import { BIP86Derivation } from './bip86.js';
+import { CIP1852Derivation, ROLES } from './cip1852.js';
+import { ElectrumDerivation } from './electrum.js';
+import { MoneroDerivation } from './monero.js';
+import { HDWDerivation } from './hdw.js';
+import { DerivationError } from '../exceptions.js';
 /**
  * A registry for all derivation classes.
  * Provides methods to access, validate, and retrieve derivation class definitions.

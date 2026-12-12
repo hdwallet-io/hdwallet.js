@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MoneroDerivation = void 0;
-const derivation_1 = require("./derivation");
-const utils_1 = require("../utils");
+const derivation_js_1 = require("./derivation.js");
+const utils_js_1 = require("../utils.js");
 /**
  * MoneroDerivation implements a hierarchical derivation path for Monero wallets.
  *
  **/
-class MoneroDerivation extends derivation_1.Derivation {
+class MoneroDerivation extends derivation_js_1.Derivation {
     minor;
     major;
     /**
@@ -19,8 +19,8 @@ class MoneroDerivation extends derivation_1.Derivation {
         minor: 1, major: 0
     }) {
         super(options);
-        this.minor = (0, utils_1.normalizeIndex)(options.minor ?? 0, false);
-        this.major = (0, utils_1.normalizeIndex)(options.major ?? 0, false);
+        this.minor = (0, utils_js_1.normalizeIndex)(options.minor ?? 0, false);
+        this.major = (0, utils_js_1.normalizeIndex)(options.major ?? 0, false);
         this.updateDerivation();
     }
     /**
@@ -31,8 +31,8 @@ class MoneroDerivation extends derivation_1.Derivation {
         return 'Monero';
     }
     updateDerivation() {
-        const [path, indexes, derivations] = (0, utils_1.normalizeDerivation)(`m/${(0, utils_1.indexTupleToString)(this.minor)}/` +
-            `${(0, utils_1.indexTupleToString)(this.major)}`);
+        const [path, indexes, derivations] = (0, utils_js_1.normalizeDerivation)(`m/${(0, utils_js_1.indexTupleToString)(this.minor)}/` +
+            `${(0, utils_js_1.indexTupleToString)(this.major)}`);
         this.derivations = derivations;
         this.indexes = indexes;
         this.path = path;
@@ -43,7 +43,7 @@ class MoneroDerivation extends derivation_1.Derivation {
      * @returns {this} - Returns the derivation instance for chaining.
      */
     fromMinor(minor) {
-        this.minor = (0, utils_1.normalizeIndex)(minor, false);
+        this.minor = (0, utils_js_1.normalizeIndex)(minor, false);
         this.updateDerivation();
         return this;
     }
@@ -53,7 +53,7 @@ class MoneroDerivation extends derivation_1.Derivation {
      * @returns {this} - Returns the derivation instance for chaining.
      */
     fromMajor(major) {
-        this.major = (0, utils_1.normalizeIndex)(major, false);
+        this.major = (0, utils_js_1.normalizeIndex)(major, false);
         this.updateDerivation();
         return this;
     }
@@ -62,8 +62,8 @@ class MoneroDerivation extends derivation_1.Derivation {
      * @returns {this} - Returns the derivation instance for chaining.
      */
     clean() {
-        this.minor = (0, utils_1.normalizeIndex)(1, false);
-        this.major = (0, utils_1.normalizeIndex)(0, false);
+        this.minor = (0, utils_js_1.normalizeIndex)(1, false);
+        this.major = (0, utils_js_1.normalizeIndex)(0, false);
         this.updateDerivation();
         return this;
     }

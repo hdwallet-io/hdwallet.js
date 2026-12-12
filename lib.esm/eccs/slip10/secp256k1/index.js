@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { EllipticCurveCryptography } from '../../ecc';
-import { SLIP10Secp256k1Point as _SLIP10Secp256k1Point } from './point';
-import { SLIP10Secp256k1PublicKey as _SLIP10Secp256k1PublicKey } from './public-key';
-import { SLIP10Secp256k1PrivateKey as _SLIP10Secp256k1PrivateKey } from './private-key';
+import { EllipticCurveCryptography } from '../../ecc.js';
+import { SLIP10Secp256k1Point as _SLIP10Secp256k1Point } from './point.js';
+import { SLIP10Secp256k1PublicKey as _SLIP10Secp256k1PublicKey } from './public-key.js';
+import { SLIP10Secp256k1PrivateKey as _SLIP10Secp256k1PrivateKey } from './private-key.js';
 /**
  * Represents the SLIP10 Secp256k1 elliptic curve cryptography.
  * @extends EllipticCurveCryptography

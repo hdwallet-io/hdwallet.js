@@ -29,8 +29,8 @@ const blake2_1 = require("@noble/hashes/blake2");
 const pbkdf2_1 = require("@noble/hashes/pbkdf2");
 const legacy_1 = require("@noble/hashes/legacy");
 const chacha20poly1305_1 = require("@stablelib/chacha20poly1305");
-const utils_1 = require("./utils");
-const consts_1 = require("./consts");
+const utils_js_1 = require("./utils.js");
+const consts_js_1 = require("./consts.js");
 /**
  * Computes HMAC-SHA256 of the given data using the provided key.
  * @param key - Secret key as a Uint8Array or string.
@@ -38,8 +38,8 @@ const consts_1 = require("./consts");
  * @returns HMAC-SHA256 digest as Uint8Array.
  */
 function hmacSha256(key, data) {
-    const mac = (0, hmac_1.hmac)(sha2_1.sha256, (0, utils_1.toBuffer)(key), (0, utils_1.toBuffer)(data)); // ← key first!
-    return (0, utils_1.getBytes)(mac);
+    const mac = (0, hmac_1.hmac)(sha2_1.sha256, (0, utils_js_1.toBuffer)(key), (0, utils_js_1.toBuffer)(data)); // ← key first!
+    return (0, utils_js_1.getBytes)(mac);
 }
 /**
  * Computes HMAC-SHA512 of the given data using the provided key.
@@ -48,8 +48,8 @@ function hmacSha256(key, data) {
  * @returns HMAC-SHA512 digest as Uint8Array.
  */
 function hmacSha512(key, data) {
-    const mac = (0, hmac_1.hmac)(sha2_1.sha512, (0, utils_1.toBuffer)(key), (0, utils_1.toBuffer)(data)); // ← key first!
-    return (0, utils_1.getBytes)(mac);
+    const mac = (0, hmac_1.hmac)(sha2_1.sha512, (0, utils_js_1.toBuffer)(key), (0, utils_js_1.toBuffer)(data)); // ← key first!
+    return (0, utils_js_1.getBytes)(mac);
 }
 /**
  * Computes Blake2b hash of the input data.
@@ -61,17 +61,17 @@ function hmacSha512(key, data) {
  * @returns Blake2b digest as Uint8Array.
  */
 function blake2b(data, digestSize, key = new Uint8Array(0), salt = new Uint8Array(0), personalize) {
-    const msg = (0, utils_1.getBytes)(data);
-    const k = (0, utils_1.getBytes)(key);
-    const s = (0, utils_1.getBytes)(salt);
-    const p = personalize ? (0, utils_1.getBytes)(personalize) : undefined;
+    const msg = (0, utils_js_1.getBytes)(data);
+    const k = (0, utils_js_1.getBytes)(key);
+    const s = (0, utils_js_1.getBytes)(salt);
+    const p = personalize ? (0, utils_js_1.getBytes)(personalize) : undefined;
     const hashBytes = (0, blake2_1.blake2b)(msg, {
         dkLen: digestSize,
         key: k.length > 0 ? k : undefined,
         salt: s.length > 0 ? s : undefined,
         personalize: p,
     });
-    return (0, utils_1.getBytes)(hashBytes);
+    return (0, utils_js_1.getBytes)(hashBytes);
 }
 /**
  * Computes a 32-bit (4-byte) BLAKE2b hash of the given data.
@@ -136,12 +136,12 @@ exports.blake2b512 = blake2b512;
  * @returns Object containing cipherText and authentication tag.
  */
 function chacha20Poly1305Encrypt(key, nonce, aad, plaintext) {
-    const aead = new chacha20poly1305_1.ChaCha20Poly1305((0, utils_1.getBytes)(key)); // key must be 32 bytes
-    const ciphertextWithTag = aead.seal((0, utils_1.getBytes)(nonce), (0, utils_1.getBytes)(plaintext), (0, utils_1.getBytes)(aad));
+    const aead = new chacha20poly1305_1.ChaCha20Poly1305((0, utils_js_1.getBytes)(key)); // key must be 32 bytes
+    const ciphertextWithTag = aead.seal((0, utils_js_1.getBytes)(nonce), (0, utils_js_1.getBytes)(plaintext), (0, utils_js_1.getBytes)(aad));
     // split cipher & tag (last 16 bytes)
     const ct = ciphertextWithTag.slice(0, -16);
     const tag = ciphertextWithTag.slice(-16);
-    return { cipherText: (0, utils_1.getBytes)(ct), tag: (0, utils_1.getBytes)(tag) };
+    return { cipherText: (0, utils_js_1.getBytes)(ct), tag: (0, utils_js_1.getBytes)(tag) };
 }
 /**
  * Decrypts ciphertext encrypted with ChaCha20-Poly1305.
@@ -154,12 +154,12 @@ function chacha20Poly1305Encrypt(key, nonce, aad, plaintext) {
  * @throws Error if authentication fails.
  */
 function chacha20Poly1305Decrypt(key, nonce, aad, ciphertext, tag) {
-    const aead = new chacha20poly1305_1.ChaCha20Poly1305((0, utils_1.getBytes)(key));
-    const combined = (0, utils_1.concatBytes)((0, utils_1.getBytes)(ciphertext), (0, utils_1.getBytes)(tag));
-    const pt = aead.open((0, utils_1.getBytes)(nonce), combined, (0, utils_1.getBytes)(aad));
+    const aead = new chacha20poly1305_1.ChaCha20Poly1305((0, utils_js_1.getBytes)(key));
+    const combined = (0, utils_js_1.concatBytes)((0, utils_js_1.getBytes)(ciphertext), (0, utils_js_1.getBytes)(tag));
+    const pt = aead.open((0, utils_js_1.getBytes)(nonce), combined, (0, utils_js_1.getBytes)(aad));
     if (!pt)
         throw new Error('ChaCha20-Poly1305: authentication failed');
-    return (0, utils_1.getBytes)(pt);
+    return (0, utils_js_1.getBytes)(pt);
 }
 /**
  * Computes SHA-256 hash.
@@ -167,9 +167,9 @@ function chacha20Poly1305Decrypt(key, nonce, aad, ciphertext, tag) {
  * @returns SHA-256 digest as Uint8Array.
  */
 function sha256(data) {
-    const bytes = (0, utils_1.getBytes)(data);
+    const bytes = (0, utils_js_1.getBytes)(data);
     const digestBytes = (0, sha2_1.sha256)(bytes);
-    return (0, utils_1.getBytes)(digestBytes);
+    return (0, utils_js_1.getBytes)(digestBytes);
 }
 /**
  * Computes double SHA-256 hash (SHA-256 of SHA-256).
@@ -180,40 +180,40 @@ exports.doubleSha256 = doubleSha256;
  * Computes SHA-512 hash.
  */
 function sha512(data) {
-    const bytes = (0, utils_1.getBytes)(data);
+    const bytes = (0, utils_js_1.getBytes)(data);
     const digestBytes = (0, sha2_1.sha512)(bytes);
-    return (0, utils_1.getBytes)(digestBytes);
+    return (0, utils_js_1.getBytes)(digestBytes);
 }
 /**
  * Computes SHA-512/256 hash.
  */
 function sha512_256(data) {
-    const bytes = (0, utils_1.getBytes)(data);
+    const bytes = (0, utils_js_1.getBytes)(data);
     const digestBytes = (0, sha2_1.sha512_256)(bytes);
-    return (0, utils_1.getBytes)(digestBytes);
+    return (0, utils_js_1.getBytes)(digestBytes);
 }
 /**
  * Computes Keccak-256 hash.
  */
 function keccak256(data) {
-    const bytes = (0, utils_1.getBytes)(data);
+    const bytes = (0, utils_js_1.getBytes)(data);
     const digestBytes = (0, sha3_1.keccak_256)(bytes);
-    return (0, utils_1.getBytes)(digestBytes);
+    return (0, utils_js_1.getBytes)(digestBytes);
 }
 /**
  * Computes SHA3-256 hash.
  */
 function sha3_256(data) {
-    const bytes = (0, utils_1.getBytes)(data);
+    const bytes = (0, utils_js_1.getBytes)(data);
     const digestBytes = (0, sha3_1.sha3_256)(bytes);
-    return (0, utils_1.getBytes)(digestBytes);
+    return (0, utils_js_1.getBytes)(digestBytes);
 }
 /**
  * Computes RIPEMD-160 hash.
  */
 function ripemd160(data) {
-    const bytes = (0, utils_1.getBytes)(data); // whatever util you already use
-    return (0, utils_1.getBytes)((0, legacy_1.ripemd160)(bytes));
+    const bytes = (0, utils_js_1.getBytes)(data); // whatever util you already use
+    return (0, utils_js_1.getBytes)((0, legacy_1.ripemd160)(bytes));
 }
 /**
  * Computes HASH160 (RIPEMD-160 of SHA-256).
@@ -226,15 +226,15 @@ function hash160(data) {
  * Computes CRC32 checksum.
  */
 function crc32(data) {
-    const num = (0, crc32_1.default)((0, utils_1.toBuffer)(data));
-    return (0, utils_1.integerToBytes)(num, 4);
+    const num = (0, crc32_1.default)((0, utils_js_1.toBuffer)(data));
+    return (0, utils_js_1.integerToBytes)(num, 4);
 }
 /**
  * Computes XMODEM CRC16 checksum.
  */
 function xmodemCrc(data) {
-    const num = (0, crc16xmodem_1.default)((0, utils_1.toBuffer)(data));
-    return (0, utils_1.integerToBytes)(num, 2);
+    const num = (0, crc16xmodem_1.default)((0, utils_js_1.toBuffer)(data));
+    return (0, utils_js_1.integerToBytes)(num, 2);
 }
 /**
  * Computes PBKDF2-HMAC-SHA512 key derivation.
@@ -249,12 +249,12 @@ function pbkdf2HmacSha512(password, salt, iterations, keyLen = 64) {
         throw new RangeError('iterations must be a positive integer');
     if (keyLen <= 0)
         throw new RangeError('keyLen must be > 0');
-    const dk = (0, pbkdf2_1.pbkdf2)(sha2_1.sha512, (0, utils_1.toBuffer)(password), (0, utils_1.toBuffer)(salt), { c: iterations, dkLen: keyLen });
-    return (0, utils_1.getBytes)(dk);
+    const dk = (0, pbkdf2_1.pbkdf2)(sha2_1.sha512, (0, utils_js_1.toBuffer)(password), (0, utils_js_1.toBuffer)(salt), { c: iterations, dkLen: keyLen });
+    return (0, utils_js_1.getBytes)(dk);
 }
 /**
  * Returns checksum of data as first 4 bytes of double SHA-256.
  */
-const getChecksum = (d) => (0, exports.doubleSha256)(d).slice(0, consts_1.SLIP10_SECP256K1_CONST.CHECKSUM_BYTE_LENGTH);
+const getChecksum = (d) => (0, exports.doubleSha256)(d).slice(0, consts_js_1.SLIP10_SECP256K1_CONST.CHECKSUM_BYTE_LENGTH);
 exports.getChecksum = getChecksum;
 //# sourceMappingURL=crypto.js.map

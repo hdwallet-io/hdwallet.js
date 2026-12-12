@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { P2PKHAddress } from './p2pkh';
-import { Ripple } from '../cryptocurrencies';
+import { P2PKHAddress } from './p2pkh.js';
+import { Ripple } from '../cryptocurrencies/index.js';
 /**
  * Class representing a Ripple (XRP) address.
  * Extends P2PKHAddress since Ripple addresses are derived from a public key hash

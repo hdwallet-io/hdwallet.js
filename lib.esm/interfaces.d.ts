@@ -1,4 +1,4 @@
-import { IndexType } from './types';
+import { IndexType } from './types.js';
 export interface ErrorOptionsInterface {
     expected?: any;
     got?: any;

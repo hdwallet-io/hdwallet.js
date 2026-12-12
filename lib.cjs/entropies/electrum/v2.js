@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ElectrumV2Entropy = exports.ELECTRUM_V2_ENTROPY_STRENGTHS = void 0;
-const utils_1 = require("../../utils");
-const entropy_1 = require("../entropy");
+const utils_js_1 = require("../../utils.js");
+const entropy_js_1 = require("../entropy.js");
 /**
  * Constants representing the allowed entropy strengths for Electrum V2.
  * @readonly
@@ -22,7 +22,7 @@ exports.ELECTRUM_V2_ENTROPY_STRENGTHS = {
  * Inherits core functionality such as entropy validation and generation
  * from the Entropy base class.
  */
-class ElectrumV2Entropy extends entropy_1.Entropy {
+class ElectrumV2Entropy extends entropy_js_1.Entropy {
     /**
      * Supported entropy strengths for Electrum V2.
      * @type {number[]}
@@ -51,12 +51,12 @@ class ElectrumV2Entropy extends entropy_1.Entropy {
         }
         const byteLen = Math.ceil(strength / 8);
         const mask = (BigInt(1) << BigInt(strength)) - BigInt(1);
-        const rndBuf = (0, utils_1.randomBytes)(byteLen);
-        let rnd = BigInt('0x' + (0, utils_1.bytesToString)(rndBuf)) & mask;
+        const rndBuf = (0, utils_js_1.randomBytes)(byteLen);
+        let rnd = BigInt('0x' + (0, utils_js_1.bytesToString)(rndBuf)) & mask;
         const msbMask = BigInt(1) << BigInt(strength - 1);
         const combined = msbMask | rnd;
-        const outBytes = (0, utils_1.integerToBytes)(combined, byteLen);
-        return (0, utils_1.bytesToHex)(outBytes);
+        const outBytes = (0, utils_js_1.integerToBytes)(combined, byteLen);
+        return (0, utils_js_1.bytesToHex)(outBytes);
     }
     /**
      * Validate whether the given entropy string is valid for Electrum V2.
@@ -65,7 +65,7 @@ class ElectrumV2Entropy extends entropy_1.Entropy {
      * @returns {boolean} True if valid, false otherwise.
      */
     static isValid(entropy) {
-        return /^[0-9a-fA-F]+$/.test(entropy) && this.areEntropyBitsEnough((0, utils_1.hexToBytes)(entropy));
+        return /^[0-9a-fA-F]+$/.test(entropy) && this.areEntropyBitsEnough((0, utils_js_1.hexToBytes)(entropy));
     }
     /**
      * Check if a given entropy strength is valid for Electrum V2.
@@ -83,7 +83,7 @@ class ElectrumV2Entropy extends entropy_1.Entropy {
      * @returns {boolean} True if enough entropy bits, false otherwise.
      */
     static areEntropyBitsEnough(entropy) {
-        let intVal = entropy instanceof Uint8Array ? (0, utils_1.bytesToInteger)(entropy) : BigInt(entropy);
+        let intVal = entropy instanceof Uint8Array ? (0, utils_js_1.bytesToInteger)(entropy) : BigInt(entropy);
         if (intVal <= BigInt(0))
             return false;
         const entropyStrength = intVal.toString(2).length - 1;

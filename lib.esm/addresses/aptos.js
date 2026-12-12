@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-import { Aptos } from '../cryptocurrencies';
-import { sha3_256 } from '../crypto';
-import { SLIP10Ed25519PublicKey, validateAndGetPublicKey } from '../eccs';
-import { bytesToString, integerToBytes } from '../utils';
-import { AddressError } from '../exceptions';
-import { Address } from './address';
+import { Aptos } from '../cryptocurrencies/index.js';
+import { sha3_256 } from '../crypto.js';
+import { SLIP10Ed25519PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { bytesToString, integerToBytes } from '../utils.js';
+import { AddressError } from '../exceptions.js';
+import { Address } from './address.js';
 /**
  * Class representing Aptos blockchain addresses.
  * Extends the abstract Address class to provide Aptos-specific encoding and decoding.

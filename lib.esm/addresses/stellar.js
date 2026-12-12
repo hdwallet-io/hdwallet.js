@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-import { Stellar } from '../cryptocurrencies';
-import { encodeNoPadding, decode as base32Decode } from '../libs/base32';
-import { xmodemCrc } from '../crypto';
-import { SLIP10Ed25519PublicKey, validateAndGetPublicKey } from '../eccs';
-import { bytesToString, bytesReverse, integerToBytes, concatBytes, getBytes, equalBytes } from '../utils';
-import { AddressError } from '../exceptions';
-import { Address } from './address';
+import { Stellar } from '../cryptocurrencies/index.js';
+import { encodeNoPadding, decode as base32Decode } from '../libs/base32.js';
+import { xmodemCrc } from '../crypto.js';
+import { SLIP10Ed25519PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { bytesToString, bytesReverse, integerToBytes, concatBytes, getBytes, equalBytes } from '../utils.js';
+import { AddressError } from '../exceptions.js';
+import { Address } from './address.js';
 /**
  * Class representing a Stellar (XLM) address.
  * Provides encoding and decoding methods for Stellar public keys and private keys using Base32.

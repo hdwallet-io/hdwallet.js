@@ -1,5 +1,5 @@
-import { PublicKey } from '../eccs';
-import { Address } from './address';
+import { PublicKey } from '../eccs/index.js';
+import { Address } from './address.js';
 /**
  * Class representing a Nano (formerly RaiBlocks) blockchain address.
  * Supports encoding and decoding using a modified Base32 scheme and Blake2b checksums.

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-import { EllipticCurveCryptography } from '../../../ecc';
-import { SLIP10Ed25519ECC } from '../index';
-import { SLIP10Ed25519Blake2bPoint as _SLIP10Ed25519Blake2bPoint } from './point';
-import { SLIP10Ed25519Blake2bPublicKey as _SLIP10Ed25519Blake2bPublicKey } from './public-key';
-import { SLIP10Ed25519Blake2bPrivateKey as _SLIP10Ed25519Blake2bPrivateKey } from './private-key';
+import { EllipticCurveCryptography } from '../../../ecc.js';
+import { SLIP10Ed25519ECC } from '../index.js';
+import { SLIP10Ed25519Blake2bPoint as _SLIP10Ed25519Blake2bPoint } from './point.js';
+import { SLIP10Ed25519Blake2bPublicKey as _SLIP10Ed25519Blake2bPublicKey } from './public-key.js';
+import { SLIP10Ed25519Blake2bPrivateKey as _SLIP10Ed25519Blake2bPrivateKey } from './private-key.js';
 /**
  * Represents the SLIP10-Ed25519-Blake2b elliptic curve cryptography class.
  * Provides access to generator, order, points, public and private key classes.

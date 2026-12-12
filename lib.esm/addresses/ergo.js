@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
-import { encode, decode } from '../libs/base58';
-import { SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { Ergo } from '../cryptocurrencies';
-import { blake2b256 } from '../crypto';
-import { bytesToString, ensureTypeMatch, integerToBytes, getBytes, concatBytes, ensureString, equalBytes, bytesToHex } from '../utils';
-import { Address } from './address';
-import { AddressError, NetworkError } from '../exceptions';
-import { Network } from '../cryptocurrencies/cryptocurrency';
+import { encode, decode } from '../libs/base58.js';
+import { SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { Ergo } from '../cryptocurrencies/index.js';
+import { blake2b256 } from '../crypto.js';
+import { bytesToString, ensureTypeMatch, integerToBytes, getBytes, concatBytes, ensureString, equalBytes, bytesToHex } from '../utils.js';
+import { Address } from './address.js';
+import { AddressError, NetworkError } from '../exceptions.js';
+import { Network } from '../cryptocurrencies/cryptocurrency.js';
 /**
  * Class representing Ergo blockchain addresses.
  * Provides encoding and decoding of public keys into Ergo addresses using Base58 with a checksum.

@@ -3,7 +3,7 @@
  * CashAddr address format, as specified in
  * https://github.com/bitcoincashorg/bitcoincash.org/blob/master/spec/cashaddr.md
  */
-import { CHARSET, convertBits } from './bech32';
+import { CHARSET, convertBits } from './bech32.js';
 // The CashAddr checksum is 40 bits, beyond the 32-bit bitwise operators, so it uses BigInt
 const GENERATOR = [0x98f2bc8e61n, 0x79b76d99e2n, 0xf33e5fb3c4n, 0xae2eabe2a8n, 0x1e4f43e470n];
 // Hash size in bytes, indexed by the 3 size bits of the version byte
