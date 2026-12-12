@@ -1,4 +1,4 @@
 // SPDX-License-Identifier: MIT
 
-export { ElectrumV1Seed } from './v1';
-export { ElectrumV2Seed } from './v2';
+export { ElectrumV1Seed } from './v1.js';
+export { ElectrumV2Seed } from './v2.js';

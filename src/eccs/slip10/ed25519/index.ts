@@ -2,10 +2,10 @@
 
 import {
   EllipticCurveCryptography, Point, PublicKey, PrivateKey
-} from '../../ecc';
-import { SLIP10Ed25519Point as _SLIP10Ed25519Point } from './point';
-import { SLIP10Ed25519PublicKey as _SLIP10Ed25519PublicKey } from './public-key';
-import { SLIP10Ed25519PrivateKey as _SLIP10Ed25519PrivateKey } from './private-key';
+} from '../../ecc.js';
+import { SLIP10Ed25519Point as _SLIP10Ed25519Point } from './point.js';
+import { SLIP10Ed25519PublicKey as _SLIP10Ed25519PublicKey } from './public-key.js';
+import { SLIP10Ed25519PrivateKey as _SLIP10Ed25519PrivateKey } from './private-key.js';
 
 /**
  * Implements the SLIP10-Ed25519 elliptic curve cryptography scheme.

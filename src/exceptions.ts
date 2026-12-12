@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { ErrorOptionsInterface } from './interfaces';
+import { ErrorOptionsInterface } from './interfaces.js';
 
 export class BaseError extends Error {
 

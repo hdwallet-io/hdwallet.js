@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Entropy } from '../entropy';
+import { Entropy } from '../entropy.js';
 
 /**
  * Constants representing the allowed entropy strengths for Electrum V1.

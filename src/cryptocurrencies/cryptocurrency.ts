@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { EllipticCurveCryptography } from '../eccs';
+import { EllipticCurveCryptography } from '../eccs/index.js';
 import {
   Info,
   WitnessVersions,
@@ -15,7 +15,7 @@ import {
   Params,
   XPrivateKeyVersions,
   XPublicKeyVersions,
-} from '../consts';
+} from '../consts.js';
 
 export class Network {
 

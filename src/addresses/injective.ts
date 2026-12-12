@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-import { EthereumAddress } from './ethereum';
-import { bech32Encode, bech32Decode } from '../libs/bech32';
-import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { Injective } from '../cryptocurrencies';
-import { bytesToString, getBytes } from '../utils';
-import { Address } from './address';
-import { AddressOptionsInterface } from '../interfaces';
-import { AddressError } from '../exceptions';
+import { EthereumAddress } from './ethereum.js';
+import { bech32Encode, bech32Decode } from '../libs/bech32.js';
+import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { Injective } from '../cryptocurrencies/index.js';
+import { bytesToString, getBytes } from '../utils.js';
+import { Address } from './address.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { AddressError } from '../exceptions.js';
 
 /**
  * Class representing an Injective blockchain address.

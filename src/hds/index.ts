@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: MIT
 
-import { HD } from './hd'
-import { BaseError } from '../exceptions';
-import { AlgorandHD } from './algorand';
-import { BIP32HD } from './bip32';
-import { BIP44HD } from './bip44';
-import { BIP49HD } from './bip49';
-import { BIP84HD } from './bip84';
-import { BIP141HD } from './bip141';
-import { BIP86HD } from './bip86';
-import { CardanoHD } from './cardano';
-import { ElectrumV1HD } from './electrum/v1';
-import { ElectrumV2HD } from './electrum/v2';
-import { MoneroHD } from './monero';
+import { HD } from './hd.js'
+import { BaseError } from '../exceptions.js';
+import { AlgorandHD } from './algorand.js';
+import { BIP32HD } from './bip32.js';
+import { BIP44HD } from './bip44.js';
+import { BIP49HD } from './bip49.js';
+import { BIP84HD } from './bip84.js';
+import { BIP141HD } from './bip141.js';
+import { BIP86HD } from './bip86.js';
+import { CardanoHD } from './cardano.js';
+import { ElectrumV1HD } from './electrum/v1.js';
+import { ElectrumV2HD } from './electrum/v2.js';
+import { MoneroHD } from './monero.js';
 
 /**
  * Manages and retrieves supported HD wallet classes for multiple blockchain protocols.

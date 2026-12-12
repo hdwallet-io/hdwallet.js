@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-import { Point as _Point } from './point';
-import { PublicKey as _PublicKey } from './public-key';
-import { PrivateKey as _PrivateKey } from './private-key';
+import { Point as _Point } from './point.js';
+import { PublicKey as _PublicKey } from './public-key.js';
+import { PrivateKey as _PrivateKey } from './private-key.js';
 
 export class EllipticCurveCryptography {
 

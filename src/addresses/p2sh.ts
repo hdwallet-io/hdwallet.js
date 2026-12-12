@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
 
-import { checkDecode, checkEncode } from '../libs/base58';
-import { PUBLIC_KEY_TYPES } from '../consts';
-import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { Bitcoin } from '../cryptocurrencies';
-import { hash160 } from '../crypto';
-import { AddressError } from '../exceptions';
+import { checkDecode, checkEncode } from '../libs/base58.js';
+import { PUBLIC_KEY_TYPES } from '../consts.js';
+import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { Bitcoin } from '../cryptocurrencies/index.js';
+import { hash160 } from '../crypto.js';
+import { AddressError } from '../exceptions.js';
 import {
   bytesToString, getBytes, integerToBytes, ensureString, concatBytes, equalBytes, bytesToHex
-} from '../utils';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
+} from '../utils.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
 
 /**
  * Class representing a Bitcoin P2SH (Pay-to-Script-Hash) address.

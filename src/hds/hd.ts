@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-import { Derivation } from '../derivations';
-import { HDOptionsInterface } from '../interfaces';
-import { EllipticCurveCryptography } from '../eccs';
-import { ECCError } from '../exceptions';
+import { Derivation } from '../derivations/index.js';
+import { HDOptionsInterface } from '../interfaces.js';
+import { EllipticCurveCryptography } from '../eccs/index.js';
+import { ECCError } from '../exceptions.js';
 
 /**
  * Base class for Hierarchical Deterministic (HD) wallets.

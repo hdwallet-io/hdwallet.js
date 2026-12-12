@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-import { CoinTypes } from '../slip44';
-import { KholawEd25519ECC } from '../eccs';
+import { CoinTypes } from '../slip44.js';
+import { KholawEd25519ECC } from '../eccs/index.js';
 import {
   Info,
   NestedNamespace,
@@ -15,8 +15,8 @@ import {
   Params,
   XPrivateKeyVersions,
   XPublicKeyVersions
-} from '../consts';
-import { Cryptocurrency, Network } from './cryptocurrency';
+} from '../consts.js';
+import { Cryptocurrency, Network } from './cryptocurrency.js';
 
 export class Types extends NestedNamespace {
 

@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-import { BIP49Derivation, CHANGES } from '../derivations';
-import { Bitcoin } from '../cryptocurrencies';
-import { P2WPKHInP2SHAddress } from '../addresses';
-import { BIP32HD } from './bip32';
-import { BIP44HD } from './bip44';
-import { PUBLIC_KEY_TYPES } from '../consts';
-import { serialize } from '../keys';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
-import { integerToBytes, ensureTypeMatch } from '../utils';
-import { DerivationError } from '../exceptions';
+import { BIP49Derivation, CHANGES } from '../derivations/index.js';
+import { Bitcoin } from '../cryptocurrencies/index.js';
+import { P2WPKHInP2SHAddress } from '../addresses/index.js';
+import { BIP32HD } from './bip32.js';
+import { BIP44HD } from './bip44.js';
+import { PUBLIC_KEY_TYPES } from '../consts.js';
+import { serialize } from '../keys.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
+import { integerToBytes, ensureTypeMatch } from '../utils.js';
+import { DerivationError } from '../exceptions.js';
 
 /**
  * Implements the BIP49 hierarchical deterministic (HD) wallet standard.

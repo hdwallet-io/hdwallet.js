@@ -2,14 +2,14 @@
 
 import { encode } from 'cbor2';
 
-import { Seed } from './seed';
-import { BIP39Seed } from './bip39';
-import { SeedOptionsInterface } from '../interfaces';
-import { Cardano } from '../cryptocurrencies'
-import { Mnemonic, BIP39Mnemonic } from '../mnemonics'
-import { blake2b256 } from '../crypto'
-import { bytesToString, hexToBytes } from '../utils'
-import { MnemonicError, SeedError } from '../exceptions'
+import { Seed } from './seed.js';
+import { BIP39Seed } from './bip39.js';
+import { SeedOptionsInterface } from '../interfaces.js';
+import { Cardano } from '../cryptocurrencies/index.js'
+import { Mnemonic, BIP39Mnemonic } from '../mnemonics/index.js'
+import { blake2b256 } from '../crypto.js'
+import { bytesToString, hexToBytes } from '../utils.js'
+import { MnemonicError, SeedError } from '../exceptions.js'
 
 /**
  * Represents a Cardano seed generator, supporting multiple

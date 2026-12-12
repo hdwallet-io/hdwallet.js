@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 
-import { TheOpenNetwork } from '../cryptocurrencies';
-import { sha256, xmodemCrc } from '../crypto';
-import { SLIP10Ed25519PublicKey, PublicKey, validateAndGetPublicKey } from '../eccs';
-import { bytesToString, concatBytes, equalBytes, getBytes, integerToBytes } from '../utils';
-import { AddressOptionsInterface } from '../interfaces';
-import { AddressError } from '../exceptions';
-import { Address } from './address';
+import { TheOpenNetwork } from '../cryptocurrencies/index.js';
+import { sha256, xmodemCrc } from '../crypto.js';
+import { SLIP10Ed25519PublicKey, PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { bytesToString, concatBytes, equalBytes, getBytes, integerToBytes } from '../utils.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { AddressError } from '../exceptions.js';
+import { Address } from './address.js';
 
 // Representation hash and depth of the official wallet contract code cells,
 // https://docs.ton.org/participate/wallets/contracts

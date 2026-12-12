@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-import { Mnemonic } from '../mnemonic';
-import { Entropy, BIP39Entropy, BIP39_ENTROPY_STRENGTHS } from '../../entropies';
-import { sha256 } from '../../crypto';
+import { Mnemonic } from '../mnemonic.js';
+import { Entropy, BIP39Entropy, BIP39_ENTROPY_STRENGTHS } from '../../entropies/index.js';
+import { sha256 } from '../../crypto.js';
 import {
   MnemonicOptionsInterface, BIP39MnemonicLanguagesInterface, BIP39MnemonicWordsInterface
-} from '../../interfaces';
+} from '../../interfaces.js';
 import {
   hexToBytes, bytesToBinaryString, integerToBinaryString, binaryStringToBytes, bytesToHex
-} from '../../utils';
-import { MnemonicError, EntropyError, ChecksumError } from '../../exceptions';
+} from '../../utils.js';
+import { MnemonicError, EntropyError, ChecksumError } from '../../exceptions.js';
 import {
   BIP39_CHINESE_SIMPLIFIED_WORDLIST,
   BIP39_CHINESE_TRADITIONAL_WORDLIST,
@@ -23,7 +23,7 @@ import {
   BIP39_RUSSIAN_WORDLIST,
   BIP39_SPANISH_WORDLIST,
   BIP39_TURKISH_WORDLIST
-} from './wordlists';
+} from './wordlists/index.js';
 
 export const BIP39_MNEMONIC_WORDS: BIP39MnemonicWordsInterface = {
   TWELVE: 12,

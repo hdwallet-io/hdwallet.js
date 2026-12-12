@@ -3,11 +3,11 @@
 import { p256 } from '@noble/curves/p256';
 import { bytesToNumberBE, numberToBytesBE } from '@noble/curves/abstract/utils';
 
-import { PrivateKey } from '../../private-key';
-import { PublicKey } from '../../public-key';
-import { SLIP10Nist256p1PublicKey } from './public-key';
-import { SLIP10_SECP256K1_CONST } from '../../../consts';
-import { getBytes } from '../../../utils';
+import { PrivateKey } from '../../private-key.js';
+import { PublicKey } from '../../public-key.js';
+import { SLIP10Nist256p1PublicKey } from './public-key.js';
+import { SLIP10_SECP256K1_CONST } from '../../../consts.js';
+import { getBytes } from '../../../utils.js';
 
 /**
  * Represents a private key on the SLIP10 NIST P-256 elliptic curve.

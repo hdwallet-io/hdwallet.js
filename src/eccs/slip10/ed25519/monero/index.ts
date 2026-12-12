@@ -2,11 +2,11 @@
 
 import {
   EllipticCurveCryptography, Point, PublicKey, PrivateKey
-} from '../../../ecc';
-import { SLIP10Ed25519ECC } from '../index';
-import { SLIP10Ed25519MoneroPoint as _SLIP10Ed25519MoneroPoint } from './point';
-import { SLIP10Ed25519MoneroPublicKey as _SLIP10Ed25519MoneroPublicKey } from './public-key';
-import { SLIP10Ed25519MoneroPrivateKey as _SLIP10Ed25519MoneroPrivateKey } from './private-key';
+} from '../../../ecc.js';
+import { SLIP10Ed25519ECC } from '../index.js';
+import { SLIP10Ed25519MoneroPoint as _SLIP10Ed25519MoneroPoint } from './point.js';
+import { SLIP10Ed25519MoneroPublicKey as _SLIP10Ed25519MoneroPublicKey } from './public-key.js';
+import { SLIP10Ed25519MoneroPrivateKey as _SLIP10Ed25519MoneroPrivateKey } from './private-key.js';
 
 /**
  * Represents the SLIP10 Ed25519 Monero elliptic curve.

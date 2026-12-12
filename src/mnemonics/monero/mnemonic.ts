@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-import { Mnemonic } from '../mnemonic';
-import { Entropy, MoneroEntropy, MONERO_ENTROPY_STRENGTHS } from '../../entropies';
+import { Mnemonic } from '../mnemonic.js';
+import { Entropy, MoneroEntropy, MONERO_ENTROPY_STRENGTHS } from '../../entropies/index.js';
 import {
   MnemonicOptionsInterface, MoneroMnemonicLanguagesInterface, MoneroMnemonicWordsInterface
-} from '../../interfaces';
-import { crc32 } from '../../crypto';
+} from '../../interfaces.js';
+import { crc32 } from '../../crypto.js';
 import {
   hexToBytes, bytesToHex, bytesToInteger, bytesChunkToWords, wordsToBytesChunk, getBytes, concatBytes
-} from '../../utils';
-import { MnemonicError, EntropyError, ChecksumError } from '../../exceptions';
+} from '../../utils.js';
+import { MnemonicError, EntropyError, ChecksumError } from '../../exceptions.js';
 import {
   MONERO_CHINESE_SIMPLIFIED_WORDLIST,
   MONERO_DUTCH_WORDLIST,
@@ -21,7 +21,7 @@ import {
   MONERO_PORTUGUESE_WORDLIST,
   MONERO_RUSSIAN_WORDLIST,
   MONERO_SPANISH_WORDLIST
-} from './wordlists';
+} from './wordlists/index.js';
 
 export const MONERO_MNEMONIC_WORDS: MoneroMnemonicWordsInterface = {
   TWELVE: 12,

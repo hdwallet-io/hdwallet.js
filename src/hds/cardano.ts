@@ -2,21 +2,21 @@
 
 import { encode } from 'cbor2';
 
-import { BIP32HD } from './bip32';
-import { Cardano } from '../cryptocurrencies';
-import { EllipticCurveCryptography, KholawEd25519ECC, KholawEd25519PrivateKey } from '../eccs';
-import { pbkdf2HmacSha512, hmacSha512, hmacSha256, sha512 } from '../crypto';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
+import { BIP32HD } from './bip32.js';
+import { Cardano } from '../cryptocurrencies/index.js';
+import { EllipticCurveCryptography, KholawEd25519ECC, KholawEd25519PrivateKey } from '../eccs/index.js';
+import { pbkdf2HmacSha512, hmacSha512, hmacSha256, sha512 } from '../crypto.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
 import {
   getBytes, bytesToString, resetBits, setBits, getHmac, areBitsSet, concatBytes, toBuffer,
   multiplyScalarNoCarry, integerToBytes, bytesToInteger, addNoCarry
-} from '../utils';
-import { CardanoAddress } from '../addresses';
-import { Seed } from '../seeds';
+} from '../utils.js';
+import { CardanoAddress } from '../addresses/index.js';
+import { Seed } from '../seeds/index.js';
 import {
   BaseError, AddressError, SeedError, PrivateKeyError, PublicKeyError, DerivationError
-} from '../exceptions';
-import { PUBLIC_KEY_TYPES } from '../consts';
+} from '../exceptions.js';
+import { PUBLIC_KEY_TYPES } from '../consts.js';
 
 /**
  * Implements hierarchical deterministic (HD) wallet logic for Cardano.

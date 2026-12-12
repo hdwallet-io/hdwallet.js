@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-import { checkEncode, checkDecode } from '../libs/base58';
-import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { Tron } from '../cryptocurrencies';
-import { keccak256 } from '../crypto';
+import { checkEncode, checkDecode } from '../libs/base58.js';
+import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { Tron } from '../cryptocurrencies/index.js';
+import { keccak256 } from '../crypto.js';
 import {
   integerToBytes, bytesToString, ensureString, concatBytes, hexToBytes, getBytes, equalBytes, bytesToHex
-} from '../utils';
-import { Address } from './address';
-import { AddressError } from '../exceptions';
-import { AddressOptionsInterface } from '../interfaces';
+} from '../utils.js';
+import { Address } from './address.js';
+import { AddressError } from '../exceptions.js';
+import { AddressOptionsInterface } from '../interfaces.js';
 
 /**
  * Class representing a Tron blockchain address.

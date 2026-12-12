@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 
 // @ts-ignore: no declaration file for 'base32.js'
-import * as base32 from 'base32.js';
+import * as base32Module from 'base32.js';
+import { hexToBytes, bytesToHex } from '../utils.js';
 
-import { hexToBytes, bytesToHex } from '../utils';
+// base32.js is CommonJS, which native Node.js ES modules only expose as the default export
+const base32: any = (base32Module as any).default ?? base32Module;
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 

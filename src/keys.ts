@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 
-import { checkEncode, checkDecode } from './libs/base58';
+import { checkEncode, checkDecode } from './libs/base58.js';
 import {
   getBytes, bytesToString, integerToBytes, concatBytes, equalBytes
-} from './utils';
-import { ExtendedKeyError } from './exceptions';
+} from './utils.js';
+import { ExtendedKeyError } from './exceptions.js';
 
 export function serialize(
   version: string | Uint8Array | number,

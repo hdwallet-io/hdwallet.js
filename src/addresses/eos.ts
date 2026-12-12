@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-import { encode, decode } from '../libs/base58';
-import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { EOS } from '../cryptocurrencies';
-import { ripemd160 } from '../crypto';
+import { encode, decode } from '../libs/base58.js';
+import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { EOS } from '../cryptocurrencies/index.js';
+import { ripemd160 } from '../crypto.js';
 import {
   bytesToString, getBytes, concatBytes, ensureString, equalBytes, bytesToHex
-} from '../utils';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
-import { AddressError } from '../exceptions';
+} from '../utils.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
+import { AddressError } from '../exceptions.js';
 
 /**
  * Class representing EOS blockchain addresses.

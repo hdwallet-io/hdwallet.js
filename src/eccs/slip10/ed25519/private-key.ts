@@ -2,10 +2,10 @@
 
 import { ed25519 } from '@noble/curves/ed25519';
 
-import { PrivateKey } from '../../private-key';
-import { PublicKey } from '../../public-key';
-import { SLIP10Ed25519PublicKey } from './public-key';
-import { SLIP10_ED25519_CONST } from '../../../consts';
+import { PrivateKey } from '../../private-key.js';
+import { PublicKey } from '../../public-key.js';
+import { SLIP10Ed25519PublicKey } from './public-key.js';
+import { SLIP10_ED25519_CONST } from '../../../consts.js';
 
 /**
  * Represents a private key for the SLIP10-Ed25519 elliptic curve.

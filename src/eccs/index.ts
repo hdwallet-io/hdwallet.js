@@ -5,19 +5,19 @@ import {
   Point as _Point,
   PublicKey as _PublicKey,
   PrivateKey as _PrivateKey
-} from './ecc';
+} from './ecc.js';
 import {
   KholawEd25519ECC as _KholawEd25519ECC
-} from './kholaw';
+} from './kholaw/index.js';
 import {
   SLIP10Ed25519ECC as _SLIP10Ed25519ECC,
   SLIP10Ed25519Blake2bECC as _SLIP10Ed25519Blake2bECC,
   SLIP10Ed25519MoneroECC as _SLIP10Ed25519MoneroECC,
   SLIP10Nist256p1ECC as _SLIP10Nist256p1ECC,
   SLIP10Secp256k1ECC as _SLIP10Secp256k1ECC
-} from './slip10';
-import { getBytes } from '../utils';
-import { ECCError, PublicKeyError } from '../exceptions';
+} from './slip10/index.js';
+import { getBytes } from '../utils.js';
+import { ECCError, PublicKeyError } from '../exceptions.js';
 
 /**
  * The `ECCS` class manages and provides access to supported
@@ -131,7 +131,7 @@ export {
   KholawEd25519Point,
   KholawEd25519PublicKey,
   KholawEd25519PrivateKey
-} from './kholaw';
+} from './kholaw/index.js';
 
 export {
   SLIP10Ed25519Point,
@@ -149,4 +149,4 @@ export {
   SLIP10Secp256k1Point,
   SLIP10Secp256k1PublicKey,
   SLIP10Secp256k1PrivateKey
-} from './slip10';
+} from './slip10/index.js';

@@ -5,4 +5,4 @@ export {
   KholawEd25519Point,
   KholawEd25519PublicKey,
   KholawEd25519PrivateKey
-} from './ed25519';
+} from './ed25519/index.js';

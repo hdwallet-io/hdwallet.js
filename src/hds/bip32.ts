@@ -1,29 +1,29 @@
 // SPDX-License-Identifier: MIT
 
-import { HD } from './hd';
-import { Bitcoin } from '../cryptocurrencies';
-import { Derivation, CustomDerivation } from '../derivations';
+import { HD } from './hd.js';
+import { Bitcoin } from '../cryptocurrencies/index.js';
+import { Derivation, CustomDerivation } from '../derivations/index.js';
 import {
   EllipticCurveCryptography, PublicKey, PrivateKey, KholawEd25519PrivateKey
-} from '../eccs';
-import { Seed } from '../seeds';
+} from '../eccs/index.js';
+import { Seed } from '../seeds/index.js';
 import {
   P2PKHAddress, P2SHAddress, P2TRAddress, P2WPKHAddress, P2WPKHInP2SHAddress, P2WSHAddress, P2WSHInP2SHAddress
-} from '../addresses';
-import { PUBLIC_KEY_TYPES, WIF_TYPES } from '../consts';
-import { hmacSha256, hmacSha512, ripemd160, sha256 } from '../crypto';
-import { privateKeyToWIF, wifToPrivateKey, getWIFType } from '../wif';
-import { serialize, deserialize, isValidKey, isRootKey } from '../keys';
+} from '../addresses/index.js';
+import { PUBLIC_KEY_TYPES, WIF_TYPES } from '../consts.js';
+import { hmacSha256, hmacSha512, ripemd160, sha256 } from '../crypto.js';
+import { privateKeyToWIF, wifToPrivateKey, getWIFType } from '../wif.js';
+import { serialize, deserialize, isValidKey, isRootKey } from '../keys.js';
 import {
   getBytes, getHmac, bytesToInteger, integerToBytes, bytesToString, resetBits, setBits,
   concatBytes, ensureTypeMatch, hexToBytes
-} from '../utils';
+} from '../utils.js';
 import {
   AddressError, DerivationError, BaseError, PrivateKeyError, PublicKeyError, SeedError,
   WIFError, XPrivateKeyError, XPublicKeyError, ECCError
-} from '../exceptions';
-import { checkDecode } from '../libs/base58';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
+} from '../exceptions.js';
+import { checkDecode } from '../libs/base58.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
 
 /**
  * Implements the BIP32 hierarchical deterministic (HD) wallet standard.

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 
-import { Seed } from './seed'
-import { SeedError } from '../exceptions'
-import { AlgorandSeed } from './algorand'
-import { BIP39Seed } from './bip39'
-import { CardanoSeed } from './cardano'
-import { ElectrumV1Seed, ElectrumV2Seed } from './electrum'
-import { MoneroSeed } from './monero'
+import { Seed } from './seed.js'
+import { SeedError } from '../exceptions.js'
+import { AlgorandSeed } from './algorand.js'
+import { BIP39Seed } from './bip39.js'
+import { CardanoSeed } from './cardano.js'
+import { ElectrumV1Seed, ElectrumV2Seed } from './electrum/index.js'
+import { MoneroSeed } from './monero.js'
 
 /**
  * The SEEDS class acts as a centralized registry for all supported seed types.

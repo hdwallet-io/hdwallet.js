@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-import { EthereumAddress } from './ethereum';
-import { XinFin } from '../cryptocurrencies';
-import { Address } from './address';
+import { EthereumAddress } from './ethereum.js';
+import { XinFin } from '../cryptocurrencies/index.js';
+import { Address } from './address.js';
 
 
 /**

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-import { Seed } from '../seeds';
-import { hmacSha512, sha256, sha512 } from '../crypto';
-import { bytesToInteger, getBytes, integerToBytes } from '../utils';
-import { EllipticCurveCryptography, KholawEd25519ECC } from '../eccs';
-import { DerivationError, SeedError } from '../exceptions';
-import { AlgorandAddress } from '../addresses';
-import { Algorand } from '../cryptocurrencies';
-import { BIP32HD } from './bip32';
+import { Seed } from '../seeds/index.js';
+import { hmacSha512, sha256, sha512 } from '../crypto.js';
+import { bytesToInteger, getBytes, integerToBytes } from '../utils.js';
+import { EllipticCurveCryptography, KholawEd25519ECC } from '../eccs/index.js';
+import { DerivationError, SeedError } from '../exceptions.js';
+import { AlgorandAddress } from '../addresses/index.js';
+import { Algorand } from '../cryptocurrencies/index.js';
+import { BIP32HD } from './bip32.js';
 
 /**
  * Hierarchical Deterministic (HD) wallet implementation for the **Algorand** blockchain.

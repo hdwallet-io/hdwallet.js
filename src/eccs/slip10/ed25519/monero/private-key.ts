@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-import { PublicKey } from '../../../public-key';
-import { pointScalarMulBase } from '../../../../libs/ed25519-utils';
-import { SLIP10Ed25519MoneroPublicKey } from './public-key';
-import { SLIP10Ed25519PrivateKey } from '../../ed25519';
+import { PublicKey } from '../../../public-key.js';
+import { pointScalarMulBase } from '../../../../libs/ed25519-utils.js';
+import { SLIP10Ed25519MoneroPublicKey } from './public-key.js';
+import { SLIP10Ed25519PrivateKey } from '../../ed25519/index.js';
 
 /**
  * Represents a private key for the SLIP10 Ed25519 Monero curve.

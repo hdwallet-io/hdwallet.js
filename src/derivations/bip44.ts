@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-import { Derivation } from './derivation';
-import { Bitcoin } from '../cryptocurrencies';
-import { normalizeIndex, normalizeDerivation, indexTupleToString } from '../utils';
-import { DerivationOptionsInterface } from '../interfaces';
-import { IndexType, DerivationType, DerivationsType } from '../types';
-import { DerivationError } from '../exceptions';
+import { Derivation } from './derivation.js';
+import { Bitcoin } from '../cryptocurrencies/index.js';
+import { normalizeIndex, normalizeDerivation, indexTupleToString } from '../utils.js';
+import { DerivationOptionsInterface } from '../interfaces.js';
+import { IndexType, DerivationType, DerivationsType } from '../types.js';
+import { DerivationError } from '../exceptions.js';
 
 export const CHANGES = {
   EXTERNAL_CHAIN: 'external-chain',

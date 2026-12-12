@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-import { Bitcoin } from '../cryptocurrencies';
-import { PUBLIC_KEY_TYPES, SEMANTICS } from '../consts';
-import { P2WPKHAddress, P2WPKHInP2SHAddress, P2WSHAddress, P2WSHInP2SHAddress } from '../addresses';
-import { BIP141HDSemanticOptionsInterface, HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
-import { AddressError, SemanticError } from '../exceptions';
-import { BIP32HD } from './bip32';
+import { Bitcoin } from '../cryptocurrencies/index.js';
+import { PUBLIC_KEY_TYPES, SEMANTICS } from '../consts.js';
+import { P2WPKHAddress, P2WPKHInP2SHAddress, P2WSHAddress, P2WSHInP2SHAddress } from '../addresses/index.js';
+import { BIP141HDSemanticOptionsInterface, HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
+import { AddressError, SemanticError } from '../exceptions.js';
+import { BIP32HD } from './bip32.js';
 
 
 /**

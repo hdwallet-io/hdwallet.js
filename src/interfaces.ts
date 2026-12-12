@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { IndexType } from './types';
+import { IndexType } from './types.js';
 
 export interface ErrorOptionsInterface {
   expected?: any; got?: any; detail?: string;

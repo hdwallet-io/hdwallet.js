@@ -1,17 +1,17 @@
 
 // SPDX-License-Identifier: MIT
 
-import { Seed } from '../seeds';
-import { Monero } from '../cryptocurrencies';
-import { scalarReduce, intDecode } from '../libs/ed25519-utils';
-import { keccak256 } from '../crypto';
+import { Seed } from '../seeds/index.js';
+import { Monero } from '../cryptocurrencies/index.js';
+import { scalarReduce, intDecode } from '../libs/ed25519-utils.js';
+import { keccak256 } from '../crypto.js';
 import {
   SLIP10Ed25519MoneroECC,
   SLIP10Ed25519MoneroPrivateKey,
   SLIP10Ed25519MoneroPublicKey,
   PrivateKey,
   PublicKey
-} from '../eccs';
+} from '../eccs/index.js';
 import {
   getBytes,
   bytesToString,
@@ -20,13 +20,13 @@ import {
   ensureTypeMatch,
   concatBytes,
   toBuffer
-} from '../utils';
-import { MoneroDerivation } from '../derivations';
-import { DerivationError, AddressError, NetworkError, PrivateKeyError, PublicKeyError, SeedError } from '../exceptions';
-import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces';
-import { Network } from '../cryptocurrencies/cryptocurrency';
-import { MoneroAddress } from '../addresses';
-import { HD } from './hd';
+} from '../utils.js';
+import { MoneroDerivation } from '../derivations/index.js';
+import { DerivationError, AddressError, NetworkError, PrivateKeyError, PublicKeyError, SeedError } from '../exceptions.js';
+import { HDAddressOptionsInterface, HDOptionsInterface } from '../interfaces.js';
+import { Network } from '../cryptocurrencies/cryptocurrency.js';
+import { MoneroAddress } from '../addresses/index.js';
+import { HD } from './hd.js';
 
 /**
  * Implements hierarchical deterministic (HD) wallet logic for Monero.

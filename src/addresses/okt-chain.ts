@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-import { EthereumAddress } from './ethereum';
-import { bech32Encode, bech32Decode } from '../libs/bech32';
-import { PublicKey } from '../eccs';
-import { OKTChain } from '../cryptocurrencies';
-import { bytesToString, getBytes } from '../utils';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
-import { AddressError } from '../exceptions';
+import { EthereumAddress } from './ethereum.js';
+import { bech32Encode, bech32Decode } from '../libs/bech32.js';
+import { PublicKey } from '../eccs/index.js';
+import { OKTChain } from '../cryptocurrencies/index.js';
+import { bytesToString, getBytes } from '../utils.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
+import { AddressError } from '../exceptions.js';
 
 /**
  * Class representing an OKT-Chain blockchain address.

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 
-import { Seed } from '../seed';
-import { Mnemonic, ElectrumV1Mnemonic } from '../../mnemonics';
-import { sha256 } from '../../crypto';
-import { bytesToString, concatBytes, toBuffer } from '../../utils';
-import { MnemonicError } from '../../exceptions';
+import { Seed } from '../seed.js';
+import { Mnemonic, ElectrumV1Mnemonic } from '../../mnemonics/index.js';
+import { sha256 } from '../../crypto.js';
+import { bytesToString, concatBytes, toBuffer } from '../../utils.js';
+import { MnemonicError } from '../../exceptions.js';
 
 
 /**

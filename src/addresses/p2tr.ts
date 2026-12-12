@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
 
-import { segwitEncode, segwitDecode } from '../libs/segwit-bech32';
+import { segwitEncode, segwitDecode } from '../libs/segwit-bech32.js';
 import {
   PublicKey, SLIP10Secp256k1ECC, SLIP10Secp256k1Point, SLIP10Secp256k1PublicKey, validateAndGetPublicKey
-} from '../eccs';
-import { Bitcoin } from '../cryptocurrencies';
-import { sha256 } from '../crypto';
+} from '../eccs/index.js';
+import { Bitcoin } from '../cryptocurrencies/index.js';
+import { sha256 } from '../crypto.js';
 import {
   getBytes, integerToBytes, bytesToInteger, bytesToString
-} from '../utils';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
+} from '../utils.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
 
 
 /**

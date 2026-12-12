@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-import { Icon } from '../cryptocurrencies';
-import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { sha3_256 } from '../crypto';
-import { getBytes, bytesToString } from '../utils';
-import { Address } from './address';
-import { AddressError } from '../exceptions';
+import { Icon } from '../cryptocurrencies/index.js';
+import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { sha3_256 } from '../crypto.js';
+import { getBytes, bytesToString } from '../utils.js';
+import { Address } from './address.js';
+import { AddressError } from '../exceptions.js';
 
 /**
  * Class representing Icon blockchain addresses.

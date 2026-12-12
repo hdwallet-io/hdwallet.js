@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 
-import { Algorand } from '../cryptocurrencies';
-import { encodeNoPadding, decode as base32Decode } from '../libs/base32';
-import { sha512_256 } from '../crypto';
-import { SLIP10Ed25519PublicKey, PublicKey, validateAndGetPublicKey } from '../eccs';
-import { bytesToString, concatBytes, getBytes, equalBytes } from '../utils';
-import { AddressError } from '../exceptions';
-import { Address } from './address';
+import { Algorand } from '../cryptocurrencies/index.js';
+import { encodeNoPadding, decode as base32Decode } from '../libs/base32.js';
+import { sha512_256 } from '../crypto.js';
+import { SLIP10Ed25519PublicKey, PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { bytesToString, concatBytes, getBytes, equalBytes } from '../utils.js';
+import { AddressError } from '../exceptions.js';
+import { Address } from './address.js';
 
 /**
  * Class representing Algorand addresses.

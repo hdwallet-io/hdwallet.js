@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-import { encodeNoPadding, decode } from '../libs/base32';
-import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { Filecoin } from '../cryptocurrencies';
-import { blake2b160, blake2b32 } from '../crypto';
+import { encodeNoPadding, decode } from '../libs/base32.js';
+import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { Filecoin } from '../cryptocurrencies/index.js';
+import { blake2b160, blake2b32 } from '../crypto.js';
 import {
   integerToBytes, bytesToString, getBytes, concatBytes, equalBytes, bytesToHex
-} from '../utils';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
-import { AddressError } from '../exceptions';
+} from '../utils.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
+import { AddressError } from '../exceptions.js';
 
 /**
  * Class representing Filecoin blockchain addresses.

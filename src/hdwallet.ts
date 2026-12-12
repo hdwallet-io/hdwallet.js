@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: MIT
 
-import { Entropy, ENTROPIES } from './entropies';
-import { Mnemonic, ElectrumV2Mnemonic, MoneroMnemonic, ELECTRUM_V2_MNEMONIC_TYPES, MNEMONICS } from './mnemonics';
-import { Seed, BIP39Seed, CardanoSeed, ElectrumV2Seed, SEEDS } from './seeds';
-import { HD, HDS } from './hds';
-import { EllipticCurveCryptography } from './eccs';
-import { PUBLIC_KEY_TYPES, SEMANTICS, MODES } from './consts';
-import { Cryptocurrency, Network } from './cryptocurrencies/cryptocurrency';
-import { deserialize, isValidKey } from './keys';
-import { HDWalletAddressOptionsInterface, HDWalletOptionsInterface } from './interfaces';
-import { excludeKeys, ensureTypeMatch, toCamelCase } from './utils';
+import { Entropy, ENTROPIES } from './entropies/index.js';
+import { Mnemonic, ElectrumV2Mnemonic, MoneroMnemonic, ELECTRUM_V2_MNEMONIC_TYPES, MNEMONICS } from './mnemonics/index.js';
+import { Seed, BIP39Seed, CardanoSeed, ElectrumV2Seed, SEEDS } from './seeds/index.js';
+import { HD, HDS } from './hds/index.js';
+import { EllipticCurveCryptography } from './eccs/index.js';
+import { PUBLIC_KEY_TYPES, SEMANTICS, MODES } from './consts.js';
+import { Cryptocurrency, Network } from './cryptocurrencies/cryptocurrency.js';
+import { deserialize, isValidKey } from './keys.js';
+import { HDWalletAddressOptionsInterface, HDWalletOptionsInterface } from './interfaces.js';
+import { excludeKeys, ensureTypeMatch, toCamelCase } from './utils.js';
 import {
   NetworkError, AddressError, CryptocurrencyError, HDError, XPrivateKeyError, XPublicKeyError,
   PrivateKeyError, PublicKeyError, EntropyError, WIFError
-} from './exceptions';
-import { Derivation, DERIVATIONS } from './derivations';
-import { Address, ADDRESSES } from './addresses';
-import { checkDecode } from './libs/base58';
-import { Cardano } from './cryptocurrencies';
+} from './exceptions.js';
+import { Derivation, DERIVATIONS } from './derivations/index.js';
+import { Address, ADDRESSES } from './addresses/index.js';
+import { checkDecode } from './libs/base58.js';
+import { Cardano } from './cryptocurrencies/index.js';
 
 /**
  * HDWallet class for managing hierarchical deterministic wallets.

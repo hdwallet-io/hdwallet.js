@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { SLIP10Ed25519Point } from '../../slip10';
+import { SLIP10Ed25519Point } from '../../slip10/index.js';
 
 /**
  * @class KholawEd25519Point

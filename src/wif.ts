@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-import { Bitcoin } from './cryptocurrencies';
-import { encode as base58Encode, decode as base58Decode } from './libs/base58';
-import { getBytes, integerToBytes, bytesToString, concatBytes, equalBytes } from './utils';
-import { SLIP10_SECP256K1_CONST, WIF_TYPES } from './consts';
-import { getChecksum } from './crypto';
-import { WIFError, ECCError } from './exceptions';
+import { Bitcoin } from './cryptocurrencies/index.js';
+import { encode as base58Encode, decode as base58Decode } from './libs/base58.js';
+import { getBytes, integerToBytes, bytesToString, concatBytes, equalBytes } from './utils.js';
+import { SLIP10_SECP256K1_CONST, WIF_TYPES } from './consts.js';
+import { getChecksum } from './crypto.js';
+import { WIFError, ECCError } from './exceptions.js';
 
 export function encodeWIF(
   privateKey: string | Uint8Array, wifPrefix: number = Bitcoin.NETWORKS.MAINNET.WIF_PREFIX

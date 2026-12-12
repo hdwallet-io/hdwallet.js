@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-import { sha256, keccak256 } from '../crypto';
+import { sha256, keccak256 } from '../crypto.js';
 import {
   bytesToString, stringToInteger, concatBytes, hexToBytes, equalBytes
-} from '../utils';
+} from '../utils.js';
 
 export function checksumEncode(
   address: string, crypto: 'eth' | 'xdc' = 'eth'

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-import { CoinTypes } from '../slip44';
-import { SLIP10Secp256k1ECC } from '../eccs';
+import { CoinTypes } from '../slip44.js';
+import { SLIP10Secp256k1ECC } from '../eccs/index.js';
 import {
   Info,
   WitnessVersions,
@@ -13,8 +13,8 @@ import {
   Networks,
   XPrivateKeyVersions,
   XPublicKeyVersions
-} from '../consts';
-import { Cryptocurrency, Network } from './cryptocurrency';
+} from '../consts.js';
+import { Cryptocurrency, Network } from './cryptocurrency.js';
 
 export class Mainnet extends Network {
 

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 
-import { PrivateKey } from '../../private-key';
-import { KHOLAW_ED25519_CONST } from '../../../consts';
-import { SLIP10Ed25519PrivateKey } from '../../slip10';
-import { KholawEd25519PublicKey } from './public-key';
-import { pointScalarMulBase } from '../../../libs/ed25519-utils';
-import { OptionsPrivateKey } from '../../../interfaces';
-import { PublicKey } from '../../public-key';
+import { PrivateKey } from '../../private-key.js';
+import { KHOLAW_ED25519_CONST } from '../../../consts.js';
+import { SLIP10Ed25519PrivateKey } from '../../slip10/index.js';
+import { KholawEd25519PublicKey } from './public-key.js';
+import { pointScalarMulBase } from '../../../libs/ed25519-utils.js';
+import { OptionsPrivateKey } from '../../../interfaces.js';
+import { PublicKey } from '../../public-key.js';
 
 /**
  * Represents a Kholaw Ed25519 private key with an extended key.

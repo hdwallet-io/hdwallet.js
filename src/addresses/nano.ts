@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 
-import { Nano } from '../cryptocurrencies';
-import { AddressError } from '../exceptions';
-import { decode as base32Decode, encodeNoPadding } from '../libs/base32';
-import { blake2b40 } from '../crypto';
-import { SLIP10Ed25519Blake2bPublicKey, PublicKey, validateAndGetPublicKey } from '../eccs';
-import { bytesToString, bytesReverse, getBytes, concatBytes, equalBytes } from '../utils';
-import { Address } from './address';
+import { Nano } from '../cryptocurrencies/index.js';
+import { AddressError } from '../exceptions.js';
+import { decode as base32Decode, encodeNoPadding } from '../libs/base32.js';
+import { blake2b40 } from '../crypto.js';
+import { SLIP10Ed25519Blake2bPublicKey, PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { bytesToString, bytesReverse, getBytes, concatBytes, equalBytes } from '../utils.js';
+import { Address } from './address.js';
 
 /**
  * Class representing a Nano (formerly RaiBlocks) blockchain address.

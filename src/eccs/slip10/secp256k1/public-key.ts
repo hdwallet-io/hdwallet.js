@@ -2,11 +2,11 @@
 
 import { secp256k1 } from '@noble/curves/secp256k1';
 
-import { PublicKey } from '../../public-key';
-import { Point } from '../../point';
-import { SLIP10Secp256k1Point } from './point';
-import { SLIP10_SECP256K1_CONST } from '../../../consts';
-import { getBytes } from '../../../utils';
+import { PublicKey } from '../../public-key.js';
+import { Point } from '../../point.js';
+import { SLIP10Secp256k1Point } from './point.js';
+import { SLIP10_SECP256K1_CONST } from '../../../consts.js';
+import { getBytes } from '../../../utils.js';
 
 /**
  * Represents a SLIP10 Secp256k1 public key.

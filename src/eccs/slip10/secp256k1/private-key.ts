@@ -3,11 +3,11 @@
 import { secp256k1 } from '@noble/curves/secp256k1';
 import { bytesToNumberBE, numberToBytesBE } from '@noble/curves/abstract/utils';
 
-import { PrivateKey } from '../../private-key';
-import { PublicKey } from '../../public-key';
-import { SLIP10Secp256k1PublicKey } from './public-key';
-import { SLIP10_SECP256K1_CONST } from '../../../consts';
-import { getBytes } from '../../../utils';
+import { PrivateKey } from '../../private-key.js';
+import { PublicKey } from '../../public-key.js';
+import { SLIP10Secp256k1PublicKey } from './public-key.js';
+import { SLIP10_SECP256K1_CONST } from '../../../consts.js';
+import { getBytes } from '../../../utils.js';
 
 /**
  * Represents a SLIP10 Secp256k1 private key.

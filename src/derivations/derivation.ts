@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-import { normalizeDerivation } from '../utils';
-import { DerivationOptionsInterface } from '../interfaces';
-import { DerivationsType, DerivationType } from '../types';
+import { normalizeDerivation } from '../utils.js';
+import { DerivationOptionsInterface } from '../interfaces.js';
+import { DerivationsType, DerivationType } from '../types.js';
 
 /**
  * Base abstract class for all hierarchical deterministic derivations.

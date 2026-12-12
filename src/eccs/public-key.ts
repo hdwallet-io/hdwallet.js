@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Point } from './point';
+import { Point } from './point.js';
 
 /**
  * Abstract base class representing a public key in elliptic curve cryptography (ECC).

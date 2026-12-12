@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 
-import { cashaddrEncode, cashaddrDecode } from '../libs/cashaddr';
-import { PUBLIC_KEY_TYPES } from '../consts';
-import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { BitcoinCash } from '../cryptocurrencies';
-import { bytesToString, getBytes } from '../utils';
-import { hash160 } from '../crypto';
-import { Address } from './address';
-import { AddressOptionsInterface } from '../interfaces';
-import { AddressError } from '../exceptions';
+import { cashaddrEncode, cashaddrDecode } from '../libs/cashaddr.js';
+import { PUBLIC_KEY_TYPES } from '../consts.js';
+import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { BitcoinCash } from '../cryptocurrencies/index.js';
+import { bytesToString, getBytes } from '../utils.js';
+import { hash160 } from '../crypto.js';
+import { Address } from './address.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { AddressError } from '../exceptions.js';
 
 /**
  * Class representing a Bitcoin Cash CashAddr address.

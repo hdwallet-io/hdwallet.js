@@ -98,7 +98,7 @@
   },
   "scripts": {
     "build": "npm run build:esm && npm run build:cjs",
-    "build:esm": "tsc --project tsconfig.esm.json",
+    "build:esm": "tsc --project tsconfig.esm.json && node -e \"require('fs').writeFileSync('lib.esm/package.json', JSON.stringify({ type: 'module' }))\"",
     "build:cjs": "tsc --project tsconfig.cjs.json",
     "clean": "rm -rf lib.esm lib.cjs",
     "build:clean": "npm run clean && npm run build:all",

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-import { PublicKey } from './public-key';
-import { OptionsPrivateKey } from '../interfaces';
+import { PublicKey } from './public-key.js';
+import { OptionsPrivateKey } from '../interfaces.js';
 
 /**
  * Abstract base class representing a private key in elliptic curve cryptography (ECC).

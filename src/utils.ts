@@ -2,9 +2,9 @@
 
 import { randomBytes as nobleRandomBytes } from '@noble/hashes/utils';
 
-import { TypeError, DerivationError } from './exceptions';
-import { DerivationsType, IndexType } from './types';
-import { EnsureTypeMatchOptionsInterface } from './interfaces';
+import { TypeError, DerivationError } from './exceptions.js';
+import { DerivationsType, IndexType } from './types.js';
+import { EnsureTypeMatchOptionsInterface } from './interfaces.js';
 
 /**
  * Converts input data to a Uint8Array.

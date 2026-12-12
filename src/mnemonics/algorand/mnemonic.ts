@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 
-import { Mnemonic } from '../mnemonic';
-import { Entropy, AlgorandEntropy, ALGORAND_ENTROPY_STRENGTHS } from '../../entropies';
+import { Mnemonic } from '../mnemonic.js';
+import { Entropy, AlgorandEntropy, ALGORAND_ENTROPY_STRENGTHS } from '../../entropies/index.js';
 import {
   MnemonicOptionsInterface, AlgorandMnemonicLanguagesInterface, AlgorandMnemonicWordsInterface
-} from '../../interfaces';
-import { sha512_256 } from '../../crypto';
-import { getBytes, bytesToString, convertBits } from '../../utils';
-import { MnemonicError, EntropyError, ChecksumError } from '../../exceptions';
-import { ALGORAND_ENGLISH_WORDLIST } from './wordlists';
+} from '../../interfaces.js';
+import { sha512_256 } from '../../crypto.js';
+import { getBytes, bytesToString, convertBits } from '../../utils.js';
+import { MnemonicError, EntropyError, ChecksumError } from '../../exceptions.js';
+import { ALGORAND_ENGLISH_WORDLIST } from './wordlists/index.js';
 
 export const ALGORAND_MNEMONIC_WORDS: AlgorandMnemonicWordsInterface = {
   TWENTY_FIVE: 25

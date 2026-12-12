@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-import { Sui } from '../cryptocurrencies';
-import { blake2b256 } from '../crypto';
-import { SLIP10Ed25519PublicKey, PublicKey, validateAndGetPublicKey } from '../eccs';
-import { bytesToString, integerToBytes, getBytes } from '../utils';
-import { AddressError } from '../exceptions';
-import { Address } from './address';
+import { Sui } from '../cryptocurrencies/index.js';
+import { blake2b256 } from '../crypto.js';
+import { SLIP10Ed25519PublicKey, PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { bytesToString, integerToBytes, getBytes } from '../utils.js';
+import { AddressError } from '../exceptions.js';
+import { Address } from './address.js';
 
 /**
  * Class representing a Sui blockchain address.

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-import { Entropy } from '../entropies';
-import { MnemonicOptionsInterface } from '../interfaces';
-import { MnemonicError } from '../exceptions';
+import { Entropy } from '../entropies/index.js';
+import { MnemonicOptionsInterface } from '../interfaces.js';
+import { MnemonicError } from '../exceptions.js';
 
 /**
  * Abstract base class for Mnemonic implementations.

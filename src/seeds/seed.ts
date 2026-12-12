@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-import { Mnemonic } from '../mnemonics';
-import { SeedOptionsInterface } from '../interfaces';
+import { Mnemonic } from '../mnemonics/index.js';
+import { SeedOptionsInterface } from '../interfaces.js';
 
 export class Seed {
 

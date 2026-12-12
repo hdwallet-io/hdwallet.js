@@ -2,17 +2,17 @@
 
 import { encode, decode, Tag } from 'cbor2';
 
-import { Cardano } from '../cryptocurrencies';
-import { bech32Encode, bech32Decode } from '../libs/bech32';
-import { encode as base58Encode, decode as base58Decode } from '../libs/base58';
-import { KholawEd25519PublicKey, PublicKey, validateAndGetPublicKey } from '../eccs';
-import { crc32, blake2b224, sha3_256, chacha20Poly1305Encrypt } from '../crypto';
+import { Cardano } from '../cryptocurrencies/index.js';
+import { bech32Encode, bech32Decode } from '../libs/bech32.js';
+import { encode as base58Encode, decode as base58Decode } from '../libs/base58.js';
+import { KholawEd25519PublicKey, PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { crc32, blake2b224, sha3_256, chacha20Poly1305Encrypt } from '../crypto.js';
 import {
   getBytes, bytesToInteger, bytesToString, integerToBytes, pathToIndexes, concatBytes, ensureString, equalBytes
-} from '../utils';
-import { AddressError, BaseError } from '../exceptions';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
+} from '../utils.js';
+import { AddressError, BaseError } from '../exceptions.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
 
 /**
  * Class representing Cardano blockchain addresses.

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 
-import * as nacl from 'tweetnacl-blake2b';
+import * as naclModule from 'tweetnacl-blake2b';
+import { PrivateKey } from '../../../private-key.js';
+import { PublicKey } from '../../../public-key.js';
+import { SLIP10Ed25519Blake2bPublicKey } from './public-key.js';
+import { SLIP10_ED25519_CONST } from '../../../../consts.js';
+import { getBytes } from '../../../../utils.js';
 
-import { PrivateKey } from '../../../private-key';
-import { PublicKey } from '../../../public-key';
-import { SLIP10Ed25519Blake2bPublicKey } from './public-key';
-import { SLIP10_ED25519_CONST } from '../../../../consts';
-import { getBytes } from '../../../../utils';
+// tweetnacl-blake2b is CommonJS, which native Node.js ES modules only expose as the default export
+const nacl: typeof naclModule = (naclModule as any).default ?? naclModule;
 
 /**
  * Represents a SLIP10 Ed25519 Blake2b private key.
@@ -34,7 +36,7 @@ export class SLIP10Ed25519Blake2bPrivateKey extends PrivateKey {
       throw new Error('Invalid private key bytes length');
     }
     try {
-      const kp: nacl.SignKeyPair = nacl.sign.keyPair.fromSeed(
+      const kp: naclModule.SignKeyPair = nacl.sign.keyPair.fromSeed(
         getBytes(privateKey)
       );
       return new this(kp);

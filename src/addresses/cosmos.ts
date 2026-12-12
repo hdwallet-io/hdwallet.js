@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-import { bech32Encode, bech32Decode } from '../libs/bech32';
-import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs';
-import { Cosmos } from '../cryptocurrencies';
-import { sha256, ripemd160 } from '../crypto';
-import { bytesToString } from '../utils';
-import { AddressOptionsInterface } from '../interfaces';
-import { Address } from './address';
-import { AddressError } from '../exceptions';
+import { bech32Encode, bech32Decode } from '../libs/bech32.js';
+import { PublicKey, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
+import { Cosmos } from '../cryptocurrencies/index.js';
+import { sha256, ripemd160 } from '../crypto.js';
+import { bytesToString } from '../utils.js';
+import { AddressOptionsInterface } from '../interfaces.js';
+import { Address } from './address.js';
+import { AddressError } from '../exceptions.js';
 
 /**
  * Class representing Cosmos blockchain addresses.

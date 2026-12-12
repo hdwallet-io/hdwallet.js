@@ -14,8 +14,8 @@ import { pbkdf2 } from '@noble/hashes/pbkdf2';
 import { ripemd160 as nobleRipemd160 } from '@noble/hashes/legacy';
 import { ChaCha20Poly1305 } from '@stablelib/chacha20poly1305';
 
-import { getBytes, integerToBytes, concatBytes, toBuffer } from './utils';
-import { SLIP10_SECP256K1_CONST } from './consts';
+import { getBytes, integerToBytes, concatBytes, toBuffer } from './utils.js';
+import { SLIP10_SECP256K1_CONST } from './consts.js';
 
 /**
  * Computes HMAC-SHA256 of the given data using the provided key.

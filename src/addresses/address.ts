@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-import { PublicKey } from '../eccs';
-import { AddressOptionsInterface } from '../interfaces';
+import { PublicKey } from '../eccs/index.js';
+import { AddressOptionsInterface } from '../interfaces.js';
 
 /**
  * Abstract base class for all cryptocurrency address implementations.

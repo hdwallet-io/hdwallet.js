@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-import { Derivation } from './derivation';
-import { normalizeIndex, normalizeDerivation, indexTupleToString } from '../utils';
-import { DerivationOptionsInterface } from '../interfaces';
-import { IndexType, DerivationsType } from '../types';
+import { Derivation } from './derivation.js';
+import { normalizeIndex, normalizeDerivation, indexTupleToString } from '../utils.js';
+import { DerivationOptionsInterface } from '../interfaces.js';
+import { IndexType, DerivationsType } from '../types.js';
 
 /**
  * Implements Electrum-style derivation for hierarchical deterministic wallets.

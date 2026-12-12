@@ -2,9 +2,9 @@
 
 import { ed25519 } from '@noble/curves/ed25519';
 
-import { Point } from '../../point';
-import { SLIP10_ED25519_CONST } from '../../../consts';
-import { toBuffer } from '../../../utils';
+import { Point } from '../../point.js';
+import { SLIP10_ED25519_CONST } from '../../../consts.js';
+import { toBuffer } from '../../../utils.js';
 
 /**
  * Represents a point on the SLIP10-Ed25519 elliptic curve.
