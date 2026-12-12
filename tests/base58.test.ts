@@ -24,6 +24,16 @@ describe('Base58', () => {
     expect(encode(decode('111233QC4'))).toBe('111233QC4');
   });
 
+  it('rejects characters outside the Base58 alphabet', () => {
+    for (const invalid of ['0', 'O', 'I', 'l', '111233QC0', '2O']) {
+      expect(() => decode(invalid)).toThrow('Invalid Base58 character');
+    }
+    // "...Gz..." and "...H0..." decode to the same value if "0" isn't rejected,
+    // so a string with the non Base58 character "0" would pass the checksum check
+    const forgedEncodedRaw = ENCODED_RAW.replace('xpub6Gz', 'xpub6H0');
+    expect(() => checkDecode(forgedEncodedRaw)).toThrow("Invalid Base58 character '0'");
+  });
+
   it('computes Ethereum address checksums', () => {
     // The Keccak hash of the lower-case hex address, mapped onto the upper/lower case of the address
     const eth = '0xfc2077CA7F403cBECA41B1B0F62D91B5EA631B5E';
