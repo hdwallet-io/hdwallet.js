@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "paths": {
+      "@hdwallet/core": ["../../lib.esm/index.d.ts"],
+      "@hdwallet/core/*": ["../../lib.esm/*"]
+    }
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}

@@ -110,7 +110,9 @@
     "clean:all": "rm -rf lib.esm lib.cjs dist/hdwallet.* hdwallet-*.tar.gz hdwallet-*.zip",
     "docs": "typedoc",
     "test:coverage": "jest --coverage",
-    "test": "jest"
+    "test": "jest",
+    "test:bip38": "npm test --workspace @hdwallet/bip38",
+    "build:bip38": "npm run build --workspace @hdwallet/bip38"
   },
   "publishConfig": {
     "access": "public",
@@ -120,6 +122,9 @@
     "dist",
     "lib.esm/",
     "lib.cjs/"
+  ],
+  "workspaces": [
+    "packages/*"
   ],
   "keywords": [
     "ecc",

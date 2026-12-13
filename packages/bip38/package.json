@@ -1,0 +1,60 @@
+{
+  "name": "@hdwallet/bip38",
+  "version": "1.0.0-beta.1",
+  "description": "BIP38 passphrase-protected private keys for Bitcoin and 150+ cryptocurrencies, built on @hdwallet/core with TypeScript.",
+  "author": "Meheret Tesfaye Batu",
+  "email": "meherett.batu@gmail.com",
+  "license": "MIT",
+  "homepage": "https://hdwallet.io",
+  "main": "./lib.cjs/index.js",
+  "module": "./lib.esm/index.js",
+  "types": "./lib.esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib.esm/index.d.ts",
+      "import": "./lib.esm/index.js",
+      "default": "./lib.cjs/index.js"
+    }
+  },
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hdwallet-io/hdwallet.js.git",
+    "directory": "packages/bip38"
+  },
+  "bugs": {
+    "url": "https://github.com/hdwallet-io/hdwallet.js/issues"
+  },
+  "scripts": {
+    "build": "npm run build:esm && npm run build:cjs",
+    "build:esm": "tsc --project tsconfig.esm.json && node -e \"require('fs').writeFileSync('lib.esm/package.json', JSON.stringify({ type: 'module' }))\"",
+    "build:cjs": "tsc --project tsconfig.cjs.json",
+    "clean": "rm -rf lib.esm lib.cjs",
+    "test": "jest",
+    "test:coverage": "jest --coverage"
+  },
+  "files": [
+    "lib.esm/",
+    "lib.cjs/"
+  ],
+  "keywords": [
+    "bip38",
+    "bitcoin",
+    "private-key",
+    "wif",
+    "encrypt",
+    "decrypt",
+    "passphrase",
+    "scrypt",
+    "ec-multiply",
+    "hdwallet",
+    "typescript"
+  ],
+  "peerDependencies": {
+    "@hdwallet/core": "^1.0.0-beta.13"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^1.3.0",
+    "@noble/hashes": "^1.8.2"
+  }
+}
