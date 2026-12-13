@@ -1,4 +1,5 @@
-# This workflow publishes tagged hdwallet.js releases to npm and GitHub, after all tests (tests.yml) pass.
+# This workflow publishes tagged hdwallet.js releases to npm and GitHub, after all tests (tests.yml) pass:
+# version tags publish @hdwallet/core, bip38-* tags publish @hdwallet/bip38.
 
 name: Publish
 
@@ -9,6 +10,11 @@ on:
       - '[0-9]+.[0-9]+.[0-9]+-alpha.[0-9]+'
       - '[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+'
       - '[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
+      # @hdwallet/bip38 is released on its own, from tags like bip38-1.0.0-beta.1
+      - 'bip38-[0-9]+.[0-9]+.[0-9]+'
+      - 'bip38-[0-9]+.[0-9]+.[0-9]+-alpha.[0-9]+'
+      - 'bip38-[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+'
+      - 'bip38-[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
 
 permissions:
   contents: read
@@ -20,6 +26,7 @@ jobs:
 
   publish:
     needs: tests
+    if: ${{ !startsWith(github.ref_name, 'bip38-') }}
     runs-on: ubuntu-latest
     environment:
       name: npm
@@ -74,5 +81,67 @@ jobs:
           --title "@hdwallet/core - ${GITHUB_REF_NAME}" \
           --notes-file release-notes.md \
           --verify-tag ${prerelease}
+      env:
+        GH_TOKEN: ${{ github.token }}
+
+  publish-bip38:
+    needs: tests
+    if: ${{ startsWith(github.ref_name, 'bip38-') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@hdwallet/bip38
+    permissions:
+      id-token: write
+      contents: write
+    defaults:
+      run:
+        working-directory: packages/bip38
+    steps:
+    - uses: actions/checkout@v5
+    - name: Set up Node.js 24
+      uses: actions/setup-node@v5
+      with:
+        node-version: '24'
+        registry-url: 'https://registry.npmjs.org'
+        cache: npm
+    - name: Update npm
+      # npm Trusted Publishing needs npm 11.5.1 or newer
+      run: npm install -g npm@11
+    - name: Check Tag Matches Version
+      run: |
+        version="${GITHUB_REF_NAME#bip38-}"
+        package_version="$(node -p "require('./package.json').version")"
+        info_version="$(sed -nE "s/^export const __version__: string = '(.+)';/\1/p" src/info.ts)"
+        test "${package_version}" = "${version}" && test "${info_version}" = "${version}" || {
+          echo "Tag ${GITHUB_REF_NAME} does not match the package.json (${package_version}) and src/info.ts (${info_version}) versions"; exit 1;
+        }
+    - name: Build Package
+      run: |
+        npm ci --prefix ../..
+        npm run build
+        npm pack --dry-run
+    - name: Extract Release Notes from CHANGELOG
+      run: |
+        version="${GITHUB_REF_NAME#bip38-}"
+        awk -v tag="## [${version}]" '
+          index($0, "## [") == 1 { if (found) exit; found = (index($0, tag) == 1); next }
+          found
+        ' CHANGELOG.md | sed -E '/^\[Full Changelog\]/d; s/^\*\*(.+):\*\*$/### \1/' > release-notes.md
+        test -s release-notes.md || {
+          echo "No CHANGELOG.md entry found for ${version}"; exit 1;
+        }
+    - name: Publish to npm
+      # Trusted Publishing authenticates with the GitHub OIDC token and adds provenance, no npm token is needed
+      run: npm publish --provenance --access public
+    - name: Create GitHub Release
+      run: |
+        prerelease=""
+        if echo "${GITHUB_REF_NAME#bip38-}" | grep -q -- '-'; then prerelease="--prerelease"; fi
+        # --latest=false keeps @hdwallet/core releases as the repository's "Latest" release
+        gh release create "${GITHUB_REF_NAME}" \
+          --title "@hdwallet/bip38 - ${GITHUB_REF_NAME#bip38-}" \
+          --notes-file release-notes.md \
+          --verify-tag --latest=false ${prerelease}
       env:
         GH_TOKEN: ${{ github.token }}
