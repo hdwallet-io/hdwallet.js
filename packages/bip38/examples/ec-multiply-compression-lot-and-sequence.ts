@@ -24,13 +24,13 @@ async function main(): Promise<void> {
   const bip38: BIP38 = new BIP38(Cryptocurrency, NETWORK);
 
   // The owner makes an intermediate code from the passphrase and hands it out
-  const intermediatePassphrase: string = await BIP38.intermediateCode(PASSPHRASE, {
+  const intermediateCode: string = await BIP38.intermediateCode(PASSPHRASE, {
     ownerSalt: OWNER_SALT, lot: LOT, sequence: SEQUENCE
   });
-  console.log('Intermediate Passphrase:', intermediatePassphrase);
+  console.log('Intermediate Code:', intermediateCode);
 
   // Anyone with the code creates a new encrypted key, without knowing the passphrase
-  const encrypted = bip38.createNewEncryptedWIF(intermediatePassphrase, WIF_TYPE, { seed: SEED });
+  const encrypted = bip38.createNewEncryptedWIF(intermediateCode, WIF_TYPE, { seed: SEED });
   console.log('Encrypted WIF:', encrypted);
 
   // The owner checks the confirmation code with the passphrase
