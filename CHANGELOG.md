@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.0-beta.14](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.14) (unreleased)
+## [1.0.0-beta.14](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.14) (2026-12-14)
 
 [Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.0.0-beta.13...1.0.0-beta.14)
 

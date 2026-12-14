@@ -16,7 +16,7 @@ function _mergeNamespaces(n, m) {
 
 // SPDX-License-Identifier: MIT
 const __name__ = 'hdwallet';
-const __version__ = '1.0.0-beta.13';
+const __version__ = '1.0.0-beta.14';
 const __license__ = 'MIT';
 const __author__ = 'Meheret Tesfaye Batu';
 const __email__ = 'meherett.batu@gmail.com';
@@ -89524,7 +89524,7 @@ class NanoAddress extends Address {
     }
     /**
      * Decodes a Nano address back into the public key bytes.
-     * Verifies the address prefix, Base32 decoding, padding and checksum. The legacy "xrb_"
+     * Verifies the address prefix, Base32 decoding, padding and checksum. The legacy ``xrb_``
      * prefix is accepted, as the Nano node accepts it for the same accounts.
      *
      * @param {string} address - The Nano address to decode.
