@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: MIT
+import { checkDecode, checkEncode, BITCOIN_ALPHABET } from './libs/base58.js';
+import { hash160 } from './crypto.js';
+import { Bitcoin } from './cryptocurrencies.js';
+import { BIP38Error } from './exceptions.js';
+import { PublicKey } from './secp256k1/index.js';
+import { bytesToString, concatBytes, equalBytes, integerToBytes } from './utils.js';
+/** Pay-to-PubKey-Hash (P2PKH) addresses: Base58Check of the address prefix and the Hash160 of a public key. */
+export class P2PKHAddress {
+    /**
+     * Encodes a public key into a P2PKH address.
+     *
+     * @param publicKey - The public key, as bytes, a hex string or a `PublicKey`.
+     * @param options - The address prefix, public key type and alphabet.
+     * @returns The address.
+     */
+    static encode(publicKey, options = {}) {
+        const key = publicKey instanceof PublicKey ? publicKey : PublicKey.fromBytes(publicKey);
+        const addressPrefix = integerToBytes(options.addressPrefix ?? Bitcoin.NETWORKS.mainnet.addressPrefix);
+        return checkEncode(concatBytes(addressPrefix, hash160(key.raw(options.publicKeyType ?? 'compressed'))), options.alphabet ?? BITCOIN_ALPHABET);
+    }
+    /**
+     * Decodes a P2PKH address into the Hash160 of its public key.
+     *
+     * @param address - The address.
+     * @param options - The address prefix and alphabet.
+     * @returns The public key hash, as a hex string.
+     * @throws {BIP38Error} If the checksum, prefix or length is wrong.
+     */
+    static decode(address, options = {}) {
+        const addressPrefix = integerToBytes(options.addressPrefix ?? Bitcoin.NETWORKS.mainnet.addressPrefix);
+        let decoded;
+        try {
+            decoded = checkDecode(address, options.alphabet ?? BITCOIN_ALPHABET);
+        }
+        catch {
+            throw new BIP38Error('Invalid P2PKH address checksum');
+        }
+        const prefix = decoded.slice(0, addressPrefix.length);
+        if (!equalBytes(prefix, addressPrefix)) {
+            throw new BIP38Error('Invalid P2PKH address prefix', { expected: bytesToString(addressPrefix), got: bytesToString(prefix) });
+        }
+        const publicKeyHash = decoded.slice(addressPrefix.length);
+        if (publicKeyHash.length !== 20) {
+            throw new BIP38Error('Invalid P2PKH address length', { expected: 20, got: publicKeyHash.length });
+        }
+        return bytesToString(publicKeyHash);
+    }
+}
+//# sourceMappingURL=p2pkh-address.js.map

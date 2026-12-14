@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-import { Bitcoin, Ethereum, Solana, Litecoin } from '@hdwallet/core/cryptocurrencies';
-import { encode, checkEncode } from '@hdwallet/core/libs/base58';
-import { getChecksum } from '@hdwallet/core/crypto';
+import { Bitcoin, Litecoin } from '../src/cryptocurrencies';
+import { encode, checkEncode } from '../src/libs/base58';
+import { getChecksum } from '../src/crypto';
 
 import { BIP38, BIP38Error, CryptocurrencyError, NetworkError, PassphraseError, WIFError } from '../src';
 import values from './data/values.json';
@@ -224,10 +224,10 @@ describe('BIP38', () => {
       expect(new BIP38(Litecoin).networks).toContain('mainnet');
     });
 
-    it('rejects cryptocurrencies without BIP38 and unknown networks', () => {
-      expect(() => new BIP38(Ethereum)).toThrow(CryptocurrencyError);
-      expect(() => new BIP38(Solana)).toThrow(CryptocurrencyError);
+    it('rejects what is not a cryptocurrency class, and unknown networks', () => {
       expect(() => new BIP38({} as any)).toThrow(CryptocurrencyError);
+      expect(() => new BIP38(class {} as any)).toThrow(CryptocurrencyError);
+      expect(() => new BIP38('Bitcoin' as any)).toThrow(CryptocurrencyError);
       expect(() => new BIP38(Bitcoin, 'FAKE_NETWORK')).toThrow(NetworkError);
     });
   });

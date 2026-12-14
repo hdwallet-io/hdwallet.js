@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MIT
 
-// Tests run against the core sources of this repository, so a change to core is tested here too
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
@@ -15,8 +14,6 @@ module.exports = {
     'ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'json'
   ],
   moduleNameMapper: {
-    '^@hdwallet/core$': '<rootDir>/../../src/index.ts',
-    '^@hdwallet/core/(.*)$': '<rootDir>/../../src/$1',
     '^(\.{1,2}/.*)\.js$': '$1'
   },
   collectCoverageFrom: [

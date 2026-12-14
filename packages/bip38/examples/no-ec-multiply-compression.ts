@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import { BIP38 } from '../src';
-import { Bitcoin as Cryptocurrency } from '@hdwallet/core/cryptocurrencies';
+import { Bitcoin as Cryptocurrency } from '../src/cryptocurrencies';
 
 // The passphrase used to encrypt and decrypt
 const PASSPHRASE: string = 'meherett';

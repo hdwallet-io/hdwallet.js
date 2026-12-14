@@ -1,11 +1,7 @@
 {
   "extends": "../../tsconfig.common.json",
   "compilerOptions": {
-    "noEmit": true,
-    "paths": {
-      "@hdwallet/core": ["../../src/index.ts"],
-      "@hdwallet/core/*": ["../../src/*"]
-    }
+    "noEmit": true
   },
   "include": [
     "tests/**/*.ts",

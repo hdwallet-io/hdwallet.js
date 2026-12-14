@@ -1,3 +1,38 @@
+/**
+ * Hashes with RIPEMD-160.
+ *
+ * @param data - The bytes, or a hex string.
+ * @returns The 20-byte hash.
+ */
+export declare function ripemd160(data: Uint8Array | string): Uint8Array;
+/**
+ * Hashes with SHA-256.
+ *
+ * @param data - The bytes, or a hex string.
+ * @returns The 32-byte hash.
+ */
+export declare function sha256(data: Uint8Array | string): Uint8Array;
+/**
+ * Hashes twice with SHA-256.
+ *
+ * @param data - The bytes, or a hex string.
+ * @returns The 32-byte hash.
+ */
+export declare function doubleSha256(data: Uint8Array | string): Uint8Array;
+/**
+ * The checksum of Base58Check: the first 4 bytes of the double SHA-256.
+ *
+ * @param data - The bytes, or a hex string.
+ * @returns The 4-byte checksum.
+ */
+export declare function getChecksum(data: Uint8Array | string): Uint8Array;
+/**
+ * Hashes with SHA-256 and then RIPEMD-160, as for a P2PKH address.
+ *
+ * @param data - The bytes, or a hex string.
+ * @returns The 20-byte hash.
+ */
+export declare function hash160(data: Uint8Array | string): Uint8Array;
 /** Cost parameters of scrypt; BIP38 uses N=16384, r=8, p=8 for the passphrase and N=1024, r=1, p=1 for the pass point. */
 export interface ScryptOptions {
     N: number;
@@ -17,7 +52,8 @@ export interface ScryptOptions {
  */
 export declare function scrypt(password: Uint8Array, salt: Uint8Array, length: number, options: ScryptOptions): Uint8Array;
 /**
- * Derives a key with scrypt without blocking the event loop, so a browser page stays responsive.
+ * Derives a key with scrypt in chunks, reporting progress. Its pauses only let other promises
+ * run, not the browser draw, so a page should call it from a Web Worker to stay responsive.
  *
  * @param password - The password bytes.
  * @param salt - The salt bytes.

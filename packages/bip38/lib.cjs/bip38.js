@@ -3,15 +3,13 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BIP38 = void 0;
 const utils_1 = require("@noble/hashes/utils");
-const addresses_1 = require("@hdwallet/core/addresses");
-const eccs_1 = require("@hdwallet/core/eccs");
-const base58_1 = require("@hdwallet/core/libs/base58");
-const crypto_1 = require("@hdwallet/core/crypto");
-const utils_2 = require("@hdwallet/core/utils");
+const p2pkh_address_js_1 = require("./p2pkh-address.js");
+const index_js_1 = require("./secp256k1/index.js");
+const base58_js_1 = require("./libs/base58.js");
 const crypto_js_1 = require("./crypto.js");
+const utils_js_1 = require("./utils.js");
 const consts_js_1 = require("./consts.js");
 const exceptions_js_1 = require("./exceptions.js");
-const BITCOIN_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 /** The light scrypt cost BIP38 uses on the pass point. */
 const PASS_POINT_SCRYPT = { N: 1024, r: 1, p: 1 };
 function normalize(passphrase) {
@@ -31,24 +29,29 @@ async function runAsync(step, options) {
 function lotAndSequenceOf(lotAndSequence) {
     if (!lotAndSequence)
         return { lot: null, sequence: null };
-    const value = Number((0, utils_2.bytesToInteger)(lotAndSequence));
+    const value = Number((0, utils_js_1.bytesToInteger)(lotAndSequence));
     const sequence = value % 4096;
     return { lot: (value - sequence) / 4096, sequence };
 }
 function isValidScalar(value) {
-    const integer = (0, utils_2.bytesToInteger)(value);
+    const integer = (0, utils_js_1.bytesToInteger)(value);
     return integer > 0n && integer < consts_js_1.NP;
+}
+function isHDWalletCryptocurrency(cryptocurrency) {
+    return typeof cryptocurrency.NETWORKS?.getNetworks === 'function';
 }
 /**
  * BIP38: passphrase-protected private keys.
  *
  * Encrypts and decrypts Wallet Import Format (WIF) keys with a passphrase, and creates
- * EC-multiplied keys from an intermediate code, for any secp256k1 cryptocurrency of
- * `@hdwallet/core` that supports BIP38 (Bitcoin, Litecoin, Dogecoin, Bismuth, ...).
+ * EC-multiplied keys from an intermediate code, for any of the 150+ cryptocurrencies of
+ * `@hdwallet/bip38/cryptocurrencies` (Bitcoin, Litecoin, Dogecoin, Bismuth, ...). The
+ * cryptocurrency classes of `@hdwallet/core` that support BIP38 are accepted too.
  *
- * The passphrase step runs scrypt with N=16384, r=8, p=8 and takes about a second, so the
- * methods that use it return a Promise that does not block a browser page; the `*Sync`
- * variants block until done.
+ * The passphrase step runs scrypt with N=16384, r=8, p=8 and takes about a second. The
+ * methods that use it return a Promise and report progress; scrypt still runs on the
+ * calling thread, so in a browser run them in a Web Worker to keep the page responsive.
+ * The `*Sync` variants block until done.
  *
  * @example
  * const bip38 = new BIP38(Bitcoin, 'mainnet');
@@ -60,27 +63,42 @@ class BIP38 {
     networks;
     network;
     alphabet;
+    prefixes;
     /**
-     * @param cryptocurrency - A cryptocurrency class of `@hdwallet/core`, e.g. `Bitcoin`.
+     * @param cryptocurrency - A cryptocurrency class of `@hdwallet/bip38/cryptocurrencies`, e.g. `Bitcoin`,
+     *   or of `@hdwallet/core/cryptocurrencies` that supports BIP38.
      * @param network - The network name. (default: `'mainnet'`)
-     * @throws {CryptocurrencyError} If the cryptocurrency does not support BIP38.
+     * @throws {CryptocurrencyError} If it is not a cryptocurrency class with networks, or does not support BIP38.
      * @throws {NetworkError} If the network is not one of the cryptocurrency's networks.
      */
     constructor(cryptocurrency, network = 'mainnet') {
-        if (typeof cryptocurrency !== 'function' || typeof cryptocurrency.NETWORKS?.getNetworks !== 'function') {
-            throw new exceptions_js_1.CryptocurrencyError('Invalid cryptocurrency class', {
-                expected: 'a cryptocurrency class of @hdwallet/core', got: typeof cryptocurrency
-            });
-        }
-        if (!cryptocurrency.SUPPORT_BIP38) {
-            throw new exceptions_js_1.CryptocurrencyError(`${cryptocurrency.NAME} does not support BIP38`, {
-                detail: 'BIP38 needs a secp256k1 cryptocurrency with a Wallet Import Format (WIF)'
+        if (typeof cryptocurrency !== 'function' || typeof cryptocurrency.NETWORKS !== 'object' || cryptocurrency.NETWORKS === null) {
+            throw new exceptions_js_1.CryptocurrencyError('Invalid cryptocurrency sub-class', {
+                expected: 'a cryptocurrency class of @hdwallet/bip38 or @hdwallet/core, e.g. Bitcoin', got: typeof cryptocurrency
             });
         }
         this.cryptocurrency = cryptocurrency;
-        this.networks = cryptocurrency.NETWORKS.getNetworks();
+        if (isHDWalletCryptocurrency(cryptocurrency)) {
+            if (!cryptocurrency.SUPPORT_BIP38) {
+                throw new exceptions_js_1.CryptocurrencyError(`${cryptocurrency.NAME} does not support BIP38`, {
+                    detail: 'BIP38 needs a secp256k1 cryptocurrency with a Wallet Import Format (WIF)'
+                });
+            }
+            this.prefixes = {};
+            for (const name of cryptocurrency.NETWORKS.getNetworks()) {
+                const { WIF_PREFIX, PUBLIC_KEY_ADDRESS_PREFIX } = cryptocurrency.NETWORKS.getNetwork(name);
+                if (WIF_PREFIX === undefined || PUBLIC_KEY_ADDRESS_PREFIX === undefined)
+                    continue;
+                this.prefixes[name] = { wifPrefix: WIF_PREFIX, addressPrefix: PUBLIC_KEY_ADDRESS_PREFIX };
+            }
+            this.alphabet = cryptocurrency.PARAMS?.ALPHABET ?? base58_js_1.BITCOIN_ALPHABET;
+        }
+        else {
+            this.prefixes = cryptocurrency.NETWORKS;
+            this.alphabet = cryptocurrency.ALPHABET ?? base58_js_1.BITCOIN_ALPHABET;
+        }
+        this.networks = Object.keys(this.prefixes);
         this.network = this.checkNetwork(network);
-        this.alphabet = cryptocurrency.PARAMS?.ALPHABET ?? BITCOIN_ALPHABET;
     }
     // Intermediate code
     /**
@@ -99,19 +117,19 @@ class BIP38 {
     static intermediateCode(passphrase, options) {
         return runAsync(BIP38.intermediateCodeStep(passphrase, options), options);
     }
-    /** Blocking variant of {@link BIP38.intermediateCode}. */
+    /** Blocking variant of `BIP38.intermediateCode`. */
     static intermediateCodeSync(passphrase, options) {
         return runSync(BIP38.intermediateCodeStep(passphrase, options), options);
     }
     static intermediateCodeStep(passphrase, options) {
-        const ownerSalt = options?.ownerSalt ? (0, utils_2.getBytes)(options.ownerSalt) : (0, utils_1.randomBytes)(8);
+        const ownerSalt = options?.ownerSalt ? (0, utils_js_1.getBytes)(options.ownerSalt) : (0, utils_1.randomBytes)(8);
         const lot = options?.lot ?? null;
         const sequence = options?.sequence ?? null;
         if (![4, 8].includes(ownerSalt.length)) {
-            throw new exceptions_js_1.BIP38Error('Invalid owner salt length', { expected: [8, 16], got: (0, utils_2.bytesToString)(ownerSalt).length });
+            throw new exceptions_js_1.BIP38Error('Invalid owner salt length', { expected: [8, 16], got: (0, utils_js_1.bytesToString)(ownerSalt).length });
         }
         if (ownerSalt.length === 4 && (lot === null || sequence === null)) {
-            throw new exceptions_js_1.BIP38Error('Invalid owner salt length for non lot/sequence', { expected: 16, got: (0, utils_2.bytesToString)(ownerSalt).length });
+            throw new exceptions_js_1.BIP38Error('Invalid owner salt length for non lot/sequence', { expected: 16, got: (0, utils_js_1.bytesToString)(ownerSalt).length });
         }
         if ((lot !== null) !== (sequence !== null)) {
             throw new exceptions_js_1.BIP38Error('Both lot & sequence are required', { detail: `got: (lot ${lot}) & (sequence ${sequence})` });
@@ -128,21 +146,21 @@ class BIP38 {
                 throw new exceptions_js_1.BIP38Error('Invalid sequence', { expected: '0 <= sequence <= 4095', got: sequence });
             }
             salt = ownerSalt.slice(0, 4);
-            ownerEntropy = (0, utils_2.concatBytes)(salt, (0, utils_2.integerToBytes)(lot * 4096 + sequence, 4));
-            magic = (0, utils_2.integerToBytes)(consts_js_1.MAGIC_LOT_AND_SEQUENCE, 8);
-            toPassFactor = (preFactor) => (0, crypto_1.doubleSha256)((0, utils_2.concatBytes)(preFactor, ownerEntropy));
+            ownerEntropy = (0, utils_js_1.concatBytes)(salt, (0, utils_js_1.integerToBytes)(lot * 4096 + sequence, 4));
+            magic = (0, utils_js_1.integerToBytes)(consts_js_1.MAGIC_LOT_AND_SEQUENCE, 8);
+            toPassFactor = (preFactor) => (0, crypto_js_1.doubleSha256)((0, utils_js_1.concatBytes)(preFactor, ownerEntropy));
         }
         else {
             salt = ownerSalt;
             ownerEntropy = ownerSalt;
-            magic = (0, utils_2.integerToBytes)(consts_js_1.MAGIC_NO_LOT_AND_SEQUENCE, 8);
+            magic = (0, utils_js_1.integerToBytes)(consts_js_1.MAGIC_NO_LOT_AND_SEQUENCE, 8);
             toPassFactor = (preFactor) => preFactor;
         }
         return {
             password: normalize(passphrase), salt, length: 32,
             finish: (key) => {
-                const passPoint = eccs_1.SLIP10Secp256k1PrivateKey.fromBytes(toPassFactor(key)).getPublicKey().getRawCompressed();
-                return (0, base58_1.checkEncode)((0, utils_2.concatBytes)(magic, ownerEntropy, passPoint));
+                const passPoint = index_js_1.PrivateKey.fromBytes(toPassFactor(key)).publicKey().rawCompressed();
+                return (0, base58_js_1.checkEncode)((0, utils_js_1.concatBytes)(magic, ownerEntropy, passPoint));
             }
         };
     }
@@ -164,7 +182,7 @@ class BIP38 {
     encrypt(wif, passphrase, options) {
         return runAsync(this.encryptStep(wif, passphrase, options), options);
     }
-    /** Blocking variant of {@link BIP38.encrypt}. */
+    /** Blocking variant of `BIP38.encrypt`. */
     encryptSync(wif, passphrase, options) {
         return runSync(this.encryptStep(wif, passphrase, options), options);
     }
@@ -172,10 +190,10 @@ class BIP38 {
         const network = this.checkNetwork(options?.network);
         const [privateKey, wifType] = this.decodeWIF(wif, network);
         const compressed = wifType === 'wif-compressed';
-        const flag = (0, utils_2.integerToBytes)(compressed ? consts_js_1.NO_EC_MULTIPLIED_WIF_COMPRESSED_FLAG : consts_js_1.NO_EC_MULTIPLIED_WIF_FLAG, 1);
-        const publicKey = eccs_1.SLIP10Secp256k1PrivateKey.fromBytes(privateKey).getPublicKey();
+        const flag = (0, utils_js_1.integerToBytes)(compressed ? consts_js_1.NO_EC_MULTIPLIED_WIF_COMPRESSED_FLAG : consts_js_1.NO_EC_MULTIPLIED_WIF_FLAG, 1);
+        const publicKey = index_js_1.PrivateKey.fromBytes(privateKey).publicKey();
         const address = this.address(publicKey, compressed ? 'compressed' : 'uncompressed', network);
-        const addressHash = (0, crypto_1.getChecksum)(new TextEncoder().encode(address));
+        const addressHash = (0, crypto_js_1.getChecksum)(new TextEncoder().encode(address));
         return {
             password: normalize(passphrase), salt: addressHash, length: 64,
             finish: (key) => {
@@ -183,8 +201,8 @@ class BIP38 {
                 const derivedHalf2 = key.slice(32, 64);
                 const encryptedHalf1 = (0, crypto_js_1.aesEncrypt)(derivedHalf2, (0, crypto_js_1.xorBytes)(privateKey.slice(0, 16), derivedHalf1.slice(0, 16)));
                 const encryptedHalf2 = (0, crypto_js_1.aesEncrypt)(derivedHalf2, (0, crypto_js_1.xorBytes)(privateKey.slice(16, 32), derivedHalf1.slice(16, 32)));
-                const encryptedPrivateKey = (0, utils_2.concatBytes)((0, utils_2.integerToBytes)(consts_js_1.NO_EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2), flag, addressHash, encryptedHalf1, encryptedHalf2);
-                return (0, base58_1.encode)((0, utils_2.concatBytes)(encryptedPrivateKey, (0, crypto_1.getChecksum)(encryptedPrivateKey)));
+                const encryptedPrivateKey = (0, utils_js_1.concatBytes)((0, utils_js_1.integerToBytes)(consts_js_1.NO_EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2), flag, addressHash, encryptedHalf1, encryptedHalf2);
+                return (0, base58_js_1.encode)((0, utils_js_1.concatBytes)(encryptedPrivateKey, (0, crypto_js_1.getChecksum)(encryptedPrivateKey)));
             }
         };
     }
@@ -193,7 +211,7 @@ class BIP38 {
      * Creates a new EC-multiplied encrypted WIF from an intermediate code, with its confirmation code.
      * Needs no passphrase, so it is fast and synchronous.
      *
-     * @param intermediatePassphrase - The intermediate code (`passphrase...`) from {@link BIP38.intermediateCode}.
+     * @param intermediatePassphrase - The intermediate code (`passphrase...`) from `BIP38.intermediateCode`.
      * @param wifType - `'wif'` (uncompressed) or `'wif-compressed'`. (default: `'wif'`)
      * @param options - Optional 24-byte seed (random by default) and network.
      * @returns The encrypted WIF, confirmation code, public key, seed, public key type and address.
@@ -202,10 +220,10 @@ class BIP38 {
      */
     createNewEncryptedWIF(intermediatePassphrase, wifType = 'wif', options) {
         const network = this.checkNetwork(options?.network);
-        const seed = options?.seed ? (0, utils_2.getBytes)(options.seed) : (0, utils_1.randomBytes)(24);
+        const seed = options?.seed ? (0, utils_js_1.getBytes)(options.seed) : (0, utils_1.randomBytes)(24);
         let decoded;
         try {
-            decoded = (0, base58_1.checkDecode)(intermediatePassphrase);
+            decoded = (0, base58_js_1.checkDecode)(intermediatePassphrase);
         }
         catch {
             throw new exceptions_js_1.PassphraseError('Invalid intermediate passphrase');
@@ -221,46 +239,46 @@ class BIP38 {
         }
         const publicKeyType = wifType === 'wif' ? 'uncompressed' : 'compressed';
         let flag;
-        if ((0, utils_2.equalBytes)(magic, (0, utils_2.integerToBytes)(consts_js_1.MAGIC_LOT_AND_SEQUENCE, 8))) {
-            flag = (0, utils_2.integerToBytes)(publicKeyType === 'uncompressed'
+        if ((0, utils_js_1.equalBytes)(magic, (0, utils_js_1.integerToBytes)(consts_js_1.MAGIC_LOT_AND_SEQUENCE, 8))) {
+            flag = (0, utils_js_1.integerToBytes)(publicKeyType === 'uncompressed'
                 ? consts_js_1.MAGIC_LOT_AND_SEQUENCE_UNCOMPRESSED_FLAG : consts_js_1.MAGIC_LOT_AND_SEQUENCE_COMPRESSED_FLAG, 1);
         }
-        else if ((0, utils_2.equalBytes)(magic, (0, utils_2.integerToBytes)(consts_js_1.MAGIC_NO_LOT_AND_SEQUENCE, 8))) {
-            flag = (0, utils_2.integerToBytes)(publicKeyType === 'uncompressed'
+        else if ((0, utils_js_1.equalBytes)(magic, (0, utils_js_1.integerToBytes)(consts_js_1.MAGIC_NO_LOT_AND_SEQUENCE, 8))) {
+            flag = (0, utils_js_1.integerToBytes)(publicKeyType === 'uncompressed'
                 ? consts_js_1.MAGIC_NO_LOT_AND_SEQUENCE_UNCOMPRESSED_FLAG : consts_js_1.MAGIC_NO_LOT_AND_SEQUENCE_COMPRESSED_FLAG, 1);
         }
         else {
             throw new exceptions_js_1.BIP38Error('Invalid magic', {
                 expected: [
-                    (0, utils_2.bytesToString)((0, utils_2.integerToBytes)(consts_js_1.MAGIC_LOT_AND_SEQUENCE, 8)), (0, utils_2.bytesToString)((0, utils_2.integerToBytes)(consts_js_1.MAGIC_NO_LOT_AND_SEQUENCE, 8))
+                    (0, utils_js_1.bytesToString)((0, utils_js_1.integerToBytes)(consts_js_1.MAGIC_LOT_AND_SEQUENCE, 8)), (0, utils_js_1.bytesToString)((0, utils_js_1.integerToBytes)(consts_js_1.MAGIC_NO_LOT_AND_SEQUENCE, 8))
                 ],
-                got: (0, utils_2.bytesToString)(magic)
+                got: (0, utils_js_1.bytesToString)(magic)
             });
         }
-        const factorB = (0, crypto_1.doubleSha256)(seed);
+        const factorB = (0, crypto_js_1.doubleSha256)(seed);
         if (!isValidScalar(factorB)) {
             throw new exceptions_js_1.BIP38Error('Invalid EC encrypted WIF (Wallet Import Format)');
         }
-        const publicKey = eccs_1.SLIP10Secp256k1PublicKey.fromPoint(eccs_1.SLIP10Secp256k1PublicKey.fromBytes(passPoint).getPoint().multiply((0, utils_2.bytesToInteger)(factorB)));
+        const publicKey = index_js_1.PublicKey.fromPoint(index_js_1.PublicKey.fromBytes(passPoint).point().multiply((0, utils_js_1.bytesToInteger)(factorB)));
         const address = this.address(publicKey, publicKeyType, network);
-        const addressHash = (0, crypto_1.getChecksum)(new TextEncoder().encode(address));
-        const scryptHash = (0, crypto_js_1.scrypt)(passPoint, (0, utils_2.concatBytes)(addressHash, ownerEntropy), 64, PASS_POINT_SCRYPT);
+        const addressHash = (0, crypto_js_1.getChecksum)(new TextEncoder().encode(address));
+        const scryptHash = (0, crypto_js_1.scrypt)(passPoint, (0, utils_js_1.concatBytes)(addressHash, ownerEntropy), 64, PASS_POINT_SCRYPT);
         const derivedHalf1 = scryptHash.slice(0, 16);
         const derivedHalf2 = scryptHash.slice(16, 32);
         const key = scryptHash.slice(32);
         const encryptedHalf1 = (0, crypto_js_1.aesEncrypt)(key, (0, crypto_js_1.xorBytes)(seed.slice(0, 16), derivedHalf1));
-        const encryptedHalf2 = (0, crypto_js_1.aesEncrypt)(key, (0, crypto_js_1.xorBytes)((0, utils_2.concatBytes)(encryptedHalf1.slice(8), seed.slice(16)), derivedHalf2));
-        const encryptedWIF = (0, base58_1.checkEncode)((0, utils_2.concatBytes)((0, utils_2.integerToBytes)(consts_js_1.EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2), flag, addressHash, ownerEntropy, encryptedHalf1.slice(0, 8), encryptedHalf2));
-        const pointB = eccs_1.SLIP10Secp256k1PrivateKey.fromBytes(factorB).getPublicKey().getRawCompressed();
-        const pointBPrefix = (0, utils_2.integerToBytes)((scryptHash[63] & 1) ^ pointB[0], 1);
+        const encryptedHalf2 = (0, crypto_js_1.aesEncrypt)(key, (0, crypto_js_1.xorBytes)((0, utils_js_1.concatBytes)(encryptedHalf1.slice(8), seed.slice(16)), derivedHalf2));
+        const encryptedWIF = (0, base58_js_1.checkEncode)((0, utils_js_1.concatBytes)((0, utils_js_1.integerToBytes)(consts_js_1.EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2), flag, addressHash, ownerEntropy, encryptedHalf1.slice(0, 8), encryptedHalf2));
+        const pointB = index_js_1.PrivateKey.fromBytes(factorB).publicKey().rawCompressed();
+        const pointBPrefix = (0, utils_js_1.integerToBytes)((scryptHash[63] & 1) ^ pointB[0], 1);
         const pointBHalf1 = (0, crypto_js_1.aesEncrypt)(key, (0, crypto_js_1.xorBytes)(pointB.slice(1, 17), derivedHalf1));
         const pointBHalf2 = (0, crypto_js_1.aesEncrypt)(key, (0, crypto_js_1.xorBytes)(pointB.slice(17), derivedHalf2));
-        const confirmationCode = (0, base58_1.checkEncode)((0, utils_2.concatBytes)((0, utils_2.integerToBytes)(consts_js_1.CONFIRMATION_CODE_PREFIX, 5), flag, addressHash, ownerEntropy, pointBPrefix, pointBHalf1, pointBHalf2));
+        const confirmationCode = (0, base58_js_1.checkEncode)((0, utils_js_1.concatBytes)((0, utils_js_1.integerToBytes)(consts_js_1.CONFIRMATION_CODE_PREFIX, 5), flag, addressHash, ownerEntropy, pointBPrefix, pointBHalf1, pointBHalf2));
         return {
             encryptedWIF,
             confirmationCode,
-            publicKey: (0, utils_2.bytesToString)(publicKeyType === 'compressed' ? publicKey.getRawCompressed() : publicKey.getRawUncompressed()),
-            seed: (0, utils_2.bytesToString)(seed),
+            publicKey: (0, utils_js_1.bytesToString)(publicKeyType === 'compressed' ? publicKey.rawCompressed() : publicKey.rawUncompressed()),
+            seed: (0, utils_js_1.bytesToString)(seed),
             publicKeyType,
             address
         };
@@ -275,7 +293,7 @@ class BIP38 {
         const network = this.checkNetwork(options?.network);
         let decoded;
         try {
-            decoded = (0, base58_1.checkDecode)(confirmationCode);
+            decoded = (0, base58_js_1.checkDecode)(confirmationCode);
         }
         catch {
             throw new exceptions_js_1.BIP38Error('Invalid confirmation code');
@@ -283,9 +301,9 @@ class BIP38 {
         if (decoded.length !== 51) {
             throw new exceptions_js_1.BIP38Error('Invalid confirmation code length', { expected: 102, got: decoded.length });
         }
-        const prefix = (0, utils_2.integerToBytes)(consts_js_1.CONFIRMATION_CODE_PREFIX, 5);
-        if (!(0, utils_2.equalBytes)(decoded.slice(0, 5), prefix)) {
-            throw new exceptions_js_1.BIP38Error('Invalid confirmation code prefix', { expected: (0, utils_2.bytesToString)(prefix), got: (0, utils_2.bytesToString)(decoded.slice(0, 5)) });
+        const prefix = (0, utils_js_1.integerToBytes)(consts_js_1.CONFIRMATION_CODE_PREFIX, 5);
+        if (!(0, utils_js_1.equalBytes)(decoded.slice(0, 5), prefix)) {
+            throw new exceptions_js_1.BIP38Error('Invalid confirmation code prefix', { expected: (0, utils_js_1.bytesToString)(prefix), got: (0, utils_js_1.bytesToString)(decoded.slice(0, 5)) });
         }
         const flag = decoded[5];
         const addressHash = decoded.slice(6, 10);
@@ -296,17 +314,17 @@ class BIP38 {
         return {
             password: normalize(passphrase), salt: ownerSalt, length: 32,
             finish: (preFactor) => {
-                const passFactor = lotAndSequence ? (0, crypto_1.doubleSha256)((0, utils_2.concatBytes)(preFactor, ownerEntropy)) : preFactor;
+                const passFactor = lotAndSequence ? (0, crypto_js_1.doubleSha256)((0, utils_js_1.concatBytes)(preFactor, ownerEntropy)) : preFactor;
                 if (!isValidScalar(passFactor)) {
                     throw new exceptions_js_1.BIP38Error('Invalid EC encrypted WIF (Wallet Import Format)');
                 }
-                const passPoint = eccs_1.SLIP10Secp256k1PrivateKey.fromBytes(passFactor).getPublicKey().getRawCompressed();
-                const scryptHash = (0, crypto_js_1.scrypt)(passPoint, (0, utils_2.concatBytes)(addressHash, ownerEntropy), 64, PASS_POINT_SCRYPT);
+                const passPoint = index_js_1.PrivateKey.fromBytes(passFactor).publicKey().rawCompressed();
+                const scryptHash = (0, crypto_js_1.scrypt)(passPoint, (0, utils_js_1.concatBytes)(addressHash, ownerEntropy), 64, PASS_POINT_SCRYPT);
                 const key = scryptHash.slice(32);
-                const pointB = (0, utils_2.concatBytes)((0, utils_2.integerToBytes)(encryptedPointB[0] ^ (scryptHash[63] & 1), 1), (0, crypto_js_1.xorBytes)((0, crypto_js_1.aesDecrypt)(key, encryptedPointB.slice(1, 17)), scryptHash.slice(0, 16)), (0, crypto_js_1.xorBytes)((0, crypto_js_1.aesDecrypt)(key, encryptedPointB.slice(17)), scryptHash.slice(16, 32)));
+                const pointB = (0, utils_js_1.concatBytes)((0, utils_js_1.integerToBytes)(encryptedPointB[0] ^ (scryptHash[63] & 1), 1), (0, crypto_js_1.xorBytes)((0, crypto_js_1.aesDecrypt)(key, encryptedPointB.slice(1, 17)), scryptHash.slice(0, 16)), (0, crypto_js_1.xorBytes)((0, crypto_js_1.aesDecrypt)(key, encryptedPointB.slice(17)), scryptHash.slice(16, 32)));
                 let publicKey;
                 try {
-                    publicKey = eccs_1.SLIP10Secp256k1PublicKey.fromPoint(eccs_1.SLIP10Secp256k1PublicKey.fromBytes(pointB).getPoint().multiply((0, utils_2.bytesToInteger)(passFactor)));
+                    publicKey = index_js_1.PublicKey.fromPoint(index_js_1.PublicKey.fromBytes(pointB).point().multiply((0, utils_js_1.bytesToInteger)(passFactor)));
                 }
                 catch {
                     // A wrong passphrase decrypts point B into bytes that are not a curve point
@@ -314,13 +332,13 @@ class BIP38 {
                 }
                 const publicKeyType = consts_js_1.FLAGS.compression.includes(flag) ? 'compressed' : 'uncompressed';
                 const address = this.address(publicKey, publicKeyType, network);
-                if (!(0, utils_2.equalBytes)((0, crypto_1.getChecksum)(new TextEncoder().encode(address)), addressHash)) {
+                if (!(0, utils_js_1.equalBytes)((0, crypto_js_1.getChecksum)(new TextEncoder().encode(address)), addressHash)) {
                     throw new exceptions_js_1.PassphraseError('Incorrect passphrase');
                 }
                 if (!options?.detail)
                     return address;
                 return {
-                    publicKey: (0, utils_2.bytesToString)(publicKeyType === 'compressed' ? publicKey.getRawCompressed() : publicKey.getRawUncompressed()),
+                    publicKey: (0, utils_js_1.bytesToString)(publicKeyType === 'compressed' ? publicKey.rawCompressed() : publicKey.rawUncompressed()),
                     publicKeyType,
                     address,
                     ...lotAndSequenceOf(lotAndSequence)
@@ -336,14 +354,14 @@ class BIP38 {
     }
     decryptStep(encryptedWIF, passphrase, options) {
         const network = this.checkNetwork(options?.network);
-        const decoded = (0, base58_1.decode)(encryptedWIF);
+        const decoded = (0, base58_js_1.decode)(encryptedWIF);
         if (decoded.length !== 43) {
             throw new exceptions_js_1.WIFError('Invalid encrypted WIF length', { expected: 43, got: decoded.length });
         }
         const prefix = decoded.slice(0, 2);
         const flag = decoded[2];
         const addressHash = decoded.slice(3, 7);
-        if ((0, utils_2.equalBytes)(prefix, (0, utils_2.integerToBytes)(consts_js_1.NO_EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2))) {
+        if ((0, utils_js_1.equalBytes)(prefix, (0, utils_js_1.integerToBytes)(consts_js_1.NO_EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2))) {
             let wifType;
             if (flag === consts_js_1.NO_EC_MULTIPLIED_WIF_FLAG) {
                 wifType = 'wif';
@@ -354,10 +372,10 @@ class BIP38 {
             else {
                 throw new exceptions_js_1.BIP38Error('Invalid flag', {
                     expected: [
-                        (0, utils_2.bytesToString)((0, utils_2.integerToBytes)(consts_js_1.NO_EC_MULTIPLIED_WIF_FLAG, 1)),
-                        (0, utils_2.bytesToString)((0, utils_2.integerToBytes)(consts_js_1.NO_EC_MULTIPLIED_WIF_COMPRESSED_FLAG, 1))
+                        (0, utils_js_1.bytesToString)((0, utils_js_1.integerToBytes)(consts_js_1.NO_EC_MULTIPLIED_WIF_FLAG, 1)),
+                        (0, utils_js_1.bytesToString)((0, utils_js_1.integerToBytes)(consts_js_1.NO_EC_MULTIPLIED_WIF_COMPRESSED_FLAG, 1))
                     ],
-                    got: (0, utils_2.bytesToString)((0, utils_2.integerToBytes)(flag, 1))
+                    got: (0, utils_js_1.bytesToString)((0, utils_js_1.integerToBytes)(flag, 1))
                 });
             }
             const publicKeyType = wifType === 'wif' ? 'uncompressed' : 'compressed';
@@ -370,16 +388,16 @@ class BIP38 {
                     if (!isValidScalar(privateKey)) {
                         throw new exceptions_js_1.BIP38Error('Invalid Non-EC encrypted WIF (Wallet Import Format)');
                     }
-                    const publicKey = eccs_1.SLIP10Secp256k1PrivateKey.fromBytes(privateKey).getPublicKey();
+                    const publicKey = index_js_1.PrivateKey.fromBytes(privateKey).publicKey();
                     const address = this.address(publicKey, publicKeyType, network);
-                    if (!(0, utils_2.equalBytes)((0, crypto_1.getChecksum)(new TextEncoder().encode(address)), addressHash)) {
+                    if (!(0, utils_js_1.equalBytes)((0, crypto_js_1.getChecksum)(new TextEncoder().encode(address)), addressHash)) {
                         throw new exceptions_js_1.PassphraseError('Incorrect passphrase');
                     }
                     return this.decrypted(privateKey, wifType, publicKey, publicKeyType, address, null, null, network, options);
                 }
             };
         }
-        if ((0, utils_2.equalBytes)(prefix, (0, utils_2.integerToBytes)(consts_js_1.EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2))) {
+        if ((0, utils_js_1.equalBytes)(prefix, (0, utils_js_1.integerToBytes)(consts_js_1.EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2))) {
             const ownerEntropy = decoded.slice(7, 15);
             const encryptedHalf1Half1 = decoded.slice(15, 23);
             const encryptedHalf2 = decoded.slice(23, -4);
@@ -388,26 +406,26 @@ class BIP38 {
             return {
                 password: normalize(passphrase), salt: ownerSalt, length: 32,
                 finish: (preFactor) => {
-                    const passFactor = lotAndSequence ? (0, crypto_1.doubleSha256)((0, utils_2.concatBytes)(preFactor, ownerEntropy)) : preFactor;
+                    const passFactor = lotAndSequence ? (0, crypto_js_1.doubleSha256)((0, utils_js_1.concatBytes)(preFactor, ownerEntropy)) : preFactor;
                     if (!isValidScalar(passFactor)) {
                         throw new exceptions_js_1.BIP38Error('Invalid EC encrypted WIF (Wallet Import Format)');
                     }
-                    const passPoint = eccs_1.SLIP10Secp256k1PrivateKey.fromBytes(passFactor).getPublicKey().getRawCompressed();
-                    const encryptedSeedB = (0, crypto_js_1.scrypt)(passPoint, (0, utils_2.concatBytes)(addressHash, ownerEntropy), 64, PASS_POINT_SCRYPT);
+                    const passPoint = index_js_1.PrivateKey.fromBytes(passFactor).publicKey().rawCompressed();
+                    const encryptedSeedB = (0, crypto_js_1.scrypt)(passPoint, (0, utils_js_1.concatBytes)(addressHash, ownerEntropy), 64, PASS_POINT_SCRYPT);
                     const key = encryptedSeedB.slice(32);
                     const half2AndSeedBLast8 = (0, crypto_js_1.xorBytes)((0, crypto_js_1.aesDecrypt)(key, encryptedHalf2), encryptedSeedB.slice(16, 32));
-                    const encryptedHalf1 = (0, utils_2.concatBytes)(encryptedHalf1Half1, half2AndSeedBLast8.slice(0, 8));
-                    const seedB = (0, utils_2.concatBytes)((0, crypto_js_1.xorBytes)((0, crypto_js_1.aesDecrypt)(key, encryptedHalf1), encryptedSeedB.slice(0, 16)), half2AndSeedBLast8.slice(8));
-                    const factorB = (0, crypto_1.doubleSha256)(seedB);
+                    const encryptedHalf1 = (0, utils_js_1.concatBytes)(encryptedHalf1Half1, half2AndSeedBLast8.slice(0, 8));
+                    const seedB = (0, utils_js_1.concatBytes)((0, crypto_js_1.xorBytes)((0, crypto_js_1.aesDecrypt)(key, encryptedHalf1), encryptedSeedB.slice(0, 16)), half2AndSeedBLast8.slice(8));
+                    const factorB = (0, crypto_js_1.doubleSha256)(seedB);
                     if (!isValidScalar(factorB)) {
                         throw new exceptions_js_1.BIP38Error('Invalid EC encrypted WIF (Wallet Import Format)');
                     }
-                    const privateKey = (0, utils_2.integerToBytes)(((0, utils_2.bytesToInteger)(passFactor) * (0, utils_2.bytesToInteger)(factorB)) % consts_js_1.NP, 32);
-                    const publicKey = eccs_1.SLIP10Secp256k1PrivateKey.fromBytes(privateKey).getPublicKey();
+                    const privateKey = (0, utils_js_1.integerToBytes)(((0, utils_js_1.bytesToInteger)(passFactor) * (0, utils_js_1.bytesToInteger)(factorB)) % consts_js_1.NP, 32);
+                    const publicKey = index_js_1.PrivateKey.fromBytes(privateKey).publicKey();
                     const compressed = consts_js_1.FLAGS.compression.includes(flag);
                     const publicKeyType = compressed ? 'compressed' : 'uncompressed';
                     const address = this.address(publicKey, publicKeyType, network);
-                    if (!(0, utils_2.equalBytes)((0, crypto_1.getChecksum)(new TextEncoder().encode(address)), addressHash)) {
+                    if (!(0, utils_js_1.equalBytes)((0, crypto_js_1.getChecksum)(new TextEncoder().encode(address)), addressHash)) {
                         throw new exceptions_js_1.PassphraseError('Incorrect passphrase');
                     }
                     return this.decrypted(privateKey, compressed ? 'wif-compressed' : 'wif', publicKey, publicKeyType, address, seedB, lotAndSequence, network, options);
@@ -416,10 +434,10 @@ class BIP38 {
         }
         throw new exceptions_js_1.BIP38Error('Invalid prefix', {
             expected: [
-                (0, utils_2.bytesToString)((0, utils_2.integerToBytes)(consts_js_1.NO_EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2)),
-                (0, utils_2.bytesToString)((0, utils_2.integerToBytes)(consts_js_1.EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2))
+                (0, utils_js_1.bytesToString)((0, utils_js_1.integerToBytes)(consts_js_1.NO_EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2)),
+                (0, utils_js_1.bytesToString)((0, utils_js_1.integerToBytes)(consts_js_1.EC_MULTIPLIED_PRIVATE_KEY_PREFIX, 2))
             ],
-            got: (0, utils_2.bytesToString)(prefix)
+            got: (0, utils_js_1.bytesToString)(prefix)
         });
     }
     // Helpers
@@ -429,11 +447,11 @@ class BIP38 {
             return wif;
         return {
             wif,
-            privateKey: (0, utils_2.bytesToString)(privateKey),
+            privateKey: (0, utils_js_1.bytesToString)(privateKey),
             wifType,
-            publicKey: (0, utils_2.bytesToString)(publicKeyType === 'compressed' ? publicKey.getRawCompressed() : publicKey.getRawUncompressed()),
+            publicKey: (0, utils_js_1.bytesToString)(publicKeyType === 'compressed' ? publicKey.rawCompressed() : publicKey.rawUncompressed()),
             publicKeyType,
-            seed: seed ? (0, utils_2.bytesToString)(seed) : null,
+            seed: seed ? (0, utils_js_1.bytesToString)(seed) : null,
             address,
             ...lotAndSequenceOf(lotAndSequence)
         };
@@ -446,32 +464,32 @@ class BIP38 {
         return name.toLowerCase();
     }
     networkOf(network) {
-        return this.cryptocurrency.NETWORKS.getNetwork(network);
+        return this.prefixes[network];
     }
     address(publicKey, publicKeyType, network) {
         // Always the Bitcoin alphabet, as python-bip38 does, so keys made by either library decrypt in the other
-        return addresses_1.P2PKHAddress.encode(publicKey, {
-            publicKeyAddressPrefix: this.networkOf(network).PUBLIC_KEY_ADDRESS_PREFIX,
+        return p2pkh_address_js_1.P2PKHAddress.encode(publicKey, {
+            addressPrefix: this.networkOf(network).addressPrefix,
             publicKeyType,
-            alphabet: BITCOIN_ALPHABET
+            alphabet: base58_js_1.BITCOIN_ALPHABET
         });
     }
     /** Decodes a WIF of this cryptocurrency and network, checking its checksum and prefix. */
     decodeWIF(wif, network) {
         let raw;
         try {
-            raw = (0, base58_1.checkDecode)(wif);
+            raw = (0, base58_js_1.checkDecode)(wif);
         }
         catch {
             throw new exceptions_js_1.WIFError('Invalid Wallet Import Format (WIF)');
         }
-        const prefix = (0, utils_2.integerToBytes)(this.networkOf(network).WIF_PREFIX, 1);
-        if (!(0, utils_2.equalBytes)(raw.slice(0, 1), prefix)) {
+        const prefix = (0, utils_js_1.integerToBytes)(this.networkOf(network).wifPrefix);
+        if (!(0, utils_js_1.equalBytes)(raw.slice(0, prefix.length), prefix)) {
             throw new exceptions_js_1.WIFError('Invalid Wallet Import Format (WIF) prefix', {
-                expected: (0, utils_2.bytesToString)(prefix), got: (0, utils_2.bytesToString)(raw.slice(0, 1))
+                expected: (0, utils_js_1.bytesToString)(prefix), got: (0, utils_js_1.bytesToString)(raw.slice(0, prefix.length))
             });
         }
-        const body = raw.slice(1);
+        const body = raw.slice(prefix.length);
         if (body.length === 32)
             return [body, 'wif'];
         if (body.length === 33 && body[32] === 0x01)
@@ -479,8 +497,8 @@ class BIP38 {
         throw new exceptions_js_1.WIFError('Invalid Wallet Import Format (WIF) length', { expected: [32, 33], got: body.length });
     }
     encodeWIF(privateKey, wifType, network) {
-        const payload = (0, utils_2.concatBytes)((0, utils_2.integerToBytes)(this.networkOf(network).WIF_PREFIX, 1), privateKey, wifType === 'wif-compressed' ? new Uint8Array([0x01]) : new Uint8Array());
-        return (0, base58_1.checkEncode)(payload);
+        const payload = (0, utils_js_1.concatBytes)((0, utils_js_1.integerToBytes)(this.networkOf(network).wifPrefix), privateKey, wifType === 'wif-compressed' ? new Uint8Array([0x01]) : new Uint8Array());
+        return (0, base58_js_1.checkEncode)(payload);
     }
 }
 exports.BIP38 = BIP38;

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-import { Bismuth } from '@hdwallet/core/cryptocurrencies';
-import { checkDecode } from '@hdwallet/core/libs/base58';
-import { getChecksum } from '@hdwallet/core/crypto';
+import { Bismuth } from '../src/cryptocurrencies';
+import { checkDecode } from '../src/libs/base58';
+import { getChecksum } from '../src/crypto';
 
 import { BIP38 } from '../src';
 

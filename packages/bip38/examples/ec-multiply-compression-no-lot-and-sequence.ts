@@ -3,7 +3,7 @@
 import { randomBytes } from 'node:crypto';
 
 import { BIP38, WIFType } from '../src';
-import { Bitcoin as Cryptocurrency } from '@hdwallet/core/cryptocurrencies';
+import { Bitcoin as Cryptocurrency } from '../src/cryptocurrencies';
 
 // The passphrase of the owner
 const PASSPHRASE: string = 'meherett';

@@ -1,7 +1,7 @@
 {
   "name": "@hdwallet/bip38",
   "version": "1.0.0-beta.14",
-  "description": "BIP38 passphrase-protected private keys for Bitcoin and 150+ cryptocurrencies, built on @hdwallet/core with TypeScript.",
+  "description": "BIP38 passphrase-protected private keys for Bitcoin and 150+ cryptocurrencies, with TypeScript.",
   "author": "Meheret Tesfaye Batu",
   "email": "meherett.batu@gmail.com",
   "license": "MIT",
@@ -14,6 +14,41 @@
       "types": "./lib.esm/index.d.ts",
       "import": "./lib.esm/index.js",
       "default": "./lib.cjs/index.js"
+    },
+    "./cryptocurrencies": {
+      "types": "./lib.esm/cryptocurrencies.d.ts",
+      "import": "./lib.esm/cryptocurrencies.js",
+      "default": "./lib.cjs/cryptocurrencies.js"
+    },
+    "./secp256k1": {
+      "types": "./lib.esm/secp256k1/index.d.ts",
+      "import": "./lib.esm/secp256k1/index.js",
+      "default": "./lib.cjs/secp256k1/index.js"
+    },
+    "./p2pkh-address": {
+      "types": "./lib.esm/p2pkh-address.d.ts",
+      "import": "./lib.esm/p2pkh-address.js",
+      "default": "./lib.cjs/p2pkh-address.js"
+    },
+    "./wif": {
+      "types": "./lib.esm/wif.d.ts",
+      "import": "./lib.esm/wif.js",
+      "default": "./lib.cjs/wif.js"
+    },
+    "./crypto": {
+      "types": "./lib.esm/crypto.d.ts",
+      "import": "./lib.esm/crypto.js",
+      "default": "./lib.cjs/crypto.js"
+    },
+    "./utils": {
+      "types": "./lib.esm/utils.d.ts",
+      "import": "./lib.esm/utils.js",
+      "default": "./lib.cjs/utils.js"
+    },
+    "./libs/base58": {
+      "types": "./lib.esm/libs/base58.d.ts",
+      "import": "./lib.esm/libs/base58.js",
+      "default": "./lib.cjs/libs/base58.js"
     }
   },
   "sideEffects": false,
@@ -50,11 +85,9 @@
     "hdwallet",
     "typescript"
   ],
-  "peerDependencies": {
-    "@hdwallet/core": "^1.0.0-beta.13"
-  },
   "dependencies": {
     "@noble/ciphers": "^1.3.0",
+    "@noble/curves": "^1.9.7",
     "@noble/hashes": "^1.8.2"
   }
 }

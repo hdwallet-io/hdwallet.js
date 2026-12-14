@@ -2,10 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": "./src",
-    "paths": {
-      "@hdwallet/core": ["../../lib.esm/index.d.ts"],
-      "@hdwallet/core/*": ["../../lib.esm/*"]
-    }
+    "importHelpers": false
   },
   "include": [
     "src/**/*.ts"
