@@ -112,7 +112,7 @@ Errors are subclasses of `BIP38Error`: `PassphraseError` (wrong passphrase, inva
 
 ## Development
 
-This package lives in the [hdwallet.js](https://github.com/hdwallet-io/hdwallet.js) repository, as an npm workspace next to `@hdwallet/core`. From the repository root:
+This package lives in the [hdwallet.js](https://github.com/hdwallet-io/hdwallet.js) repository, as an npm workspace next to `@hdwallet/core`, and is released with it under the same version (see the [CHANGELOG](https://github.com/hdwallet-io/hdwallet.js/blob/master/CHANGELOG.md)). From the repository root:
 
 ```sh
 npm ci
