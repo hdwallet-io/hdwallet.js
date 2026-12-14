@@ -1,4 +1,5 @@
 # This workflow publishes tagged hdwallet.js releases to npm and GitHub, after all tests (tests.yml) pass.
+# @hdwallet/core and @hdwallet/bip38 share one version, so each tag publishes both.
 
 name: Publish
 
@@ -38,21 +39,29 @@ jobs:
     - name: Update npm
       # npm Trusted Publishing needs npm 11.5.1 or newer
       run: npm install -g npm@11
-    - name: Check Tag Matches Version
+    - name: Check Tag Matches Versions
+      # Both packages must carry the tag's version, in package.json and src/info.ts
       run: |
-        package_version="$(node -p "require('./package.json').version")"
-        info_version="$(sed -nE "s/^export const __version__: string = '(.+)';/\1/p" src/info.ts)"
-        test "${package_version}" = "${GITHUB_REF_NAME}" && test "${info_version}" = "${GITHUB_REF_NAME}" || {
-          echo "Tag ${GITHUB_REF_NAME} does not match the package.json (${package_version}) and src/info.ts (${info_version}) versions"; exit 1;
-        }
+        status=0
+        for package in . packages/bip38; do
+          package_version="$(node -p "require('./${package}/package.json').version")"
+          info_version="$(sed -nE "s/^export const __version__: string = '(.+)';/\1/p" "${package}/src/info.ts")"
+          if [ "${package_version}" != "${GITHUB_REF_NAME}" ] || [ "${info_version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match ${package} package.json (${package_version}) and src/info.ts (${info_version})"
+            status=1
+          fi
+        done
+        exit ${status}
     - name: Build Packages
       run: |
         npm ci
         npm run build
+        npm run build:bip38
         npm run dist
         tar -czf "hdwallet-${GITHUB_REF_NAME}.tar.gz" -C dist .
         zip -9 -j "hdwallet-${GITHUB_REF_NAME}.zip" dist/*
         npm pack --dry-run
+        npm pack --dry-run --workspace @hdwallet/bip38
     - name: Extract Release Notes from CHANGELOG
       run: |
         awk -v tag="## [${GITHUB_REF_NAME}]" '
@@ -64,14 +73,16 @@ jobs:
         }
     - name: Publish to npm
       # Trusted Publishing authenticates with the GitHub OIDC token and adds provenance, no npm token is needed
-      run: npm publish --provenance --access public
+      run: |
+        npm publish --provenance --access public
+        npm publish --provenance --access public --workspace @hdwallet/bip38
     - name: Create GitHub Release
       run: |
         # Pre-releases are marked as such, so they never become the "Latest" release
         prerelease=""
         if echo "${GITHUB_REF_NAME}" | grep -q -- '-'; then prerelease="--prerelease"; fi
         gh release create "${GITHUB_REF_NAME}" "hdwallet-${GITHUB_REF_NAME}.tar.gz" "hdwallet-${GITHUB_REF_NAME}.zip" \
-          --title "@hdwallet/core - ${GITHUB_REF_NAME}" \
+          --title "hdwallet.js - ${GITHUB_REF_NAME}" \
           --notes-file release-notes.md \
           --verify-tag ${prerelease}
       env:

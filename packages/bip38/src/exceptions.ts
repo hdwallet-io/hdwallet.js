@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: MIT
+
+export interface ErrorOptions {
+  expected?: any;
+  got?: any;
+  detail?: string;
+}
+
+/** Base class of every error thrown by @hdwallet/bip38. */
+export class BIP38Error extends Error {
+
+  constructor(message: string, options?: ErrorOptions) {
+    const expected = Array.isArray(options?.expected)
+      ? options!.expected.map((item: any) => `'${item}'`).join(', ')
+      : options?.expected;
+    const facts: string[] = [];
+    if (expected !== undefined) facts.push(`expected: ${expected}`);
+    if (options?.got !== undefined) facts.push(`got: '${options.got}'`);
+    super([
+      facts.length ? `${message}, (${facts.join(' | ')})` : message, options?.detail
+    ].filter(Boolean).join(' '));
+    this.name = new.target.name;
+  }
+}
+
+export class CryptocurrencyError extends BIP38Error { }
+
+export class NetworkError extends BIP38Error { }
+
+export class Secp256k1Error extends BIP38Error { }
+
+export class WIFError extends BIP38Error { }
+
+export class PassphraseError extends BIP38Error { }
