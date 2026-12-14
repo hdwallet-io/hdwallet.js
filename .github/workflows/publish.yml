@@ -72,10 +72,19 @@ jobs:
           echo "No CHANGELOG.md entry found for ${GITHUB_REF_NAME}"; exit 1;
         }
     - name: Publish to npm
-      # Trusted Publishing authenticates with the GitHub OIDC token and adds provenance, no npm token is needed
+      # Trusted Publishing authenticates with the GitHub OIDC token and adds provenance, no npm token is needed.
+      # Pre-releases go out as "latest" too, as npm needs a tag for them and the betas are the current versions.
+      # A version already on npm (e.g. published by hand) is skipped, so a re-run does not fail.
       run: |
-        npm publish --provenance --access public
-        npm publish --provenance --access public --workspace @hdwallet/bip38
+        for package in @hdwallet/core @hdwallet/bip38; do
+          if npm view "${package}@${GITHUB_REF_NAME}" version > /dev/null 2>&1; then
+            echo "${package}@${GITHUB_REF_NAME} is already on npm, skipped"
+          elif [ "${package}" = "@hdwallet/core" ]; then
+            npm publish --provenance --access public --tag latest
+          else
+            npm publish --provenance --access public --tag latest --workspace "${package}"
+          fi
+        done
     - name: Create GitHub Release
       run: |
         # Pre-releases are marked as such, so they never become the "Latest" release
