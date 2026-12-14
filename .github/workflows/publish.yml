@@ -91,7 +91,7 @@ jobs:
         prerelease=""
         if echo "${GITHUB_REF_NAME}" | grep -q -- '-'; then prerelease="--prerelease"; fi
         gh release create "${GITHUB_REF_NAME}" "hdwallet-${GITHUB_REF_NAME}.tar.gz" "hdwallet-${GITHUB_REF_NAME}.zip" \
-          --title "hdwallet.js - ${GITHUB_REF_NAME}" \
+          --title "hdwallet.js ${GITHUB_REF_NAME}" \
           --notes-file release-notes.md \
           --verify-tag ${prerelease}
       env:

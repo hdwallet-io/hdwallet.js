@@ -2,9 +2,10 @@
 
 > This library is still under development and not ready for production use.
 
-[![Tests](https://img.shields.io/github/actions/workflow/status/hdwallet-io/hdwallet.js/tests.yml?label=tests)](https://github.com/hdwallet-io/hdwallet.js/actions/workflows/tests.yml)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/hdwallet-io/hdwallet.js/tests.yml)](https://github.com/hdwallet-io/hdwallet.js/actions/workflows/tests.yml)
 [![NPM Version](https://img.shields.io/npm/v/@hdwallet/bip38)](https://www.npmjs.com/package/@hdwallet/bip38)
 [![NPM License](https://img.shields.io/npm/l/%40hdwallet%2Fbip38?color=%23000000)](https://www.npmjs.com/package/@hdwallet/bip38)
+[![NPM Downloads](https://img.shields.io/npm/d18m/%40hdwallet%2Fbip38)](https://www.npmjs.com/package/@hdwallet/bip38)
 
 A TypeScript implementation of [BIP38](https://github.com/bitcoin/bips/blob/master/bip-0038.mediawiki), passphrase-protected private keys, for Bitcoin and 150+ other cryptocurrencies.
 
