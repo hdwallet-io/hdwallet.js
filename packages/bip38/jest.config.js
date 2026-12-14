@@ -5,8 +5,8 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   transform: {
-    '^.+\.tsx?$': ['ts-jest', { tsconfig: 'tsconfig.tests.json' }],
-    '^.+\.jsx?$': ['ts-jest', { tsconfig: 'tsconfig.tests.json' }],
+    '^.+\.tsx?$': ['ts-jest', { tsconfig: 'tsconfig.common.json' }],
+    '^.+\.jsx?$': ['ts-jest', { tsconfig: 'tsconfig.common.json' }],
   },
   transformIgnorePatterns: [
     '/node_modules/(?!(?:@stablelib|@noble|cbor2|@cto\.af)/)'
