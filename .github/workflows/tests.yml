@@ -1,4 +1,4 @@
-# This workflow tests hdwallet.js (@hdwallet/core and @hdwallet/bip38) with a variety of Node.js versions.
+# This workflow tests hdwallet.js (@hdwallet/core) with a variety of Node.js versions.
 
 name: Tests
 
@@ -35,10 +35,6 @@ jobs:
       run: npx tsc --noEmit -p tsconfig.esm.json
     - name: Test with Jest with Coverage
       run: npm run test:coverage
-    - name: Type Check @hdwallet/bip38
-      run: npx tsc --noEmit -p packages/bip38/tsconfig.esm.json
-    - name: Test @hdwallet/bip38
-      run: npm run test:bip38
     - name: Submit Coverage to Coveralls
       if: matrix.node-version == '24' && github.event_name == 'push'
       uses: coverallsapp/github-action@v2

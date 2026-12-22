@@ -1,5 +1,4 @@
-# This workflow publishes tagged hdwallet.js releases to npm and GitHub, after all tests (tests.yml) pass.
-# @hdwallet/core and @hdwallet/bip38 share one version, so each tag publishes both.
+# This workflow publishes tagged hdwallet.js releases (@hdwallet/core) to npm and GitHub, after all tests (tests.yml) pass.
 
 name: Publish
 
@@ -39,35 +38,31 @@ jobs:
     - name: Update npm
       # npm Trusted Publishing needs npm 11.5.1 or newer
       run: npm install -g npm@11
-    - name: Check Tag Matches Versions
-      # Both packages must carry the tag's version, in package.json and src/info.ts
+    - name: Check Tag Matches Version
+      # The tag must be the version in package.json and src/info.ts
       run: |
-        status=0
-        for package in . packages/bip38; do
-          package_version="$(node -p "require('./${package}/package.json').version")"
-          info_version="$(sed -nE "s/^export const __version__: string = '(.+)';/\1/p" "${package}/src/info.ts")"
-          if [ "${package_version}" != "${GITHUB_REF_NAME}" ] || [ "${info_version}" != "${GITHUB_REF_NAME}" ]; then
-            echo "Tag ${GITHUB_REF_NAME} does not match ${package} package.json (${package_version}) and src/info.ts (${info_version})"
-            status=1
-          fi
-        done
-        exit ${status}
+        package_version="$(node -p "require('./package.json').version")"
+        info_version="$(sed -nE "s/^export const __version__: string = '(.+)';/\1/p" src/info.ts)"
+        if [ "${package_version}" != "${GITHUB_REF_NAME}" ] || [ "${info_version}" != "${GITHUB_REF_NAME}" ]; then
+          echo "Tag ${GITHUB_REF_NAME} does not match package.json (${package_version}) and src/info.ts (${info_version})"
+          exit 1
+        fi
     - name: Build Packages
       run: |
         npm ci
         npm run build
-        npm run build:bip38
         npm run dist
         tar -czf "hdwallet-${GITHUB_REF_NAME}.tar.gz" -C dist .
         zip -9 -j "hdwallet-${GITHUB_REF_NAME}.zip" dist/*
         npm pack --dry-run
-        npm pack --dry-run --workspace @hdwallet/bip38
     - name: Extract Release Notes from CHANGELOG
       run: |
         awk -v tag="## [${GITHUB_REF_NAME}]" '
           index($0, "## [") == 1 { if (found) exit; found = (index($0, tag) == 1); next }
           found
-        ' CHANGELOG.md | sed -E '/^\[Full Changelog\]/d; s/^\*\*(.+):\*\*$/### \1/' > release-notes.md
+        ' CHANGELOG.md | sed -E '/^\[Full Changelog\]/d; s/^\*\*(.+):\*\*$/### \1/' \
+          | sed -E 's/\[@([A-Za-z0-9_-]+)\]\(https:\/\/github\.com\/[A-Za-z0-9_-]+\/?\)/@\1/g' > release-notes.md
+        # GitHub links @username in release notes by itself, so the CHANGELOG links become plain mentions
         test -s release-notes.md || {
           echo "No CHANGELOG.md entry found for ${GITHUB_REF_NAME}"; exit 1;
         }
@@ -76,15 +71,11 @@ jobs:
       # Pre-releases go out as "latest" too, as npm needs a tag for them and the betas are the current versions.
       # A version already on npm (e.g. published by hand) is skipped, so a re-run does not fail.
       run: |
-        for package in @hdwallet/core @hdwallet/bip38; do
-          if npm view "${package}@${GITHUB_REF_NAME}" version > /dev/null 2>&1; then
-            echo "${package}@${GITHUB_REF_NAME} is already on npm, skipped"
-          elif [ "${package}" = "@hdwallet/core" ]; then
-            npm publish --provenance --access public --tag latest
-          else
-            npm publish --provenance --access public --tag latest --workspace "${package}"
-          fi
-        done
+        if npm view "@hdwallet/core@${GITHUB_REF_NAME}" version > /dev/null 2>&1; then
+          echo "@hdwallet/core@${GITHUB_REF_NAME} is already on npm, skipped"
+        else
+          npm publish --provenance --access public --tag latest
+        fi
     - name: Create GitHub Release
       run: |
         # Pre-releases are marked as such, so they never become the "Latest" release

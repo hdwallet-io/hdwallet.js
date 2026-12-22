@@ -13,7 +13,7 @@ A complete Hierarchical Deterministic (HD) Wallet generator for 200+ cryptocurre
 > 
 > For Python support, explore [python-hdwallet](https://github.com/hdwallet-io/python-hdwallet), the original implementation of this library. Try it live at https://hdwallet.online, our interactive web playground.
 >
-> To protect private keys with a passphrase, see [@hdwallet/bip38](https://github.com/hdwallet-io/hdwallet.js/tree/master/packages/bip38), the BIP38 package built on this library.
+> To protect private keys with a passphrase, see [@hdwallet/bip38](https://github.com/hdwallet-io/bip38.js), the BIP38 package for the cryptocurrencies of this library.
 
 | Features                      | Protocols                                                                                                                                                                                                                                                                                                                                                                                                               |
 |:------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

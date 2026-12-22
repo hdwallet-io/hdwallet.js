@@ -32,7 +32,5 @@ module.exports = {
     '/dist/',
     '/lib.cjs/',
     '/lib.esm/',
-    // Packages in packages/ run their own Jest config
-    '/packages/',
   ],
 };

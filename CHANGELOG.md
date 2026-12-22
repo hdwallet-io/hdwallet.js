@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased](https://github.com/hdwallet-io/hdwallet.js/tree/master)
+
+**Enhancements:**
+
+- Change: move `@hdwallet/bip38` into its own repository, [bip38.js](https://github.com/hdwallet-io/bip38.js), with its own version and releases; hdwallet.js publishes `@hdwallet/core` only. [@meherett](https://github.com/meherett)
+- Update: release notes mention contributors as plain `@username`, which GitHub links by itself. [@meherett](https://github.com/meherett)
+- Update: supported cryptocurrencies link to `https://hdwallet.io/#cryptocurrencies` in the README & documentation. [@meherett](https://github.com/meherett)
+- Drop: the "still under development and not ready for production use" note from the README, as 1.0.0 is stable. [@meherett](https://github.com/meherett)
+
 ## [1.0.0](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0) (2026-12-22)
 
 [Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.0.0-beta.14...1.0.0)
