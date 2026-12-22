@@ -329,8 +329,16 @@ export class CardanoAddress extends Address {
    * @throws {AddressError} If address length or prefix invalid
    * @returns {string} Decoded raw public key
    */
+  private static bech32Decode(hrp: string, address: string): [string, Uint8Array] {
+    try {
+      return bech32Decode(hrp, address);
+    } catch {
+      throw new AddressError('Invalid Bech32 address');
+    }
+  }
+
   static decodeShelley(address: string, network: string): string {
-    const [hrp, data] = bech32Decode(this.paymentAddressHrp[network], address);
+    const [hrp, data] = this.bech32Decode(this.paymentAddressHrp[network], address);
     if (!data || data.length !== 57) {
       throw new AddressError('Invalid length', { expected: 57, got: data?.length });
     }
@@ -368,7 +376,7 @@ export class CardanoAddress extends Address {
    * @returns {string} Decoded raw public key
    */
   static decodeShelleyStaking(address: string, network: string): string {
-    const [hrp, data] = bech32Decode(this.rewardAddressHrp[network], address);
+    const [hrp, data] = this.bech32Decode(this.rewardAddressHrp[network], address);
     if (!data || data.length !== 29) {
       throw new AddressError('Invalid length', { expected: 29, got: data?.length });
     }

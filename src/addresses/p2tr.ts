@@ -123,6 +123,9 @@ export class P2TRAddress extends Address {
   ): string {
 
     const [witnessVersion, data] = segwitDecode(options.hrp ?? this.hrp, address);
+    if (!data) {
+      throw new Error('Invalid SegWit address');
+    }
 
     const expectedLength = SLIP10Secp256k1PublicKey.getCompressedLength() - 1;
     if (data?.length !== expectedLength) {

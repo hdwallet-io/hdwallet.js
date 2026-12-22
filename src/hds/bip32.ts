@@ -190,6 +190,12 @@ export class BIP32HD extends HD {
     const [
       version, depth, parentFingerprint, index, chainCode, key
     ] = deserialize(xprv, encoded);
+    if (key[0] !== 0x00) {
+      throw new XPrivateKeyError('Invalid extended(x) private key, private key data must start with 0x00');
+    }
+    if (depth === 0 && (parentFingerprint.some((byte: number) => byte !== 0) || index !== 0)) {
+      throw new XPrivateKeyError('Invalid extended(x) private key, zero depth with non-zero parent fingerprint or index');
+    }
     this.rootChainCode = chainCode;
     this.rootPrivateKey = (this.ecc as typeof EllipticCurveCryptography).PRIVATE_KEY.fromBytes(key.slice(1));
     this.rootPublicKey = this.rootPrivateKey.getPublicKey();
@@ -232,6 +238,9 @@ export class BIP32HD extends HD {
     const [
       version, depth, parentFingerprint, index, chainCode, key
     ] = deserialize(xpub, encoded);
+    if (depth === 0 && (parentFingerprint.some((byte: number) => byte !== 0) || index !== 0)) {
+      throw new XPublicKeyError('Invalid extended(x) public key, zero depth with non-zero parent fingerprint or index');
+    }
     this.rootChainCode = chainCode;
     this.rootPublicKey = (this.ecc as typeof EllipticCurveCryptography).PUBLIC_KEY.fromBytes(key);
     this.rootDepth = depth;

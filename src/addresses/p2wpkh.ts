@@ -18,6 +18,7 @@ export class P2WPKHAddress extends Address {
 
   static hrp: string = Bitcoin.NETWORKS.MAINNET.HRP;
   static witnessVersion: number = Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH;
+  static witnessProgramLength: number = 20;
 
   /**
    * Returns the display name of this address type.
@@ -72,7 +73,13 @@ export class P2WPKHAddress extends Address {
 
     const [witnessVersion, decoded] = segwitDecode(hrp, address);
     if (!decoded) {
-      throw new AddressError('Invalid address decoding');
+      throw new AddressError('Invalid SegWit address');
+    }
+    if (witnessVersion !== this.witnessVersion) {
+      throw new AddressError(`Invalid witness version (expected: ${this.witnessVersion}, got: ${witnessVersion})`);
+    }
+    if (decoded.length !== this.witnessProgramLength) {
+      throw new AddressError(`Invalid length (expected: ${this.witnessProgramLength}, got: ${decoded.length})`);
     }
     return bytesToString(decoded);
   }

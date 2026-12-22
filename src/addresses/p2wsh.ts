@@ -17,6 +17,7 @@ import { P2WPKHAddress } from './p2wpkh.js';
 export class P2WSHAddress extends P2WPKHAddress implements Address {
 
   static witnessVersion: number = Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WSH;
+  static witnessProgramLength: number = 32;
 
   /**
    * Returns the display name of this address type.
