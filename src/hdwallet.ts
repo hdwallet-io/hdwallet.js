@@ -43,6 +43,7 @@ export class HDWallet {
   private semantic?: string;
   private mode?: string;
   private mnemonicType?: string;
+  private legacy = false;  // The normalization of hdwallet before it followed Electrum's normalize_text
   private publicKeyType?: string;
   private cardanoType?: string;
   private checksum = true;
@@ -137,6 +138,10 @@ export class HDWallet {
     } else if (hdName === 'Electrum-V2') {
       this.mode = options.mode ?? MODES.STANDARD;
       this.mnemonicType = options.mnemonicType ?? ELECTRUM_V2_MNEMONIC_TYPES.STANDARD;
+      if (typeof (options.legacy ?? false) !== 'boolean') {
+        throw new HDError(`Invalid ${hdName} legacy`, { expected: 'boolean', got: typeof options.legacy });
+      }
+      this.legacy = options.legacy ?? false;
       this.publicKeyType = options.publicKeyType ?? PUBLIC_KEY_TYPES.UNCOMPRESSED;
     } else if (hdName === 'Monero') {
       this.checksum = options.checksum ?? false;
@@ -179,7 +184,7 @@ export class HDWallet {
     let mnemonic: string;
     if (this.entropy.getName() === 'Electrum-V2') {
       mnemonic = ElectrumV2Mnemonic.fromEntropy(
-        this.entropy.getEntropy(), this.language, { mnemonicType: this.mnemonicType }
+        this.entropy.getEntropy(), this.language, { mnemonicType: this.mnemonicType, legacy: this.legacy }
       );
     } else if (this.entropy.getName() === 'Monero') {
       mnemonic = MoneroMnemonic.fromEntropy(
@@ -194,7 +199,7 @@ export class HDWallet {
     const mnemonicClass = MNEMONICS.getMnemonicClass(this.entropy.getName());
     return this.fromMnemonic(
       this.entropy.getName() === 'Electrum-V2' ?
-        new mnemonicClass(mnemonic, { mnemonicType: this.mnemonicType }) :
+        new mnemonicClass(mnemonic, { mnemonicType: this.mnemonicType, legacy: this.legacy }) :
         new mnemonicClass(mnemonic)
     );
   }
@@ -216,8 +221,12 @@ export class HDWallet {
     this.mnemonic = mnemonic;
 
     if (this.mnemonic.getName() === 'Electrum-V2') {
+      // An ElectrumV2Mnemonic created with legacy: true is opened the legacy way too
+      if (this.mnemonic instanceof ElectrumV2Mnemonic && this.mnemonic.getLegacy()) {
+        this.legacy = true;
+      }
       const entropyBytes = MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(
-        this.mnemonic.getMnemonic(), { mnemonicType: this.mnemonicType }
+        this.mnemonic.getMnemonic(), { mnemonicType: this.mnemonicType, legacy: this.legacy }
       );
       const entropyClass = ENTROPIES.getEntropyClass(this.mnemonic.getName());
       this.entropy = new entropyClass(entropyBytes);
@@ -243,7 +252,8 @@ export class HDWallet {
     } else if (this.mnemonic.getName() === ElectrumV2Seed.getName()) {
       seed = ElectrumV2Seed.fromMnemonic(this.mnemonic.getMnemonic(), {
         passphrase: this.passphrase!,
-        mnemonicType: this.mnemonicType!
+        mnemonicType: this.mnemonicType!,
+        legacy: this.legacy
       });
     } else {
       seed = SEEDS.getSeedClass(this.mnemonic.getName()).fromMnemonic(
@@ -506,6 +516,15 @@ export class HDWallet {
    */
   getMnemonicType(): string | null {
     return this.mnemonicType ?? null;
+  }
+
+  /**
+   * Whether Electrum-V2 mnemonics are opened with the normalization of earlier hdwallet versions
+   * (the `legacy` option) instead of Electrum's.
+   * @returns True for the legacy normalization, false for Electrum's.
+   */
+  getLegacy(): boolean {
+    return this.legacy;
   }
 
   /**
@@ -1324,6 +1343,9 @@ export class HDWallet {
       if (hdName === 'Electrum-V2') {
         root['mode'] = this.getMode();
         root['mnemonic-type'] = this.getMnemonicType();
+        if (this.legacy) {
+          root['legacy'] = true;
+        }
       }
 
       Object.assign(root, {

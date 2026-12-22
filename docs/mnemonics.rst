@@ -140,6 +140,20 @@ Mnemonics
     console.log(ELECTRUM_V2_MNEMONIC_TYPES.SEGWIT);
     // Output: 'segwit'
 
+Electrum-V2 mnemonics are normalized like Electrum's ``normalize_text`` (lower case, accents removed, no spaces
+between CJK characters). Mnemonics made by hdwallet.js 1.0.0-beta.14 and earlier, or python-hdwallet v3.7.1 and
+earlier, which were normalized with NFKD only, can be opened with ``legacy: true``:
+
+.. code-block:: javascript
+
+    const mnemonic = '松 因 鼻 综 走 遇 欧 冒 们 橡 二 皮 纷 什 督 绳 激 结 零 疾 纶 悉 紧 和';
+    console.log(ElectrumV2Mnemonic.isValid(mnemonic, { mnemonicType: 'standard' }));
+    // Output: false
+    console.log(ElectrumV2Mnemonic.isValid(mnemonic, { mnemonicType: 'standard', legacy: true }));
+    // Output: true
+    console.log(new ElectrumV2Mnemonic(mnemonic, { mnemonicType: 'standard', legacy: true }).getLegacy());
+    // Output: true
+
 .. js:autoclass:: monero/mnemonic.MoneroMnemonic
    :members:
 
