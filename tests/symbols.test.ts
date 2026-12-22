@@ -5,7 +5,7 @@ import * as SYMBOLS from '../src/symbols';
 describe('Symbols', () => {
 
   it('exports every cryptocurrency symbol as its own name', () => {
-    expect(Object.keys(SYMBOLS)).toHaveLength(213);
+    expect(Object.keys(SYMBOLS)).toHaveLength(216);
     for (const [name, symbol] of Object.entries(SYMBOLS)) {
       expect(symbol).toBe(name);
     }

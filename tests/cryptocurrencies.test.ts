@@ -4,7 +4,7 @@ import { HDWallet } from '../src/hdwallet';
 import { CRYPTOCURRENCIES } from '../src/cryptocurrencies';
 import { BIP39Entropy } from '../src/entropies';
 
-// Outputs of python-hdwallet v3.7.0 for every cryptocurrency, from the all zeros BIP39 entropy on the default
+// Outputs of python-hdwallet v3.8.0 for every cryptocurrency, from the all zeros BIP39 entropy on the default
 // HD, network and path (Monero & Cardano have no single default address and are covered by their own tests),
 // see tests/data/json/cryptocurrencies.json
 const cases = require('./data/json/cryptocurrencies.json') as Record<string, {

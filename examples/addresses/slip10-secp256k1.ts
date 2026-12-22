@@ -24,12 +24,13 @@ import {
   OKTChainAddress,
   HarmonyAddress,
   ZilliqaAddress,
-  InjectiveAddress
+  InjectiveAddress,
+  InternetComputerAddress
 } from '../../src/addresses';
 import { PUBLIC_KEY_TYPES } from '../../src/consts';
 import { bytesToString, getBytes } from '../../src/utils';
 import {
-  Bitcoin, Cosmos, Filecoin, Avalanche, Ergo, OKTChain, Harmony, Zilliqa, Injective
+  Bitcoin, Cosmos, Filecoin, Avalanche, Ergo, OKTChain, Harmony, Zilliqa, Injective, InternetComputer
 } from '../../src/cryptocurrencies';
 
 const privateKey: PrivateKey = SLIP10Secp256k1PrivateKey.fromBytes(getBytes(
@@ -225,3 +226,19 @@ const injectiveAddressHash: string = InjectiveAddress.decode(injectiveAddress, {
   hrp: Injective.NETWORKS.MAINNET.HRP
 });
 console.log("Injective Address:", injectiveAddress, injectiveAddressHash);
+
+const internetComputerAddress: string = InternetComputerAddress.encode(publicKey, {
+  addressType: InternetComputer.ADDRESS_TYPES.ACCOUNT_ID
+});
+const internetComputerAddressHash: string = InternetComputerAddress.decode(internetComputerAddress, {
+  addressType: InternetComputer.ADDRESS_TYPES.ACCOUNT_ID
+});
+console.log("Internet-Computer Address:", internetComputerAddress, internetComputerAddressHash);
+
+const internetComputerPrincipal: string = InternetComputerAddress.encode(publicKey, {
+  addressType: InternetComputer.ADDRESS_TYPES.PRINCIPAL
+});
+const internetComputerPrincipalHash: string = InternetComputerAddress.decode(internetComputerPrincipal, {
+  addressType: InternetComputer.ADDRESS_TYPES.PRINCIPAL
+});
+console.log("Internet-Computer Principal:", internetComputerPrincipal, internetComputerPrincipalHash);

@@ -46,7 +46,12 @@
                 "name": "Near",
                 "encode": "d14696583ee9144878635b557d515a502b04366818dfe7765737746b4f57978d",
                 "decode": "d14696583ee9144878635b557d515a502b04366818dfe7765737746b4f57978d"
-            }           
+            },
+            "Polkadot": {
+                "name": "Polkadot",
+                "encode": "15jPyeeAX1QM9CeLj5xEcMtzship4qYj4iVxVYF82zJa6pCq",
+                "decode": "d14696583ee9144878635b557d515a502b04366818dfe7765737746b4f57978d"
+            }
         }
     },
     "SLIP10-Secp256k1": {
@@ -451,7 +456,7 @@
                     "path_key": "39ddaa1e5719d88d6b53eda320f3dbe8c012d24abe33f4ac358fe78df43d5814",
                     "chain_code": "d537f39c41f0f781f543c4c512cac38927e5ebd3cd82b870dd7ce94de9e510b4"
                 }
-            }, 
+            },
             "shelley": {
                 "encode": "addr1qy56fgzsfwpftatef0sxma2sksyxm7wf9husxazh0ph7n30zmrqdt7aqd5mfa0fs69dzs30svnqrc6v3s62l2nmg0c7q0d0m7j",
                 "decode": "29a4a0504b8295f5794be06df550b4086df9c92df9037457786fe9c5e2d8c0d5fba06d369ebd30d15a2845f064c03c69918695f54f687e3c",
@@ -460,7 +465,7 @@
                     "network": "mainnet"
                 }
             },
-            "shelley-staking":{
+            "shelley-staking": {
                 "encode": "stake1uy56fgzsfwpftatef0sxma2sksyxm7wf9husxazh0ph7n3g5jc0qy",
                 "decode": "29a4a0504b8295f5794be06df550b4086df9c92df9037457786fe9c5",
                 "args": {

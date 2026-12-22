@@ -102,6 +102,7 @@ import { Hush } from './hush.js';
 import { Icon } from './icon.js';
 import { Injective } from './injective.js';
 import { InsaneCoin } from './insanecoin.js';
+import { InternetComputer } from './internetcomputer.js';
 import { InternetOfPeople } from './internetofpeople.js';
 import { IRISnet } from './irisnet.js';
 import { IXCoin } from './ixcoin.js';
@@ -155,6 +156,7 @@ import { Phore } from './phore.js';
 import { PiNetwork } from './pinetwork.js';
 import { Pinkcoin } from './pinkcoin.js';
 import { Pivx } from './pivx.js';
+import { Polkadot } from './polkadot.js';
 import { Polygon } from './polygon.js';
 import { PoSWCoin } from './poswcoin.js';
 import { Potcoin } from './potcoin.js';
@@ -191,6 +193,7 @@ import { TheOpenNetwork } from './theopennetwork.js';
 import { Theta } from './theta.js';
 import { ThoughtAI } from './thoughtai.js';
 import { TOACoin } from './toacoin.js';
+import { Triangles } from './triangles.js';
 import { Tron } from './tron.js';
 import { TWINS } from './twins.js';
 import { UltimateSecureCash } from './ultimatesecurecash.js';
@@ -320,6 +323,7 @@ export class CRYPTOCURRENCIES {
     [Icon.NAME]: Icon,
     [Injective.NAME]: Injective,
     [InsaneCoin.NAME]: InsaneCoin,
+    [InternetComputer.NAME]: InternetComputer,
     [InternetOfPeople.NAME]: InternetOfPeople,
     [IRISnet.NAME]: IRISnet,
     [IXCoin.NAME]: IXCoin,
@@ -373,6 +377,7 @@ export class CRYPTOCURRENCIES {
     [PiNetwork.NAME]: PiNetwork,
     [Pinkcoin.NAME]: Pinkcoin,
     [Pivx.NAME]: Pivx,
+    [Polkadot.NAME]: Polkadot,
     [Polygon.NAME]: Polygon,
     [PoSWCoin.NAME]: PoSWCoin,
     [Potcoin.NAME]: Potcoin,
@@ -409,6 +414,7 @@ export class CRYPTOCURRENCIES {
     [Theta.NAME]: Theta,
     [ThoughtAI.NAME]: ThoughtAI,
     [TOACoin.NAME]: TOACoin,
+    [Triangles.NAME]: Triangles,
     [Tron.NAME]: Tron,
     [TWINS.NAME]: TWINS,
     [UltimateSecureCash.NAME]: UltimateSecureCash,
@@ -571,6 +577,7 @@ export {
   Icon,
   Injective,
   InsaneCoin,
+  InternetComputer,
   InternetOfPeople,
   IRISnet,
   IXCoin,
@@ -624,6 +631,7 @@ export {
   PiNetwork,
   Pinkcoin,
   Pivx,
+  Polkadot,
   Polygon,
   PoSWCoin,
   Potcoin,
@@ -660,6 +668,7 @@ export {
   Theta,
   ThoughtAI,
   TOACoin,
+  Triangles,
   Tron,
   TWINS,
   UltimateSecureCash,

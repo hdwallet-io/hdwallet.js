@@ -38,6 +38,8 @@ Addresses
 	     - :js:class:`icon.IconAddress`
 	   * - InjectiveAddress
 	     - :js:class:`injective.InjectiveAddress`
+	   * - InternetComputerAddress
+	     - :js:class:`internet-computer.InternetComputerAddress`
 	   * - MoneroAddress
 	     - :js:class:`monero.MoneroAddress`
 	   * - MultiversXAddress
@@ -64,6 +66,8 @@ Addresses
 	     - :js:class:`p2wsh-in-p2sh.P2WSHInP2SHAddress`
 	   * - P2WSHAddress
 	     - :js:class:`p2wsh.P2WSHAddress`
+	   * - PolkadotAddress
+	     - :js:class:`polkadot.PolkadotAddress`
 	   * - RippleAddress
 	     - :js:class:`ripple.RippleAddress`
 	   * - SolanaAddress
@@ -127,6 +131,9 @@ Addresses
 .. js:autoclass:: injective.InjectiveAddress
    :members:
 
+.. js:autoclass:: internet-computer.InternetComputerAddress
+   :members:
+
 .. js:autoclass:: monero.MoneroAddress
    :members:
 
@@ -164,6 +171,9 @@ Addresses
    :members:
 
 .. js:autoclass:: p2wsh.P2WSHAddress
+   :members:
+
+.. js:autoclass:: polkadot.PolkadotAddress
    :members:
 
 .. js:autoclass:: ripple.RippleAddress

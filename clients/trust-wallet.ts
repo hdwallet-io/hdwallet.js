@@ -2,7 +2,7 @@
 
 import { HDWallet } from '@hdwallet/core';
 import { BIP39Mnemonic } from '@hdwallet/core/mnemonics';
-import { Cryptocurrency, TheOpenNetwork } from '@hdwallet/core/cryptocurrencies';
+import { Cryptocurrency, Polkadot, TheOpenNetwork } from '@hdwallet/core/cryptocurrencies';
 import { Derivation, CustomDerivation } from '@hdwallet/core/derivations';
 import { HD, BIP32HD } from '@hdwallet/core/hds';
 
@@ -16,6 +16,10 @@ const standards: any = {
   'ton': {
     'hd': BIP32HD,
     'derivation': new CustomDerivation({ path: TheOpenNetwork.DEFAULT_PATH }) // m/44'/607'/0'
+  },
+  'polkadot': {
+    'hd': BIP32HD,
+    'derivation': new CustomDerivation({ path: Polkadot.DEFAULT_PATH }) // m/44'/354'/0'/0'/0'
   }
 }
 
@@ -35,4 +39,15 @@ console.log(`${tonHDWallet.getCryptocurrency()} (${tonHDWallet.getSymbol()}) wal
   publicKey: tonHDWallet.getPublicKey().slice(2),
   address: tonHDWallet.getAddress({ walletVersion: 'v4r2', bounceable: false }),
   bounceableAddress: tonHDWallet.getAddress({ walletVersion: 'v4r2', bounceable: true })
+}, null, 4))
+
+// Polkadot, Trust Wallet uses Ed25519 keys, so its addresses differ from the Sr25519 ones of Polkadot.js
+const polkadotHDWallet: HDWallet = generateTrustWalletHDWallet(
+  Polkadot, standards['polkadot']['hd'], Polkadot.NETWORKS.MAINNET, standards['polkadot']['derivation']
+)
+console.log(`${polkadotHDWallet.getCryptocurrency()} (${polkadotHDWallet.getSymbol()}) wallet:`, JSON.stringify({
+  path: polkadotHDWallet.getPath(),
+  privateKey: polkadotHDWallet.getPrivateKey(),
+  publicKey: polkadotHDWallet.getPublicKey().slice(2),
+  address: polkadotHDWallet.getAddress()
 }, null, 4))

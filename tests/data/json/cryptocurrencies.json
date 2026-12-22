@@ -733,6 +733,17 @@
     "path": "m/44'/68'/0'/0/0",
     "address": "i4HhGwx2WASbTzZJCDRkKShm5ybhFTfUEn"
   },
+  "Internet-Computer": {
+    "symbol": "ICP",
+    "coin-type": 223,
+    "default-path": "m/44'/223'/0'/0/0",
+    "path": "m/44'/223'/0'/0/0",
+    "address": "f24b889e8efba3d8008512e5f928af25be0fea33c9a44e161649f12912907cbd",
+    "dump-addresses": {
+      "account-id": "f24b889e8efba3d8008512e5f928af25be0fea33c9a44e161649f12912907cbd",
+      "principal": "tgzar-4lpln-fq34h-6hxo4-wlm3x-6g3or-6hxvr-d6jbw-ooh2b-lzsw4-aqe"
+    }
+  },
   "Internet-Of-People": {
     "symbol": "IOP",
     "coin-type": 66,
@@ -1097,6 +1108,13 @@
     "path": "m/44'/119'/0'/0/0",
     "address": "DPo9TNvPwy2ZfmVM3CRCxbBvh6NojguWXJ"
   },
+  "Polkadot": {
+    "symbol": "DOT",
+    "coin-type": 354,
+    "default-path": "m/44'/354'/0'/0'/0'",
+    "path": "m/",
+    "address": "16H3ybSKnYT4dqGZ8vNTakmj2LRP9A2yXHJBmgtFZ3QYSXfs"
+  },
   "Polygon": {
     "symbol": "MATIC",
     "coin-type": 60,
@@ -1357,6 +1375,13 @@
     "default-path": "m/44'/159'/0'/0/0",
     "path": "m/44'/159'/0'/0/0",
     "address": "TQDci52fmecNWQvSEA441cpgtQ9hTVWzyS"
+  },
+  "Triangles": {
+    "symbol": "TRI",
+    "coin-type": 2223,
+    "default-path": "m/44'/2223'/0'/0/0",
+    "path": "m/44'/2223'/0'/0/0",
+    "address": "TWrw4PfBWQkanfBfEVrAhLkhjyJaMQLNE6"
   },
   "Tron": {
     "symbol": "TRX",

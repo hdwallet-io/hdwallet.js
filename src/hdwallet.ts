@@ -1183,7 +1183,7 @@ export class HDWallet {
 
       if (
         this.cryptocurrency.ADDRESSES.length() > 1 ||
-        ['Tezos', 'The-Open-Network'].includes(this.cryptocurrency.NAME)
+        ['Internet-Computer', 'Tezos', 'The-Open-Network'].includes(this.cryptocurrency.NAME)
       ) {
 
         const addresses: Record<string, string | null> = { };
@@ -1214,6 +1214,10 @@ export class HDWallet {
                 address: address, addressType: addressType
               });
             }
+          }
+        } else if (this.cryptocurrency.NAME === 'Internet-Computer' && this.cryptocurrency.ADDRESS_TYPES) {
+          for (const addressType of this.cryptocurrency.ADDRESS_TYPES.getAddressTypes()) {
+            addresses[addressType] = this.getAddress({ addressType: addressType });
           }
         } else if (this.cryptocurrency.NAME === 'Tezos' && this.cryptocurrency.ADDRESS_PREFIXES) {
           addresses[this.cryptocurrency.ADDRESS_PREFIXES.TZ1] = this.getAddress({

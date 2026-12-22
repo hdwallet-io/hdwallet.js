@@ -6,6 +6,7 @@ import {
 import {
   AlgorandAddress,
   MultiversXAddress,
+  PolkadotAddress,
   SolanaAddress,
   StellarAddress,
   TezosAddress,
@@ -36,6 +37,10 @@ const multiversXPublicKey = MultiversXAddress.decode(multiversXAddress, {
   hrp: MultiversX.NETWORKS.MAINNET.HRP
 });
 console.log('MultiversX Address:', multiversXAddress, multiversXPublicKey);
+
+const polkadotAddress = PolkadotAddress.encode(publicKey);
+const polkadotPublicKey = PolkadotAddress.decode(polkadotAddress);
+console.log('Polkadot Address:', polkadotAddress, polkadotPublicKey);
 
 const solanaAddress = SolanaAddress.encode(publicKey);
 const solanaPublicKey = SolanaAddress.decode(solanaAddress);
