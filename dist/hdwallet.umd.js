@@ -22,7 +22,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     // SPDX-License-Identifier: MIT
     const __name__ = 'hdwallet';
-    const __version__ = '1.0.0-beta.14';
+    const __version__ = '1.0.0';
     const __license__ = 'MIT';
     const __author__ = 'Meheret Tesfaye Batu';
     const __email__ = 'meherett.batu@gmail.com';
@@ -1747,6 +1747,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const SHA256_IV$1 = /* @__PURE__ */ Uint32Array.from([
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
     ]);
+    /** Initial SHA224 state. Bits 32..64 of frac part of sqrt of primes 23..53 */
+    const SHA224_IV = /* @__PURE__ */ Uint32Array.from([
+        0xc1059ed8, 0x367cd507, 0x3070dd17, 0xf70e5939, 0xffc00b31, 0x68581511, 0x64f98fa7, 0xbefa4fa4,
+    ]);
     /** Initial SHA512 state. Bits 0..64 of frac part of sqrt of primes 2..19 */
     const SHA512_IV$1 = /* @__PURE__ */ Uint32Array.from([
         0x6a09e667, 0xf3bcc908, 0xbb67ae85, 0x84caa73b, 0x3c6ef372, 0xfe94f82b, 0xa54ff53a, 0x5f1d36f1,
@@ -1904,6 +1908,19 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         destroy() {
             this.set(0, 0, 0, 0, 0, 0, 0, 0);
             clean$1(this.buffer);
+        }
+    }
+    class SHA224 extends SHA256$1 {
+        constructor() {
+            super(28);
+            this.A = SHA224_IV[0] | 0;
+            this.B = SHA224_IV[1] | 0;
+            this.C = SHA224_IV[2] | 0;
+            this.D = SHA224_IV[3] | 0;
+            this.E = SHA224_IV[4] | 0;
+            this.F = SHA224_IV[5] | 0;
+            this.G = SHA224_IV[6] | 0;
+            this.H = SHA224_IV[7] | 0;
         }
     }
     // SHA2-512 is slower than sha256 in js because u64 operations are slow.
@@ -2096,6 +2113,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * BTC network is doing 2^70 hashes/sec (2^95 hashes/year) as per 2025.
      */
     const sha256$2 = /* @__PURE__ */ createHasher$1(() => new SHA256$1());
+    /** SHA2-224 hash function from RFC 4634 */
+    const sha224$1 = /* @__PURE__ */ createHasher$1(() => new SHA224());
     /** SHA2-512 hash function from RFC 4634. */
     const sha512$2 = /* @__PURE__ */ createHasher$1(() => new SHA512$1());
     /**
@@ -4008,6 +4027,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         return getBytes(pt);
     }
     /**
+     * Computes SHA-224 hash.
+     * @param data - Data to hash.
+     * @returns SHA-224 digest as Uint8Array.
+     */
+    function sha224(data) {
+        return getBytes(sha224$1(getBytes(data)));
+    }
+    /**
      * Computes SHA-256 hash.
      * @param data - Data to hash.
      * @returns SHA-256 digest as Uint8Array.
@@ -4115,6 +4142,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         blake2b512: blake2b512,
         chacha20Poly1305Encrypt: chacha20Poly1305Encrypt,
         chacha20Poly1305Decrypt: chacha20Poly1305Decrypt,
+        sha224: sha224,
         sha256: sha256$1,
         doubleSha256: doubleSha256,
         sha512: sha512$1,
@@ -4287,6 +4315,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         Icon: 74,
         Injective: 60,
         InsaneCoin: 68,
+        InternetComputer: 223,
         InternetOfPeople: 66,
         IRISnet: 566,
         IXCoin: 86,
@@ -4340,6 +4369,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         PiNetwork: 314159,
         Pinkcoin: 117,
         Pivx: 119,
+        Polkadot: 354,
         Polygon: 60,
         PoSWCoin: 47,
         Potcoin: 81,
@@ -4376,6 +4406,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         Theta: 500,
         ThoughtAI: 502,
         TOACoin: 159,
+        Triangles: 2223,
         Tron: 195,
         TWINS: 970,
         UltimateSecureCash: 112,
@@ -12457,7 +12488,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     });
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3k extends Network {
+    class Mainnet$3n extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -12486,7 +12517,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Adcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3k
+            MAINNET: Mainnet$3n
         });
         static DEFAULT_NETWORK = Adcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12514,7 +12545,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3j extends Network {
+    class Mainnet$3m extends Network {
         static NAME = 'mainnet';
         static HRP = 'akash';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -12538,7 +12569,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.AkashNetwork;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3j
+            MAINNET: Mainnet$3m
         });
         static DEFAULT_NETWORK = AkashNetwork.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12565,7 +12596,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3i extends Network {
+    class Mainnet$3l extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0f4331d4
@@ -12589,7 +12620,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Algorand;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3i
+            MAINNET: Mainnet$3l
         });
         static DEFAULT_NETWORK = Algorand.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12623,7 +12654,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3h extends Network {
+    class Mainnet$3k extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00000582;
         static SCRIPT_ADDRESS_PREFIX = 0x00005389;
@@ -12652,7 +12683,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Anon;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3h
+            MAINNET: Mainnet$3k
         });
         static DEFAULT_NETWORK = Anon.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12680,7 +12711,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3g extends Network {
+    class Mainnet$3j extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -12703,7 +12734,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Aptos;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3g
+            MAINNET: Mainnet$3j
         });
         static DEFAULT_NETWORK = Aptos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12734,7 +12765,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3f extends Network {
+    class Mainnet$3i extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -12758,7 +12789,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Arbitrum;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3f
+            MAINNET: Mainnet$3i
         });
         static DEFAULT_NETWORK = Arbitrum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12785,7 +12816,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3e extends Network {
+    class Mainnet$3h extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x32;
         static SCRIPT_ADDRESS_PREFIX = 0x61;
@@ -12813,7 +12844,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Argoneum;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3e
+            MAINNET: Mainnet$3h
         });
         static DEFAULT_NETWORK = Argoneum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12841,7 +12872,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3d extends Network {
+    class Mainnet$3g extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x00001cbd;
@@ -12869,7 +12900,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Artax;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3d
+            MAINNET: Mainnet$3g
         });
         static DEFAULT_NETWORK = Artax.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12897,7 +12928,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3c extends Network {
+    class Mainnet$3f extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x6f;
@@ -12925,7 +12956,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Aryacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3c
+            MAINNET: Mainnet$3f
         });
         static DEFAULT_NETWORK = Aryacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -12953,7 +12984,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3b extends Network {
+    class Mainnet$3e extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x08;
@@ -12980,7 +13011,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Asiacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3b
+            MAINNET: Mainnet$3e
         });
         static DEFAULT_NETWORK = Asiacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13008,7 +13039,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$3a extends Network {
+    class Mainnet$3d extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13036,7 +13067,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Auroracoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$3a
+            MAINNET: Mainnet$3d
         });
         static DEFAULT_NETWORK = Auroracoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13064,7 +13095,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$39 extends Network {
+    class Mainnet$3c extends Network {
         static NAME = 'mainnet';
         static HRP = 'avax';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -13090,7 +13121,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Avalanche;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$39
+            MAINNET: Mainnet$3c
         });
         static DEFAULT_NETWORK = Avalanche.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13130,7 +13161,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$38 extends Network {
+    class Mainnet$3b extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x7a;
@@ -13172,7 +13203,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Avian;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$38
+            MAINNET: Mainnet$3b
         });
         static DEFAULT_NETWORK = Avian.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13204,7 +13235,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$37 extends Network {
+    class Mainnet$3a extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x10;
@@ -13232,7 +13263,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Axe;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$37
+            MAINNET: Mainnet$3a
         });
         static DEFAULT_NETWORK = Axe.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13260,7 +13291,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$36 extends Network {
+    class Mainnet$39 extends Network {
         static NAME = 'mainnet';
         static HRP = 'axelar';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -13286,7 +13317,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Axelar;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$36
+            MAINNET: Mainnet$39
         });
         static DEFAULT_NETWORK = Axelar.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13313,7 +13344,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$35 extends Network {
+    class Mainnet$38 extends Network {
         static NAME = 'mainnet';
         static HRP = 'band';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -13338,7 +13369,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BandProtocol;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$35
+            MAINNET: Mainnet$38
         });
         static DEFAULT_NETWORK = BandProtocol.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13365,7 +13396,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$34 extends Network {
+    class Mainnet$37 extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -13389,7 +13420,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Base;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$34
+            MAINNET: Mainnet$37
         });
         static DEFAULT_NETWORK = Base.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13416,7 +13447,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$33 extends Network {
+    class Mainnet$36 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13446,7 +13477,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Bata;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$33
+            MAINNET: Mainnet$36
         });
         static DEFAULT_NETWORK = Bata.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13474,7 +13505,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$32 extends Network {
+    class Mainnet$35 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1a;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -13502,7 +13533,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BeetleCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$32
+            MAINNET: Mainnet$35
         });
         static DEFAULT_NETWORK = BeetleCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13530,7 +13561,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$31 extends Network {
+    class Mainnet$34 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13559,7 +13590,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BelaCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$31
+            MAINNET: Mainnet$34
         });
         static DEFAULT_NETWORK = BelaCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13587,7 +13618,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$30 extends Network {
+    class Mainnet$33 extends Network {
         static NAME = 'mainnet';
         static HRP = 'bnb';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -13612,7 +13643,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Binance;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$30
+            MAINNET: Mainnet$33
         });
         static DEFAULT_NETWORK = Binance.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13645,7 +13676,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2$ extends Network {
+    class Mainnet$32 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4f545b;
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -13656,7 +13687,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$v extends Network {
+    class Testnet$w extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x017ab685;
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -13680,8 +13711,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Bismuth;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2$,
-            TESTNET: Testnet$v
+            MAINNET: Mainnet$32,
+            TESTNET: Testnet$w
         });
         static DEFAULT_NETWORK = Bismuth.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13708,7 +13739,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2_ extends Network {
+    class Mainnet$31 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13737,7 +13768,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitCloud;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2_
+            MAINNET: Mainnet$31
         });
         static DEFAULT_NETWORK = BitCloud.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13765,7 +13796,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2Z extends Network {
+    class Mainnet$30 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13796,7 +13827,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Bitcoin Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$u extends Network {
+    class Testnet$v extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -13827,7 +13858,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Bitcoin Signed Message:\n';
         static WIF_PREFIX = 0xef;
     }
-    class Regtest$1 extends Testnet$u {
+    class Regtest$1 extends Testnet$v {
         static NAME = 'regtest';
         static HRP = 'bcrt';
     }
@@ -13845,8 +13876,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Bitcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2Z,
-            TESTNET: Testnet$u,
+            MAINNET: Mainnet$30,
+            TESTNET: Testnet$v,
             REGTEST: Regtest$1
         });
         static DEFAULT_NETWORK = Bitcoin.NETWORKS.MAINNET;
@@ -13897,7 +13928,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2Y extends Network {
+    class Mainnet$2$ extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x17;
         static SCRIPT_ADDRESS_PREFIX = 0x0a;
@@ -13934,7 +13965,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinAtom;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2Y
+            MAINNET: Mainnet$2$
         });
         static DEFAULT_NETWORK = BitcoinAtom.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -13964,7 +13995,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2X extends Network {
+    class Mainnet$2_ extends Network {
         static NAME = 'mainnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -13983,7 +14014,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$t extends Network {
+    class Testnet$u extends Network {
         static NAME = 'testnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -14002,7 +14033,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static WIF_PREFIX = 0xef;
     }
-    class Regtest extends Testnet$t {
+    class Regtest extends Testnet$u {
         static NAME = 'regtest';
         static HRP = 'bchreg';
     }
@@ -14019,8 +14050,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinCash;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2X,
-            TESTNET: Testnet$t,
+            MAINNET: Mainnet$2_,
+            TESTNET: Testnet$u,
             REGTEST: Regtest
         });
         static DEFAULT_NETWORK = BitcoinCash.NETWORKS.MAINNET;
@@ -14056,7 +14087,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2W extends Network {
+    class Mainnet$2Z extends Network {
         static NAME = 'mainnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -14073,7 +14104,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$s extends Network {
+    class Testnet$t extends Network {
         static NAME = 'testnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -14103,8 +14134,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinCashSLP;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2W,
-            TESTNET: Testnet$s
+            MAINNET: Mainnet$2Z,
+            TESTNET: Testnet$t
         });
         static DEFAULT_NETWORK = BitcoinCashSLP.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14138,7 +14169,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2V extends Network {
+    class Mainnet$2Y extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x17;
@@ -14180,7 +14211,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinGold;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2V
+            MAINNET: Mainnet$2Y
         });
         static DEFAULT_NETWORK = BitcoinGold.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14212,7 +14243,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2U extends Network {
+    class Mainnet$2X extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x00001cbd;
@@ -14240,7 +14271,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinGreen;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2U
+            MAINNET: Mainnet$2X
         });
         static DEFAULT_NETWORK = BitcoinGreen.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14268,7 +14299,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2T extends Network {
+    class Mainnet$2W extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x08;
@@ -14297,7 +14328,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinPlus;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2T
+            MAINNET: Mainnet$2W
         });
         static DEFAULT_NETWORK = BitcoinPlus.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14325,7 +14356,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2S extends Network {
+    class Mainnet$2V extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00001325;
         static SCRIPT_ADDRESS_PREFIX = 0x000013af;
@@ -14340,7 +14371,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18BitcoinPrivate Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$r extends Network {
+    class Testnet$s extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00001957;
         static SCRIPT_ADDRESS_PREFIX = 0x000019e0;
@@ -14369,8 +14400,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinPrivate;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2S,
-            TESTNET: Testnet$r
+            MAINNET: Mainnet$2V,
+            TESTNET: Testnet$s
         });
         static DEFAULT_NETWORK = BitcoinPrivate.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14398,7 +14429,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2R extends Network {
+    class Mainnet$2U extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -14426,7 +14457,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinSV;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2R
+            MAINNET: Mainnet$2U
         });
         static DEFAULT_NETWORK = BitcoinSV.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14454,7 +14485,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2Q extends Network {
+    class Mainnet$2T extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00001cb8;
         static SCRIPT_ADDRESS_PREFIX = 0x00001cbd;
@@ -14483,7 +14514,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitcoinZ;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2Q
+            MAINNET: Mainnet$2T
         });
         static DEFAULT_NETWORK = BitcoinZ.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14511,7 +14542,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2P extends Network {
+    class Mainnet$2S extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x03;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -14549,7 +14580,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Bitcore;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2P
+            MAINNET: Mainnet$2S
         });
         static DEFAULT_NETWORK = Bitcore.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14579,7 +14610,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2O extends Network {
+    class Mainnet$2R extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x66;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -14609,7 +14640,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BitSend;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2O
+            MAINNET: Mainnet$2R
         });
         static DEFAULT_NETWORK = BitSend.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14637,7 +14668,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2N extends Network {
+    class Mainnet$2Q extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -14667,7 +14698,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Blackcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2N
+            MAINNET: Mainnet$2Q
         });
         static DEFAULT_NETWORK = Blackcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14695,7 +14726,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2M extends Network {
+    class Mainnet$2P extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x3f;
@@ -14710,7 +14741,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Blocknode Signed Message:\n';
         static WIF_PREFIX = 0x4b;
     }
-    class Testnet$q extends Network {
+    class Testnet$r extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x55;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -14738,8 +14769,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Blocknode;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2M,
-            TESTNET: Testnet$q
+            MAINNET: Mainnet$2P,
+            TESTNET: Testnet$r
         });
         static DEFAULT_NETWORK = Blocknode.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14767,7 +14798,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2L extends Network {
+    class Mainnet$2O extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -14805,7 +14836,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BlockStamp;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2L
+            MAINNET: Mainnet$2O
         });
         static DEFAULT_NETWORK = BlockStamp.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14835,7 +14866,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2K extends Network {
+    class Mainnet$2N extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x55;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -14863,7 +14894,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Bolivarcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2K
+            MAINNET: Mainnet$2N
         });
         static DEFAULT_NETWORK = Bolivarcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14891,7 +14922,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2J extends Network {
+    class Mainnet$2M extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -14919,7 +14950,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.BritCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2J
+            MAINNET: Mainnet$2M
         });
         static DEFAULT_NETWORK = BritCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -14947,7 +14978,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2I extends Network {
+    class Mainnet$2L extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -14975,7 +15006,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.CanadaECoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2I
+            MAINNET: Mainnet$2L
         });
         static DEFAULT_NETWORK = CanadaECoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15003,7 +15034,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2H extends Network {
+    class Mainnet$2K extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -15032,7 +15063,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Cannacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2H
+            MAINNET: Mainnet$2K
         });
         static DEFAULT_NETWORK = Cannacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15068,7 +15099,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             return this.getCardanoTypes().includes(type);
         }
     }
-    class Mainnet$2G extends Network {
+    class Mainnet$2J extends Network {
         static NAME = 'mainnet';
         static TYPE = 0x01;
         static PAYMENT_ADDRESS_HRP = 'addr';
@@ -15080,7 +15111,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             P2PKH: 0x0488b21e
         });
     }
-    class Testnet$p extends Network {
+    class Testnet$q extends Network {
         static NAME = 'testnet';
         static TYPE = 0x00;
         static PAYMENT_ADDRESS_HRP = 'addr_test';
@@ -15106,8 +15137,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Cardano;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2G,
-            TESTNET: Testnet$p
+            MAINNET: Mainnet$2J,
+            TESTNET: Testnet$q
         });
         static DEFAULT_NETWORK = Cardano.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15153,7 +15184,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2F extends Network {
+    class Mainnet$2I extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -15178,7 +15209,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Celo;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2F
+            MAINNET: Mainnet$2I
         });
         static DEFAULT_NETWORK = Celo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15205,7 +15236,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2E extends Network {
+    class Mainnet$2H extends Network {
         static NAME = 'mainnet';
         static HRP = 'chihuahua';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -15229,7 +15260,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Chihuahua;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2E
+            MAINNET: Mainnet$2H
         });
         static DEFAULT_NETWORK = Chihuahua.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15256,7 +15287,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2D extends Network {
+    class Mainnet$2G extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x89;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -15284,7 +15315,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Clams;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2D
+            MAINNET: Mainnet$2G
         });
         static DEFAULT_NETWORK = Clams.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15312,7 +15343,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2C extends Network {
+    class Mainnet$2F extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -15340,7 +15371,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ClubCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2C
+            MAINNET: Mainnet$2F
         });
         static DEFAULT_NETWORK = ClubCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15368,7 +15399,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2B extends Network {
+    class Mainnet$2E extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -15395,7 +15426,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Compcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2B
+            MAINNET: Mainnet$2E
         });
         static DEFAULT_NETWORK = Compcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15423,7 +15454,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2A extends Network {
+    class Mainnet$2D extends Network {
         static NAME = 'mainnet';
         static HRP = 'cosmos';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -15448,7 +15479,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Cosmos;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2A
+            MAINNET: Mainnet$2D
         });
         static DEFAULT_NETWORK = Cosmos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15475,7 +15506,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2z extends Network {
+    class Mainnet$2C extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x1e;
@@ -15513,7 +15544,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.CPUChain;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2z
+            MAINNET: Mainnet$2C
         });
         static DEFAULT_NETWORK = CPUChain.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15543,7 +15574,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2y extends Network {
+    class Mainnet$2B extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x0a;
@@ -15580,7 +15611,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.CranePay;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2y
+            MAINNET: Mainnet$2B
         });
         static DEFAULT_NETWORK = CranePay.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15610,7 +15641,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2x extends Network {
+    class Mainnet$2A extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x46;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -15639,7 +15670,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Crave;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2x
+            MAINNET: Mainnet$2A
         });
         static DEFAULT_NETWORK = Crave.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15667,7 +15698,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2w extends Network {
+    class Mainnet$2z extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4c;
         static SCRIPT_ADDRESS_PREFIX = 0x10;
@@ -15682,7 +15713,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x18Bitcoin Signed Message:\n';
         static WIF_PREFIX = 0xcc;
     }
-    class Testnet$o extends Network {
+    class Testnet$p extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x8c;
         static SCRIPT_ADDRESS_PREFIX = 0x13;
@@ -15712,8 +15743,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Dash;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2w,
-            TESTNET: Testnet$o
+            MAINNET: Mainnet$2z,
+            TESTNET: Testnet$p
         });
         static DEFAULT_NETWORK = Dash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15741,7 +15772,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2v extends Network {
+    class Mainnet$2y extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1f;
         static SCRIPT_ADDRESS_PREFIX = 0x4e;
@@ -15779,7 +15810,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.DeepOnion;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2v
+            MAINNET: Mainnet$2y
         });
         static DEFAULT_NETWORK = DeepOnion.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15809,7 +15840,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2u extends Network {
+    class Mainnet$2x extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -15837,7 +15868,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Defcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2u
+            MAINNET: Mainnet$2x
         });
         static DEFAULT_NETWORK = Defcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15865,7 +15896,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2t extends Network {
+    class Mainnet$2w extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x5a;
@@ -15894,7 +15925,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Denarius;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2t
+            MAINNET: Mainnet$2w
         });
         static DEFAULT_NETWORK = Denarius.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15922,7 +15953,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2s extends Network {
+    class Mainnet$2v extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x5a;
         static SCRIPT_ADDRESS_PREFIX = 0x08;
@@ -15951,7 +15982,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Diamond;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2s
+            MAINNET: Mainnet$2v
         });
         static DEFAULT_NETWORK = Diamond.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -15979,7 +16010,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2r extends Network {
+    class Mainnet$2u extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16018,7 +16049,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.DigiByte;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2r
+            MAINNET: Mainnet$2u
         });
         static DEFAULT_NETWORK = DigiByte.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16048,7 +16079,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2q extends Network {
+    class Mainnet$2t extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16078,7 +16109,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Digitalcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2q
+            MAINNET: Mainnet$2t
         });
         static DEFAULT_NETWORK = Digitalcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16106,7 +16137,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2p extends Network {
+    class Mainnet$2s extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -16121,7 +16152,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x19Divi Signed Message:\n';
         static WIF_PREFIX = 0xd4;
     }
-    class Testnet$n extends Network {
+    class Testnet$o extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -16151,8 +16182,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Divi;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2p,
-            TESTNET: Testnet$n
+            MAINNET: Mainnet$2s,
+            TESTNET: Testnet$o
         });
         static DEFAULT_NETWORK = Divi.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16180,7 +16211,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2o extends Network {
+    class Mainnet$2r extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x16;
@@ -16206,7 +16237,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x19Dogecoin Signed Message:\n';
         static WIF_PREFIX = 0xf1;
     }
-    class Testnet$m extends Network {
+    class Testnet$n extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x71;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -16246,8 +16277,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Dogecoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2o,
-            TESTNET: Testnet$m
+            MAINNET: Mainnet$2r,
+            TESTNET: Testnet$n
         });
         static DEFAULT_NETWORK = Dogecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16277,7 +16308,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2n extends Network {
+    class Mainnet$2q extends Network {
         static NAME = 'mainnet';
         static HRP = 'dydx';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -16301,7 +16332,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.dYdX;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2n
+            MAINNET: Mainnet$2q
         });
         static DEFAULT_NETWORK = dYdX.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16328,7 +16359,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2m extends Network {
+    class Mainnet$2p extends Network {
         static NAME = 'mainnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16345,7 +16376,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$l extends Network {
+    class Testnet$m extends Network {
         static NAME = 'testnet';
         static LEGACY_PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static LEGACY_SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -16375,8 +16406,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.eCash;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2m,
-            TESTNET: Testnet$l
+            MAINNET: Mainnet$2p,
+            TESTNET: Testnet$m
         });
         static DEFAULT_NETWORK = eCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16410,7 +16441,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2l extends Network {
+    class Mainnet$2o extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x5c;
         static SCRIPT_ADDRESS_PREFIX = 0x14;
@@ -16438,7 +16469,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ECoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2l
+            MAINNET: Mainnet$2o
         });
         static DEFAULT_NETWORK = ECoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16466,7 +16497,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2k extends Network {
+    class Mainnet$2n extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x5d;
         static SCRIPT_ADDRESS_PREFIX = 0x1c;
@@ -16495,7 +16526,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.EDRCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2k
+            MAINNET: Mainnet$2n
         });
         static DEFAULT_NETWORK = EDRCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16523,7 +16554,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2j extends Network {
+    class Mainnet$2m extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x30;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16551,7 +16582,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.eGulden;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2j
+            MAINNET: Mainnet$2m
         });
         static DEFAULT_NETWORK = eGulden.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16579,7 +16610,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2i extends Network {
+    class Mainnet$2l extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16608,7 +16639,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Einsteinium;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2i
+            MAINNET: Mainnet$2l
         });
         static DEFAULT_NETWORK = Einsteinium.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16636,7 +16667,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2h extends Network {
+    class Mainnet$2k extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16666,7 +16697,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Elastos;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2h
+            MAINNET: Mainnet$2k
         });
         static DEFAULT_NETWORK = Elastos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16694,7 +16725,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2g extends Network {
+    class Mainnet$2j extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x35;
@@ -16724,7 +16755,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Energi;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2g
+            MAINNET: Mainnet$2j
         });
         static DEFAULT_NETWORK = Energi.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16752,7 +16783,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2f extends Network {
+    class Mainnet$2i extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -16776,7 +16807,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.EOS;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2f
+            MAINNET: Mainnet$2i
         });
         static DEFAULT_NETWORK = EOS$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16807,7 +16838,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2e extends Network {
+    class Mainnet$2h extends Network {
         static NAME = 'mainnet';
         static TYPE = 0x00;
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -16818,7 +16849,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$k extends Network {
+    class Testnet$l extends Network {
         static NAME = 'testnet';
         static TYPE = 0x10;
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -16843,8 +16874,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ergo;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2e,
-            TESTNET: Testnet$k
+            MAINNET: Mainnet$2h,
+            TESTNET: Testnet$l
         });
         static DEFAULT_NETWORK = Ergo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16883,7 +16914,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2d extends Network {
+    class Mainnet$2g extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -16908,7 +16939,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ethereum;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2d
+            MAINNET: Mainnet$2g
         });
         static DEFAULT_NETWORK = Ethereum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16938,7 +16969,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2c extends Network {
+    class Mainnet$2f extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -16967,7 +16998,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.EuropeCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2c
+            MAINNET: Mainnet$2f
         });
         static DEFAULT_NETWORK = EuropeCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -16995,7 +17026,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2b extends Network {
+    class Mainnet$2e extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x5c;
@@ -17023,7 +17054,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = 'Evrmore Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$j extends Network {
+    class Testnet$k extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -17065,8 +17096,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Evrmore;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2b,
-            TESTNET: Testnet$j
+            MAINNET: Mainnet$2e,
+            TESTNET: Testnet$k
         });
         static DEFAULT_NETWORK = Evrmore.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17098,7 +17129,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$2a extends Network {
+    class Mainnet$2d extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x21;
         static SCRIPT_ADDRESS_PREFIX = 0x89;
@@ -17126,7 +17157,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ExclusiveCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$2a
+            MAINNET: Mainnet$2d
         });
         static DEFAULT_NETWORK = ExclusiveCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17154,7 +17185,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$29 extends Network {
+    class Mainnet$2c extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -17178,7 +17209,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Fantom;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$29
+            MAINNET: Mainnet$2c
         });
         static DEFAULT_NETWORK = Fantom.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17205,7 +17236,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$28 extends Network {
+    class Mainnet$2b extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x0e;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -17234,7 +17265,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Feathercoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$28
+            MAINNET: Mainnet$2b
         });
         static DEFAULT_NETWORK = Feathercoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17262,7 +17293,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$27 extends Network {
+    class Mainnet$2a extends Network {
         static NAME = 'mainnet';
         static HRP = 'fetch';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -17288,7 +17319,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.FetchAI;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$27
+            MAINNET: Mainnet$2a
         });
         static DEFAULT_NETWORK = FetchAI.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17315,7 +17346,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$26 extends Network {
+    class Mainnet$29 extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -17339,7 +17370,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Filecoin;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$26
+            MAINNET: Mainnet$29
         });
         static DEFAULT_NETWORK = Filecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17379,7 +17410,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$25 extends Network {
+    class Mainnet$28 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x52;
         static SCRIPT_ADDRESS_PREFIX = 0x07;
@@ -17407,7 +17438,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Firo;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$25
+            MAINNET: Mainnet$28
         });
         static DEFAULT_NETWORK = Firo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17435,7 +17466,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$24 extends Network {
+    class Mainnet$27 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x23;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -17463,7 +17494,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Firstcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$24
+            MAINNET: Mainnet$27
         });
         static DEFAULT_NETWORK = Firstcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17491,7 +17522,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$23 extends Network {
+    class Mainnet$26 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x23;
         static SCRIPT_ADDRESS_PREFIX = 0x5f;
@@ -17506,7 +17537,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = null;
         static WIF_PREFIX = 0x3c;
     }
-    class Testnet$i extends Network {
+    class Testnet$j extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4c;
         static SCRIPT_ADDRESS_PREFIX = 0x89;
@@ -17534,8 +17565,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.FIX;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$23,
-            TESTNET: Testnet$i
+            MAINNET: Mainnet$26,
+            TESTNET: Testnet$j
         });
         static DEFAULT_NETWORK = FIX$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17563,7 +17594,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$22 extends Network {
+    class Mainnet$25 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x44;
         static SCRIPT_ADDRESS_PREFIX = 0x82;
@@ -17592,7 +17623,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Flashcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$22
+            MAINNET: Mainnet$25
         });
         static DEFAULT_NETWORK = Flashcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17620,7 +17651,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$21 extends Network {
+    class Mainnet$24 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00001cb8;
         static SCRIPT_ADDRESS_PREFIX = 0x00001cbd;
@@ -17650,7 +17681,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Flux;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$21
+            MAINNET: Mainnet$24
         });
         static DEFAULT_NETWORK = Flux.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17678,7 +17709,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$20 extends Network {
+    class Mainnet$23 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x23;
         static SCRIPT_ADDRESS_PREFIX = 0x1e;
@@ -17706,7 +17737,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = 'Foxdcoin Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$h extends Network {
+    class Testnet$i extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x5f;
         static SCRIPT_ADDRESS_PREFIX = 0x5a;
@@ -17747,8 +17778,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Foxdcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$20,
-            TESTNET: Testnet$h
+            MAINNET: Mainnet$23,
+            TESTNET: Testnet$i
         });
         static DEFAULT_NETWORK = Foxdcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17780,7 +17811,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1$ extends Network {
+    class Mainnet$22 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x24;
         static SCRIPT_ADDRESS_PREFIX = 0x10;
@@ -17818,7 +17849,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.FujiCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1$
+            MAINNET: Mainnet$22
         });
         static DEFAULT_NETWORK = FujiCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17848,7 +17879,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1_ extends Network {
+    class Mainnet$21 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -17876,7 +17907,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.GameCredits;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1_
+            MAINNET: Mainnet$21
         });
         static DEFAULT_NETWORK = GameCredits.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17904,7 +17935,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1Z extends Network {
+    class Mainnet$20 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x61;
@@ -17931,7 +17962,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.GCRCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1Z
+            MAINNET: Mainnet$20
         });
         static DEFAULT_NETWORK = GCRCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -17959,7 +17990,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1Y extends Network {
+    class Mainnet$1$ extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x0a;
@@ -17988,7 +18019,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.GoByte;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1Y
+            MAINNET: Mainnet$1$
         });
         static DEFAULT_NETWORK = GoByte.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18016,7 +18047,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1X extends Network {
+    class Mainnet$1_ extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3e;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -18045,7 +18076,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Gridcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1X
+            MAINNET: Mainnet$1_
         });
         static DEFAULT_NETWORK = Gridcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18073,7 +18104,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1W extends Network {
+    class Mainnet$1Z extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x24;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -18097,7 +18128,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x19GroestlCoin Signed Message:\n';
         static WIF_PREFIX = 0x80;
     }
-    class Testnet$g extends Network {
+    class Testnet$h extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -18135,8 +18166,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.GroestlCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1W,
-            TESTNET: Testnet$g
+            MAINNET: Mainnet$1Z,
+            TESTNET: Testnet$h
         });
         static DEFAULT_NETWORK = GroestlCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18166,7 +18197,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1V extends Network {
+    class Mainnet$1Y extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x62;
@@ -18194,7 +18225,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Gulden;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1V
+            MAINNET: Mainnet$1Y
         });
         static DEFAULT_NETWORK = Gulden.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18222,7 +18253,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1U extends Network {
+    class Mainnet$1X extends Network {
         static NAME = 'mainnet';
         static HRP = 'one';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -18248,7 +18279,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Harmony;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1U
+            MAINNET: Mainnet$1X
         });
         static DEFAULT_NETWORK = Harmony.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18275,7 +18306,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1T extends Network {
+    class Mainnet$1W extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x30;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -18305,7 +18336,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Helleniccoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1T
+            MAINNET: Mainnet$1W
         });
         static DEFAULT_NETWORK = Helleniccoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18333,7 +18364,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1S extends Network {
+    class Mainnet$1V extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x28;
         static SCRIPT_ADDRESS_PREFIX = 0x08;
@@ -18362,7 +18393,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Hempcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1S
+            MAINNET: Mainnet$1V
         });
         static DEFAULT_NETWORK = Hempcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18390,7 +18421,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1R extends Network {
+    class Mainnet$1U extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00002089;
         static SCRIPT_ADDRESS_PREFIX = 0x00002096;
@@ -18420,7 +18451,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Horizen;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1R
+            MAINNET: Mainnet$1U
         });
         static DEFAULT_NETWORK = Horizen.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18448,7 +18479,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1Q extends Network {
+    class Mainnet$1T extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -18471,7 +18502,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.HuobiToken;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1Q
+            MAINNET: Mainnet$1T
         });
         static DEFAULT_NETWORK = HuobiToken.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18498,7 +18529,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1P extends Network {
+    class Mainnet$1S extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00001cb8;
         static SCRIPT_ADDRESS_PREFIX = 0x00001cbd;
@@ -18528,7 +18559,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Hush;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1P
+            MAINNET: Mainnet$1S
         });
         static DEFAULT_NETWORK = Hush.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18556,7 +18587,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1O extends Network {
+    class Mainnet$1R extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -18581,7 +18612,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Icon;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1O
+            MAINNET: Mainnet$1R
         });
         static DEFAULT_NETWORK = Icon.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18612,7 +18643,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1N extends Network {
+    class Mainnet$1Q extends Network {
         static NAME = 'mainnet';
         static HRP = 'inj';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -18637,7 +18668,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Injective;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1N
+            MAINNET: Mainnet$1Q
         });
         static DEFAULT_NETWORK = Injective.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18664,7 +18695,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1M extends Network {
+    class Mainnet$1P extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x66;
         static SCRIPT_ADDRESS_PREFIX = 0x39;
@@ -18693,7 +18724,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.InsaneCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1M
+            MAINNET: Mainnet$1P
         });
         static DEFAULT_NETWORK = InsaneCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18721,7 +18752,71 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1L extends Network {
+    class Mainnet$1O extends Network {
+        static NAME = 'mainnet';
+        static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
+            P2PKH: 0x0488ade4
+        });
+        static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
+            P2PKH: 0x0488b21e
+        });
+        static WIF_PREFIX = 0x80;
+    }
+    class InternetComputer extends Cryptocurrency {
+        static NAME = 'Internet-Computer';
+        static SYMBOL = 'ICP';
+        static INFO = new Info({
+            SOURCE_CODE: 'https://github.com/dfinity/ic',
+            WHITEPAPER: 'https://internetcomputer.org/whitepaper.pdf',
+            WEBSITES: [
+                'https://internetcomputer.org'
+            ]
+        });
+        static ECC = SLIP10Secp256k1ECC;
+        static COIN_TYPE = CoinTypes.InternetComputer;
+        static SUPPORT_BIP38 = false;
+        static NETWORKS = new Networks({
+            MAINNET: Mainnet$1O
+        });
+        static DEFAULT_NETWORK = InternetComputer.NETWORKS.MAINNET;
+        static ENTROPIES = new Entropies([
+            'BIP39'
+        ]);
+        static MNEMONICS = new Mnemonics([
+            'BIP39'
+        ]);
+        static SEEDS = new Seeds([
+            'BIP39'
+        ]);
+        static HDS = new HDs([
+            'BIP32',
+            'BIP44'
+        ]);
+        static DEFAULT_HD = InternetComputer.HDS.BIP44;
+        static DEFAULT_PATH = `m/44'/${InternetComputer.COIN_TYPE}'/0'/0/0`;
+        static ADDRESSES = new Addresses({
+            INTERNET_COMPUTER: 'Internet-Computer'
+        });
+        static DEFAULT_ADDRESS = InternetComputer.ADDRESSES.INTERNET_COMPUTER;
+        // The account identifier is what Trust Wallet and exchanges show, the principal is
+        // what the NNS dapp shows; both are made from the same public key
+        static ADDRESS_TYPES = new AddressTypes({
+            ACCOUNT_ID: 'account-id',
+            PRINCIPAL: 'principal'
+        });
+        static DEFAULT_ADDRESS_TYPE = InternetComputer.ADDRESS_TYPES.ACCOUNT_ID;
+        static SEMANTICS = ['p2pkh'];
+        static DEFAULT_SEMANTIC = 'p2pkh';
+        static PARAMS = new Params({
+            // DER prefix of a secp256k1 SubjectPublicKeyInfo, followed by the 65-byte uncompressed public key
+            DER_PUBLIC_KEY_PREFIX: '3056301006072a8648ce3d020106052b8104000a034200',
+            SELF_AUTHENTICATING_TAG: 0x02,
+            ACCOUNT_ID_DOMAIN_SEPARATOR: '\x0aaccount-id'
+        });
+    }
+
+    // SPDX-License-Identifier: MIT
+    class Mainnet$1N extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x75;
         static SCRIPT_ADDRESS_PREFIX = 0xae;
@@ -18750,7 +18845,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.InternetOfPeople;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1L
+            MAINNET: Mainnet$1N
         });
         static DEFAULT_NETWORK = InternetOfPeople.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18778,7 +18873,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1K extends Network {
+    class Mainnet$1M extends Network {
         static NAME = 'mainnet';
         static HRP = 'iaa';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -18803,7 +18898,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.IRISnet;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1K
+            MAINNET: Mainnet$1M
         });
         static DEFAULT_NETWORK = IRISnet.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18830,7 +18925,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1J extends Network {
+    class Mainnet$1L extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x8a;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -18859,7 +18954,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.IXCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1J
+            MAINNET: Mainnet$1L
         });
         static DEFAULT_NETWORK = IXCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18887,7 +18982,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1I extends Network {
+    class Mainnet$1K extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x2b;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -18914,7 +19009,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Jumbucks;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1I
+            MAINNET: Mainnet$1K
         });
         static DEFAULT_NETWORK = Jumbucks.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18942,7 +19037,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1H extends Network {
+    class Mainnet$1J extends Network {
         static NAME = 'mainnet';
         static HRP = 'kava';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -18968,7 +19063,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Kava;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1H
+            MAINNET: Mainnet$1J
         });
         static DEFAULT_NETWORK = Kava.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -18995,7 +19090,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1G extends Network {
+    class Mainnet$1I extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x23;
         static SCRIPT_ADDRESS_PREFIX = 0x1c;
@@ -19024,7 +19119,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Kobocoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1G
+            MAINNET: Mainnet$1I
         });
         static DEFAULT_NETWORK = Kobocoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19052,7 +19147,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1F extends Network {
+    class Mainnet$1H extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -19081,7 +19176,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Komodo;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1F
+            MAINNET: Mainnet$1H
         });
         static DEFAULT_NETWORK = Komodo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19109,7 +19204,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1E extends Network {
+    class Mainnet$1G extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x30;
         static SCRIPT_ADDRESS_PREFIX = 0x7a;
@@ -19136,7 +19231,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Landcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1E
+            MAINNET: Mainnet$1G
         });
         static DEFAULT_NETWORK = Landcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19164,7 +19259,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1D extends Network {
+    class Mainnet$1F extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x55;
         static SCRIPT_ADDRESS_PREFIX = 0x7a;
@@ -19194,7 +19289,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.LBRYCredits;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1D
+            MAINNET: Mainnet$1F
         });
         static DEFAULT_NETWORK = LBRYCredits.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19222,7 +19317,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1C extends Network {
+    class Mainnet$1E extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4b;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -19251,7 +19346,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Linx;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1C
+            MAINNET: Mainnet$1E
         });
         static DEFAULT_NETWORK = Linx.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19279,7 +19374,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1B extends Network {
+    class Mainnet$1D extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x30;
         static SCRIPT_ADDRESS_PREFIX = 0x32;
@@ -19307,7 +19402,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static MESSAGE_PREFIX = '\x19Litecoin Signed Message:\n';
         static WIF_PREFIX = 0xb0;
     }
-    class Testnet$f extends Network {
+    class Testnet$g extends Network {
         static NAME = 'testnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x6f;
         static SCRIPT_ADDRESS_PREFIX = 0x3a;
@@ -19348,8 +19443,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Litecoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1B,
-            TESTNET: Testnet$f
+            MAINNET: Mainnet$1D,
+            TESTNET: Testnet$g
         });
         static DEFAULT_NETWORK = Litecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19382,7 +19477,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1A extends Network {
+    class Mainnet$1C extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1c;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -19411,7 +19506,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.LitecoinCash;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1A
+            MAINNET: Mainnet$1C
         });
         static DEFAULT_NETWORK = LitecoinCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19439,7 +19534,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1z extends Network {
+    class Mainnet$1B extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00000ab3;
         static SCRIPT_ADDRESS_PREFIX = 0x00000ab8;
@@ -19468,7 +19563,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.LitecoinZ;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1z
+            MAINNET: Mainnet$1B
         });
         static DEFAULT_NETWORK = LitecoinZ.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19496,7 +19591,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1y extends Network {
+    class Mainnet$1A extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x30;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -19525,7 +19620,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Lkrcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1y
+            MAINNET: Mainnet$1A
         });
         static DEFAULT_NETWORK = Lkrcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19553,7 +19648,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1x extends Network {
+    class Mainnet$1z extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x2d;
         static SCRIPT_ADDRESS_PREFIX = 0x32;
@@ -19581,7 +19676,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Lynx;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1x
+            MAINNET: Mainnet$1z
         });
         static DEFAULT_NETWORK = Lynx.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19609,20 +19704,61 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1w extends Network {
+    class Mainnet$1y extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x32;
         static SCRIPT_ADDRESS_PREFIX = 0x09;
+        static HRP = 'maza';
+        static WITNESS_VERSIONS = new WitnessVersions({
+            P2WPKH: 0x00,
+            P2WSH: 0x00
+        });
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4,
-            P2SH: 0x0488ade4
+            P2SH: 0x0488ade4,
+            P2WPKH: 0x04b2430c,
+            P2WPKH_IN_P2SH: 0x049d7878,
+            P2WSH: 0x02aa7a99,
+            P2WSH_IN_P2SH: 0x0295b005
         });
         static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
             P2PKH: 0x0488b21e,
-            P2SH: 0x0488b21e
+            P2SH: 0x0488b21e,
+            P2WPKH: 0x04b24746,
+            P2WPKH_IN_P2SH: 0x049d7cb2,
+            P2WSH: 0x02aa7ed3,
+            P2WSH_IN_P2SH: 0x0295b43f
         });
-        static MESSAGE_PREFIX = null;
+        static MESSAGE_PREFIX = '\x15Maza Signed Message:\n';
         static WIF_PREFIX = 0xe0;
+    }
+    class Testnet$f extends Network {
+        static NAME = 'testnet';
+        static PUBLIC_KEY_ADDRESS_PREFIX = 0x58;
+        static SCRIPT_ADDRESS_PREFIX = 0xbc;
+        static HRP = 'tmaza';
+        static WITNESS_VERSIONS = new WitnessVersions({
+            P2WPKH: 0x00,
+            P2WSH: 0x00
+        });
+        static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
+            P2PKH: 0x04358394,
+            P2SH: 0x04358394,
+            P2WPKH: 0x045f18bc,
+            P2WPKH_IN_P2SH: 0x044a4e28,
+            P2WSH: 0x02575048,
+            P2WSH_IN_P2SH: 0x024285b5
+        });
+        static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
+            P2PKH: 0x043587cf,
+            P2SH: 0x043587cf,
+            P2WPKH: 0x045f1cf6,
+            P2WPKH_IN_P2SH: 0x044a5262,
+            P2WSH: 0x02575483,
+            P2WSH_IN_P2SH: 0x024289ef
+        });
+        static MESSAGE_PREFIX = '\x15Maza Signed Message:\n';
+        static WIF_PREFIX = 0xef;
     }
     class Mazacoin extends Cryptocurrency {
         static NAME = 'Mazacoin';
@@ -19637,7 +19773,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Mazacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1w
+            MAINNET: Mainnet$1y,
+            TESTNET: Testnet$f
         });
         static DEFAULT_NETWORK = Mazacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19651,21 +19788,26 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         ]);
         static HDS = new HDs([
             'BIP32',
-            'BIP44'
+            'BIP44',
+            'BIP84'
         ]);
         static DEFAULT_HD = Mazacoin.HDS.BIP44;
         static DEFAULT_PATH = `m/44'/${Mazacoin.COIN_TYPE}'/0'/0/0`;
         static ADDRESSES = new Addresses([
             'P2PKH',
-            'P2SH'
+            'P2SH',
+            'P2WPKH',
+            { P2WPKH_IN_P2SH: 'P2WPKH-In-P2SH' },
+            'P2WSH',
+            { P2WSH_IN_P2SH: 'P2WSH-In-P2SH' }
         ]);
         static DEFAULT_ADDRESS = Mazacoin.ADDRESSES.P2PKH;
-        static SEMANTICS = ['p2pkh', 'p2sh'];
+        static SEMANTICS = ['p2pkh', 'p2sh', 'p2wpkh', 'p2wpkh-in-p2sh', 'p2wsh', 'p2wsh-in-p2sh'];
         static DEFAULT_SEMANTIC = 'p2pkh';
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1v extends Network {
+    class Mainnet$1x extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x32;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -19694,7 +19836,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Megacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1v
+            MAINNET: Mainnet$1x
         });
         static DEFAULT_NETWORK = Megacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19722,7 +19864,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1u extends Network {
+    class Mainnet$1w extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -19746,7 +19888,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Metis;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1u
+            MAINNET: Mainnet$1w
         });
         static DEFAULT_NETWORK = Metis.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19773,7 +19915,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1t extends Network {
+    class Mainnet$1v extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4b;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -19802,7 +19944,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Minexcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1t
+            MAINNET: Mainnet$1v
         });
         static DEFAULT_NETWORK = Minexcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19830,7 +19972,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1s extends Network {
+    class Mainnet$1u extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x32;
         static SCRIPT_ADDRESS_PREFIX = 0x37;
@@ -19868,7 +20010,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Monacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1s
+            MAINNET: Mainnet$1u
         });
         static DEFAULT_NETWORK = Monacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -19898,7 +20040,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1r extends Network {
+    class Mainnet$1t extends Network {
         static NAME = 'mainnet';
         static STANDARD = 0x12;
         static INTEGRATED = 0x13;
@@ -19930,7 +20072,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Monero;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1r,
+            MAINNET: Mainnet$1t,
             STAGENET: Stagenet,
             TESTNET: Testnet$e
         });
@@ -19969,7 +20111,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1q extends Network {
+    class Mainnet$1s extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x33;
         static SCRIPT_ADDRESS_PREFIX = 0x1c;
@@ -20007,7 +20149,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Monk;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1q
+            MAINNET: Mainnet$1s
         });
         static DEFAULT_NETWORK = Monk.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20037,7 +20179,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1p extends Network {
+    class Mainnet$1r extends Network {
         static NAME = 'mainnet';
         static HRP = 'erd';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -20062,7 +20204,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.MultiversX;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1p
+            MAINNET: Mainnet$1r
         });
         static DEFAULT_NETWORK = MultiversX.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20089,7 +20231,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1o extends Network {
+    class Mainnet$1q extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x32;
         static SCRIPT_ADDRESS_PREFIX = 0x09;
@@ -20117,7 +20259,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Myriadcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1o
+            MAINNET: Mainnet$1q
         });
         static DEFAULT_NETWORK = Myriadcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20145,7 +20287,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1n extends Network {
+    class Mainnet$1p extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x34;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -20174,7 +20316,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Namecoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1n
+            MAINNET: Mainnet$1p
         });
         static DEFAULT_NETWORK = Namecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20202,7 +20344,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1m extends Network {
+    class Mainnet$1o extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -20225,7 +20367,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Nano;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1m
+            MAINNET: Mainnet$1o
         });
         static DEFAULT_NETWORK = Nano.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20259,7 +20401,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1l extends Network {
+    class Mainnet$1n extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x35;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -20288,7 +20430,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Navcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1l
+            MAINNET: Mainnet$1n
         });
         static DEFAULT_NETWORK = Navcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20316,7 +20458,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1k extends Network {
+    class Mainnet$1m extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -20339,7 +20481,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Near;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1k
+            MAINNET: Mainnet$1m
         });
         static DEFAULT_NETWORK = Near.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20366,7 +20508,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1j extends Network {
+    class Mainnet$1l extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x35;
         static SCRIPT_ADDRESS_PREFIX = 0x70;
@@ -20395,7 +20537,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Neblio;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1j
+            MAINNET: Mainnet$1l
         });
         static DEFAULT_NETWORK = Neblio.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20423,7 +20565,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1i extends Network {
+    class Mainnet$1k extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -20446,7 +20588,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Neo;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1i
+            MAINNET: Mainnet$1k
         });
         static DEFAULT_NETWORK = Neo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20479,7 +20621,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1h extends Network {
+    class Mainnet$1j extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x35;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -20507,7 +20649,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Neoscoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1h
+            MAINNET: Mainnet$1j
         });
         static DEFAULT_NETWORK = Neoscoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20535,7 +20677,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1g extends Network {
+    class Mainnet$1i extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x35;
         static SCRIPT_ADDRESS_PREFIX = 0x75;
@@ -20563,7 +20705,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Neurocoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1g
+            MAINNET: Mainnet$1i
         });
         static DEFAULT_NETWORK = Neurocoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20591,7 +20733,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1f extends Network {
+    class Mainnet$1h extends Network {
         static NAME = 'mainnet';
         static HRP = 'neutron';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -20616,7 +20758,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Neutron;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1f
+            MAINNET: Mainnet$1h
         });
         static DEFAULT_NETWORK = Neutron.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20643,7 +20785,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1e extends Network {
+    class Mainnet$1g extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x16;
@@ -20672,7 +20814,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.NewYorkCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1e
+            MAINNET: Mainnet$1g
         });
         static DEFAULT_NETWORK = NewYorkCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20700,7 +20842,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1d extends Network {
+    class Mainnet$1f extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -20724,7 +20866,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.NineChronicles;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1d
+            MAINNET: Mainnet$1f
         });
         static DEFAULT_NETWORK = NineChronicles.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20751,7 +20893,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1c extends Network {
+    class Mainnet$1e extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x26;
         static SCRIPT_ADDRESS_PREFIX = 0x35;
@@ -20790,7 +20932,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.NIX;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1c
+            MAINNET: Mainnet$1e
         });
         static DEFAULT_NETWORK = NIX$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20820,7 +20962,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1b extends Network {
+    class Mainnet$1d extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x08;
         static SCRIPT_ADDRESS_PREFIX = 0x14;
@@ -20850,7 +20992,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Novacoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1b
+            MAINNET: Mainnet$1d
         });
         static DEFAULT_NETWORK = Novacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20878,7 +21020,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$1a extends Network {
+    class Mainnet$1c extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x1a;
@@ -20907,7 +21049,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.NuBits;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$1a
+            MAINNET: Mainnet$1c
         });
         static DEFAULT_NETWORK = NuBits.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20935,7 +21077,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$19 extends Network {
+    class Mainnet$1b extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x40;
@@ -20964,7 +21106,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.NuShares;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$19
+            MAINNET: Mainnet$1b
         });
         static DEFAULT_NETWORK = NuShares.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -20992,7 +21134,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$18 extends Network {
+    class Mainnet$1a extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x1c;
@@ -21021,7 +21163,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.OKCash;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$18
+            MAINNET: Mainnet$1a
         });
         static DEFAULT_NETWORK = OKCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21049,7 +21191,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$17 extends Network {
+    class Mainnet$19 extends Network {
         static NAME = 'mainnet';
         static HRP = 'ex';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -21074,7 +21216,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.OKTChain;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$17
+            MAINNET: Mainnet$19
         });
         static DEFAULT_NETWORK = OKTChain.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21101,7 +21243,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$16 extends Network {
+    class Mainnet$18 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -21145,7 +21287,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Omni;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$16,
+            MAINNET: Mainnet$18,
             TESTNET: Testnet$d
         });
         static DEFAULT_NETWORK = Omni.NETWORKS.MAINNET;
@@ -21174,7 +21316,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$15 extends Network {
+    class Mainnet$17 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4b;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -21202,7 +21344,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Onix;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$15
+            MAINNET: Mainnet$17
         });
         static DEFAULT_NETWORK = Onix.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21230,7 +21372,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$14 extends Network {
+    class Mainnet$16 extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -21253,7 +21395,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ontology;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$14
+            MAINNET: Mainnet$16
         });
         static DEFAULT_NETWORK = Ontology.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21283,7 +21425,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$13 extends Network {
+    class Mainnet$15 extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -21306,7 +21448,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Optimism;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$13
+            MAINNET: Mainnet$15
         });
         static DEFAULT_NETWORK = Optimism.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21333,7 +21475,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$12 extends Network {
+    class Mainnet$14 extends Network {
         static NAME = 'mainnet';
         static HRP = 'osmo';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -21357,7 +21499,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Osmosis;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$12
+            MAINNET: Mainnet$14
         });
         static DEFAULT_NETWORK = Osmosis.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21384,7 +21526,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$11 extends Network {
+    class Mainnet$13 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x38;
         static SCRIPT_ADDRESS_PREFIX = 0x3c;
@@ -21419,7 +21561,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Particl;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$11
+            MAINNET: Mainnet$13
         });
         static DEFAULT_NETWORK = Particl.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21447,7 +21589,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$10 extends Network {
+    class Mainnet$12 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x75;
@@ -21476,7 +21618,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Peercoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$10
+            MAINNET: Mainnet$12
         });
         static DEFAULT_NETWORK = Peercoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21504,7 +21646,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$$ extends Network {
+    class Mainnet$11 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -21532,7 +21674,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Pesobit;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$$
+            MAINNET: Mainnet$11
         });
         static DEFAULT_NETWORK = Pesobit.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21560,7 +21702,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$_ extends Network {
+    class Mainnet$10 extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -21589,7 +21731,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Phore;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$_
+            MAINNET: Mainnet$10
         });
         static DEFAULT_NETWORK = Phore.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21617,7 +21759,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$Z extends Network {
+    class Mainnet$$ extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -21640,7 +21782,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.PiNetwork;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$Z
+            MAINNET: Mainnet$$
         });
         static DEFAULT_NETWORK = PiNetwork.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21679,7 +21821,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$Y extends Network {
+    class Mainnet$_ extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x03;
         static SCRIPT_ADDRESS_PREFIX = 0x1c;
@@ -21708,7 +21850,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Pinkcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$Y
+            MAINNET: Mainnet$_
         });
         static DEFAULT_NETWORK = Pinkcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21736,7 +21878,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$X extends Network {
+    class Mainnet$Z extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
         static SCRIPT_ADDRESS_PREFIX = 0x0d;
@@ -21780,7 +21922,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Pivx;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$X,
+            MAINNET: Mainnet$Z,
             TESTNET: Testnet$c
         });
         static DEFAULT_NETWORK = Pivx.NETWORKS.MAINNET;
@@ -21809,7 +21951,65 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$W extends Network {
+    class Mainnet$Y extends Network {
+        static NAME = 'mainnet';
+        static PUBLIC_KEY_ADDRESS_PREFIX = 0; // SS58 address format
+        static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
+            P2PKH: 0x0488ade4
+        });
+        static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
+            P2PKH: 0x0488b21e
+        });
+    }
+    class Polkadot extends Cryptocurrency {
+        static NAME = 'Polkadot';
+        static SYMBOL = 'DOT';
+        static INFO = new Info({
+            SOURCE_CODE: 'https://github.com/paritytech/polkadot-sdk',
+            WHITEPAPER: 'https://polkadot.com/papers/Polkadot-whitepaper.pdf',
+            WEBSITES: [
+                'https://polkadot.com'
+            ]
+        });
+        static ECC = SLIP10Ed25519ECC;
+        static COIN_TYPE = CoinTypes.Polkadot;
+        static SUPPORT_BIP38 = false;
+        static NETWORKS = new Networks({
+            MAINNET: Mainnet$Y
+        });
+        static DEFAULT_NETWORK = Polkadot.NETWORKS.MAINNET;
+        static ENTROPIES = new Entropies([
+            'BIP39'
+        ]);
+        static MNEMONICS = new Mnemonics([
+            'BIP39'
+        ]);
+        static SEEDS = new Seeds([
+            'BIP39'
+        ]);
+        // SLIP-0010 Ed25519 only defines hardened derivation, and the change and address levels of the
+        // BIP44 HD are never hardened, so it would derive addresses that no other wallet can restore.
+        static HDS = new HDs([
+            'BIP32'
+        ]);
+        static DEFAULT_HD = Polkadot.HDS.BIP32;
+        // Path of Ed25519 wallets that use BIP39 seeds, such as Trust Wallet. It isn't applied
+        // automatically; derive it with new CustomDerivation({ path: Polkadot.DEFAULT_PATH }) on the BIP32 HD.
+        static DEFAULT_PATH = `m/44'/${Polkadot.COIN_TYPE}'/0'/0'/0'`;
+        static ADDRESSES = new Addresses({
+            POLKADOT: 'Polkadot'
+        });
+        static DEFAULT_ADDRESS = Polkadot.ADDRESSES.POLKADOT;
+        static SEMANTICS = ['p2pkh'];
+        static DEFAULT_SEMANTIC = 'p2pkh';
+        static PARAMS = new Params({
+            CHECKSUM_PREFIX: 'SS58PRE',
+            CHECKSUM_LENGTH: 2
+        });
+    }
+
+    // SPDX-License-Identifier: MIT
+    class Mainnet$X extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -21833,7 +22033,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Polygon;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$W
+            MAINNET: Mainnet$X
         });
         static DEFAULT_NETWORK = Polygon.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21860,7 +22060,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$V extends Network {
+    class Mainnet$W extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -21887,7 +22087,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.PoSWCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$V
+            MAINNET: Mainnet$W
         });
         static DEFAULT_NETWORK = PoSWCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21915,7 +22115,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$U extends Network {
+    class Mainnet$V extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -21944,7 +22144,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Potcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$U
+            MAINNET: Mainnet$V
         });
         static DEFAULT_NETWORK = Potcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -21972,7 +22172,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$T extends Network {
+    class Mainnet$U extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x08;
@@ -22000,7 +22200,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ProjectCoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$T
+            MAINNET: Mainnet$U
         });
         static DEFAULT_NETWORK = ProjectCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22028,7 +22228,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$S extends Network {
+    class Mainnet$T extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x37;
         static SCRIPT_ADDRESS_PREFIX = 0x14;
@@ -22057,7 +22257,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Putincoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$S
+            MAINNET: Mainnet$T
         });
         static DEFAULT_NETWORK = Putincoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22085,7 +22285,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$R extends Network {
+    class Mainnet$S extends Network {
         static NAME = 'mainnet';
         static SCRIPT_ADDRESS_PREFIX = 0x32;
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3a;
@@ -22158,7 +22358,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Qtum;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$R,
+            MAINNET: Mainnet$S,
             TESTNET: Testnet$b
         });
         static DEFAULT_NETWORK = Qtum.NETWORKS.MAINNET;
@@ -22196,7 +22396,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$Q extends Network {
+    class Mainnet$R extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3d;
         static SCRIPT_ADDRESS_PREFIX = 0x06;
@@ -22225,7 +22425,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Rapids;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$Q
+            MAINNET: Mainnet$R
         });
         static DEFAULT_NETWORK = Rapids.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22253,7 +22453,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$P extends Network {
+    class Mainnet$Q extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x7a;
@@ -22324,7 +22524,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ravencoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$P,
+            MAINNET: Mainnet$Q,
             TESTNET: Testnet$a
         });
         static DEFAULT_NETWORK = Ravencoin.NETWORKS.MAINNET;
@@ -22357,7 +22557,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$O extends Network {
+    class Mainnet$P extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3d;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -22387,7 +22587,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Reddcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$O
+            MAINNET: Mainnet$P
         });
         static DEFAULT_NETWORK = Reddcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22415,7 +22615,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$N extends Network {
+    class Mainnet$O extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x00;
@@ -22444,7 +22644,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ripple;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$N
+            MAINNET: Mainnet$O
         });
         static DEFAULT_NETWORK = Ripple.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22474,7 +22674,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$M extends Network {
+    class Mainnet$N extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x69;
@@ -22503,7 +22703,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Ritocoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$M
+            MAINNET: Mainnet$N
         });
         static DEFAULT_NETWORK = Ritocoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22531,7 +22731,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$L extends Network {
+    class Mainnet$M extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x00;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -22575,7 +22775,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.RSK;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$L,
+            MAINNET: Mainnet$M,
             TESTNET: Testnet$9
         });
         static DEFAULT_NETWORK = RSK.NETWORKS.MAINNET;
@@ -22604,7 +22804,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$K extends Network {
+    class Mainnet$L extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x55;
@@ -22632,7 +22832,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Rubycoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$K
+            MAINNET: Mainnet$L
         });
         static DEFAULT_NETWORK = Rubycoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22660,7 +22860,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$J extends Network {
+    class Mainnet$K extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3d;
         static SCRIPT_ADDRESS_PREFIX = 0x56;
@@ -22689,7 +22889,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Safecoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$J
+            MAINNET: Mainnet$K
         });
         static DEFAULT_NETWORK = Safecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22717,7 +22917,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$I extends Network {
+    class Mainnet$J extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0xc4;
@@ -22746,7 +22946,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Saluscoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$I
+            MAINNET: Mainnet$J
         });
         static DEFAULT_NETWORK = Saluscoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22774,7 +22974,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$H extends Network {
+    class Mainnet$I extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3c;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -22802,7 +23002,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Scribe;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$H
+            MAINNET: Mainnet$I
         });
         static DEFAULT_NETWORK = Scribe.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22830,7 +23030,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$G extends Network {
+    class Mainnet$H extends Network {
         static NAME = 'mainnet';
         static HRP = 'secret';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -22855,7 +23055,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Secret;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$G
+            MAINNET: Mainnet$H
         });
         static DEFAULT_NETWORK = Secret.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -22882,7 +23082,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$F extends Network {
+    class Mainnet$G extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -22926,7 +23126,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ShadowCash;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$F,
+            MAINNET: Mainnet$G,
             TESTNET: Testnet$8
         });
         static DEFAULT_NETWORK = ShadowCash.NETWORKS.MAINNET;
@@ -22955,7 +23155,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$E extends Network {
+    class Mainnet$F extends Network {
         static NAME = 'mainnet';
         static HRP = 'certik';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -22980,7 +23180,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Shentu;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$E
+            MAINNET: Mainnet$F
         });
         static DEFAULT_NETWORK = Shentu.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23007,7 +23207,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$D extends Network {
+    class Mainnet$E extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -23051,7 +23251,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Slimcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$D,
+            MAINNET: Mainnet$E,
             TESTNET: Testnet$7
         });
         static DEFAULT_NETWORK = Slimcoin.NETWORKS.MAINNET;
@@ -23080,7 +23280,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$C extends Network {
+    class Mainnet$D extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x19;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -23109,7 +23309,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Smileycoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$C
+            MAINNET: Mainnet$D
         });
         static DEFAULT_NETWORK = Smileycoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23137,7 +23337,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$B extends Network {
+    class Mainnet$C extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -23160,7 +23360,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Solana;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$B
+            MAINNET: Mainnet$C
         });
         static DEFAULT_NETWORK = Solana.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23190,7 +23390,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$A extends Network {
+    class Mainnet$B extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x12;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -23219,7 +23419,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Solarcoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$A
+            MAINNET: Mainnet$B
         });
         static DEFAULT_NETWORK = Solarcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23247,7 +23447,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$z extends Network {
+    class Mainnet$A extends Network {
         static NAME = 'mainnet';
         static HRP = 'stafi';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -23272,7 +23472,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Stafi;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$z
+            MAINNET: Mainnet$A
         });
         static DEFAULT_NETWORK = Stafi.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23299,7 +23499,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$y extends Network {
+    class Mainnet$z extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x4c;
         static SCRIPT_ADDRESS_PREFIX = 0x10;
@@ -23344,7 +23544,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Stash;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$y,
+            MAINNET: Mainnet$z,
             TESTNET: Testnet$6
         });
         static DEFAULT_NETWORK = Stash.NETWORKS.MAINNET;
@@ -23373,7 +23573,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$x extends Network {
+    class Mainnet$y extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -23396,7 +23596,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Stellar;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$x
+            MAINNET: Mainnet$y
         });
         static DEFAULT_NETWORK = Stellar.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23435,7 +23635,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$w extends Network {
+    class Mainnet$x extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -23479,7 +23679,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Stratis;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$w,
+            MAINNET: Mainnet$x,
             TESTNET: Testnet$5
         });
         static DEFAULT_NETWORK = Stratis.NETWORKS.MAINNET;
@@ -23508,7 +23708,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$v extends Network {
+    class Mainnet$w extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x7d;
@@ -23570,7 +23770,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Sugarchain;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$v,
+            MAINNET: Mainnet$w,
             TESTNET: Testnet$4
         });
         static DEFAULT_NETWORK = Sugarchain.NETWORKS.MAINNET;
@@ -23601,7 +23801,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$u extends Network {
+    class Mainnet$v extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -23624,7 +23824,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Sui;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$u
+            MAINNET: Mainnet$v
         });
         static DEFAULT_NETWORK = Sui.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23655,7 +23855,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$t extends Network {
+    class Mainnet$u extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3f;
         static SCRIPT_ADDRESS_PREFIX = 0x05;
@@ -23693,7 +23893,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Syscoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$t
+            MAINNET: Mainnet$u
         });
         static DEFAULT_NETWORK = Syscoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23723,7 +23923,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$s extends Network {
+    class Mainnet$t extends Network {
         static NAME = 'mainnet';
         static HRP = 'terra';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
@@ -23748,7 +23948,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Terra;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$s
+            MAINNET: Mainnet$t
         });
         static DEFAULT_NETWORK = Terra.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23775,7 +23975,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$r extends Network {
+    class Mainnet$s extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -23798,7 +23998,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Tezos;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$r
+            MAINNET: Mainnet$s
         });
         static DEFAULT_NETWORK = Tezos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23838,7 +24038,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$q extends Network {
+    class Mainnet$r extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -23870,7 +24070,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.TheOpenNetwork;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$q,
+            MAINNET: Mainnet$r,
             TESTNET: Testnet$3
         });
         static DEFAULT_NETWORK = TheOpenNetwork.NETWORKS.MAINNET;
@@ -23911,7 +24111,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$p extends Network {
+    class Mainnet$q extends Network {
         static NAME = 'mainnet';
         static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
             P2PKH: 0x0488ade4
@@ -23935,7 +24135,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.Theta;
         static SUPPORT_BIP38 = false;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$p
+            MAINNET: Mainnet$q
         });
         static DEFAULT_NETWORK = Theta.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -23962,7 +24162,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$o extends Network {
+    class Mainnet$p extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x07;
         static SCRIPT_ADDRESS_PREFIX = 0x09;
@@ -23991,7 +24191,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.ThoughtAI;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$o
+            MAINNET: Mainnet$p
         });
         static DEFAULT_NETWORK = ThoughtAI.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -24019,7 +24219,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    class Mainnet$n extends Network {
+    class Mainnet$o extends Network {
         static NAME = 'mainnet';
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x41;
         static SCRIPT_ADDRESS_PREFIX = 0x17;
@@ -24048,7 +24248,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static COIN_TYPE = CoinTypes.TOACoin;
         static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
-            MAINNET: Mainnet$n
+            MAINNET: Mainnet$o
         });
         static DEFAULT_NETWORK = TOACoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
@@ -24072,6 +24272,56 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         ]);
         static DEFAULT_ADDRESS = TOACoin.ADDRESSES.P2PKH;
         static SEMANTICS = ['p2pkh', 'p2sh'];
+        static DEFAULT_SEMANTIC = 'p2pkh';
+    }
+
+    // SPDX-License-Identifier: MIT
+    class Mainnet$n extends Network {
+        static NAME = 'mainnet';
+        static PUBLIC_KEY_ADDRESS_PREFIX = 0x41;
+        static SCRIPT_ADDRESS_PREFIX = 0x1c;
+        static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
+            P2PKH: 0x0488ade4
+        });
+        static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
+            P2PKH: 0x0488b21e
+        });
+        static MESSAGE_PREFIX = '\x1aTriangles Signed Message:\n';
+        static WIF_PREFIX = 0xc1;
+    }
+    class Triangles extends Cryptocurrency {
+        static NAME = 'Triangles';
+        static SYMBOL = 'TRI';
+        static INFO = new Info({
+            SOURCE_CODE: 'https://github.com/SamiAhmed7777/tri7'
+        });
+        static ECC = SLIP10Secp256k1ECC;
+        static COIN_TYPE = CoinTypes.Triangles;
+        static SUPPORT_BIP38 = false;
+        static NETWORKS = new Networks({
+            MAINNET: Mainnet$n
+        });
+        static DEFAULT_NETWORK = Triangles.NETWORKS.MAINNET;
+        static ENTROPIES = new Entropies([
+            'BIP39'
+        ]);
+        static MNEMONICS = new Mnemonics([
+            'BIP39'
+        ]);
+        static SEEDS = new Seeds([
+            'BIP39'
+        ]);
+        static HDS = new HDs([
+            'BIP32',
+            'BIP44'
+        ]);
+        static DEFAULT_HD = Triangles.HDS.BIP44;
+        static DEFAULT_PATH = `m/44'/${Triangles.COIN_TYPE}'/0'/0/0`;
+        static ADDRESSES = new Addresses([
+            'P2PKH'
+        ]);
+        static DEFAULT_ADDRESS = Triangles.ADDRESSES.P2PKH;
+        static SEMANTICS = ['p2pkh'];
         static DEFAULT_SEMANTIC = 'p2pkh';
     }
 
@@ -25560,6 +25810,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [Icon.NAME]: Icon,
             [Injective.NAME]: Injective,
             [InsaneCoin.NAME]: InsaneCoin,
+            [InternetComputer.NAME]: InternetComputer,
             [InternetOfPeople.NAME]: InternetOfPeople,
             [IRISnet.NAME]: IRISnet,
             [IXCoin.NAME]: IXCoin,
@@ -25613,6 +25864,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [PiNetwork.NAME]: PiNetwork,
             [Pinkcoin.NAME]: Pinkcoin,
             [Pivx.NAME]: Pivx,
+            [Polkadot.NAME]: Polkadot,
             [Polygon.NAME]: Polygon,
             [PoSWCoin.NAME]: PoSWCoin,
             [Potcoin.NAME]: Potcoin,
@@ -25649,6 +25901,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [Theta.NAME]: Theta,
             [ThoughtAI.NAME]: ThoughtAI,
             [TOACoin.NAME]: TOACoin,
+            [Triangles.NAME]: Triangles,
             [Tron.NAME]: Tron,
             [TWINS$1.NAME]: TWINS$1,
             [UltimateSecureCash.NAME]: UltimateSecureCash,
@@ -25804,6 +26057,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         Icon: Icon,
         Injective: Injective,
         InsaneCoin: InsaneCoin,
+        InternetComputer: InternetComputer,
         InternetOfPeople: InternetOfPeople,
         IRISnet: IRISnet,
         IXCoin: IXCoin,
@@ -25857,6 +26111,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         PiNetwork: PiNetwork,
         Pinkcoin: Pinkcoin,
         Pivx: Pivx,
+        Polkadot: Polkadot,
         Polygon: Polygon,
         PoSWCoin: PoSWCoin,
         Potcoin: Potcoin,
@@ -25893,6 +26148,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         Theta: Theta,
         ThoughtAI: ThoughtAI,
         TOACoin: TOACoin,
+        Triangles: Triangles,
         Tron: Tron,
         TWINS: TWINS$1,
         UltimateSecureCash: UltimateSecureCash,
@@ -26121,6 +26377,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const INJ = 'INJ';
     // InsaneCoin
     const INSN = 'INSN';
+    // Internet Computer
+    const ICP = 'ICP';
     // Internet Of People
     const IOP = 'IOP';
     // IRISnet
@@ -26227,6 +26485,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const PINK = 'PINK';
     // Pivx
     const PIVX = 'PIVX';
+    // Polkadot
+    const DOT = 'DOT';
     // Polygon
     const MATIC = 'MATIC';
     // PoSW Coin
@@ -26299,6 +26559,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const THT = 'THT';
     // TOA Coin
     const TOA = 'TOA';
+    // Triangles
+    const TRI = 'TRI';
     // Tron
     const TRX = 'TRX';
     // TWINS
@@ -26449,6 +26711,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         ICX: ICX,
         INJ: INJ,
         INSN: INSN,
+        ICP: ICP,
         IOP: IOP,
         IRIS: IRIS,
         IXC: IXC,
@@ -26502,6 +26765,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         PI: PI,
         PINK: PINK,
         PIVX: PIVX,
+        DOT: DOT,
         MATIC: MATIC,
         POSW: POSW,
         POT: POT,
@@ -26538,6 +26802,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         THETA: THETA,
         THT: THT,
         TOA: TOA,
+        TRI: TRI,
         TRX: TRX,
         TWINS: TWINS,
         USC: USC,
@@ -64263,6 +64528,98 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * - Validating Electrum V2 mnemonics against BIP39 and Electrum V1.
      * - Supporting multiple languages and mnemonic types (Standard, SegWit, 2FA).
      */
+    // Code point ranges that Electrum treats as CJK, see CJK_INTERVALS in electrum/mnemonic.py
+    const CJK_INTERVALS = [
+        [0x4E00, 0x9FFF], // CJK Unified Ideographs
+        [0x3400, 0x4DBF], // CJK Unified Ideographs Extension A
+        [0x20000, 0x2A6DF], // CJK Unified Ideographs Extension B
+        [0x2A700, 0x2B73F], // CJK Unified Ideographs Extension C
+        [0x2B740, 0x2B81F], // CJK Unified Ideographs Extension D
+        [0xF900, 0xFAFF], // CJK Compatibility Ideographs
+        [0x2F800, 0x2FA1D], // CJK Compatibility Ideographs Supplement
+        [0x3190, 0x319F], // Kanbun
+        [0x2E80, 0x2EFF], // CJK Radicals Supplement
+        [0x2F00, 0x2FDF], // CJK Radicals
+        [0x31C0, 0x31EF], // CJK Strokes
+        [0x2FF0, 0x2FFF], // Ideographic Description Characters
+        [0xE0100, 0xE01EF], // Variation Selectors Supplement
+        [0x3100, 0x312F], // Bopomofo
+        [0x31A0, 0x31BF], // Bopomofo Extended
+        [0xFF00, 0xFFEF], // Halfwidth and Fullwidth Forms
+        [0x3040, 0x309F], // Hiragana
+        [0x30A0, 0x30FF], // Katakana
+        [0x31F0, 0x31FF], // Katakana Phonetic Extensions
+        [0x1B000, 0x1B0FF], // Kana Supplement
+        [0xAC00, 0xD7AF], // Hangul Syllables
+        [0x1100, 0x11FF], // Hangul Jamo
+        [0xA960, 0xA97F], // Hangul Jamo Extended A
+        [0xD7B0, 0xD7FF], // Hangul Jamo Extended B
+        [0x3130, 0x318F], // Hangul Compatibility Jamo
+        [0xA4D0, 0xA4FF], // Lisu
+        [0x16F00, 0x16F9F], // Miao
+        [0xA000, 0xA48F], // Yi Syllables
+        [0xA490, 0xA4CF] // Yi Radicals
+    ];
+    // Code point ranges with a non-zero canonical combining class (Unicode 16.0), the characters that
+    // Electrum's normalize_text removes with unicodedata.combining()
+    const COMBINING_RANGES = [
+        [0x300, 0x34E], [0x350, 0x36F], [0x483, 0x487], [0x591, 0x5BD], [0x5BF, 0x5BF], [0x5C1, 0x5C2], [0x5C4, 0x5C5],
+        [0x5C7, 0x5C7], [0x610, 0x61A], [0x64B, 0x65F], [0x670, 0x670], [0x6D6, 0x6DC], [0x6DF, 0x6E4], [0x6E7, 0x6E8],
+        [0x6EA, 0x6ED], [0x711, 0x711], [0x730, 0x74A], [0x7EB, 0x7F3], [0x7FD, 0x7FD], [0x816, 0x819], [0x81B, 0x823],
+        [0x825, 0x827], [0x829, 0x82D], [0x859, 0x85B], [0x897, 0x89F], [0x8CA, 0x8E1], [0x8E3, 0x8FF], [0x93C, 0x93C],
+        [0x94D, 0x94D], [0x951, 0x954], [0x9BC, 0x9BC], [0x9CD, 0x9CD], [0x9FE, 0x9FE], [0xA3C, 0xA3C], [0xA4D, 0xA4D],
+        [0xABC, 0xABC], [0xACD, 0xACD], [0xB3C, 0xB3C], [0xB4D, 0xB4D], [0xBCD, 0xBCD], [0xC3C, 0xC3C], [0xC4D, 0xC4D],
+        [0xC55, 0xC56], [0xCBC, 0xCBC], [0xCCD, 0xCCD], [0xD3B, 0xD3C], [0xD4D, 0xD4D], [0xDCA, 0xDCA], [0xE38, 0xE3A],
+        [0xE48, 0xE4B], [0xEB8, 0xEBA], [0xEC8, 0xECB], [0xF18, 0xF19], [0xF35, 0xF35], [0xF37, 0xF37], [0xF39, 0xF39],
+        [0xF71, 0xF72], [0xF74, 0xF74], [0xF7A, 0xF7D], [0xF80, 0xF80], [0xF82, 0xF84], [0xF86, 0xF87], [0xFC6, 0xFC6],
+        [0x1037, 0x1037], [0x1039, 0x103A], [0x108D, 0x108D], [0x135D, 0x135F], [0x1714, 0x1715], [0x1734, 0x1734],
+        [0x17D2, 0x17D2], [0x17DD, 0x17DD], [0x18A9, 0x18A9], [0x1939, 0x193B], [0x1A17, 0x1A18], [0x1A60, 0x1A60],
+        [0x1A75, 0x1A7C], [0x1A7F, 0x1A7F], [0x1AB0, 0x1ABD], [0x1ABF, 0x1ACE], [0x1B34, 0x1B34], [0x1B44, 0x1B44],
+        [0x1B6B, 0x1B73], [0x1BAA, 0x1BAB], [0x1BE6, 0x1BE6], [0x1BF2, 0x1BF3], [0x1C37, 0x1C37], [0x1CD0, 0x1CD2],
+        [0x1CD4, 0x1CE0], [0x1CE2, 0x1CE8], [0x1CED, 0x1CED], [0x1CF4, 0x1CF4], [0x1CF8, 0x1CF9], [0x1DC0, 0x1DFF],
+        [0x20D0, 0x20DC], [0x20E1, 0x20E1], [0x20E5, 0x20F0], [0x2CEF, 0x2CF1], [0x2D7F, 0x2D7F], [0x2DE0, 0x2DFF],
+        [0x302A, 0x302F], [0x3099, 0x309A], [0xA66F, 0xA66F], [0xA674, 0xA67D], [0xA69E, 0xA69F], [0xA6F0, 0xA6F1],
+        [0xA806, 0xA806], [0xA82C, 0xA82C], [0xA8C4, 0xA8C4], [0xA8E0, 0xA8F1], [0xA92B, 0xA92D], [0xA953, 0xA953],
+        [0xA9B3, 0xA9B3], [0xA9C0, 0xA9C0], [0xAAB0, 0xAAB0], [0xAAB2, 0xAAB4], [0xAAB7, 0xAAB8], [0xAABE, 0xAABF],
+        [0xAAC1, 0xAAC1], [0xAAF6, 0xAAF6], [0xABED, 0xABED], [0xFB1E, 0xFB1E], [0xFE20, 0xFE2F], [0x101FD, 0x101FD],
+        [0x102E0, 0x102E0], [0x10376, 0x1037A], [0x10A0D, 0x10A0D], [0x10A0F, 0x10A0F], [0x10A38, 0x10A3A],
+        [0x10A3F, 0x10A3F], [0x10AE5, 0x10AE6], [0x10D24, 0x10D27], [0x10D69, 0x10D6D], [0x10EAB, 0x10EAC],
+        [0x10EFD, 0x10EFF], [0x10F46, 0x10F50], [0x10F82, 0x10F85], [0x11046, 0x11046], [0x11070, 0x11070],
+        [0x1107F, 0x1107F], [0x110B9, 0x110BA], [0x11100, 0x11102], [0x11133, 0x11134], [0x11173, 0x11173],
+        [0x111C0, 0x111C0], [0x111CA, 0x111CA], [0x11235, 0x11236], [0x112E9, 0x112EA], [0x1133B, 0x1133C],
+        [0x1134D, 0x1134D], [0x11366, 0x1136C], [0x11370, 0x11374], [0x113CE, 0x113D0], [0x11442, 0x11442],
+        [0x11446, 0x11446], [0x1145E, 0x1145E], [0x114C2, 0x114C3], [0x115BF, 0x115C0], [0x1163F, 0x1163F],
+        [0x116B6, 0x116B7], [0x1172B, 0x1172B], [0x11839, 0x1183A], [0x1193D, 0x1193E], [0x11943, 0x11943],
+        [0x119E0, 0x119E0], [0x11A34, 0x11A34], [0x11A47, 0x11A47], [0x11A99, 0x11A99], [0x11C3F, 0x11C3F],
+        [0x11D42, 0x11D42], [0x11D44, 0x11D45], [0x11D97, 0x11D97], [0x11F41, 0x11F42], [0x1612F, 0x1612F],
+        [0x16AF0, 0x16AF4], [0x16B30, 0x16B36], [0x16FF0, 0x16FF1], [0x1BC9E, 0x1BC9E], [0x1D165, 0x1D169],
+        [0x1D16D, 0x1D172], [0x1D17B, 0x1D182], [0x1D185, 0x1D18B], [0x1D1AA, 0x1D1AD], [0x1D242, 0x1D244],
+        [0x1E000, 0x1E006], [0x1E008, 0x1E018], [0x1E01B, 0x1E021], [0x1E023, 0x1E024], [0x1E026, 0x1E02A],
+        [0x1E08F, 0x1E08F], [0x1E130, 0x1E136], [0x1E2AE, 0x1E2AE], [0x1E2EC, 0x1E2EF], [0x1E4EC, 0x1E4EF],
+        [0x1E5EE, 0x1E5EF], [0x1E8D0, 0x1E8D6], [0x1E944, 0x1E94A]
+    ];
+    function isCombining(character) {
+        const codePoint = character.codePointAt(0);
+        let low = 0, high = COMBINING_RANGES.length - 1;
+        while (low <= high) {
+            const middle = (low + high) >> 1;
+            if (codePoint < COMBINING_RANGES[middle][0])
+                high = middle - 1;
+            else if (codePoint > COMBINING_RANGES[middle][1])
+                low = middle + 1;
+            else
+                return true;
+        }
+        return false;
+    }
+    // The characters that Python's str.split() splits on, as Electrum splits with it
+    const PYTHON_WHITESPACE = /[\t\n\v\f\r\x1c-\x1f \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/;
+    function isCJK(character) {
+        if (character === undefined)
+            return false;
+        const codePoint = character.codePointAt(0);
+        return CJK_INTERVALS.some(([start, end]) => start <= codePoint && codePoint <= end);
+    }
     class ElectrumV2Mnemonic extends Mnemonic {
         static wordBitLength = 11;
         static wordsList = [
@@ -64370,7 +64727,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                         bip39List: bip39List,
                         bip39Index: bip39Index,
                         ev1List: ev1List,
-                        ev1Index: ev1Index
+                        ev1Index: ev1Index,
+                        legacy: option.legacy
                     });
                 }
                 catch (err) {
@@ -64410,12 +64768,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 ent = ent / BigInt(wl.length);
                 mnemonic.push(wl[idx]);
             }
+            // Like Electrum, never generate a mnemonic that is also a valid BIP39 mnemonic
             if (BIP39Mnemonic.isValid(mnemonic, { wordsList: option.bip39List, wordsListWithIndex: option.bip39Index }) ||
-                ElectrumV1Mnemonic.isValid(mnemonic, { wordsList: option.ev1List, wordsListWithIndex: option.ev1Index })) {
+                !this.isValid(mnemonic, {
+                    mnemonicType: option.mnemonicType, ev1List: option.ev1List, ev1Index: option.ev1Index, legacy: option.legacy
+                })) {
                 throw new EntropyError('Entropy bytes are not suitable for generating a valid mnemonic');
-            }
-            if (!this.isType(mnemonic, option.mnemonicType)) {
-                throw new EntropyError(`Could not generate a '${option.mnemonicType}' mnemonic`);
             }
             return this.normalize(mnemonic).join(' ');
         }
@@ -64464,15 +64822,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static isValid(input, option = {
             mnemonicType: ELECTRUM_V2_MNEMONIC_TYPES.STANDARD
         }) {
-            if (BIP39Mnemonic.isValid(input, {
-                wordsList: option.bip39List, wordsListWithIndex: option.bip39Index
-            }) ||
-                ElectrumV1Mnemonic.isValid(input, {
-                    wordsList: option.ev1List, wordsListWithIndex: option.ev1Index
-                })) {
+            // Like Electrum, a mnemonic that is also a valid BIP39 mnemonic can be valid
+            if (ElectrumV1Mnemonic.isValid(input, {
+                wordsList: option.ev1List, wordsListWithIndex: option.ev1Index
+            })) {
                 return false;
             }
-            return this.isType(input, option.mnemonicType ?? ELECTRUM_V2_MNEMONIC_TYPES.STANDARD);
+            return this.isType(input, option.mnemonicType ?? ELECTRUM_V2_MNEMONIC_TYPES.STANDARD, option.legacy ?? false);
         }
         /**
          * Check if a mnemonic belongs to the specified type.
@@ -64481,8 +64837,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * @param mnemonicType - Target mnemonic type
          * @returns True if mnemonic type matches
          */
-        static isType(input, mnemonicType) {
-            const tag = bytesToString(hmacSha512(toBuffer('Seed version'), this.normalize(input).join(' ')));
+        static isType(input, mnemonicType, legacy = false) {
+            const text = typeof input === 'string' ? input : input.join(' ');
+            const tag = bytesToString(hmacSha512(toBuffer('Seed version'), legacy ? this.normalize(text).join(' ') : this.normalizeText(text)));
             return tag.startsWith(this.mnemonicTypes[mnemonicType]);
         }
         /**
@@ -64496,6 +64853,32 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new MnemonicError('mnemonicType is not found');
             }
             return this.options?.mnemonicType;
+        }
+        /**
+         * Whether the mnemonic is checked with the normalization of earlier hdwallet versions.
+         *
+         * @returns {boolean} True for the legacy normalization, false for Electrum's.
+         */
+        getLegacy() {
+            return this.options?.legacy ?? false;
+        }
+        /**
+         * Normalizes a mnemonic phrase or a passphrase the way Electrum does before hashing it
+         * (`normalize_text` in electrum/mnemonic.py): NFKD, lower case, accents removed,
+         * whitespace collapsed to single spaces and removed between CJK characters.
+         *
+         * @param {string} text - The mnemonic phrase or passphrase.
+         * @returns {string} The normalized text.
+         */
+        static normalizeText(text) {
+            const characters = [...text.normalize('NFKD').toLowerCase()]
+                .filter((character) => !isCombining(character))
+                .join('')
+                .split(PYTHON_WHITESPACE)
+                .filter((word) => word.length > 0)
+                .join(' ');
+            const codePoints = [...characters];
+            return codePoints.filter((character, index) => !(character === ' ' && isCJK(codePoints[index - 1]) && isCJK(codePoints[index + 1]))).join('');
         }
         /**
          * Normalize input (string or array) into lowercase words (NFKD form).
@@ -81184,9 +81567,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             if (!BIP39Mnemonic.isValid(phrase)) {
                 throw new MnemonicError(`Invalid ${this.getName()} mnemonic words`);
             }
+            // BIP39 hashes the NFKD form of the words, so composed accents and other whitespace give the same seed
+            const normalizedPhrase = BIP39Mnemonic.normalize(phrase).join(' ');
             const saltBase = this.seedSaltModifier + (options.passphrase ?? '');
             const salt = saltBase.normalize('NFKD');
-            const seedBytes = pbkdf2HmacSha512(phrase, salt, this.seedPbkdf2Rounds);
+            const seedBytes = pbkdf2HmacSha512(normalizedPhrase, salt, this.seedPbkdf2Rounds);
             return bytesToString(seedBytes);
         }
     }
@@ -85152,18 +85537,32 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * @param {SeedOptionsInterface} [options] - Optional parameters including:
          *   - `mnemonicType` (`ELECTRUM_V2_MNEMONIC_TYPES`): The type of Electrum V2 mnemonic.
          *   - `passphrase` (`string`): An optional passphrase for seed derivation.
+         *   - `legacy` (`boolean`): Derive the seed the way hdwallet did before it followed Electrum's
+         *     `normalize_text`: the words in NFKD and lower case, and the passphrase in NFKD only. Opens
+         *     Electrum-V2 mnemonics that earlier versions generated, most Spanish and Chinese ones not
+         *     being valid Electrum seeds. Also used when `mnemonic` is an `ElectrumV2Mnemonic` created
+         *     with `legacy: true`. Defaults to `false`.
          * @returns {string} The derived Electrum-V2 seed as a hex string.
          * @throws {MnemonicError} If the mnemonic is invalid for the specified type.
          */
         static fromMnemonic(mnemonic, options = {
             mnemonicType: ELECTRUM_V2_MNEMONIC_TYPES.STANDARD
         }) {
+            const legacy = options.legacy || (mnemonic instanceof ElectrumV2Mnemonic && mnemonic.getLegacy());
             const phrase = typeof mnemonic === 'string' ? mnemonic : mnemonic.getMnemonic();
-            if (!ElectrumV2Mnemonic.isValid(phrase, { mnemonicType: options.mnemonicType })) {
+            if (!ElectrumV2Mnemonic.isValid(phrase, { mnemonicType: options.mnemonicType, legacy: legacy })) {
                 throw new MnemonicError(`Invalid ${this.getName()} mnemonic words`);
             }
-            const saltBase = (this.seedSaltModifier + (options.passphrase ?? '')).normalize('NFKD');
-            const seedBytes = pbkdf2HmacSha512(phrase, saltBase, this.seedPbkdf2Rounds);
+            let password, salt;
+            if (legacy) {
+                password = ElectrumV2Mnemonic.normalize(phrase).join(' ');
+                salt = (this.seedSaltModifier + (options.passphrase ?? '')).normalize('NFKD');
+            }
+            else {
+                password = ElectrumV2Mnemonic.normalizeText(phrase);
+                salt = this.seedSaltModifier + ElectrumV2Mnemonic.normalizeText(options.passphrase ?? '');
+            }
+            const seedBytes = pbkdf2HmacSha512(password, salt, this.seedPbkdf2Rounds);
             return bytesToString(seedBytes);
         }
         /**
@@ -86285,6 +86684,107 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     // SPDX-License-Identifier: MIT
     /**
+     * LNURL-auth (LUD-05) linking key derivation for BIP32 based wallets.
+     *
+     * A wallet has one `hashingKey` at `m/138'/0`. The domain name of a service is hashed with
+     * HMAC-SHA256, using the private key of the `hashingKey` as the key, and the first 16 bytes of
+     * the hash are read as four big-endian unsigned 32-bit integers. Those integers are the last four
+     * indexes of the service specific `linkingKey` path `m/138'/<long1>/<long2>/<long3>/<long4>`.
+     *
+     * An integer of `0x80000000` or more is a hardened index, so it is shown with `'` in the path.
+     */
+    class LNURLAuthDerivation extends Derivation {
+        purpose = [138, true];
+        hashing = [0, false];
+        /**
+         * Without options the derivation is the `hashingKey` path `m/138'/0`. With a hashing key and a
+         * domain name it is the `linkingKey` path of that service. A path can be given instead to restore
+         * a `linkingKey` path which is already known.
+         *
+         * @param options - `hashingKey` (the 32-byte private key of the hashing key, as hex or bytes) and
+         *   `domain` (the domain name of the service), or `path`.
+         */
+        constructor(options = {}) {
+            const fromHashingKey = options.hashingKey !== undefined || options.domain !== undefined;
+            if (fromHashingKey && options.path !== undefined) {
+                throw new DerivationError("Path can't be used together with hashing key and domain");
+            }
+            super({ path: fromHashingKey ? undefined : (options.path ?? LNURLAuthDerivation.getHashingKeyPath()) });
+            if (fromHashingKey) {
+                this.fromHashingKey(options.hashingKey, options.domain);
+            }
+            else {
+                if (this.derivations.length === 0 ||
+                    this.derivations[0][0] !== this.purpose[0] ||
+                    this.derivations[0][this.derivations[0].length - 1] !== this.purpose[1]) {
+                    throw new DerivationError('Bad LNURL-auth derivation purpose', { expected: "m/138'", got: this.path });
+                }
+            }
+        }
+        static getName() {
+            return 'LNURL-Auth';
+        }
+        /**
+         * Get the derivation path of the `hashingKey`.
+         *
+         * @returns The `hashingKey` path, `m/138'/0`.
+         */
+        static getHashingKeyPath() {
+            return "m/138'/0";
+        }
+        /**
+         * Sets the `linkingKey` derivation path of a service domain name.
+         *
+         * @param hashingKey - The 32-byte private key of the `hashingKey`, as hex or bytes.
+         * @param domain - The domain name of the service.
+         * @returns The derivation itself.
+         */
+        fromHashingKey(hashingKey, domain) {
+            if (typeof hashingKey !== 'string' && !(hashingKey instanceof Uint8Array)) {
+                throw new DerivationError('Bad hashing key instance', { expected: ['string', 'Uint8Array'], got: typeof hashingKey });
+            }
+            if (typeof domain !== 'string') {
+                throw new DerivationError('Bad domain instance', { expected: 'string', got: typeof domain });
+            }
+            if (!domain) {
+                throw new DerivationError('Domain name is required');
+            }
+            if (typeof hashingKey === 'string' && !/^(0x)?([0-9a-fA-F]{2})*$/.test(hashingKey)) {
+                throw new DerivationError('Bad hashing key, it must be a hex string or bytes');
+            }
+            const key = getBytes(hashingKey);
+            if (key.length !== 32) {
+                throw new DerivationError('Bad hashing key length', { expected: 32, got: key.length });
+            }
+            const digest = hmacSha256(key, new TextEncoder().encode(domain));
+            const view = new DataView(digest.buffer, digest.byteOffset, digest.byteLength);
+            const [path, indexes, derivations] = normalizeDerivation(undefined, [
+                this.purpose[0] + 0x80000000, ...[0, 4, 8, 12].map((offset) => view.getUint32(offset, false))
+            ]);
+            this.path = path;
+            this.indexes = indexes;
+            this.derivations = derivations;
+            return this;
+        }
+        /**
+         * Resets the derivation path to the `hashingKey` path `m/138'/0`.
+         *
+         * @returns The derivation itself.
+         */
+        clean() {
+            const [path, indexes, derivations] = normalizeDerivation(LNURLAuthDerivation.getHashingKeyPath(), undefined);
+            this.path = path;
+            this.indexes = indexes;
+            this.derivations = derivations;
+            return this;
+        }
+        getPurpose() {
+            return this.purpose[0];
+        }
+    }
+
+    // SPDX-License-Identifier: MIT
+    /**
      * A registry for all derivation classes.
      * Provides methods to access, validate, and retrieve derivation class definitions.
      */
@@ -86302,7 +86802,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [CIP1852Derivation.getName()]: CIP1852Derivation,
             [ElectrumDerivation.getName()]: ElectrumDerivation,
             [MoneroDerivation.getName()]: MoneroDerivation,
-            [HDWDerivation.getName()]: HDWDerivation
+            [HDWDerivation.getName()]: HDWDerivation,
+            [LNURLAuthDerivation.getName()]: LNURLAuthDerivation
         };
         /**
          * Returns all available derivation names.
@@ -86354,7 +86855,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         ROLES: ROLES,
         ElectrumDerivation: ElectrumDerivation,
         MoneroDerivation: MoneroDerivation,
-        HDWDerivation: HDWDerivation
+        HDWDerivation: HDWDerivation,
+        LNURLAuthDerivation: LNURLAuthDerivation
     });
 
     // SPDX-License-Identifier: MIT
@@ -87274,6 +87776,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          */
         static decode(address, options = { hrp: this.hrp }) {
             const [witnessVersion, data] = segwitDecode(options.hrp ?? this.hrp, address);
+            if (!data) {
+                throw new Error('Invalid SegWit address');
+            }
             const expectedLength = SLIP10Secp256k1PublicKey.getCompressedLength() - 1;
             if (data?.length !== expectedLength) {
                 throw new Error(`Invalid length (expected: ${expectedLength}, got: ${data?.length})`);
@@ -87319,6 +87824,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     class P2WPKHAddress extends Address {
         static hrp = Bitcoin.NETWORKS.MAINNET.HRP;
         static witnessVersion = Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH;
+        static witnessProgramLength = 20;
         /**
          * Returns the display name of this address type.
          * @returns {string} Name of the address type ("P2WPKH").
@@ -87359,7 +87865,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const hrp = options.hrp ?? this.hrp;
             const [witnessVersion, decoded] = segwitDecode(hrp, address);
             if (!decoded) {
-                throw new AddressError('Invalid address decoding');
+                throw new AddressError('Invalid SegWit address');
+            }
+            if (witnessVersion !== this.witnessVersion) {
+                throw new AddressError(`Invalid witness version (expected: ${this.witnessVersion}, got: ${witnessVersion})`);
+            }
+            if (decoded.length !== this.witnessProgramLength) {
+                throw new AddressError(`Invalid length (expected: ${this.witnessProgramLength}, got: ${decoded.length})`);
             }
             return bytesToString(decoded);
         }
@@ -87412,6 +87924,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      */
     class P2WSHAddress extends P2WPKHAddress {
         static witnessVersion = Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WSH;
+        static witnessProgramLength = 32;
         /**
          * Returns the display name of this address type.
          * @returns {string} Name of the address type ("P2WSH").
@@ -87587,11 +88100,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     function bech32Decode(expectedHrp, addr) {
         const [hrp, data] = baseBech32Decode(addr);
         if (hrp !== expectedHrp || !data || data.length === 0) {
-            throw new Error('bech32Decode: Invalid HRP or data format');
+            throw new Error('Invalid Bech32 address');
         }
         const decoded = convertBits(data, 5, 8, false);
         if (!decoded) {
-            throw new Error('bech32Decode: Failed to convert bits from 5 to 8');
+            throw new Error('Invalid Bech32 address');
         }
         return [hrp, new Uint8Array(decoded)];
     }
@@ -88011,6 +88524,96 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 });
             }
             return bytesToString(decoded.slice(prefixBytes.length));
+        }
+    }
+
+    // SPDX-License-Identifier: MIT
+    /**
+     * SS58 address of an Ed25519 account (https://developers.polkadot.com/reference/parachains/accounts/).
+     * The `publicKeyAddressPrefix` is the SS58 address format (network identifier), `0` for Polkadot,
+     * `2` for Kusama and `42` for generic Substrate.
+     */
+    class PolkadotAddress extends Address {
+        static publicKeyAddressPrefix = Polkadot.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX;
+        static checksumPrefix = Polkadot.PARAMS.CHECKSUM_PREFIX;
+        static checksumLength = Polkadot.PARAMS.CHECKSUM_LENGTH;
+        static getName() {
+            return 'Polkadot';
+        }
+        /**
+         * Compute the SS58 checksum of the address format and public key bytes.
+         *
+         * @param data - The address format bytes followed by the public key.
+         * @returns The checksum.
+         */
+        static computeChecksum(data) {
+            return blake2b(concatBytes$1(toBuffer(this.checksumPrefix, 'utf8'), data), 64).slice(0, this.checksumLength);
+        }
+        /**
+         * Encode an SS58 address format, as one byte up to 63 and as two bytes from 64 to 16383.
+         *
+         * @param prefix - The SS58 address format.
+         * @returns The encoded address format.
+         */
+        static encodePrefix(prefix) {
+            if (!Number.isInteger(prefix) || prefix < 0 || prefix > 16383 || prefix === 46 || prefix === 47) {
+                // 46 and 47 are reserved
+                throw new AddressError(`Invalid SS58 address format (expected: 0-16383 except 46 and 47, got: ${prefix})`);
+            }
+            if (prefix < 64) {
+                return new Uint8Array([prefix]);
+            }
+            return new Uint8Array([
+                ((prefix & 0xfc) >> 2) | 0x40, (prefix >> 8) | ((prefix & 0x03) << 6)
+            ]);
+        }
+        /**
+         * Encode a public key into a Polkadot address.
+         *
+         * @param publicKey - The public key to encode.
+         * @param options - `publicKeyAddressPrefix`: the SS58 address format (optional).
+         * @returns The encoded Polkadot address.
+         */
+        static encode(publicKey, options = {}) {
+            const pk = validateAndGetPublicKey(publicKey, SLIP10Ed25519PublicKey);
+            const data = concatBytes$1(this.encodePrefix(options.publicKeyAddressPrefix ?? this.publicKeyAddressPrefix), pk.getRawCompressed().slice(1));
+            return encode$1(concatBytes$1(data, this.computeChecksum(data)));
+        }
+        /**
+         * Decode a Polkadot address back into its public key.
+         *
+         * @param address - The Polkadot address to decode.
+         * @param options - `publicKeyAddressPrefix`: the expected SS58 address format (optional).
+         * @returns The decoded public key.
+         */
+        static decode(address, options = {}) {
+            const prefix = this.encodePrefix(options.publicKeyAddressPrefix ?? this.publicKeyAddressPrefix);
+            let addressDecode;
+            try {
+                addressDecode = decode$1(address);
+            }
+            catch {
+                throw new AddressError('Invalid Base58 address');
+            }
+            const expectedLength = prefix.length + SLIP10Ed25519PublicKey.getCompressedLength() - 1 + this.checksumLength;
+            if (addressDecode.length !== expectedLength) {
+                throw new AddressError(`Invalid length (expected: ${expectedLength}, got: ${addressDecode.length})`);
+            }
+            const data = addressDecode.slice(0, -this.checksumLength);
+            const checksum = addressDecode.slice(-this.checksumLength);
+            const checksumGot = this.computeChecksum(data);
+            if (!equalBytes$1(checksum, checksumGot)) {
+                throw new AddressError(`Invalid checksum (expected: ${bytesToString(checksumGot)}, got: ${bytesToString(checksum)})`);
+            }
+            const prefixGot = data.slice(0, prefix.length);
+            if (!equalBytes$1(prefix, prefixGot)) {
+                throw new AddressError(`Invalid prefix (expected: ${bytesToString(prefix)}, got: ${bytesToString(prefixGot)})`);
+            }
+            const publicKey = data.slice(prefix.length);
+            if (!SLIP10Ed25519PublicKey.isValidBytes(publicKey)) {
+                throw new AddressError(`Invalid SLIP10-Ed25519 public key ${bytesToString(publicKey)}`);
+            }
+            return bytesToString(publicKey);
         }
     }
 
@@ -89054,6 +89657,126 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
+    function groupsOfFive(text) {
+        return (text.match(/.{1,5}/g) ?? []).join('-');
+    }
+    /**
+     * Internet Computer address of a secp256k1 public key (https://internetcomputer.org/docs/references/ledger),
+     * as an account identifier (`account-id`, 64 hex characters, the default) or as a principal
+     * (`principal`, dash-separated base32 text).
+     */
+    class InternetComputerAddress extends Address {
+        static derPublicKeyPrefix = getBytes(InternetComputer.PARAMS.DER_PUBLIC_KEY_PREFIX);
+        static selfAuthenticatingTag = InternetComputer.PARAMS.SELF_AUTHENTICATING_TAG;
+        static accountIdDomainSeparator = toBuffer(InternetComputer.PARAMS.ACCOUNT_ID_DOMAIN_SEPARATOR, 'utf8');
+        static getName() {
+            return 'Internet-Computer';
+        }
+        /**
+         * Get the address type from the options, `account-id` when none is given.
+         *
+         * @param options - Options with the optional `addressType`.
+         * @returns The address type.
+         */
+        static getAddressType(options = {}) {
+            const addressType = options.addressType ?? InternetComputer.DEFAULT_ADDRESS_TYPE;
+            if (!InternetComputer.ADDRESS_TYPES.getAddressTypes().includes(addressType)) {
+                throw new AddressError(`Invalid ${this.getName()} address type`, {
+                    expected: InternetComputer.ADDRESS_TYPES.getAddressTypes(), got: addressType
+                });
+            }
+            return addressType;
+        }
+        /**
+         * Get the self-authenticating principal of a public key: the SHA-224 hash of the DER-encoded
+         * public key, followed by the tag `0x02`.
+         *
+         * @param publicKey - The public key.
+         * @returns The 29-byte principal.
+         */
+        static getPrincipal(publicKey) {
+            const pk = validateAndGetPublicKey(publicKey, SLIP10Secp256k1PublicKey);
+            return concatBytes$1(sha224(concatBytes$1(this.derPublicKeyPrefix, pk.getRawUncompressed())), new Uint8Array([this.selfAuthenticatingTag]));
+        }
+        /**
+         * Get the account identifier of a principal and subaccount: the CRC-32 (big-endian) of the
+         * SHA-224 hash, followed by the hash.
+         *
+         * @param principal - The principal.
+         * @param subaccount - The 32-byte subaccount, zeros for the default account.
+         * @returns The 32-byte account identifier.
+         */
+        static getAccountId(principal, subaccount = new Uint8Array(32)) {
+            const hash = sha224(concatBytes$1(this.accountIdDomainSeparator, principal, subaccount));
+            return concatBytes$1(crc32(hash), hash);
+        }
+        /**
+         * Encode a public key into an Internet Computer address.
+         *
+         * @param publicKey - The public key to encode.
+         * @param options - `addressType`: `account-id` (default) or `principal` (optional).
+         * @returns The encoded Internet Computer address.
+         */
+        static encode(publicKey, options = {}) {
+            const principal = this.getPrincipal(publicKey);
+            if (this.getAddressType(options) === InternetComputer.ADDRESS_TYPES.ACCOUNT_ID) {
+                return bytesToString(this.getAccountId(principal));
+            }
+            return groupsOfFive(encodeNoPadding(bytesToString(concatBytes$1(crc32(principal), principal))).toLowerCase());
+        }
+        /**
+         * Decode and check an Internet Computer address. An account identifier decodes into its SHA-224
+         * hash, and a principal into the SHA-224 hash of the DER-encoded public key; neither can be turned
+         * back into the public key.
+         *
+         * @param address - The Internet Computer address to decode.
+         * @param options - `addressType`: `account-id` (default) or `principal` (optional).
+         * @returns The decoded hash.
+         */
+        static decode(address, options = {}) {
+            if (this.getAddressType(options) === InternetComputer.ADDRESS_TYPES.ACCOUNT_ID) {
+                if (address.length !== 64) {
+                    throw new AddressError(`Invalid length (expected: 64, got: ${address.length})`);
+                }
+                if (!/^[0-9a-fA-F]+$/.test(address)) {
+                    throw new AddressError(`Invalid ${this.getName()} account identifier, not a hex string`);
+                }
+                const addressDecode = getBytes(address);
+                const checksum = addressDecode.slice(0, 4);
+                const checksumGot = crc32(addressDecode.slice(4));
+                if (!equalBytes$1(checksum, checksumGot)) {
+                    throw new AddressError(`Invalid checksum (expected: ${bytesToString(checksumGot)}, got: ${bytesToString(checksum)})`);
+                }
+                return bytesToString(addressDecode.slice(4));
+            }
+            const text = address.replace(/-/g, '');
+            if (address !== groupsOfFive(text) || !/^[a-z2-7]*$/.test(text)) {
+                throw new AddressError(`Invalid ${this.getName()} principal, not lowercase groups of five characters`);
+            }
+            let addressDecode;
+            try {
+                addressDecode = getBytes(decode(text.toUpperCase()));
+            }
+            catch {
+                throw new AddressError(`Invalid ${this.getName()} principal, not lowercase base32`);
+            }
+            if (addressDecode.length !== 33) {
+                throw new AddressError(`Invalid length (expected: 33, got: ${addressDecode.length})`);
+            }
+            const checksum = addressDecode.slice(0, 4);
+            const principal = addressDecode.slice(4);
+            const checksumGot = crc32(principal);
+            if (!equalBytes$1(checksum, checksumGot)) {
+                throw new AddressError(`Invalid checksum (expected: ${bytesToString(checksumGot)}, got: ${bytesToString(checksum)})`);
+            }
+            if (principal[principal.length - 1] !== this.selfAuthenticatingTag) {
+                throw new AddressError(`Invalid principal tag (expected: 0x0${this.selfAuthenticatingTag}, got: 0x${principal[principal.length - 1].toString(16).padStart(2, '0')})`);
+            }
+            return bytesToString(principal.slice(0, -1));
+        }
+    }
+
+    // SPDX-License-Identifier: MIT
     /**
      * Class representing Cardano blockchain addresses.
      * Supports Byron (Legacy & Icarus) and Shelley (Payment & Staking/Reward) address formats.
@@ -89289,8 +90012,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * @throws {AddressError} If address length or prefix invalid
          * @returns {string} Decoded raw public key
          */
+        static bech32Decode(hrp, address) {
+            try {
+                return bech32Decode(hrp, address);
+            }
+            catch {
+                throw new AddressError('Invalid Bech32 address');
+            }
+        }
         static decodeShelley(address, network) {
-            const [hrp, data] = bech32Decode(this.paymentAddressHrp[network], address);
+            const [hrp, data] = this.bech32Decode(this.paymentAddressHrp[network], address);
             if (!data || data.length !== 57) {
                 throw new AddressError('Invalid length', { expected: 57, got: data?.length });
             }
@@ -89320,7 +90051,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * @returns {string} Decoded raw public key
          */
         static decodeShelleyStaking(address, network) {
-            const [hrp, data] = bech32Decode(this.rewardAddressHrp[network], address);
+            const [hrp, data] = this.bech32Decode(this.rewardAddressHrp[network], address);
             if (!data || data.length !== 29) {
                 throw new AddressError('Invalid length', { expected: 29, got: data?.length });
             }
@@ -90301,6 +91032,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [CosmosAddress.getName()]: CosmosAddress,
             [XinFinAddress.getName()]: XinFinAddress,
             [TronAddress.getName()]: TronAddress,
+            [PolkadotAddress.getName()]: PolkadotAddress,
             [RippleAddress.getName()]: RippleAddress,
             [FilecoinAddress.getName()]: FilecoinAddress,
             [AvalancheAddress.getName()]: AvalancheAddress,
@@ -90311,6 +91043,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [HarmonyAddress.getName()]: HarmonyAddress,
             [ZilliqaAddress.getName()]: ZilliqaAddress,
             [InjectiveAddress.getName()]: InjectiveAddress,
+            [InternetComputerAddress.getName()]: InternetComputerAddress,
             [CardanoAddress.getName()]: CardanoAddress,
             [MoneroAddress.getName()]: MoneroAddress,
             [NanoAddress.getName()]: NanoAddress,
@@ -90377,6 +91110,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         CosmosAddress: CosmosAddress,
         XinFinAddress: XinFinAddress,
         TronAddress: TronAddress,
+        PolkadotAddress: PolkadotAddress,
         RippleAddress: RippleAddress,
         FilecoinAddress: FilecoinAddress,
         AvalancheAddress: AvalancheAddress,
@@ -90387,6 +91121,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         HarmonyAddress: HarmonyAddress,
         ZilliqaAddress: ZilliqaAddress,
         InjectiveAddress: InjectiveAddress,
+        InternetComputerAddress: InternetComputerAddress,
         CardanoAddress: CardanoAddress,
         MoneroAddress: MoneroAddress,
         NanoAddress: NanoAddress,
@@ -90661,6 +91396,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new XPrivateKeyError('Invalid root extended(x) private key');
             }
             const [version, depth, parentFingerprint, index, chainCode, key] = deserialize(xprv, encoded);
+            if (key[0] !== 0x00) {
+                throw new XPrivateKeyError('Invalid extended(x) private key, private key data must start with 0x00');
+            }
+            if (depth === 0 && (parentFingerprint.some((byte) => byte !== 0) || index !== 0)) {
+                throw new XPrivateKeyError('Invalid extended(x) private key, zero depth with non-zero parent fingerprint or index');
+            }
             this.rootChainCode = chainCode;
             this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(key.slice(1));
             this.rootPublicKey = this.rootPrivateKey.getPublicKey();
@@ -90696,6 +91437,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new XPublicKeyError('Invalid root extended(x) public key');
             }
             const [version, depth, parentFingerprint, index, chainCode, key] = deserialize(xpub, encoded);
+            if (depth === 0 && (parentFingerprint.some((byte) => byte !== 0) || index !== 0)) {
+                throw new XPublicKeyError('Invalid extended(x) public key, zero depth with non-zero parent fingerprint or index');
+            }
             this.rootChainCode = chainCode;
             this.rootPublicKey = this.ecc.PUBLIC_KEY.fromBytes(key);
             this.rootDepth = depth;
@@ -93170,6 +93914,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         semantic;
         mode;
         mnemonicType;
+        legacy = false; // The normalization of hdwallet before it followed Electrum's normalize_text
         publicKeyType;
         cardanoType;
         checksum = true;
@@ -93261,6 +94006,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             else if (hdName === 'Electrum-V2') {
                 this.mode = options.mode ?? MODES.STANDARD;
                 this.mnemonicType = options.mnemonicType ?? ELECTRUM_V2_MNEMONIC_TYPES.STANDARD;
+                if (typeof (options.legacy ?? false) !== 'boolean') {
+                    throw new HDError(`Invalid ${hdName} legacy`, { expected: 'boolean', got: typeof options.legacy });
+                }
+                this.legacy = options.legacy ?? false;
                 this.publicKeyType = options.publicKeyType ?? PUBLIC_KEY_TYPES.UNCOMPRESSED;
             }
             else if (hdName === 'Monero') {
@@ -93296,7 +94045,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             this.entropy = entropy;
             let mnemonic;
             if (this.entropy.getName() === 'Electrum-V2') {
-                mnemonic = ElectrumV2Mnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { mnemonicType: this.mnemonicType });
+                mnemonic = ElectrumV2Mnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { mnemonicType: this.mnemonicType, legacy: this.legacy });
             }
             else if (this.entropy.getName() === 'Monero') {
                 mnemonic = MoneroMnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { checksum: this.checksum });
@@ -93306,7 +94055,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             const mnemonicClass = MNEMONICS.getMnemonicClass(this.entropy.getName());
             return this.fromMnemonic(this.entropy.getName() === 'Electrum-V2' ?
-                new mnemonicClass(mnemonic, { mnemonicType: this.mnemonicType }) :
+                new mnemonicClass(mnemonic, { mnemonicType: this.mnemonicType, legacy: this.legacy }) :
                 new mnemonicClass(mnemonic));
         }
         /**
@@ -93322,7 +94071,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             this.mnemonic = mnemonic;
             if (this.mnemonic.getName() === 'Electrum-V2') {
-                const entropyBytes = MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(this.mnemonic.getMnemonic(), { mnemonicType: this.mnemonicType });
+                // An ElectrumV2Mnemonic created with legacy: true is opened the legacy way too
+                if (this.mnemonic instanceof ElectrumV2Mnemonic && this.mnemonic.getLegacy()) {
+                    this.legacy = true;
+                }
+                const entropyBytes = MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(this.mnemonic.getMnemonic(), { mnemonicType: this.mnemonicType, legacy: this.legacy });
                 const entropyClass = ENTROPIES.getEntropyClass(this.mnemonic.getName());
                 this.entropy = new entropyClass(entropyBytes);
             }
@@ -93346,7 +94099,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             else if (this.mnemonic.getName() === ElectrumV2Seed.getName()) {
                 seed = ElectrumV2Seed.fromMnemonic(this.mnemonic.getMnemonic(), {
                     passphrase: this.passphrase,
-                    mnemonicType: this.mnemonicType
+                    mnemonicType: this.mnemonicType,
+                    legacy: this.legacy
                 });
             }
             else {
@@ -93568,6 +94322,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          */
         getMnemonicType() {
             return this.mnemonicType ?? null;
+        }
+        /**
+         * Whether Electrum-V2 mnemonics are opened with the normalization of earlier hdwallet versions
+         * (the `legacy` option) instead of Electrum's.
+         * @returns True for the legacy normalization, false for Electrum's.
+         */
+        getLegacy() {
+            return this.legacy;
         }
         /**
          * Get language of mnemonic.
@@ -94154,7 +94916,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     delete derivationDump.compressed;
                 }
                 if (this.cryptocurrency.ADDRESSES.length() > 1 ||
-                    ['Tezos', 'The-Open-Network'].includes(this.cryptocurrency.NAME)) {
+                    ['Internet-Computer', 'Tezos', 'The-Open-Network'].includes(this.cryptocurrency.NAME)) {
                     const addresses = {};
                     if (this.cryptocurrency.NAME === 'Avalanche' && this.cryptocurrency.ADDRESS_TYPES) {
                         addresses[toCamelCase(this.cryptocurrency.ADDRESS_TYPES.C_CHAIN)] = this.getAddress({ address: 'Ethereum' });
@@ -94182,6 +94944,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                                     address: address, addressType: addressType
                                 });
                             }
+                        }
+                    }
+                    else if (this.cryptocurrency.NAME === 'Internet-Computer' && this.cryptocurrency.ADDRESS_TYPES) {
+                        for (const addressType of this.cryptocurrency.ADDRESS_TYPES.getAddressTypes()) {
+                            addresses[addressType] = this.getAddress({ addressType: addressType });
                         }
                     }
                     else if (this.cryptocurrency.NAME === 'Tezos' && this.cryptocurrency.ADDRESS_PREFIXES) {
@@ -94321,6 +95088,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 if (hdName === 'Electrum-V2') {
                     root['mode'] = this.getMode();
                     root['mnemonic-type'] = this.getMnemonicType();
+                    if (this.legacy) {
+                        root['legacy'] = true;
+                    }
                 }
                 Object.assign(root, {
                     'master-private-key': this.getMasterPrivateKey(),

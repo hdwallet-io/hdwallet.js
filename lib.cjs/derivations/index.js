@@ -1,7 +1,7 @@
 "use strict";
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.HDWDerivation = exports.MoneroDerivation = exports.ElectrumDerivation = exports.ROLES = exports.CIP1852Derivation = exports.BIP86Derivation = exports.BIP84Derivation = exports.BIP49Derivation = exports.CHANGES = exports.BIP44Derivation = exports.CustomDerivation = exports.Derivation = exports.DERIVATIONS = void 0;
+exports.LNURLAuthDerivation = exports.HDWDerivation = exports.MoneroDerivation = exports.ElectrumDerivation = exports.ROLES = exports.CIP1852Derivation = exports.BIP86Derivation = exports.BIP84Derivation = exports.BIP49Derivation = exports.CHANGES = exports.BIP44Derivation = exports.CustomDerivation = exports.Derivation = exports.DERIVATIONS = void 0;
 const derivation_js_1 = require("./derivation.js");
 Object.defineProperty(exports, "Derivation", { enumerable: true, get: function () { return derivation_js_1.Derivation; } });
 const custom_js_1 = require("./custom.js");
@@ -24,6 +24,8 @@ const monero_js_1 = require("./monero.js");
 Object.defineProperty(exports, "MoneroDerivation", { enumerable: true, get: function () { return monero_js_1.MoneroDerivation; } });
 const hdw_js_1 = require("./hdw.js");
 Object.defineProperty(exports, "HDWDerivation", { enumerable: true, get: function () { return hdw_js_1.HDWDerivation; } });
+const lnurl_auth_js_1 = require("./lnurl-auth.js");
+Object.defineProperty(exports, "LNURLAuthDerivation", { enumerable: true, get: function () { return lnurl_auth_js_1.LNURLAuthDerivation; } });
 const exceptions_js_1 = require("../exceptions.js");
 /**
  * A registry for all derivation classes.
@@ -43,7 +45,8 @@ class DERIVATIONS {
         [cip1852_js_1.CIP1852Derivation.getName()]: cip1852_js_1.CIP1852Derivation,
         [electrum_js_1.ElectrumDerivation.getName()]: electrum_js_1.ElectrumDerivation,
         [monero_js_1.MoneroDerivation.getName()]: monero_js_1.MoneroDerivation,
-        [hdw_js_1.HDWDerivation.getName()]: hdw_js_1.HDWDerivation
+        [hdw_js_1.HDWDerivation.getName()]: hdw_js_1.HDWDerivation,
+        [lnurl_auth_js_1.LNURLAuthDerivation.getName()]: lnurl_auth_js_1.LNURLAuthDerivation
     };
     /**
      * Returns all available derivation names.

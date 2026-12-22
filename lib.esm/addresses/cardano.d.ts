@@ -109,6 +109,7 @@ export declare class CardanoAddress extends Address {
      * @throws {AddressError} If address length or prefix invalid
      * @returns {string} Decoded raw public key
      */
+    private static bech32Decode;
     static decodeShelley(address: string, network: string): string;
     /**
      * Encode Shelley staking/reward address.

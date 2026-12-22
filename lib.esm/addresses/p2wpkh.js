@@ -14,6 +14,7 @@ import { AddressError } from '../exceptions.js';
 export class P2WPKHAddress extends Address {
     static hrp = Bitcoin.NETWORKS.MAINNET.HRP;
     static witnessVersion = Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH;
+    static witnessProgramLength = 20;
     /**
      * Returns the display name of this address type.
      * @returns {string} Name of the address type ("P2WPKH").
@@ -54,7 +55,13 @@ export class P2WPKHAddress extends Address {
         const hrp = options.hrp ?? this.hrp;
         const [witnessVersion, decoded] = segwitDecode(hrp, address);
         if (!decoded) {
-            throw new AddressError('Invalid address decoding');
+            throw new AddressError('Invalid SegWit address');
+        }
+        if (witnessVersion !== this.witnessVersion) {
+            throw new AddressError(`Invalid witness version (expected: ${this.witnessVersion}, got: ${witnessVersion})`);
+        }
+        if (decoded.length !== this.witnessProgramLength) {
+            throw new AddressError(`Invalid length (expected: ${this.witnessProgramLength}, got: ${decoded.length})`);
         }
         return bytesToString(decoded);
     }

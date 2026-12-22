@@ -1,7 +1,7 @@
 "use strict";
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.NearAddress = exports.AptosAddress = exports.SuiAddress = exports.TheOpenNetworkAddress = exports.TezosAddress = exports.StellarAddress = exports.SolanaAddress = exports.MultiversXAddress = exports.AlgorandAddress = exports.NeoAddress = exports.NanoAddress = exports.MoneroAddress = exports.CardanoAddress = exports.InjectiveAddress = exports.ZilliqaAddress = exports.HarmonyAddress = exports.OKTChainAddress = exports.IconAddress = exports.ErgoAddress = exports.EOSAddress = exports.AvalancheAddress = exports.FilecoinAddress = exports.RippleAddress = exports.TronAddress = exports.XinFinAddress = exports.CosmosAddress = exports.EthereumAddress = exports.BitcoinCashAddress = exports.P2WSHInP2SHAddress = exports.P2WSHAddress = exports.P2WPKHInP2SHAddress = exports.P2WPKHAddress = exports.P2TRAddress = exports.P2SHAddress = exports.P2PKHAddress = exports.Address = exports.ADDRESSES = void 0;
+exports.NearAddress = exports.AptosAddress = exports.SuiAddress = exports.TheOpenNetworkAddress = exports.TezosAddress = exports.StellarAddress = exports.SolanaAddress = exports.MultiversXAddress = exports.AlgorandAddress = exports.NeoAddress = exports.NanoAddress = exports.MoneroAddress = exports.CardanoAddress = exports.InternetComputerAddress = exports.InjectiveAddress = exports.ZilliqaAddress = exports.HarmonyAddress = exports.OKTChainAddress = exports.IconAddress = exports.ErgoAddress = exports.EOSAddress = exports.AvalancheAddress = exports.FilecoinAddress = exports.RippleAddress = exports.PolkadotAddress = exports.TronAddress = exports.XinFinAddress = exports.CosmosAddress = exports.EthereumAddress = exports.BitcoinCashAddress = exports.P2WSHInP2SHAddress = exports.P2WSHAddress = exports.P2WPKHInP2SHAddress = exports.P2WPKHAddress = exports.P2TRAddress = exports.P2SHAddress = exports.P2PKHAddress = exports.Address = exports.ADDRESSES = void 0;
 const address_js_1 = require("./address.js");
 Object.defineProperty(exports, "Address", { enumerable: true, get: function () { return address_js_1.Address; } });
 const p2pkh_js_1 = require("./p2pkh.js");
@@ -29,6 +29,8 @@ Object.defineProperty(exports, "XinFinAddress", { enumerable: true, get: functio
 const tron_js_1 = require("./tron.js");
 Object.defineProperty(exports, "TronAddress", { enumerable: true, get: function () { return tron_js_1.TronAddress; } });
 const exceptions_js_1 = require("../exceptions.js");
+const polkadot_js_1 = require("./polkadot.js");
+Object.defineProperty(exports, "PolkadotAddress", { enumerable: true, get: function () { return polkadot_js_1.PolkadotAddress; } });
 const ripple_js_1 = require("./ripple.js");
 Object.defineProperty(exports, "RippleAddress", { enumerable: true, get: function () { return ripple_js_1.RippleAddress; } });
 const filecoin_js_1 = require("./filecoin.js");
@@ -49,6 +51,8 @@ const zilliqa_js_1 = require("./zilliqa.js");
 Object.defineProperty(exports, "ZilliqaAddress", { enumerable: true, get: function () { return zilliqa_js_1.ZilliqaAddress; } });
 const injective_js_1 = require("./injective.js");
 Object.defineProperty(exports, "InjectiveAddress", { enumerable: true, get: function () { return injective_js_1.InjectiveAddress; } });
+const internet_computer_js_1 = require("./internet-computer.js");
+Object.defineProperty(exports, "InternetComputerAddress", { enumerable: true, get: function () { return internet_computer_js_1.InternetComputerAddress; } });
 const cardano_js_1 = require("./cardano.js");
 Object.defineProperty(exports, "CardanoAddress", { enumerable: true, get: function () { return cardano_js_1.CardanoAddress; } });
 const monero_js_1 = require("./monero.js");
@@ -93,6 +97,7 @@ class ADDRESSES {
         [cosmos_js_1.CosmosAddress.getName()]: cosmos_js_1.CosmosAddress,
         [xinfin_js_1.XinFinAddress.getName()]: xinfin_js_1.XinFinAddress,
         [tron_js_1.TronAddress.getName()]: tron_js_1.TronAddress,
+        [polkadot_js_1.PolkadotAddress.getName()]: polkadot_js_1.PolkadotAddress,
         [ripple_js_1.RippleAddress.getName()]: ripple_js_1.RippleAddress,
         [filecoin_js_1.FilecoinAddress.getName()]: filecoin_js_1.FilecoinAddress,
         [avalanche_js_1.AvalancheAddress.getName()]: avalanche_js_1.AvalancheAddress,
@@ -103,6 +108,7 @@ class ADDRESSES {
         [harmony_js_1.HarmonyAddress.getName()]: harmony_js_1.HarmonyAddress,
         [zilliqa_js_1.ZilliqaAddress.getName()]: zilliqa_js_1.ZilliqaAddress,
         [injective_js_1.InjectiveAddress.getName()]: injective_js_1.InjectiveAddress,
+        [internet_computer_js_1.InternetComputerAddress.getName()]: internet_computer_js_1.InternetComputerAddress,
         [cardano_js_1.CardanoAddress.getName()]: cardano_js_1.CardanoAddress,
         [monero_js_1.MoneroAddress.getName()]: monero_js_1.MoneroAddress,
         [nano_js_1.NanoAddress.getName()]: nano_js_1.NanoAddress,

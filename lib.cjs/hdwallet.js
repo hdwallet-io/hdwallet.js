@@ -35,6 +35,7 @@ class HDWallet {
     semantic;
     mode;
     mnemonicType;
+    legacy = false; // The normalization of hdwallet before it followed Electrum's normalize_text
     publicKeyType;
     cardanoType;
     checksum = true;
@@ -126,6 +127,10 @@ class HDWallet {
         else if (hdName === 'Electrum-V2') {
             this.mode = options.mode ?? consts_js_1.MODES.STANDARD;
             this.mnemonicType = options.mnemonicType ?? index_js_2.ELECTRUM_V2_MNEMONIC_TYPES.STANDARD;
+            if (typeof (options.legacy ?? false) !== 'boolean') {
+                throw new exceptions_js_1.HDError(`Invalid ${hdName} legacy`, { expected: 'boolean', got: typeof options.legacy });
+            }
+            this.legacy = options.legacy ?? false;
             this.publicKeyType = options.publicKeyType ?? consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED;
         }
         else if (hdName === 'Monero') {
@@ -161,7 +166,7 @@ class HDWallet {
         this.entropy = entropy;
         let mnemonic;
         if (this.entropy.getName() === 'Electrum-V2') {
-            mnemonic = index_js_2.ElectrumV2Mnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { mnemonicType: this.mnemonicType });
+            mnemonic = index_js_2.ElectrumV2Mnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { mnemonicType: this.mnemonicType, legacy: this.legacy });
         }
         else if (this.entropy.getName() === 'Monero') {
             mnemonic = index_js_2.MoneroMnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { checksum: this.checksum });
@@ -171,7 +176,7 @@ class HDWallet {
         }
         const mnemonicClass = index_js_2.MNEMONICS.getMnemonicClass(this.entropy.getName());
         return this.fromMnemonic(this.entropy.getName() === 'Electrum-V2' ?
-            new mnemonicClass(mnemonic, { mnemonicType: this.mnemonicType }) :
+            new mnemonicClass(mnemonic, { mnemonicType: this.mnemonicType, legacy: this.legacy }) :
             new mnemonicClass(mnemonic));
     }
     /**
@@ -187,7 +192,11 @@ class HDWallet {
         }
         this.mnemonic = mnemonic;
         if (this.mnemonic.getName() === 'Electrum-V2') {
-            const entropyBytes = index_js_2.MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(this.mnemonic.getMnemonic(), { mnemonicType: this.mnemonicType });
+            // An ElectrumV2Mnemonic created with legacy: true is opened the legacy way too
+            if (this.mnemonic instanceof index_js_2.ElectrumV2Mnemonic && this.mnemonic.getLegacy()) {
+                this.legacy = true;
+            }
+            const entropyBytes = index_js_2.MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(this.mnemonic.getMnemonic(), { mnemonicType: this.mnemonicType, legacy: this.legacy });
             const entropyClass = index_js_1.ENTROPIES.getEntropyClass(this.mnemonic.getName());
             this.entropy = new entropyClass(entropyBytes);
         }
@@ -211,7 +220,8 @@ class HDWallet {
         else if (this.mnemonic.getName() === index_js_3.ElectrumV2Seed.getName()) {
             seed = index_js_3.ElectrumV2Seed.fromMnemonic(this.mnemonic.getMnemonic(), {
                 passphrase: this.passphrase,
-                mnemonicType: this.mnemonicType
+                mnemonicType: this.mnemonicType,
+                legacy: this.legacy
             });
         }
         else {
@@ -433,6 +443,14 @@ class HDWallet {
      */
     getMnemonicType() {
         return this.mnemonicType ?? null;
+    }
+    /**
+     * Whether Electrum-V2 mnemonics are opened with the normalization of earlier hdwallet versions
+     * (the `legacy` option) instead of Electrum's.
+     * @returns True for the legacy normalization, false for Electrum's.
+     */
+    getLegacy() {
+        return this.legacy;
     }
     /**
      * Get language of mnemonic.
@@ -1019,7 +1037,7 @@ class HDWallet {
                 delete derivationDump.compressed;
             }
             if (this.cryptocurrency.ADDRESSES.length() > 1 ||
-                ['Tezos', 'The-Open-Network'].includes(this.cryptocurrency.NAME)) {
+                ['Internet-Computer', 'Tezos', 'The-Open-Network'].includes(this.cryptocurrency.NAME)) {
                 const addresses = {};
                 if (this.cryptocurrency.NAME === 'Avalanche' && this.cryptocurrency.ADDRESS_TYPES) {
                     addresses[(0, utils_js_1.toCamelCase)(this.cryptocurrency.ADDRESS_TYPES.C_CHAIN)] = this.getAddress({ address: 'Ethereum' });
@@ -1047,6 +1065,11 @@ class HDWallet {
                                 address: address, addressType: addressType
                             });
                         }
+                    }
+                }
+                else if (this.cryptocurrency.NAME === 'Internet-Computer' && this.cryptocurrency.ADDRESS_TYPES) {
+                    for (const addressType of this.cryptocurrency.ADDRESS_TYPES.getAddressTypes()) {
+                        addresses[addressType] = this.getAddress({ addressType: addressType });
                     }
                 }
                 else if (this.cryptocurrency.NAME === 'Tezos' && this.cryptocurrency.ADDRESS_PREFIXES) {
@@ -1186,6 +1209,9 @@ class HDWallet {
             if (hdName === 'Electrum-V2') {
                 root['mode'] = this.getMode();
                 root['mnemonic-type'] = this.getMnemonicType();
+                if (this.legacy) {
+                    root['legacy'] = true;
+                }
             }
             Object.assign(root, {
                 'master-private-key': this.getMasterPrivateKey(),

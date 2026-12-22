@@ -246,8 +246,16 @@ class CardanoAddress extends address_js_1.Address {
      * @throws {AddressError} If address length or prefix invalid
      * @returns {string} Decoded raw public key
      */
+    static bech32Decode(hrp, address) {
+        try {
+            return (0, bech32_js_1.bech32Decode)(hrp, address);
+        }
+        catch {
+            throw new exceptions_js_1.AddressError('Invalid Bech32 address');
+        }
+    }
     static decodeShelley(address, network) {
-        const [hrp, data] = (0, bech32_js_1.bech32Decode)(this.paymentAddressHrp[network], address);
+        const [hrp, data] = this.bech32Decode(this.paymentAddressHrp[network], address);
         if (!data || data.length !== 57) {
             throw new exceptions_js_1.AddressError('Invalid length', { expected: 57, got: data?.length });
         }
@@ -277,7 +285,7 @@ class CardanoAddress extends address_js_1.Address {
      * @returns {string} Decoded raw public key
      */
     static decodeShelleyStaking(address, network) {
-        const [hrp, data] = (0, bech32_js_1.bech32Decode)(this.rewardAddressHrp[network], address);
+        const [hrp, data] = this.bech32Decode(this.rewardAddressHrp[network], address);
         if (!data || data.length !== 29) {
             throw new exceptions_js_1.AddressError('Invalid length', { expected: 29, got: data?.length });
         }

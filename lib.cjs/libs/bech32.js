@@ -107,11 +107,11 @@ function bech32Encode(hrp, witprog) {
 function bech32Decode(expectedHrp, addr) {
     const [hrp, data] = baseBech32Decode(addr);
     if (hrp !== expectedHrp || !data || data.length === 0) {
-        throw new Error('bech32Decode: Invalid HRP or data format');
+        throw new Error('Invalid Bech32 address');
     }
     const decoded = convertBits(data, 5, 8, false);
     if (!decoded) {
-        throw new Error('bech32Decode: Failed to convert bits from 5 to 8');
+        throw new Error('Invalid Bech32 address');
     }
     return [hrp, new Uint8Array(decoded)];
 }

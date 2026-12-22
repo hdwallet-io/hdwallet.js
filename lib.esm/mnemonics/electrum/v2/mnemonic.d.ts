@@ -4,15 +4,6 @@ import { MnemonicOptionsInterface, ElectrumV2MnemonicLanguagesInterface, Electru
 export declare const ELECTRUM_V2_MNEMONIC_WORDS: ElectrumV2MnemonicWordsInterface;
 export declare const ELECTRUM_V2_MNEMONIC_LANGUAGES: ElectrumV2MnemonicLanguagesInterface;
 export declare const ELECTRUM_V2_MNEMONIC_TYPES: ElectrumV2MnemonicTypesInterface;
-/**
- * Electrum V2 Mnemonic implementation.
- *
- * Provides methods for:
- * - Generating mnemonics from entropy or directly from word count.
- * - Encoding and decoding mnemonics.
- * - Validating Electrum V2 mnemonics against BIP39 and Electrum V1.
- * - Supporting multiple languages and mnemonic types (Standard, SegWit, 2FA).
- */
 export declare class ElectrumV2Mnemonic extends Mnemonic {
     static wordBitLength: number;
     static wordsList: number[];
@@ -80,7 +71,7 @@ export declare class ElectrumV2Mnemonic extends Mnemonic {
      * @param mnemonicType - Target mnemonic type
      * @returns True if mnemonic type matches
      */
-    static isType(input: string | string[], mnemonicType: string): boolean;
+    static isType(input: string | string[], mnemonicType: string, legacy?: boolean): boolean;
     /**
      * Get the mnemonic type from instance options.
      *
@@ -88,6 +79,21 @@ export declare class ElectrumV2Mnemonic extends Mnemonic {
      * @throws {MnemonicError} If mnemonicType is not found
      */
     getMnemonicType(): string;
+    /**
+     * Whether the mnemonic is checked with the normalization of earlier hdwallet versions.
+     *
+     * @returns {boolean} True for the legacy normalization, false for Electrum's.
+     */
+    getLegacy(): boolean;
+    /**
+     * Normalizes a mnemonic phrase or a passphrase the way Electrum does before hashing it
+     * (`normalize_text` in electrum/mnemonic.py): NFKD, lower case, accents removed,
+     * whitespace collapsed to single spaces and removed between CJK characters.
+     *
+     * @param {string} text - The mnemonic phrase or passphrase.
+     * @returns {string} The normalized text.
+     */
+    static normalizeText(text: string): string;
     /**
      * Normalize input (string or array) into lowercase words (NFKD form).
      *

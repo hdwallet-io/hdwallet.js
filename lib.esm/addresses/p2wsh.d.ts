@@ -8,6 +8,7 @@ import { P2WPKHAddress } from './p2wpkh.js';
  */
 export declare class P2WSHAddress extends P2WPKHAddress implements Address {
     static witnessVersion: number;
+    static witnessProgramLength: number;
     /**
      * Returns the display name of this address type.
      * @returns {string} Name of the address type ("P2WSH").

@@ -15,6 +15,7 @@ const p2wpkh_js_1 = require("./p2wpkh.js");
  */
 class P2WSHAddress extends p2wpkh_js_1.P2WPKHAddress {
     static witnessVersion = index_js_2.Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WSH;
+    static witnessProgramLength = 32;
     /**
      * Returns the display name of this address type.
      * @returns {string} Name of the address type ("P2WSH").

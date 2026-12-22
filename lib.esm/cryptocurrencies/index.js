@@ -101,6 +101,7 @@ import { Hush } from './hush.js';
 import { Icon } from './icon.js';
 import { Injective } from './injective.js';
 import { InsaneCoin } from './insanecoin.js';
+import { InternetComputer } from './internetcomputer.js';
 import { InternetOfPeople } from './internetofpeople.js';
 import { IRISnet } from './irisnet.js';
 import { IXCoin } from './ixcoin.js';
@@ -154,6 +155,7 @@ import { Phore } from './phore.js';
 import { PiNetwork } from './pinetwork.js';
 import { Pinkcoin } from './pinkcoin.js';
 import { Pivx } from './pivx.js';
+import { Polkadot } from './polkadot.js';
 import { Polygon } from './polygon.js';
 import { PoSWCoin } from './poswcoin.js';
 import { Potcoin } from './potcoin.js';
@@ -190,6 +192,7 @@ import { TheOpenNetwork } from './theopennetwork.js';
 import { Theta } from './theta.js';
 import { ThoughtAI } from './thoughtai.js';
 import { TOACoin } from './toacoin.js';
+import { Triangles } from './triangles.js';
 import { Tron } from './tron.js';
 import { TWINS } from './twins.js';
 import { UltimateSecureCash } from './ultimatesecurecash.js';
@@ -317,6 +320,7 @@ export class CRYPTOCURRENCIES {
         [Icon.NAME]: Icon,
         [Injective.NAME]: Injective,
         [InsaneCoin.NAME]: InsaneCoin,
+        [InternetComputer.NAME]: InternetComputer,
         [InternetOfPeople.NAME]: InternetOfPeople,
         [IRISnet.NAME]: IRISnet,
         [IXCoin.NAME]: IXCoin,
@@ -370,6 +374,7 @@ export class CRYPTOCURRENCIES {
         [PiNetwork.NAME]: PiNetwork,
         [Pinkcoin.NAME]: Pinkcoin,
         [Pivx.NAME]: Pivx,
+        [Polkadot.NAME]: Polkadot,
         [Polygon.NAME]: Polygon,
         [PoSWCoin.NAME]: PoSWCoin,
         [Potcoin.NAME]: Potcoin,
@@ -406,6 +411,7 @@ export class CRYPTOCURRENCIES {
         [Theta.NAME]: Theta,
         [ThoughtAI.NAME]: ThoughtAI,
         [TOACoin.NAME]: TOACoin,
+        [Triangles.NAME]: Triangles,
         [Tron.NAME]: Tron,
         [TWINS.NAME]: TWINS,
         [UltimateSecureCash.NAME]: UltimateSecureCash,
@@ -454,5 +460,5 @@ export function getCryptocurrency(symbol) {
     }
     throw new SymbolError(`Cryptocurrency not found with symbol ${symbol}`);
 }
-export { Cryptocurrency, Adcoin, AkashNetwork, Algorand, Anon, Aptos, Arbitrum, Argoneum, Artax, Aryacoin, Asiacoin, Auroracoin, Avalanche, Avian, Axe, Axelar, BandProtocol, Base, Bata, BeetleCoin, BelaCoin, Binance, Bismuth, BitCloud, Bitcoin, BitcoinAtom, BitcoinCash, BitcoinCashSLP, BitcoinGold, BitcoinGreen, BitcoinPlus, BitcoinPrivate, BitcoinSV, BitcoinZ, Bitcore, BitSend, Blackcoin, Blocknode, BlockStamp, Bolivarcoin, BritCoin, CanadaECoin, Cannacoin, Cardano, Celo, Chihuahua, Clams, ClubCoin, Compcoin, Cosmos, CPUChain, CranePay, Crave, Dash, DeepOnion, Defcoin, Denarius, Diamond, DigiByte, Digitalcoin, Divi, Dogecoin, dYdX, eCash, ECoin, EDRCoin, eGulden, Einsteinium, Elastos, Energi, EOS, Ergo, Ethereum, EuropeCoin, Evrmore, ExclusiveCoin, Fantom, Feathercoin, FetchAI, Filecoin, Firo, Firstcoin, FIX, Flashcoin, Flux, Foxdcoin, FujiCoin, GameCredits, GCRCoin, GoByte, Gridcoin, GroestlCoin, Gulden, Harmony, Helleniccoin, Hempcoin, Horizen, HuobiToken, Hush, Icon, Injective, InsaneCoin, InternetOfPeople, IRISnet, IXCoin, Jumbucks, Kava, Kobocoin, Komodo, Landcoin, LBRYCredits, Linx, Litecoin, LitecoinCash, LitecoinZ, Lkrcoin, Lynx, Mazacoin, Megacoin, Metis, Minexcoin, Monacoin, Monero, Monk, MultiversX, Myriadcoin, Namecoin, Nano, Navcoin, Near, Neblio, Neo, Neoscoin, Neurocoin, Neutron, NewYorkCoin, NineChronicles, NIX, Novacoin, NuBits, NuShares, OKCash, OKTChain, Omni, Onix, Ontology, Optimism, Osmosis, Particl, Peercoin, Pesobit, Phore, PiNetwork, Pinkcoin, Pivx, Polygon, PoSWCoin, Potcoin, ProjectCoin, Putincoin, Qtum, Rapids, Ravencoin, Reddcoin, Ripple, Ritocoin, RSK, Rubycoin, Safecoin, Saluscoin, Scribe, Secret, ShadowCash, Shentu, Slimcoin, Smileycoin, Solana, Solarcoin, Stafi, Stash, Stellar, Stratis, Sugarchain, Sui, Syscoin, Terra, Tezos, TheOpenNetwork, Theta, ThoughtAI, TOACoin, Tron, TWINS, UltimateSecureCash, Unobtanium, Vcash, VeChain, Verge, Vertcoin, Viacoin, Vivo, Voxels, VPNCoin, Wagerr, Whitecoin, Wincoin, XinFin, XUEZ, Ycash, Zcash, ZClassic, Zetacoin, Zilliqa, ZooBC };
+export { Cryptocurrency, Adcoin, AkashNetwork, Algorand, Anon, Aptos, Arbitrum, Argoneum, Artax, Aryacoin, Asiacoin, Auroracoin, Avalanche, Avian, Axe, Axelar, BandProtocol, Base, Bata, BeetleCoin, BelaCoin, Binance, Bismuth, BitCloud, Bitcoin, BitcoinAtom, BitcoinCash, BitcoinCashSLP, BitcoinGold, BitcoinGreen, BitcoinPlus, BitcoinPrivate, BitcoinSV, BitcoinZ, Bitcore, BitSend, Blackcoin, Blocknode, BlockStamp, Bolivarcoin, BritCoin, CanadaECoin, Cannacoin, Cardano, Celo, Chihuahua, Clams, ClubCoin, Compcoin, Cosmos, CPUChain, CranePay, Crave, Dash, DeepOnion, Defcoin, Denarius, Diamond, DigiByte, Digitalcoin, Divi, Dogecoin, dYdX, eCash, ECoin, EDRCoin, eGulden, Einsteinium, Elastos, Energi, EOS, Ergo, Ethereum, EuropeCoin, Evrmore, ExclusiveCoin, Fantom, Feathercoin, FetchAI, Filecoin, Firo, Firstcoin, FIX, Flashcoin, Flux, Foxdcoin, FujiCoin, GameCredits, GCRCoin, GoByte, Gridcoin, GroestlCoin, Gulden, Harmony, Helleniccoin, Hempcoin, Horizen, HuobiToken, Hush, Icon, Injective, InsaneCoin, InternetComputer, InternetOfPeople, IRISnet, IXCoin, Jumbucks, Kava, Kobocoin, Komodo, Landcoin, LBRYCredits, Linx, Litecoin, LitecoinCash, LitecoinZ, Lkrcoin, Lynx, Mazacoin, Megacoin, Metis, Minexcoin, Monacoin, Monero, Monk, MultiversX, Myriadcoin, Namecoin, Nano, Navcoin, Near, Neblio, Neo, Neoscoin, Neurocoin, Neutron, NewYorkCoin, NineChronicles, NIX, Novacoin, NuBits, NuShares, OKCash, OKTChain, Omni, Onix, Ontology, Optimism, Osmosis, Particl, Peercoin, Pesobit, Phore, PiNetwork, Pinkcoin, Pivx, Polkadot, Polygon, PoSWCoin, Potcoin, ProjectCoin, Putincoin, Qtum, Rapids, Ravencoin, Reddcoin, Ripple, Ritocoin, RSK, Rubycoin, Safecoin, Saluscoin, Scribe, Secret, ShadowCash, Shentu, Slimcoin, Smileycoin, Solana, Solarcoin, Stafi, Stash, Stellar, Stratis, Sugarchain, Sui, Syscoin, Terra, Tezos, TheOpenNetwork, Theta, ThoughtAI, TOACoin, Triangles, Tron, TWINS, UltimateSecureCash, Unobtanium, Vcash, VeChain, Verge, Vertcoin, Viacoin, Vivo, Voxels, VPNCoin, Wagerr, Whitecoin, Wincoin, XinFin, XUEZ, Ycash, Zcash, ZClassic, Zetacoin, Zilliqa, ZooBC };
 //# sourceMappingURL=index.js.map

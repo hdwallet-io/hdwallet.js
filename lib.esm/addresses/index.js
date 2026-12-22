@@ -13,6 +13,7 @@ import { CosmosAddress } from './cosmos.js';
 import { XinFinAddress } from './xinfin.js';
 import { TronAddress } from './tron.js';
 import { AddressError } from '../exceptions.js';
+import { PolkadotAddress } from './polkadot.js';
 import { RippleAddress } from './ripple.js';
 import { FilecoinAddress } from './filecoin.js';
 import { AvalancheAddress } from './avalanche.js';
@@ -23,6 +24,7 @@ import { OKTChainAddress } from './okt-chain.js';
 import { HarmonyAddress } from './harmony.js';
 import { ZilliqaAddress } from './zilliqa.js';
 import { InjectiveAddress } from './injective.js';
+import { InternetComputerAddress } from './internet-computer.js';
 import { CardanoAddress } from './cardano.js';
 import { MoneroAddress } from './monero.js';
 import { NanoAddress } from './nano.js';
@@ -54,6 +56,7 @@ export class ADDRESSES {
         [CosmosAddress.getName()]: CosmosAddress,
         [XinFinAddress.getName()]: XinFinAddress,
         [TronAddress.getName()]: TronAddress,
+        [PolkadotAddress.getName()]: PolkadotAddress,
         [RippleAddress.getName()]: RippleAddress,
         [FilecoinAddress.getName()]: FilecoinAddress,
         [AvalancheAddress.getName()]: AvalancheAddress,
@@ -64,6 +67,7 @@ export class ADDRESSES {
         [HarmonyAddress.getName()]: HarmonyAddress,
         [ZilliqaAddress.getName()]: ZilliqaAddress,
         [InjectiveAddress.getName()]: InjectiveAddress,
+        [InternetComputerAddress.getName()]: InternetComputerAddress,
         [CardanoAddress.getName()]: CardanoAddress,
         [MoneroAddress.getName()]: MoneroAddress,
         [NanoAddress.getName()]: NanoAddress,
@@ -113,5 +117,5 @@ export class ADDRESSES {
         return name in this.dictionary;
     }
 }
-export { Address, P2PKHAddress, P2SHAddress, P2TRAddress, P2WPKHAddress, P2WPKHInP2SHAddress, P2WSHAddress, P2WSHInP2SHAddress, BitcoinCashAddress, EthereumAddress, CosmosAddress, XinFinAddress, TronAddress, RippleAddress, FilecoinAddress, AvalancheAddress, EOSAddress, ErgoAddress, IconAddress, OKTChainAddress, HarmonyAddress, ZilliqaAddress, InjectiveAddress, CardanoAddress, MoneroAddress, NanoAddress, NeoAddress, AlgorandAddress, MultiversXAddress, SolanaAddress, StellarAddress, TezosAddress, TheOpenNetworkAddress, SuiAddress, AptosAddress, NearAddress };
+export { Address, P2PKHAddress, P2SHAddress, P2TRAddress, P2WPKHAddress, P2WPKHInP2SHAddress, P2WSHAddress, P2WSHInP2SHAddress, BitcoinCashAddress, EthereumAddress, CosmosAddress, XinFinAddress, TronAddress, PolkadotAddress, RippleAddress, FilecoinAddress, AvalancheAddress, EOSAddress, ErgoAddress, IconAddress, OKTChainAddress, HarmonyAddress, ZilliqaAddress, InjectiveAddress, InternetComputerAddress, CardanoAddress, MoneroAddress, NanoAddress, NeoAddress, AlgorandAddress, MultiversXAddress, SolanaAddress, StellarAddress, TezosAddress, TheOpenNetworkAddress, SuiAddress, AptosAddress, NearAddress };
 //# sourceMappingURL=index.js.map

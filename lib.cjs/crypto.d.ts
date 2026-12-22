@@ -94,6 +94,12 @@ export declare function chacha20Poly1305Encrypt(key: Uint8Array | string, nonce:
  */
 export declare function chacha20Poly1305Decrypt(key: Uint8Array | string, nonce: Uint8Array | string, aad: Uint8Array | string, ciphertext: Uint8Array | string, tag: Uint8Array | string): Uint8Array;
 /**
+ * Computes SHA-224 hash.
+ * @param data - Data to hash.
+ * @returns SHA-224 digest as Uint8Array.
+ */
+export declare function sha224(data: Uint8Array | string): Uint8Array;
+/**
  * Computes SHA-256 hash.
  * @param data - Data to hash.
  * @returns SHA-256 digest as Uint8Array.

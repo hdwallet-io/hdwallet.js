@@ -7,6 +7,7 @@ exports.hmacSha512 = hmacSha512;
 exports.blake2b = blake2b;
 exports.chacha20Poly1305Encrypt = chacha20Poly1305Encrypt;
 exports.chacha20Poly1305Decrypt = chacha20Poly1305Decrypt;
+exports.sha224 = sha224;
 exports.sha256 = sha256;
 exports.sha512 = sha512;
 exports.sha512_256 = sha512_256;
@@ -160,6 +161,14 @@ function chacha20Poly1305Decrypt(key, nonce, aad, ciphertext, tag) {
     if (!pt)
         throw new Error('ChaCha20-Poly1305: authentication failed');
     return (0, utils_js_1.getBytes)(pt);
+}
+/**
+ * Computes SHA-224 hash.
+ * @param data - Data to hash.
+ * @returns SHA-224 digest as Uint8Array.
+ */
+function sha224(data) {
+    return (0, utils_js_1.getBytes)((0, sha2_1.sha224)((0, utils_js_1.getBytes)(data)));
 }
 /**
  * Computes SHA-256 hash.

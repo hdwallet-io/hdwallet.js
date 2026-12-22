@@ -4,7 +4,7 @@ import { hmac } from '@noble/hashes/hmac';
 import numCrc32 from '@taichunmin/crc/crc32';
 // @ts-ignore: no declaration file for '@taichunmin/crc/crc16xmodem'
 import numCrc16xmodem from '@taichunmin/crc/crc16xmodem';
-import { sha256 as nobleSha256, sha512 as nobleSha512, sha512_256 as nobleSha512_256 } from '@noble/hashes/sha2';
+import { sha224 as nobleSha224, sha256 as nobleSha256, sha512 as nobleSha512, sha512_256 as nobleSha512_256 } from '@noble/hashes/sha2';
 import { sha3_256 as nobleSha3_256, keccak_256 as nobleKeccak256 } from '@noble/hashes/sha3';
 import { blake2b as nobleBlake2b } from '@noble/hashes/blake2';
 import { pbkdf2 } from '@noble/hashes/pbkdf2';
@@ -135,6 +135,14 @@ export function chacha20Poly1305Decrypt(key, nonce, aad, ciphertext, tag) {
     if (!pt)
         throw new Error('ChaCha20-Poly1305: authentication failed');
     return getBytes(pt);
+}
+/**
+ * Computes SHA-224 hash.
+ * @param data - Data to hash.
+ * @returns SHA-224 digest as Uint8Array.
+ */
+export function sha224(data) {
+    return getBytes(nobleSha224(getBytes(data)));
 }
 /**
  * Computes SHA-256 hash.

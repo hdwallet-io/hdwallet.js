@@ -201,6 +201,8 @@ export const ICX = 'ICX';
 export const INJ = 'INJ';
 // InsaneCoin
 export const INSN = 'INSN';
+// Internet Computer
+export const ICP = 'ICP';
 // Internet Of People
 export const IOP = 'IOP';
 // IRISnet
@@ -307,6 +309,8 @@ export const PI = 'PI';
 export const PINK = 'PINK';
 // Pivx
 export const PIVX = 'PIVX';
+// Polkadot
+export const DOT = 'DOT';
 // Polygon
 export const MATIC = 'MATIC';
 // PoSW Coin
@@ -379,6 +383,8 @@ export const THETA = 'THETA';
 export const THT = 'THT';
 // TOA Coin
 export const TOA = 'TOA';
+// Triangles
+export const TRI = 'TRI';
 // Tron
 export const TRX = 'TRX';
 // TWINS

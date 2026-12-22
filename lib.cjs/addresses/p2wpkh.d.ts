@@ -8,6 +8,7 @@ import { AddressOptionsInterface } from '../interfaces.js';
 export declare class P2WPKHAddress extends Address {
     static hrp: string;
     static witnessVersion: number;
+    static witnessProgramLength: number;
     /**
      * Returns the display name of this address type.
      * @returns {string} Name of the address type ("P2WPKH").

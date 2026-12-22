@@ -1,5 +1,41 @@
 # Changelog
 
+## [1.0.0](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0) (2026-12-22)
+
+[Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.0.0-beta.14...1.0.0)
+
+The first stable release, with everything of python-hdwallet v3.8.0.
+
+**New Cryptocurrencies:**
+
+| Name                                                 | Symbol | Coin Type | Networks  |
+|:-----------------------------------------------------|:------:|:---------:|:---------:|
+| [Internet-Computer](https://internetcomputer.org)    |  ICP   |    223    | `mainnet` |
+| [Polkadot](https://polkadot.com)                     |  DOT   |    354    | `mainnet` |
+| [Triangles](https://github.com/SamiAhmed7777/tri7)   |  TRI   |   2223    | `mainnet` |
+
+**New Additions:**
+
+- Add: Internet-Computer cryptocurrency with the `account-id` (default, as Trust Wallet and exchanges show it) and `principal` addresses
+- Add: Polkadot cryptocurrency for Ed25519 accounts, with SS58 addresses on any network format (`0` Polkadot, `2` Kusama, `42` Substrate); Sr25519 (the Polkadot.js default) is not supported yet. @itsm3abena
+- Add: Triangles cryptocurrency with SLIP-0044 coin type 2223. @SamiAhmed7777
+- Add: LNURL-Auth (LUD-05) linking key derivation. @itsm3abena
+- Add: SegWit addresses, message prefix and testnet to Mazacoin. @SamiAhmed7777
+- Add: `legacy` option of Electrum-V2 (`ElectrumV2Mnemonic`, `ElectrumV2Seed` and `HDWallet`), which opens mnemonics made by 1.0.0-beta.14 and earlier with their old normalization
+- Add: Polkadot to the Trust Wallet client, and tests of all cryptocurrencies against python-hdwallet v3.8.0
+
+**Fix Bugs:**
+
+- Fix: Electrum-V2 mnemonics and passphrases are normalized like Electrum's `normalize_text` (lower case, accents removed, no spaces between CJK characters), so mnemonics with accents or CJK words give the same seed as Electrum. Some Spanish and Chinese mnemonics made by earlier versions are no longer valid; open them with `legacy: true`. @mounirrquiba
+- Fix: Electrum-V2 mnemonics that are also valid BIP39 mnemonics are accepted, like Electrum does; they are still never generated. @gtsmmst
+- Fix: `BIP39Seed.fromMnemonic` hashes the NFKD-normalized mnemonic, as BIP39 requires. @mounirrquiba
+- Fix: BIP32 rejects the invalid extended keys of test vector 5. @mounirrquiba
+- Fix: Bech32 and SegWit address decoding raises an error for invalid addresses, and P2WPKH & P2WSH decoding checks the witness version and program length. @gtsmmst @mounirrquiba
+
+**Enhancements:**
+
+- Update: documentation cryptocurrencies table, generated from the library like python-hdwallet's
+
 ## [1.0.0-beta.14](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.14) (2026-12-14)
 
 [Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.0.0-beta.13...1.0.0-beta.14)
@@ -46,11 +82,11 @@
 **New Additions:**
 
 - Add: CashAddr addresses for Bitcoin Cash, Bitcoin-Cash-SLP & eCash (`bitcoincash:q...`), with a spec-compliant CashAddr codec
-- Add: CashTokens token-aware CashAddr addresses for Bitcoin Cash, with `addressType: 'token'` (`bitcoincash:z...`). [@hantyrram](https://github.com/hantyrram)
-- Add: Bismuth cryptocurrency with `Bis1` mainnet & `tBis` testnet P2PKH addresses. [@alias-bitsignal](https://github.com/alias-bitsignal)
-- Add: The-Open-Network cryptocurrency with `v4r2` & `v5r1` wallet addresses, bounceable and non-bounceable, on mainnet & testnet. [@itsm3abena](https://github.com/itsm3abena)
+- Add: CashTokens token-aware CashAddr addresses for Bitcoin Cash, with `addressType: 'token'` (`bitcoincash:z...`). @hantyrram
+- Add: Bismuth cryptocurrency with `Bis1` mainnet & `tBis` testnet P2PKH addresses. @alias-bitsignal
+- Add: The-Open-Network cryptocurrency with `v4r2` & `v5r1` wallet addresses, bounceable and non-bounceable, on mainnet & testnet. @itsm3abena
 - Add: Trust Wallet client example, which generates the Trust Wallet The-Open-Network wallet (`clients/trust-wallet.ts`)
-- Add: Algorand HD test. [@axiom90](https://github.com/axiom90)
+- Add: Algorand HD test. @axiom90
 - Add: tests of base58, hashes, extended keys, exceptions, symbols, Stellar SEP-0005 vectors, derivation depth and hardened derivation from an xpublic key
 
 **Enhancements:**
@@ -59,7 +95,7 @@
 - Change: Bitcoin Cash, Bitcoin-Cash-SLP & eCash dumps keys like python-hdwallet (`std-bitcoincash`, `token-bitcoincash`, ...)
 - Change: CI into separate tests & publish workflows; releases are published to npm with Trusted Publishing & provenance, and to GitHub with the same `dist` files
 - Update: tests on Node.js 22, 24 & 26 (Node.js 20 is end-of-life)
-- Update: documentation examples, links & tables. [@itsm3abena](https://github.com/itsm3abena)
+- Update: documentation examples, links & tables. @itsm3abena
 - Update: README donation section
 - Drop: SegWit address types of Bitcoin Cash, Bitcoin-Cash-SLP & eCash, which have no SegWit
 - Drop: unused `useDefaultPath` option of HDWallet
@@ -68,7 +104,7 @@
 
 - Fix: invalid Stellar addresses, which were encoded with the secret seed version byte (`S...`) instead of the account ID one (`G...`)
 - Fix: derivations deeper than 255, which serialized their extended keys as `null`; they now throw `DerivationError`
-- Fix: Nano address decode, which accepts the legacy `xrb_` prefix and rejects nonzero padding bits. [@dhyabi2](https://github.com/dhyabi2)
+- Fix: Nano address decode, which accepts the legacy `xrb_` prefix and rejects nonzero padding bits. @dhyabi2
 - Fix: random BIP39 mnemonic language test, which failed when a mnemonic was valid in more than one wordlist
 - Fix: extended key tests, which passed `strict` as the `encoded` argument
 
@@ -176,7 +212,7 @@
 
 **Enhancements:**
 
-- Update: separate import to reduce bundle size of @taichunmin/crc package by [@taichunmin](https://github.com/taichunmin)
+- Update: separate import to reduce bundle size of @taichunmin/crc package by @taichunmin
 
 **Fix Bugs:**
 

@@ -8,6 +8,7 @@ import { CIP1852Derivation, ROLES } from './cip1852.js';
 import { ElectrumDerivation } from './electrum.js';
 import { MoneroDerivation } from './monero.js';
 import { HDWDerivation } from './hdw.js';
+import { LNURLAuthDerivation } from './lnurl-auth.js';
 /**
  * A registry for all derivation classes.
  * Provides methods to access, validate, and retrieve derivation class definitions.
@@ -42,5 +43,5 @@ export declare class DERIVATIONS {
      */
     static isDerivation(name: string): boolean;
 }
-export { Derivation, CustomDerivation, BIP44Derivation, CHANGES, BIP49Derivation, BIP84Derivation, BIP86Derivation, CIP1852Derivation, ROLES, ElectrumDerivation, MoneroDerivation, HDWDerivation };
+export { Derivation, CustomDerivation, BIP44Derivation, CHANGES, BIP49Derivation, BIP84Derivation, BIP86Derivation, CIP1852Derivation, ROLES, ElectrumDerivation, MoneroDerivation, HDWDerivation, LNURLAuthDerivation };
 //# sourceMappingURL=index.d.ts.map

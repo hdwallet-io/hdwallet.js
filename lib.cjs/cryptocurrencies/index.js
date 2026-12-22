@@ -3,9 +3,9 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Compcoin = exports.ClubCoin = exports.Clams = exports.Chihuahua = exports.Celo = exports.Cardano = exports.Cannacoin = exports.CanadaECoin = exports.BritCoin = exports.Bolivarcoin = exports.BlockStamp = exports.Blocknode = exports.Blackcoin = exports.BitSend = exports.Bitcore = exports.BitcoinZ = exports.BitcoinSV = exports.BitcoinPrivate = exports.BitcoinPlus = exports.BitcoinGreen = exports.BitcoinGold = exports.BitcoinCashSLP = exports.BitcoinCash = exports.BitcoinAtom = exports.Bitcoin = exports.BitCloud = exports.Bismuth = exports.Binance = exports.BelaCoin = exports.BeetleCoin = exports.Bata = exports.Base = exports.BandProtocol = exports.Axelar = exports.Axe = exports.Avian = exports.Avalanche = exports.Auroracoin = exports.Asiacoin = exports.Aryacoin = exports.Artax = exports.Argoneum = exports.Arbitrum = exports.Aptos = exports.Anon = exports.Algorand = exports.AkashNetwork = exports.Adcoin = exports.Cryptocurrency = exports.CRYPTOCURRENCIES = void 0;
 exports.Hush = exports.HuobiToken = exports.Horizen = exports.Hempcoin = exports.Helleniccoin = exports.Harmony = exports.Gulden = exports.GroestlCoin = exports.Gridcoin = exports.GoByte = exports.GCRCoin = exports.GameCredits = exports.FujiCoin = exports.Foxdcoin = exports.Flux = exports.Flashcoin = exports.FIX = exports.Firstcoin = exports.Firo = exports.Filecoin = exports.FetchAI = exports.Feathercoin = exports.Fantom = exports.ExclusiveCoin = exports.Evrmore = exports.EuropeCoin = exports.Ethereum = exports.Ergo = exports.EOS = exports.Energi = exports.Elastos = exports.Einsteinium = exports.eGulden = exports.EDRCoin = exports.ECoin = exports.eCash = exports.dYdX = exports.Dogecoin = exports.Divi = exports.Digitalcoin = exports.DigiByte = exports.Diamond = exports.Denarius = exports.Defcoin = exports.DeepOnion = exports.Dash = exports.Crave = exports.CranePay = exports.CPUChain = exports.Cosmos = void 0;
-exports.Particl = exports.Osmosis = exports.Optimism = exports.Ontology = exports.Onix = exports.Omni = exports.OKTChain = exports.OKCash = exports.NuShares = exports.NuBits = exports.Novacoin = exports.NIX = exports.NineChronicles = exports.NewYorkCoin = exports.Neutron = exports.Neurocoin = exports.Neoscoin = exports.Neo = exports.Neblio = exports.Near = exports.Navcoin = exports.Nano = exports.Namecoin = exports.Myriadcoin = exports.MultiversX = exports.Monk = exports.Monero = exports.Monacoin = exports.Minexcoin = exports.Metis = exports.Megacoin = exports.Mazacoin = exports.Lynx = exports.Lkrcoin = exports.LitecoinZ = exports.LitecoinCash = exports.Litecoin = exports.Linx = exports.LBRYCredits = exports.Landcoin = exports.Komodo = exports.Kobocoin = exports.Kava = exports.Jumbucks = exports.IXCoin = exports.IRISnet = exports.InternetOfPeople = exports.InsaneCoin = exports.Injective = exports.Icon = void 0;
-exports.Vertcoin = exports.Verge = exports.VeChain = exports.Vcash = exports.Unobtanium = exports.UltimateSecureCash = exports.TWINS = exports.Tron = exports.TOACoin = exports.ThoughtAI = exports.Theta = exports.TheOpenNetwork = exports.Tezos = exports.Terra = exports.Syscoin = exports.Sui = exports.Sugarchain = exports.Stratis = exports.Stellar = exports.Stash = exports.Stafi = exports.Solarcoin = exports.Solana = exports.Smileycoin = exports.Slimcoin = exports.Shentu = exports.ShadowCash = exports.Secret = exports.Scribe = exports.Saluscoin = exports.Safecoin = exports.Rubycoin = exports.RSK = exports.Ritocoin = exports.Ripple = exports.Reddcoin = exports.Ravencoin = exports.Rapids = exports.Qtum = exports.Putincoin = exports.ProjectCoin = exports.Potcoin = exports.PoSWCoin = exports.Polygon = exports.Pivx = exports.Pinkcoin = exports.PiNetwork = exports.Phore = exports.Pesobit = exports.Peercoin = void 0;
-exports.ZooBC = exports.Zilliqa = exports.Zetacoin = exports.ZClassic = exports.Zcash = exports.Ycash = exports.XUEZ = exports.XinFin = exports.Wincoin = exports.Whitecoin = exports.Wagerr = exports.VPNCoin = exports.Voxels = exports.Vivo = exports.Viacoin = void 0;
+exports.Osmosis = exports.Optimism = exports.Ontology = exports.Onix = exports.Omni = exports.OKTChain = exports.OKCash = exports.NuShares = exports.NuBits = exports.Novacoin = exports.NIX = exports.NineChronicles = exports.NewYorkCoin = exports.Neutron = exports.Neurocoin = exports.Neoscoin = exports.Neo = exports.Neblio = exports.Near = exports.Navcoin = exports.Nano = exports.Namecoin = exports.Myriadcoin = exports.MultiversX = exports.Monk = exports.Monero = exports.Monacoin = exports.Minexcoin = exports.Metis = exports.Megacoin = exports.Mazacoin = exports.Lynx = exports.Lkrcoin = exports.LitecoinZ = exports.LitecoinCash = exports.Litecoin = exports.Linx = exports.LBRYCredits = exports.Landcoin = exports.Komodo = exports.Kobocoin = exports.Kava = exports.Jumbucks = exports.IXCoin = exports.IRISnet = exports.InternetOfPeople = exports.InternetComputer = exports.InsaneCoin = exports.Injective = exports.Icon = void 0;
+exports.Vcash = exports.Unobtanium = exports.UltimateSecureCash = exports.TWINS = exports.Tron = exports.Triangles = exports.TOACoin = exports.ThoughtAI = exports.Theta = exports.TheOpenNetwork = exports.Tezos = exports.Terra = exports.Syscoin = exports.Sui = exports.Sugarchain = exports.Stratis = exports.Stellar = exports.Stash = exports.Stafi = exports.Solarcoin = exports.Solana = exports.Smileycoin = exports.Slimcoin = exports.Shentu = exports.ShadowCash = exports.Secret = exports.Scribe = exports.Saluscoin = exports.Safecoin = exports.Rubycoin = exports.RSK = exports.Ritocoin = exports.Ripple = exports.Reddcoin = exports.Ravencoin = exports.Rapids = exports.Qtum = exports.Putincoin = exports.ProjectCoin = exports.Potcoin = exports.PoSWCoin = exports.Polygon = exports.Polkadot = exports.Pivx = exports.Pinkcoin = exports.PiNetwork = exports.Phore = exports.Pesobit = exports.Peercoin = exports.Particl = void 0;
+exports.ZooBC = exports.Zilliqa = exports.Zetacoin = exports.ZClassic = exports.Zcash = exports.Ycash = exports.XUEZ = exports.XinFin = exports.Wincoin = exports.Whitecoin = exports.Wagerr = exports.VPNCoin = exports.Voxels = exports.Vivo = exports.Viacoin = exports.Vertcoin = exports.Verge = exports.VeChain = void 0;
 exports.getCryptocurrency = getCryptocurrency;
 const cryptocurrency_js_1 = require("./cryptocurrency.js");
 Object.defineProperty(exports, "Cryptocurrency", { enumerable: true, get: function () { return cryptocurrency_js_1.Cryptocurrency; } });
@@ -211,6 +211,8 @@ const injective_js_1 = require("./injective.js");
 Object.defineProperty(exports, "Injective", { enumerable: true, get: function () { return injective_js_1.Injective; } });
 const insanecoin_js_1 = require("./insanecoin.js");
 Object.defineProperty(exports, "InsaneCoin", { enumerable: true, get: function () { return insanecoin_js_1.InsaneCoin; } });
+const internetcomputer_js_1 = require("./internetcomputer.js");
+Object.defineProperty(exports, "InternetComputer", { enumerable: true, get: function () { return internetcomputer_js_1.InternetComputer; } });
 const internetofpeople_js_1 = require("./internetofpeople.js");
 Object.defineProperty(exports, "InternetOfPeople", { enumerable: true, get: function () { return internetofpeople_js_1.InternetOfPeople; } });
 const irisnet_js_1 = require("./irisnet.js");
@@ -317,6 +319,8 @@ const pinkcoin_js_1 = require("./pinkcoin.js");
 Object.defineProperty(exports, "Pinkcoin", { enumerable: true, get: function () { return pinkcoin_js_1.Pinkcoin; } });
 const pivx_js_1 = require("./pivx.js");
 Object.defineProperty(exports, "Pivx", { enumerable: true, get: function () { return pivx_js_1.Pivx; } });
+const polkadot_js_1 = require("./polkadot.js");
+Object.defineProperty(exports, "Polkadot", { enumerable: true, get: function () { return polkadot_js_1.Polkadot; } });
 const polygon_js_1 = require("./polygon.js");
 Object.defineProperty(exports, "Polygon", { enumerable: true, get: function () { return polygon_js_1.Polygon; } });
 const poswcoin_js_1 = require("./poswcoin.js");
@@ -389,6 +393,8 @@ const thoughtai_js_1 = require("./thoughtai.js");
 Object.defineProperty(exports, "ThoughtAI", { enumerable: true, get: function () { return thoughtai_js_1.ThoughtAI; } });
 const toacoin_js_1 = require("./toacoin.js");
 Object.defineProperty(exports, "TOACoin", { enumerable: true, get: function () { return toacoin_js_1.TOACoin; } });
+const triangles_js_1 = require("./triangles.js");
+Object.defineProperty(exports, "Triangles", { enumerable: true, get: function () { return triangles_js_1.Triangles; } });
 const tron_js_1 = require("./tron.js");
 Object.defineProperty(exports, "Tron", { enumerable: true, get: function () { return tron_js_1.Tron; } });
 const twins_js_1 = require("./twins.js");
@@ -539,6 +545,7 @@ class CRYPTOCURRENCIES {
         [icon_js_1.Icon.NAME]: icon_js_1.Icon,
         [injective_js_1.Injective.NAME]: injective_js_1.Injective,
         [insanecoin_js_1.InsaneCoin.NAME]: insanecoin_js_1.InsaneCoin,
+        [internetcomputer_js_1.InternetComputer.NAME]: internetcomputer_js_1.InternetComputer,
         [internetofpeople_js_1.InternetOfPeople.NAME]: internetofpeople_js_1.InternetOfPeople,
         [irisnet_js_1.IRISnet.NAME]: irisnet_js_1.IRISnet,
         [ixcoin_js_1.IXCoin.NAME]: ixcoin_js_1.IXCoin,
@@ -592,6 +599,7 @@ class CRYPTOCURRENCIES {
         [pinetwork_js_1.PiNetwork.NAME]: pinetwork_js_1.PiNetwork,
         [pinkcoin_js_1.Pinkcoin.NAME]: pinkcoin_js_1.Pinkcoin,
         [pivx_js_1.Pivx.NAME]: pivx_js_1.Pivx,
+        [polkadot_js_1.Polkadot.NAME]: polkadot_js_1.Polkadot,
         [polygon_js_1.Polygon.NAME]: polygon_js_1.Polygon,
         [poswcoin_js_1.PoSWCoin.NAME]: poswcoin_js_1.PoSWCoin,
         [potcoin_js_1.Potcoin.NAME]: potcoin_js_1.Potcoin,
@@ -628,6 +636,7 @@ class CRYPTOCURRENCIES {
         [theta_js_1.Theta.NAME]: theta_js_1.Theta,
         [thoughtai_js_1.ThoughtAI.NAME]: thoughtai_js_1.ThoughtAI,
         [toacoin_js_1.TOACoin.NAME]: toacoin_js_1.TOACoin,
+        [triangles_js_1.Triangles.NAME]: triangles_js_1.Triangles,
         [tron_js_1.Tron.NAME]: tron_js_1.Tron,
         [twins_js_1.TWINS.NAME]: twins_js_1.TWINS,
         [ultimatesecurecash_js_1.UltimateSecureCash.NAME]: ultimatesecurecash_js_1.UltimateSecureCash,

@@ -17,6 +17,7 @@ const exceptions_js_1 = require("../exceptions.js");
 class P2WPKHAddress extends address_js_1.Address {
     static hrp = index_js_2.Bitcoin.NETWORKS.MAINNET.HRP;
     static witnessVersion = index_js_2.Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH;
+    static witnessProgramLength = 20;
     /**
      * Returns the display name of this address type.
      * @returns {string} Name of the address type ("P2WPKH").
@@ -57,7 +58,13 @@ class P2WPKHAddress extends address_js_1.Address {
         const hrp = options.hrp ?? this.hrp;
         const [witnessVersion, decoded] = (0, segwit_bech32_js_1.segwitDecode)(hrp, address);
         if (!decoded) {
-            throw new exceptions_js_1.AddressError('Invalid address decoding');
+            throw new exceptions_js_1.AddressError('Invalid SegWit address');
+        }
+        if (witnessVersion !== this.witnessVersion) {
+            throw new exceptions_js_1.AddressError(`Invalid witness version (expected: ${this.witnessVersion}, got: ${witnessVersion})`);
+        }
+        if (decoded.length !== this.witnessProgramLength) {
+            throw new exceptions_js_1.AddressError(`Invalid length (expected: ${this.witnessProgramLength}, got: ${decoded.length})`);
         }
         return (0, utils_js_1.bytesToString)(decoded);
     }

@@ -24,6 +24,7 @@ export declare class HDWallet {
     private semantic?;
     private mode?;
     private mnemonicType?;
+    private legacy;
     private publicKeyType?;
     private cardanoType?;
     private checksum;
@@ -157,6 +158,12 @@ export declare class HDWallet {
      * @returns Mnemonic type string or null.
      */
     getMnemonicType(): string | null;
+    /**
+     * Whether Electrum-V2 mnemonics are opened with the normalization of earlier hdwallet versions
+     * (the `legacy` option) instead of Electrum's.
+     * @returns True for the legacy normalization, false for Electrum's.
+     */
+    getLegacy(): boolean;
     /**
      * Get language of mnemonic.
      * @returns Language string or null.

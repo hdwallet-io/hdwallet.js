@@ -18,6 +18,7 @@ export interface MnemonicOptionsInterface {
     bip39Index?: Record<string, number>;
     ev1List?: string[];
     ev1Index?: Record<string, number>;
+    legacy?: boolean;
 }
 export interface AlgorandMnemonicWordsInterface {
     TWENTY_FIVE: number;
@@ -90,6 +91,7 @@ export interface SeedOptionsInterface {
     passphrase?: string | null;
     cardanoType?: string;
     mnemonicType?: string;
+    legacy?: boolean;
 }
 export interface DerivationOptionsInterface {
     path?: string;
@@ -102,6 +104,8 @@ export interface DerivationOptionsInterface {
     minor?: IndexType;
     major?: IndexType;
     ecc?: any;
+    hashingKey?: string | Uint8Array;
+    domain?: string;
 }
 export interface HDOptionsInterface {
     ecc?: any;
@@ -196,6 +200,7 @@ export interface HDWalletOptionsInterface {
     cardanoType?: string;
     mode?: string;
     mnemonicType?: string;
+    legacy?: boolean;
     checksum?: boolean;
     addressType?: string;
     addressPrefix?: string;

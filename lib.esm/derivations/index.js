@@ -9,6 +9,7 @@ import { CIP1852Derivation, ROLES } from './cip1852.js';
 import { ElectrumDerivation } from './electrum.js';
 import { MoneroDerivation } from './monero.js';
 import { HDWDerivation } from './hdw.js';
+import { LNURLAuthDerivation } from './lnurl-auth.js';
 import { DerivationError } from '../exceptions.js';
 /**
  * A registry for all derivation classes.
@@ -28,7 +29,8 @@ export class DERIVATIONS {
         [CIP1852Derivation.getName()]: CIP1852Derivation,
         [ElectrumDerivation.getName()]: ElectrumDerivation,
         [MoneroDerivation.getName()]: MoneroDerivation,
-        [HDWDerivation.getName()]: HDWDerivation
+        [HDWDerivation.getName()]: HDWDerivation,
+        [LNURLAuthDerivation.getName()]: LNURLAuthDerivation
     };
     /**
      * Returns all available derivation names.
@@ -65,5 +67,5 @@ export class DERIVATIONS {
         return this.dictionary.hasOwnProperty(name);
     }
 }
-export { Derivation, CustomDerivation, BIP44Derivation, CHANGES, BIP49Derivation, BIP84Derivation, BIP86Derivation, CIP1852Derivation, ROLES, ElectrumDerivation, MoneroDerivation, HDWDerivation };
+export { Derivation, CustomDerivation, BIP44Derivation, CHANGES, BIP49Derivation, BIP84Derivation, BIP86Derivation, CIP1852Derivation, ROLES, ElectrumDerivation, MoneroDerivation, HDWDerivation, LNURLAuthDerivation };
 //# sourceMappingURL=index.js.map

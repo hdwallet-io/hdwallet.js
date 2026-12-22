@@ -31,9 +31,11 @@ export class BIP39Seed extends Seed {
         if (!BIP39Mnemonic.isValid(phrase)) {
             throw new MnemonicError(`Invalid ${this.getName()} mnemonic words`);
         }
+        // BIP39 hashes the NFKD form of the words, so composed accents and other whitespace give the same seed
+        const normalizedPhrase = BIP39Mnemonic.normalize(phrase).join(' ');
         const saltBase = this.seedSaltModifier + (options.passphrase ?? '');
         const salt = saltBase.normalize('NFKD');
-        const seedBytes = pbkdf2HmacSha512(phrase, salt, this.seedPbkdf2Rounds);
+        const seedBytes = pbkdf2HmacSha512(normalizedPhrase, salt, this.seedPbkdf2Rounds);
         return bytesToString(seedBytes);
     }
 }

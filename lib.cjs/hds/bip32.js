@@ -158,6 +158,12 @@ class BIP32HD extends hd_js_1.HD {
             throw new exceptions_js_1.XPrivateKeyError('Invalid root extended(x) private key');
         }
         const [version, depth, parentFingerprint, index, chainCode, key] = (0, keys_js_1.deserialize)(xprv, encoded);
+        if (key[0] !== 0x00) {
+            throw new exceptions_js_1.XPrivateKeyError('Invalid extended(x) private key, private key data must start with 0x00');
+        }
+        if (depth === 0 && (parentFingerprint.some((byte) => byte !== 0) || index !== 0)) {
+            throw new exceptions_js_1.XPrivateKeyError('Invalid extended(x) private key, zero depth with non-zero parent fingerprint or index');
+        }
         this.rootChainCode = chainCode;
         this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(key.slice(1));
         this.rootPublicKey = this.rootPrivateKey.getPublicKey();
@@ -193,6 +199,9 @@ class BIP32HD extends hd_js_1.HD {
             throw new exceptions_js_1.XPublicKeyError('Invalid root extended(x) public key');
         }
         const [version, depth, parentFingerprint, index, chainCode, key] = (0, keys_js_1.deserialize)(xpub, encoded);
+        if (depth === 0 && (parentFingerprint.some((byte) => byte !== 0) || index !== 0)) {
+            throw new exceptions_js_1.XPublicKeyError('Invalid extended(x) public key, zero depth with non-zero parent fingerprint or index');
+        }
         this.rootChainCode = chainCode;
         this.rootPublicKey = this.ecc.PUBLIC_KEY.fromBytes(key);
         this.rootDepth = depth;
