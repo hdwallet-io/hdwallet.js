@@ -32,7 +32,7 @@ A complete Hierarchical Deterministic (HD) Wallet generator for 200+ cryptocurre
    * - Features
      - Protocols
    * - Cryptocurrencies
-     - `#supported-cryptocurrencies <https://hdwallet.io/cryptocurrencies>`_
+     - `#supported-cryptocurrencies <https://hdwallet.io/#cryptocurrencies>`_
    * - Entropies
      - ``Algorand``, ``BIP39``, ``Electrum-V1``, ``Electrum-V2``, ``Monero``
    * - Mnemonics
