@@ -16,25 +16,25 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **New Additions:**
 
-- Add: Internet-Computer cryptocurrency with the `account-id` (default, as Trust Wallet and exchanges show it) and `principal` addresses. @meherett
-- Add: Polkadot cryptocurrency for Ed25519 accounts, with SS58 addresses on any network format (`0` Polkadot, `2` Kusama, `42` Substrate); Sr25519 (the Polkadot.js default) is not supported yet. @itsm3abena
-- Add: Triangles cryptocurrency with SLIP-0044 coin type 2223. @SamiAhmed7777
-- Add: LNURL-Auth (LUD-05) linking key derivation. @itsm3abena
-- Add: SegWit addresses, message prefix and testnet to Mazacoin. @SamiAhmed7777
-- Add: `legacy` option of Electrum-V2 (`ElectrumV2Mnemonic`, `ElectrumV2Seed` and `HDWallet`), which opens mnemonics made by 1.0.0-beta.14 and earlier with their old normalization. @meherett
-- Add: Polkadot to the Trust Wallet client, and tests of all cryptocurrencies against python-hdwallet v3.8.0. @meherett
+- Add: Internet-Computer cryptocurrency with the `account-id` (default, as Trust Wallet and exchanges show it) and `principal` addresses. [@meherett](https://github.com/meherett)
+- Add: Polkadot cryptocurrency for Ed25519 accounts, with SS58 addresses on any network format (`0` Polkadot, `2` Kusama, `42` Substrate); Sr25519 (the Polkadot.js default) is not supported yet. [@itsm3abena](https://github.com/itsm3abena)
+- Add: Triangles cryptocurrency with SLIP-0044 coin type 2223. [@SamiAhmed7777](https://github.com/SamiAhmed7777)
+- Add: LNURL-Auth (LUD-05) linking key derivation. [@itsm3abena](https://github.com/itsm3abena)
+- Add: SegWit addresses, message prefix and testnet to Mazacoin. [@SamiAhmed7777](https://github.com/SamiAhmed7777)
+- Add: `legacy` option of Electrum-V2 (`ElectrumV2Mnemonic`, `ElectrumV2Seed` and `HDWallet`), which opens mnemonics made by 1.0.0-beta.14 and earlier with their old normalization. [@meherett](https://github.com/meherett)
+- Add: Polkadot to the Trust Wallet client, and tests of all cryptocurrencies against python-hdwallet v3.8.0. [@meherett](https://github.com/meherett)
 
 **Fix Bugs:**
 
-- Fix: Electrum-V2 mnemonics and passphrases are normalized like Electrum's `normalize_text` (lower case, accents removed, no spaces between CJK characters), so mnemonics with accents or CJK words give the same seed as Electrum. Some Spanish and Chinese mnemonics made by earlier versions are no longer valid; open them with `legacy: true`. @mounirrquiba
-- Fix: Electrum-V2 mnemonics that are also valid BIP39 mnemonics are accepted, like Electrum does; they are still never generated. @gtsmmst
-- Fix: `BIP39Seed.fromMnemonic` hashes the NFKD-normalized mnemonic, as BIP39 requires. @mounirrquiba
-- Fix: BIP32 rejects the invalid extended keys of test vector 5. @mounirrquiba
-- Fix: Bech32 and SegWit address decoding raises an error for invalid addresses, and P2WPKH & P2WSH decoding checks the witness version and program length. @gtsmmst @mounirrquiba
+- Fix: Electrum-V2 mnemonics and passphrases are normalized like Electrum's `normalize_text` (lower case, accents removed, no spaces between CJK characters), so mnemonics with accents or CJK words give the same seed as Electrum. Some Spanish and Chinese mnemonics made by earlier versions are no longer valid; open them with `legacy: true`. [@mounirrquiba](https://github.com/mounirrquiba)
+- Fix: Electrum-V2 mnemonics that are also valid BIP39 mnemonics are accepted, like Electrum does; they are still never generated. [@gtsmmst](https://github.com/gtsmmst)
+- Fix: `BIP39Seed.fromMnemonic` hashes the NFKD-normalized mnemonic, as BIP39 requires. [@mounirrquiba](https://github.com/mounirrquiba)
+- Fix: BIP32 rejects the invalid extended keys of test vector 5. [@mounirrquiba](https://github.com/mounirrquiba)
+- Fix: Bech32 and SegWit address decoding raises an error for invalid addresses, and P2WPKH & P2WSH decoding checks the witness version and program length. [@gtsmmst](https://github.com/gtsmmst) [@mounirrquiba](https://github.com/mounirrquiba)
 
 **Enhancements:**
 
-- Update: documentation cryptocurrencies table, generated from the library like python-hdwallet's. @meherett
+- Update: documentation cryptocurrencies table, generated from the library like python-hdwallet's. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.14](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.14) (2026-12-14)
 
@@ -42,7 +42,7 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **New Additions:**
 
-- Add: [@hdwallet/bip38](https://github.com/hdwallet-io/hdwallet.js/tree/master/packages/bip38) package, a TypeScript port of python-bip38, released with `@hdwallet/core` under the same version. @meherett
+- Add: [@hdwallet/bip38](https://github.com/hdwallet-io/hdwallet.js/tree/master/packages/bip38) package, a TypeScript port of python-bip38, released with `@hdwallet/core` under the same version. [@meherett](https://github.com/meherett)
   - BIP38 encrypt & decrypt of Wallet Import Format (WIF) keys, without EC multiply
   - EC multiply, with intermediate codes (with or without lot & sequence), new encrypted WIFs & confirmation codes
   - Every cryptocurrency of `@hdwallet/core` that supports BIP38, on each of its networks
@@ -55,18 +55,18 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **New Additions:**
 
-- Add: native Node.js ES module support, so `import` works in Node.js and not only in bundlers & CommonJS. @meherett
-- Add: tests of all cryptocurrencies against python-hdwallet v3.7.0 addresses, coin types & paths. @meherett
+- Add: native Node.js ES module support, so `import` works in Node.js and not only in bundlers & CommonJS. [@meherett](https://github.com/meherett)
+- Add: tests of all cryptocurrencies against python-hdwallet v3.7.0 addresses, coin types & paths. [@meherett](https://github.com/meherett)
 
 **Fix Bugs:**
 
-- Fix: Neutron coin type, which was missing, so Neutron used `m/44'/undefined'/0'/0/0` and a wrong address. @meherett
-- Fix: Pi-Network address types, which made every Pi-Network address fail. @meherett
-- Fix: Base coin type into its own SLIP-44 entry, instead of the Arbitrum one with the same value. @meherett
+- Fix: Neutron coin type, which was missing, so Neutron used `m/44'/undefined'/0'/0/0` and a wrong address. [@meherett](https://github.com/meherett)
+- Fix: Pi-Network address types, which made every Pi-Network address fail. [@meherett](https://github.com/meherett)
+- Fix: Base coin type into its own SLIP-44 entry, instead of the Arbitrum one with the same value. [@meherett](https://github.com/meherett)
 
 **Enhancements:**
 
-- Drop: online web app, moved into [hdwallet-online](https://github.com/hdwallet-io/hdwallet-online). @meherett
+- Drop: online web app, moved into [hdwallet-online](https://github.com/hdwallet-io/hdwallet-online). [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.12](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.12) (2026-12-11)
 
@@ -81,38 +81,38 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **New Additions:**
 
-- Add: CashAddr addresses for Bitcoin Cash, Bitcoin-Cash-SLP & eCash (`bitcoincash:q...`), with a spec-compliant CashAddr codec. @meherett
-- Add: CashTokens token-aware CashAddr addresses for Bitcoin Cash, with `addressType: 'token'` (`bitcoincash:z...`). @hantyrram
-- Add: Bismuth cryptocurrency with `Bis1` mainnet & `tBis` testnet P2PKH addresses. @alias-bitsignal
-- Add: The-Open-Network cryptocurrency with `v4r2` & `v5r1` wallet addresses, bounceable and non-bounceable, on mainnet & testnet. @itsm3abena
-- Add: Trust Wallet client example, which generates the Trust Wallet The-Open-Network wallet (`clients/trust-wallet.ts`). @meherett
-- Add: Algorand HD test. @axiom90
-- Add: tests of base58, hashes, extended keys, exceptions, symbols, Stellar SEP-0005 vectors, derivation depth and hardened derivation from an xpublic key. @meherett
+- Add: CashAddr addresses for Bitcoin Cash, Bitcoin-Cash-SLP & eCash (`bitcoincash:q...`), with a spec-compliant CashAddr codec. [@meherett](https://github.com/meherett)
+- Add: CashTokens token-aware CashAddr addresses for Bitcoin Cash, with `addressType: 'token'` (`bitcoincash:z...`). [@hantyrram](https://github.com/hantyrram)
+- Add: Bismuth cryptocurrency with `Bis1` mainnet & `tBis` testnet P2PKH addresses. [@alias-bitsignal](https://github.com/alias-bitsignal)
+- Add: The-Open-Network cryptocurrency with `v4r2` & `v5r1` wallet addresses, bounceable and non-bounceable, on mainnet & testnet. [@itsm3abena](https://github.com/itsm3abena)
+- Add: Trust Wallet client example, which generates the Trust Wallet The-Open-Network wallet (`clients/trust-wallet.ts`). [@meherett](https://github.com/meherett)
+- Add: Algorand HD test. [@axiom90](https://github.com/axiom90)
+- Add: tests of base58, hashes, extended keys, exceptions, symbols, Stellar SEP-0005 vectors, derivation depth and hardened derivation from an xpublic key. [@meherett](https://github.com/meherett)
 
 **Enhancements:**
 
-- Change: Bitcoin Cash & Bitcoin-Cash-SLP default address into CashAddr, the same as python-hdwallet. @meherett
-- Change: Bitcoin Cash, Bitcoin-Cash-SLP & eCash dumps keys like python-hdwallet (`std-bitcoincash`, `token-bitcoincash`, ...). @meherett
-- Change: CI into separate tests & publish workflows; releases are published to npm with Trusted Publishing & provenance, and to GitHub with the same `dist` files. @meherett
-- Update: tests on Node.js 22, 24 & 26 (Node.js 20 is end-of-life). @meherett
-- Update: documentation examples, links & tables. @itsm3abena
-- Update: README donation section. @meherett
-- Drop: SegWit address types of Bitcoin Cash, Bitcoin-Cash-SLP & eCash, which have no SegWit. @meherett
-- Drop: unused `useDefaultPath` option of HDWallet. @meherett
+- Change: Bitcoin Cash & Bitcoin-Cash-SLP default address into CashAddr, the same as python-hdwallet. [@meherett](https://github.com/meherett)
+- Change: Bitcoin Cash, Bitcoin-Cash-SLP & eCash dumps keys like python-hdwallet (`std-bitcoincash`, `token-bitcoincash`, ...). [@meherett](https://github.com/meherett)
+- Change: CI into separate tests & publish workflows; releases are published to npm with Trusted Publishing & provenance, and to GitHub with the same `dist` files. [@meherett](https://github.com/meherett)
+- Update: tests on Node.js 22, 24 & 26 (Node.js 20 is end-of-life). [@meherett](https://github.com/meherett)
+- Update: documentation examples, links & tables. [@itsm3abena](https://github.com/itsm3abena)
+- Update: README donation section. [@meherett](https://github.com/meherett)
+- Drop: SegWit address types of Bitcoin Cash, Bitcoin-Cash-SLP & eCash, which have no SegWit. [@meherett](https://github.com/meherett)
+- Drop: unused `useDefaultPath` option of HDWallet. [@meherett](https://github.com/meherett)
 
 **Fix Bugs:**
 
-- Fix: invalid Stellar addresses, which were encoded with the secret seed version byte (`S...`) instead of the account ID one (`G...`). @meherett
-- Fix: derivations deeper than 255, which serialized their extended keys as `null`; they now throw `DerivationError`. @meherett
-- Fix: Nano address decode, which accepts the legacy `xrb_` prefix and rejects nonzero padding bits. @dhyabi2
-- Fix: random BIP39 mnemonic language test, which failed when a mnemonic was valid in more than one wordlist. @meherett
-- Fix: extended key tests, which passed `strict` as the `encoded` argument. @meherett
+- Fix: invalid Stellar addresses, which were encoded with the secret seed version byte (`S...`) instead of the account ID one (`G...`). [@meherett](https://github.com/meherett)
+- Fix: derivations deeper than 255, which serialized their extended keys as `null`; they now throw `DerivationError`. [@meherett](https://github.com/meherett)
+- Fix: Nano address decode, which accepts the legacy `xrb_` prefix and rejects nonzero padding bits. [@dhyabi2](https://github.com/dhyabi2)
+- Fix: random BIP39 mnemonic language test, which failed when a mnemonic was valid in more than one wordlist. [@meherett](https://github.com/meherett)
+- Fix: extended key tests, which passed `strict` as the `encoded` argument. [@meherett](https://github.com/meherett)
 
 **Dependencies:**
 
-- Update: `@noble/curves` 1.9.7, `@noble/hashes` 1.8.2 & `tslib` 2.9.1 packages. @meherett
-- Update: `cbor2` 2.4.0 package, pinned since newer versions can't be bundled into `dist` by Rollup 2. @meherett
-- Update: `rollup` 2.80.0, `ts-jest` 29.4.15, `typedoc` 0.28.20 & `tsx` dev packages. @meherett
+- Update: `@noble/curves` 1.9.7, `@noble/hashes` 1.8.2 & `tslib` 2.9.1 packages. [@meherett](https://github.com/meherett)
+- Update: `cbor2` 2.4.0 package, pinned since newer versions can't be bundled into `dist` by Rollup 2. [@meherett](https://github.com/meherett)
+- Update: `rollup` 2.80.0, `ts-jest` 29.4.15, `typedoc` 0.28.20 & `tsx` dev packages. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.11](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.11) (2025-10-30)
 
@@ -120,19 +120,19 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **New Additions:**
 
-- Add: unit-tests and documentations. @axiom90 @itsm3abena
+- Add: unit-tests and documentations. [@axiom90](https://github.com/axiom90) [@itsm3abena](https://github.com/itsm3abena)
 
 **Enhancements:**
 
-- Modify: `getDump` passphrase for Electrum v1/v2 & Monero HDs. @meherett
-- Update: all blake2b implementation doc strings. @meherett
-- Drop: `make.bat` & `Makefile` docs builder commands. @meherett
-- Drop: `sphinx-click` extension from docs. @meherett
+- Modify: `getDump` passphrase for Electrum v1/v2 & Monero HDs. [@meherett](https://github.com/meherett)
+- Update: all blake2b implementation doc strings. [@meherett](https://github.com/meherett)
+- Drop: `make.bat` & `Makefile` docs builder commands. [@meherett](https://github.com/meherett)
+- Drop: `sphinx-click` extension from docs. [@meherett](https://github.com/meherett)
 
 **Fix Bugs:**
 
-- Fix: typo error of wif-type in HDWallet class. @meherett
-- Fix: ArrayBufferLike issue of BIP32HD & AlgorandHD. @meherett
+- Fix: typo error of wif-type in HDWallet class. [@meherett](https://github.com/meherett)
+- Fix: ArrayBufferLike issue of BIP32HD & AlgorandHD. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.10](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.10) (2025-08-03)
 
@@ -140,11 +140,11 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **New Additions:**
 
-- Add: cryptocurrency symbol values. @meherett
+- Add: cryptocurrency symbol values. [@meherett](https://github.com/meherett)
 
 **Fix Bugs:**
 
-- Fix: SLIP-0044 import issue. @meherett
+- Fix: SLIP-0044 import issue. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.9](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.9) (2025-08-03)
 
@@ -152,11 +152,11 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **Enhancements:**
 
-- Remove: Coin-Type handling in `BIP44Derivation` cleanup. @meherett
+- Remove: Coin-Type handling in `BIP44Derivation` cleanup. [@meherett](https://github.com/meherett)
 
 **Fix Bugs:**
 
-- Fix: `fromDerivation`, `updateDerivation` & `cleanDerivation` funcs of HD implementation. @meherett
+- Fix: `fromDerivation`, `updateDerivation` & `cleanDerivation` funcs of HD implementation. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.8](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.8) (2025-08-02)
 
@@ -170,17 +170,17 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **New Additions:**
 
-- Add: Algorand foundation xHD (AlgorandHD) implementation. @meherett
+- Add: Algorand foundation xHD (AlgorandHD) implementation. [@meherett](https://github.com/meherett)
 
 **Enhancements:**
 
-- Modify: BIP32 HD to accept custom ECC on HDWallet class. @meherett
-- Change: default Algorand cryptocurrency ECC to `Kholaw-Ed25519`. @meherett
-- Update: retrieve ECC name from HD class in HDWallet. @meherett
+- Modify: BIP32 HD to accept custom ECC on HDWallet class. [@meherett](https://github.com/meherett)
+- Change: default Algorand cryptocurrency ECC to `Kholaw-Ed25519`. [@meherett](https://github.com/meherett)
+- Update: retrieve ECC name from HD class in HDWallet. [@meherett](https://github.com/meherett)
 
 **Fix Bugs:**
 
-- Fix: Wallet Import Format (WIF) default value in `BIP32HD`. @meherett
+- Fix: Wallet Import Format (WIF) default value in `BIP32HD`. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.7](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.7) (2025-07-21)
 
@@ -188,13 +188,13 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **Improvements:**
 
-- Drop: `checksome` param in MoneroMnemonic `fromWords` func. @meherett
+- Drop: `checksome` param in MoneroMnemonic `fromWords` func. [@meherett](https://github.com/meherett)
 
 **Fix Bugs:**
 
-- Fix: serialize issue for Cardano extended private-key. @meherett
-- Fix: `Ergo` & `Monero` address network name. @meherett
-- Fix: CardanoHD `from_seed` bytes & `parentFingerprint` issue. @meherett
+- Fix: serialize issue for Cardano extended private-key. [@meherett](https://github.com/meherett)
+- Fix: `Ergo` & `Monero` address network name. [@meherett](https://github.com/meherett)
+- Fix: CardanoHD `from_seed` bytes & `parentFingerprint` issue. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.6](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.6) (2025-07-18)
 
@@ -202,9 +202,9 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **Enhancements:**
 
-- Add: default address setup based on HDs in hdwallet.ts. @meherett
-- Update: Solana default derivation path to `m/44'/${Solana.COIN_TYPE}'/0'/0'`. @meherett
-- Modify: return type of `getDumps` to `any` in hdwallet.ts. @meherett
+- Add: default address setup based on HDs in hdwallet.ts. [@meherett](https://github.com/meherett)
+- Update: Solana default derivation path to `m/44'/${Solana.COIN_TYPE}'/0'/0'`. [@meherett](https://github.com/meherett)
+- Modify: return type of `getDumps` to `any` in hdwallet.ts. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.5](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.5) (2025-07-09)
 
@@ -212,11 +212,11 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **Enhancements:**
 
-- Update: separate import to reduce bundle size of `@taichunmin/crc` package. @taichunmin
+- Update: separate import to reduce bundle size of `@taichunmin/crc` package. [@taichunmin](https://github.com/taichunmin)
 
 **Fix Bugs:**
 
-- Fix: Monero HD get network name issue. @meherett
+- Fix: Monero HD get network name issue. [@meherett](https://github.com/meherett)
 
 **Closed Pull-requests:**
 
@@ -228,11 +228,11 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **Improvements:**
 
-- Drop: `Buffer.from` & use `toBuffer` function. @meherett
+- Drop: `Buffer.from` & use `toBuffer` function. [@meherett](https://github.com/meherett)
 
 **Fix Bugs:**
 
-- Fix: HDWallet derivation to public type. @meherett
+- Fix: HDWallet derivation to public type. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.3](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.3) (2025-07-02)
 
@@ -240,7 +240,7 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **Fix Bugs:**
 
-- Fix: network name issue in constructor HDWallet class. @meherett
+- Fix: network name issue in constructor HDWallet class. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.2](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.2) (2025-07-02)
 
@@ -248,12 +248,12 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **New Additions:**
 
-- Add: `SEMANTICS` for extended keys in all cryptocurrencies. @meherett
+- Add: `SEMANTICS` for extended keys in all cryptocurrencies. [@meherett](https://github.com/meherett)
 
 **Improvements:**
 
-- Modify: drop `getName()` function & changed to `NAME` variable for all networks. @meherett
-- Add: `chars` param for `generatePassphrase()` function in utils. @meherett
+- Modify: drop `getName()` function & changed to `NAME` variable for all networks. [@meherett](https://github.com/meherett)
+- Add: `chars` param for `generatePassphrase()` function in utils. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.1](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.1) (2025-06-15)
 
@@ -261,7 +261,7 @@ The first stable release, with everything of python-hdwallet v3.8.0.
 
 **New Additions:**
 
-- Add: `dist` on files / package.json. @meherett
+- Add: `dist` on files / package.json. [@meherett](https://github.com/meherett)
 
 ## [1.0.0-beta.0](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0-beta.0) (2025-06-12)
 
