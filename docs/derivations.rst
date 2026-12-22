@@ -28,6 +28,8 @@ Derivations
         - :js:class:`monero.MoneroDerivation`
       * - HDW
         - :js:class:`hdw.HDWDerivation`
+      * - LNURL-Auth
+        - :js:class:`lnurl-auth.LNURLAuthDerivation`
         
 .. js:autoclass:: derivation.Derivation
    :members:
@@ -424,3 +426,22 @@ Derivations
    console.log(derivation.getMajor());
    // Output: 0
 
+.. js:autoclass:: lnurl-auth.LNURLAuthDerivation
+   :members:
+
+.. code-block:: javascript
+
+   const { DERIVATIONS, LNURLAuthDerivation } = await import('./src/derivations/index.js');
+   DERIVATIONS.getDerivationClass('LNURL-Auth') === LNURLAuthDerivation
+   // Output: true
+   // The wallet has one hashing key, at the m/138'/0 path
+   const derivation = new LNURLAuthDerivation();
+   console.log(derivation.getPath());
+   // Output: m/138'/0
+   // Every service domain name has its own linking key path, from the hashing key's private key
+   derivation.fromHashingKey('68febe924cddfedcbbbcf2e82e6c37cbd462630e13abc4a77255d23432d8cb18', 'site.com');
+   console.log(derivation.getPath());
+   // Output: m/138'/79655297'/2016792201/271330487/1364589443'
+   derivation.clean();
+   console.log(derivation.getPath());
+   // Output: m/138'/0

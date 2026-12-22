@@ -120,6 +120,8 @@ export interface DerivationOptionsInterface {
   minor?: IndexType;
   major?: IndexType;
   ecc?: any;
+  hashingKey?: string | Uint8Array;
+  domain?: string;
 }
 
 export interface HDOptionsInterface {
