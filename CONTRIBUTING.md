@@ -11,21 +11,15 @@ To get started, just fork this repo, clone it locally, and run:
 npm install
 ```
 
-## Testing
-
-You can run the tests with:
-
-```shell
-npm run test
-```
-
-To see the coverage:
-
-```shell
-npm run test:coverage
-```
-
 ## Pull Request
+
+Please keep the number of pull requests small, so each one can be reviewed and merged:
+
+- Open at most **3 pull requests** at a time. Wait for them to be reviewed before opening more.
+- Group related fixes into **one pull request**, with each fix as its own commit (`Fix: ...`, `Add: ...`).
+- Rebase on the latest `master` before opening it, and run the tests (see [Testing](#testing)).
+
+Pull requests beyond these limits may be closed with a request to combine them.
 
 Add notes for pushing your branch:
 
@@ -50,6 +44,26 @@ git push origin new-feature
 - Include any relevant documentation updates
 
 GitHub's documentation for working on pull requests is [available here](https://help.github.com/articles/about-pull-requests).
+
+## Testing
+
+You can run the tests with:
+
+```shell
+npm run test
+```
+
+To see the coverage:
+
+```shell
+npm run test:coverage
+```
+
+The tests of the browser builds (`tests/dist.test.ts`) need the builds of your changes first:
+
+```shell
+npm run build && npm run dist
+```
 
 ## License
 
