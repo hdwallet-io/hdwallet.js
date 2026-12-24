@@ -53,12 +53,12 @@ Modern module build, `import …` straight in the browser or any ESM-aware bundl
 </script>
 ```
 
-#### UDM
+#### UMD
 
 Standalone browser build, load via `<script>` and access as `window.hdwallet`.
 
 ```html
-<script src="./dist/hdwallet.udm.min.js" type="text/javascript"></script>
+<script src="./dist/hdwallet.umd.min.js" type="text/javascript"></script>
 ```
 
 ## Quick Usage

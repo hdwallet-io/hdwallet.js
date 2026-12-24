@@ -36,7 +36,7 @@ Standalone browser build, load via ``<script>`` and access as ``window.hdwallet`
 
 .. code-block:: html
 
-    <script src="./dist/hdwallet.udm.min.js" type="text/javascript"></script>
+    <script src="./dist/hdwallet.umd.min.js" type="text/javascript"></script>
 
 --------------
 Development

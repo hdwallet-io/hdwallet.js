@@ -31,6 +31,9 @@ jobs:
         cache: npm
     - name: Install Dependencies
       run: npm ci
+    - name: Build lib & dist
+      # The browser builds (dist/) are tested too, so they are built from the current sources first
+      run: npm run build && npm run dist
     - name: Type Check
       run: npx tsc --noEmit -p tsconfig.esm.json
     - name: Test with Jest with Coverage
