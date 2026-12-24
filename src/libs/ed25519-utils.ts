@@ -59,3 +59,20 @@ export function scalarReduce(s: Uint8Array | number | bigint): Uint8Array {
   const r = scalar % L;
   return intEncode(r);
 }
+
+/**
+ * Checks that encoded point bytes are a valid Ed25519 public key: canonical, on the curve,
+ * in the prime-order subgroup and not of small order (libsodium crypto_core_ed25519_is_valid_point).
+ * @param point - 32-byte encoded point.
+ * @returns True if the point is valid.
+ */
+export function pointIsValid(point: Uint8Array): boolean {
+  if (point.length !== COORD_LEN) return false;
+  try {
+    // strict (non-ZIP215) decoding rejects non-canonical encodings
+    const P = ed25519.Point.fromHex(point, false);
+    return !P.isSmallOrder() && P.isTorsionFree();
+  } catch {
+    return false;
+  }
+}

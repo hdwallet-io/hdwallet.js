@@ -5,6 +5,7 @@ import { ed25519 } from '@noble/curves/ed25519';
 import { Point } from '../../point.js';
 import { SLIP10_ED25519_CONST } from '../../../consts.js';
 import { toBuffer } from '../../../utils.js';
+import { pointIsValid } from '../../../libs/ed25519-utils.js';
 
 /**
  * Represents a point on the SLIP10-Ed25519 elliptic curve.
@@ -27,6 +28,9 @@ export class SLIP10Ed25519Point extends Point {
   static fromBytes(point: Uint8Array): Point {
     if (point.length !== SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH) {
       throw new Error('Invalid point bytes length');
+    }
+    if (!pointIsValid(point)) {
+      throw new Error('Invalid point bytes');
     }
     try {
       const pt = ed25519.Point.fromHex(point);
