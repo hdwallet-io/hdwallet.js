@@ -60,11 +60,13 @@ export class MoneroHD extends HD {
   }) {
     super({ ecc: SLIP10Ed25519MoneroECC, ...options });
 
-    const network = ensureTypeMatch(options.network, Network, { otherTypes: ['string'] });
-    const networkType = network.isValid ? network.value.NAME : options.network;
+    // Mainnet by default, like python-hdwallet
+    const networkOption = options.network ?? Monero.NETWORKS.MAINNET;
+    const network = ensureTypeMatch(networkOption, Network, { otherTypes: ['string'] });
+    const networkType = network.isValid ? network.value.NAME : networkOption;
     if (!Monero.NETWORKS.isNetwork(networkType)) {
       throw new NetworkError(`Wrong Monero network`, {
-        expected: Monero.NETWORKS.getNetworks(), got: options.network
+        expected: Monero.NETWORKS.getNetworks(), got: networkOption
       });
     }
     this.paymentID = options.paymentID;
@@ -342,16 +344,20 @@ export class MoneroHD extends HD {
    * @param major Major index
    * @returns {string} Encoded subaddress
    */
-  getSubAddress(
-    minor: number = this.derivation.getMinor(),
-    major: number = this.derivation.getMajor()
-  ): string {
+  getSubAddress(minor?: number, major?: number): string {
+
+    if (minor === undefined && major === undefined) {
+      minor = this.derivation.getMinor();
+      major = this.derivation.getMajor();
+    } else if (minor === undefined || major === undefined) {
+      throw new DerivationError('Both minor and major indexes are required');
+    }
 
     if (minor === 0 && major === 0) {
       return this.getPrimaryAddress();
     }
 
-    const [spendPublicKey, viewPublicKey] = this.drive(minor, major);
+    const [spendPublicKey, viewPublicKey] = this.drive(minor!, major!);
 
     return MoneroAddress.encode(
       {

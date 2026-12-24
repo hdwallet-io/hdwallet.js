@@ -16,6 +16,8 @@ import { MnemonicError } from '../../exceptions.js';
  */
 export class ElectrumV1Seed extends Seed {
 
+  static lengths: number[] = [64];
+
   static hashIterationNumber = 10 ** 5
 
   /**

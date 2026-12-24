@@ -84,7 +84,7 @@ export class MoneroMnemonic extends Mnemonic {
     [MONERO_MNEMONIC_LANGUAGES.FRENCH]: 4,
     [MONERO_MNEMONIC_LANGUAGES.GERMAN]: 4,
     [MONERO_MNEMONIC_LANGUAGES.ITALIAN]: 4,
-    [MONERO_MNEMONIC_LANGUAGES.JAPANESE]: 4,
+    [MONERO_MNEMONIC_LANGUAGES.JAPANESE]: 3,
     [MONERO_MNEMONIC_LANGUAGES.PORTUGUESE]: 4,
     [MONERO_MNEMONIC_LANGUAGES.RUSSIAN]: 4,
     [MONERO_MNEMONIC_LANGUAGES.SPANISH]: 4,
@@ -195,12 +195,7 @@ export class MoneroMnemonic extends Mnemonic {
     }
 
     if (options.checksum) {
-      const prefixLen = this.languageUniquePrefixLengths[language];
-      const prefixes = mnemonic.map(w => w.slice(0, prefixLen)).join('');
-      const lenBig = BigInt(mnemonic.length);
-      const idxBig = bytesToInteger(crc32(prefixes)) % lenBig;
-      const idx = Number(idxBig);
-      mnemonic.push(mnemonic[idx]);
+      mnemonic.push(this.checksumWord(mnemonic, language));
     }
 
     return this.normalize(mnemonic).join(' ');
@@ -237,12 +232,7 @@ export class MoneroMnemonic extends Mnemonic {
 
     if (this.checksumWordCounts.includes(count as number)) {
       const last = phraseWords.pop()!;
-      const prefixLen = this.languageUniquePrefixLengths[language];
-      const prefixes = phraseWords.map(w => w.slice(0, prefixLen)).join('');
-      const lenBig  = BigInt(phraseWords.length);
-      const idxBig  = bytesToInteger(crc32(prefixes)) % lenBig;
-      const idx     = Number(idxBig);
-      const expected = phraseWords[idx];
+      const expected = this.checksumWord(phraseWords, language);
       if (last !== expected) {
         throw new ChecksumError('Invalid checksum', { expected, got: last });
       }
@@ -255,6 +245,35 @@ export class MoneroMnemonic extends Mnemonic {
       buffers.push(getBytes(chunk));
     }
     return bytesToHex(concatBytes(...buffers), false);
+  }
+
+  /**
+   * Finds the checksum word of the given normalized mnemonic words.
+   *
+   * Monero hashes the unique prefixes of the words as they are written in its word list, composed (NFC)
+   * and with capital letters (German), not of the decomposed and lowercase words used for the lookup.
+   *
+   * @param {string[]} mnemonic - The normalized mnemonic words without the checksum word.
+   * @param {string} language - The language of the mnemonic.
+   * @returns {string} The checksum word, one of the given words.
+   */
+  static checksumWord(mnemonic: string[], language: string): string {
+    const wordsList = this.getWordsListByLanguage(language, this.wordLists);
+    const normalizedWordsList = this.normalize(wordsList);
+    const originalWords = new Map<string, string>(
+      normalizedWordsList.map((word, index) => [word, wordsList[index]])
+    );
+    const uniquePrefixLength = this.languageUniquePrefixLengths[language];
+    const prefixes = mnemonic.map(word => {
+      const originalWord = originalWords.get(word);
+      if (originalWord === undefined) {
+        throw new MnemonicError(`Unknown word '${word}'`);
+      }
+      // Slice code points, not UTF-16 code units, like Python
+      return Array.from(originalWord.normalize('NFC')).slice(0, uniquePrefixLength).join('');
+    }).join('');
+    const index = bytesToInteger(crc32(prefixes)) % BigInt(mnemonic.length);
+    return mnemonic[Number(index)];
   }
 
   /**

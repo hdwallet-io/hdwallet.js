@@ -15,6 +15,8 @@ import { MnemonicError, SeedError } from '../../exceptions.js';
  */
 export class ElectrumV2Seed extends Seed {
 
+  static lengths: number[] = [128];
+
   static seedSaltModifier = 'electrum'
   static seedPbkdf2Rounds = 2048
 

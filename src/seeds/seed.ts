@@ -5,6 +5,9 @@ import { SeedOptionsInterface } from '../interfaces.js';
 
 export class Seed {
 
+  // Valid lengths of the hex seed (`length` is reserved on classes)
+  static lengths: number[] = [];
+
   protected seed: string;
   protected options: SeedOptionsInterface;
 
@@ -25,6 +28,16 @@ export class Seed {
 
   getSeed(): string {
     return this.seed;
+  }
+
+  /**
+   * Checks if the given seed is valid.
+   *
+   * @param seed - Hex string representing seed.
+   * @returns {boolean} True if is valid, false otherwise.
+   */
+  static isValid(seed: string): boolean {
+    return typeof seed === 'string' && /^[0-9a-fA-F]+$/.test(seed) && this.lengths.includes(seed.length);
   }
 
   static fromMnemonic(

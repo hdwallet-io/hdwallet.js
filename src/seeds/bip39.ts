@@ -13,6 +13,8 @@ import { SeedOptionsInterface } from '../interfaces.js';
  */
 export class BIP39Seed extends Seed {
 
+  static lengths: number[] = [128];
+
   static seedSaltModifier = 'mnemonic';
   static seedPbkdf2Rounds = 2048;
 

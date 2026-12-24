@@ -15,6 +15,8 @@ import { MnemonicError } from '../exceptions.js';
  */
 export class AlgorandSeed extends Seed {
 
+  static lengths: number[] = [64];
+
   /**
    * Returns the name identifier for this seed type.
    *

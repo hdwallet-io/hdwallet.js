@@ -14,6 +14,11 @@ import { Seed } from './seed.js';
  */
 export class MoneroSeed extends Seed {
 
+  static lengths: number[] = [
+    32,  // 12 and 13 words
+    64  // 24 and 25 words
+  ];
+
   /**
    * Returns the name of the seed type.
    *
