@@ -4,8 +4,9 @@
 [![NPM Version](https://img.shields.io/npm/v/@hdwallet/core)](https://www.npmjs.com/package/@hdwallet/core)
 [![Documentation Status](https://readthedocs.org/projects/hdwallet/badge/?version=master)](https://hdwallet.readthedocs.io/projects/typescript)
 [![NPM License](https://img.shields.io/npm/l/%40hdwallet%2Fcore?color=%23000000)](https://www.npmjs.com/package/@hdwallet/core)
-[![NPM Downloads](https://img.shields.io/npm/d18m/%40hdwallet%2Fcore)](https://www.npmjs.com/package/@hdwallet/core)
+[![Node.js Version](https://img.shields.io/badge/node-22%20%7C%2024%20%7C%2026-blue)](https://www.npmjs.com/package/@hdwallet/core)
 [![Coverage Status](https://coveralls.io/repos/github/hdwallet-io/hdwallet.js/badge.svg?branch=master)](https://coveralls.io/github/hdwallet-io/hdwallet.js)
+[![NPM Downloads](https://img.shields.io/npm/d18m/%40hdwallet%2Fcore)](https://www.npmjs.com/package/@hdwallet/core)
 
 A complete Hierarchical Deterministic (HD) Wallet generator for 200+ cryptocurrencies, built with TypeScript.
 

@@ -5,6 +5,9 @@
   "author": "Meheret Tesfaye Batu",
   "email": "meherett.batu@gmail.com",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "homepage": "https://hdwallet.io",
   "main": "./lib.cjs/index.js",
   "module": "./lib.esm/index.js",
