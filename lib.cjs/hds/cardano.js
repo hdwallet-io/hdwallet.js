@@ -56,12 +56,9 @@ class CardanoHD extends bip32_js_1.BIP32HD {
      * @throws {SeedError|BaseError} If seed data or length is invalid
      */
     fromSeed(seed, passphrase) {
-        try {
-            this.seed = (0, utils_js_1.getBytes)(seed instanceof index_js_4.Seed ? seed.getSeed() : seed);
-        }
-        catch {
-            throw new exceptions_js_1.SeedError('Invalid seed data');
-        }
+        const seedBytes = this.getSeedBytes(seed instanceof index_js_4.Seed ? seed.getSeed() : seed);
+        this.reset();
+        this.seed = seedBytes;
         const digestSize = 64;
         const hmacHalfLength = digestSize / 2;
         const tweakMasterKeyBits = (data) => {
@@ -139,7 +136,9 @@ class CardanoHD extends bip32_js_1.BIP32HD {
             throw new exceptions_js_1.BaseError(`From private key not supported for ${this.cardanoType}`);
         }
         try {
-            this.privateKey = this.ecc.PRIVATE_KEY.fromBytes((0, utils_js_1.getBytes)(privateKey));
+            const newPrivateKey = this.ecc.PRIVATE_KEY.fromBytes((0, utils_js_1.getBytes)(privateKey));
+            this.reset();
+            this.privateKey = newPrivateKey;
             this.publicKey = this.privateKey.getPublicKey();
             this.strict = null;
             return this;
@@ -159,7 +158,9 @@ class CardanoHD extends bip32_js_1.BIP32HD {
             throw new exceptions_js_1.BaseError(`From public key not supported for ${this.cardanoType}`);
         }
         try {
-            this.publicKey = this.ecc.PUBLIC_KEY.fromBytes((0, utils_js_1.getBytes)(publicKey));
+            const newPublicKey = this.ecc.PUBLIC_KEY.fromBytes((0, utils_js_1.getBytes)(publicKey));
+            this.reset();
+            this.publicKey = newPublicKey;
             this.strict = null;
             return this;
         }

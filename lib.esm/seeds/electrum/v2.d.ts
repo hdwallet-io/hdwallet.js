@@ -8,6 +8,7 @@ import { SeedOptionsInterface } from '../../interfaces.js';
  * plus an optional passphrase. Compatible with Standard, Segwit, and 2FA mnemonic types.
  */
 export declare class ElectrumV2Seed extends Seed {
+    static lengths: number[];
     static seedSaltModifier: string;
     static seedPbkdf2Rounds: number;
     /**

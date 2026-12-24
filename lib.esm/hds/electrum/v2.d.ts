@@ -18,7 +18,8 @@ export declare class ElectrumV2HD extends HD {
     /**
      * Constructs a new ElectrumV2HD instance.
      * @param options Configuration options
-     * @param options.publicKeyType Type of public key ('compressed' or 'uncompressed')
+     * @param options.publicKeyType Type of public key ('compressed' or 'uncompressed'), defaults to
+     *   'compressed' in segwit mode and to 'uncompressed' in standard mode
      * @param options.mode Wallet mode ('standard' or 'segwit')
      * @param options.wifPrefix Optional WIF prefix
      * @param options.change Optional derivation change index

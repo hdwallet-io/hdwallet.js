@@ -2,6 +2,7 @@
 import { segwitEncode, segwitDecode } from '../libs/segwit-bech32.js';
 import { SLIP10Secp256k1ECC, SLIP10Secp256k1Point, SLIP10Secp256k1PublicKey, validateAndGetPublicKey } from '../eccs/index.js';
 import { Bitcoin } from '../cryptocurrencies/index.js';
+import { SLIP10_SECP256K1_CONST } from '../consts.js';
 import { sha256 } from '../crypto.js';
 import { getBytes, integerToBytes, bytesToInteger, bytesToString } from '../utils.js';
 import { Address } from './address.js';
@@ -38,7 +39,8 @@ export class P2TRAddress extends Address {
      */
     static hashTapTweak(pubKey) {
         const x = BigInt(pubKey.getPoint().getX());
-        return this.taggedHash(this.tapTweakTagHash, integerToBytes(x));
+        // BIP340 x-only keys are always 32 bytes, leading zero bytes included
+        return this.taggedHash(this.tapTweakTagHash, integerToBytes(x, SLIP10_SECP256K1_CONST.POINT_COORDINATE_BYTE_LENGTH));
     }
     /**
      * Lifts an X-coordinate to a secp256k1 point on the curve.
@@ -69,7 +71,7 @@ export class P2TRAddress extends Address {
         const tweak = BigInt(bytesToInteger(this.hashTapTweak(pubKey)));
         const lifted = this.liftX(pubKey);
         const tweaked = lifted.add(SLIP10Secp256k1ECC.GENERATOR.multiply(tweak));
-        return integerToBytes(BigInt(tweaked.getX()));
+        return integerToBytes(BigInt(tweaked.getX()), SLIP10_SECP256K1_CONST.POINT_COORDINATE_BYTE_LENGTH);
     }
     /**
      * Encodes a public key into a P2TR Bech32 address.

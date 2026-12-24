@@ -125,30 +125,28 @@ export class MoneroAddress extends Address {
         }
         const payload = payloadWithPrefix.subarray(version.length);
         const pubkeyLen = SLIP10Ed25519MoneroPublicKey.getCompressedLength();
-        let spend;
-        let view;
-        if (payload.length === 2 * pubkeyLen) {
-            spend = payload.subarray(0, pubkeyLen);
-            view = payload.subarray(pubkeyLen);
+        let expectedLength = pubkeyLen * 2;
+        if (addressType === Monero.ADDRESS_TYPES.INTEGRATED) {
+            expectedLength += this.paymentIDLength;
         }
-        else if (payload.length === 2 * pubkeyLen + this.paymentIDLength) {
+        if (payload.length !== expectedLength) {
+            throw new AddressError('Invalid length', {
+                expected: expectedLength, got: payload.length
+            });
+        }
+        if (addressType === Monero.ADDRESS_TYPES.INTEGRATED) {
             if (!paymentID || paymentID.length !== this.paymentIDLength) {
-                throw new BaseError('Missing or invalid payment ID');
+                throw new BaseError('Invalid payment ID');
             }
             const paymentIDGot = payload.subarray(-this.paymentIDLength);
             if (!equalBytes(paymentID, paymentIDGot)) {
-                throw new BaseError('Payment ID mismatch', {
-                    expected: bytesToString(paymentIDGot), got: bytesToString(paymentID)
+                throw new BaseError('Invalid payment ID', {
+                    expected: bytesToString(paymentID), got: bytesToString(paymentIDGot)
                 });
             }
-            spend = payload.subarray(0, pubkeyLen);
-            view = payload.subarray(pubkeyLen, pubkeyLen * 2);
         }
-        else {
-            throw new AddressError('Invalid payload length', {
-                expected: 2 * pubkeyLen, got: payload.length
-            });
-        }
+        const spend = payload.subarray(0, pubkeyLen);
+        const view = payload.subarray(pubkeyLen, pubkeyLen * 2);
         if (!SLIP10Ed25519MoneroPublicKey.isValidBytes(spend)) {
             throw new BaseError('Invalid spend public key');
         }

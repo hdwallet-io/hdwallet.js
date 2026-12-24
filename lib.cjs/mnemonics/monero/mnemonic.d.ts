@@ -63,6 +63,17 @@ export declare class MoneroMnemonic extends Mnemonic {
      */
     static decode(input: string | string[], options?: MnemonicOptionsInterface): string;
     /**
+     * Finds the checksum word of the given normalized mnemonic words.
+     *
+     * Monero hashes the unique prefixes of the words as they are written in its word list, composed (NFC)
+     * and with capital letters (German), not of the decomposed and lowercase words used for the lookup.
+     *
+     * @param {string[]} mnemonic - The normalized mnemonic words without the checksum word.
+     * @param {string} language - The language of the mnemonic.
+     * @returns {string} The checksum word, one of the given words.
+     */
+    static checksumWord(mnemonic: string[], language: string): string;
+    /**
      * Normalizes mnemonic input into a lowercase word array.
      *
      * @param {string | string[]} input - Mnemonic phrase (string or array).

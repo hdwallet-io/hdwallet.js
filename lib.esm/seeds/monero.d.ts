@@ -9,6 +9,7 @@ import { Seed } from './seed.js';
  * Each Monero seed follows the Monero-specific encoding and decoding scheme.
  */
 export declare class MoneroSeed extends Seed {
+    static lengths: number[];
     /**
      * Returns the name of the seed type.
      *

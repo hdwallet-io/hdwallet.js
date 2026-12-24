@@ -6,6 +6,7 @@ const ed25519_1 = require("@noble/curves/ed25519");
 const point_js_1 = require("../../point.js");
 const consts_js_1 = require("../../../consts.js");
 const utils_js_1 = require("../../../utils.js");
+const ed25519_utils_js_1 = require("../../../libs/ed25519-utils.js");
 /**
  * Represents a point on the SLIP10-Ed25519 elliptic curve.
  * Provides encoding, arithmetic, and coordinate access methods.
@@ -25,6 +26,9 @@ class SLIP10Ed25519Point extends point_js_1.Point {
     static fromBytes(point) {
         if (point.length !== consts_js_1.SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH) {
             throw new Error('Invalid point bytes length');
+        }
+        if (!(0, ed25519_utils_js_1.pointIsValid)(point)) {
+            throw new Error('Invalid point bytes');
         }
         try {
             const pt = ed25519_1.ed25519.Point.fromHex(point);

@@ -16,7 +16,7 @@ export class Mainnet extends Network {
         P2SH: 0x0488b21e
     });
     static MESSAGE_PREFIX = null;
-    static WIF_PREFIX = 0x80;
+    static WIF_PREFIX = 0xb4;
 }
 export class Namecoin extends Cryptocurrency {
     static NAME = 'Namecoin';

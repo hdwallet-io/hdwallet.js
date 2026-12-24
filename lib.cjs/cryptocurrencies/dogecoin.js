@@ -30,7 +30,7 @@ class Mainnet extends cryptocurrency_js_1.Network {
         P2WPKH_IN_P2SH: 0x049d7cb2
     });
     static MESSAGE_PREFIX = '\x19Dogecoin Signed Message:\n';
-    static WIF_PREFIX = 0xf1;
+    static WIF_PREFIX = 0x9e;
 }
 exports.Mainnet = Mainnet;
 class Testnet extends cryptocurrency_js_1.Network {

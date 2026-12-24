@@ -11,6 +11,10 @@ import { Seed } from './seed.js';
  * Each Monero seed follows the Monero-specific encoding and decoding scheme.
  */
 export class MoneroSeed extends Seed {
+    static lengths = [
+        32, // 12 and 13 words
+        64 // 24 and 25 words
+    ];
     /**
      * Returns the name of the seed type.
      *

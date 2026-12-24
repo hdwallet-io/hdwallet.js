@@ -28,7 +28,7 @@ class Triangles extends cryptocurrency_js_1.Cryptocurrency {
     });
     static ECC = index_js_1.SLIP10Secp256k1ECC;
     static COIN_TYPE = slip44_js_1.CoinTypes.Triangles;
-    static SUPPORT_BIP38 = false;
+    static SUPPORT_BIP38 = true;
     static NETWORKS = new consts_js_1.Networks({
         MAINNET: Mainnet
     });

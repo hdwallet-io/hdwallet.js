@@ -11,6 +11,7 @@ import { MnemonicError, SeedError } from '../../exceptions.js';
  * plus an optional passphrase. Compatible with Standard, Segwit, and 2FA mnemonic types.
  */
 export class ElectrumV2Seed extends Seed {
+    static lengths = [128];
     static seedSaltModifier = 'electrum';
     static seedPbkdf2Rounds = 2048;
     /**

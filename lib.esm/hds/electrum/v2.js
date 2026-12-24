@@ -24,7 +24,8 @@ export class ElectrumV2HD extends HD {
     /**
      * Constructs a new ElectrumV2HD instance.
      * @param options Configuration options
-     * @param options.publicKeyType Type of public key ('compressed' or 'uncompressed')
+     * @param options.publicKeyType Type of public key ('compressed' or 'uncompressed'), defaults to
+     *   'compressed' in segwit mode and to 'uncompressed' in standard mode
      * @param options.mode Wallet mode ('standard' or 'segwit')
      * @param options.wifPrefix Optional WIF prefix
      * @param options.change Optional derivation change index
@@ -32,7 +33,6 @@ export class ElectrumV2HD extends HD {
      * @throws {BaseError} If mode or public key type is invalid
      */
     constructor(options = {
-        publicKeyType: PUBLIC_KEY_TYPES.UNCOMPRESSED,
         mode: MODES.STANDARD
     }) {
         super({ ecc: SLIP10Secp256k1ECC, ...options });
@@ -43,7 +43,8 @@ export class ElectrumV2HD extends HD {
                 got: this.mode
             });
         }
-        this.publicKeyType = options.publicKeyType ?? PUBLIC_KEY_TYPES.UNCOMPRESSED;
+        // SegWit outputs of uncompressed public keys are non-standard, nodes don't relay the spending transaction
+        this.publicKeyType = options.publicKeyType ?? (this.mode === MODES.SEGWIT ? PUBLIC_KEY_TYPES.COMPRESSED : PUBLIC_KEY_TYPES.UNCOMPRESSED);
         if (this.publicKeyType === PUBLIC_KEY_TYPES.UNCOMPRESSED) {
             this.wifType = WIF_TYPES.WIF;
         }

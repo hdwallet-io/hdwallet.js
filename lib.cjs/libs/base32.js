@@ -27,6 +27,7 @@ function encode(hex, customAlphabet) {
 const encodeNoPadding = (hex, alpha) => encode(hex, alpha).replace(/=+$/, '');
 exports.encodeNoPadding = encodeNoPadding;
 function decode(data, customAlphabet) {
+    let decoded;
     try {
         let inp = pad(data);
         if (customAlphabet) {
@@ -34,10 +35,15 @@ function decode(data, customAlphabet) {
         }
         const dec = new base32.Decoder({ type: 'rfc4648', alphabet: ALPHABET });
         const bytes = dec.write(inp).finalize();
-        return (0, utils_js_1.bytesToHex)(bytes);
+        decoded = (0, utils_js_1.bytesToHex)(bytes);
     }
     catch {
         throw new Error('Invalid Base32 string');
     }
+    // Characters outside the custom alphabet and non-zero trailing bits are not errors for the decoder
+    if (data.replace(/=+$/, '') !== (0, exports.encodeNoPadding)(decoded, customAlphabet)) {
+        throw new Error('Invalid Base32 string');
+    }
+    return decoded;
 }
 //# sourceMappingURL=base32.js.map

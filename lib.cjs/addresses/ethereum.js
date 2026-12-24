@@ -36,7 +36,7 @@ class EthereumAddress extends address_js_1.Address {
         for (let i = 0; i < address.length; i++) {
             output += parseInt(addressHash[i], 16) >= 8
                 ? address[i].toUpperCase()
-                : address[i];
+                : address[i].toLowerCase();
         }
         return output;
     }

@@ -59,7 +59,7 @@ class MoneroMnemonic extends mnemonic_js_1.Mnemonic {
         [exports.MONERO_MNEMONIC_LANGUAGES.FRENCH]: 4,
         [exports.MONERO_MNEMONIC_LANGUAGES.GERMAN]: 4,
         [exports.MONERO_MNEMONIC_LANGUAGES.ITALIAN]: 4,
-        [exports.MONERO_MNEMONIC_LANGUAGES.JAPANESE]: 4,
+        [exports.MONERO_MNEMONIC_LANGUAGES.JAPANESE]: 3,
         [exports.MONERO_MNEMONIC_LANGUAGES.PORTUGUESE]: 4,
         [exports.MONERO_MNEMONIC_LANGUAGES.RUSSIAN]: 4,
         [exports.MONERO_MNEMONIC_LANGUAGES.SPANISH]: 4,
@@ -150,12 +150,7 @@ class MoneroMnemonic extends mnemonic_js_1.Mnemonic {
             mnemonic.push(...(0, utils_js_1.bytesChunkToWords)(chunk, wordList, 'little'));
         }
         if (options.checksum) {
-            const prefixLen = this.languageUniquePrefixLengths[language];
-            const prefixes = mnemonic.map(w => w.slice(0, prefixLen)).join('');
-            const lenBig = BigInt(mnemonic.length);
-            const idxBig = (0, utils_js_1.bytesToInteger)((0, crypto_js_1.crc32)(prefixes)) % lenBig;
-            const idx = Number(idxBig);
-            mnemonic.push(mnemonic[idx]);
+            mnemonic.push(this.checksumWord(mnemonic, language));
         }
         return this.normalize(mnemonic).join(' ');
     }
@@ -181,12 +176,7 @@ class MoneroMnemonic extends mnemonic_js_1.Mnemonic {
         const phraseWords = [...words];
         if (this.checksumWordCounts.includes(count)) {
             const last = phraseWords.pop();
-            const prefixLen = this.languageUniquePrefixLengths[language];
-            const prefixes = phraseWords.map(w => w.slice(0, prefixLen)).join('');
-            const lenBig = BigInt(phraseWords.length);
-            const idxBig = (0, utils_js_1.bytesToInteger)((0, crypto_js_1.crc32)(prefixes)) % lenBig;
-            const idx = Number(idxBig);
-            const expected = phraseWords[idx];
+            const expected = this.checksumWord(phraseWords, language);
             if (last !== expected) {
                 throw new exceptions_js_1.ChecksumError('Invalid checksum', { expected, got: last });
             }
@@ -198,6 +188,32 @@ class MoneroMnemonic extends mnemonic_js_1.Mnemonic {
             buffers.push((0, utils_js_1.getBytes)(chunk));
         }
         return (0, utils_js_1.bytesToHex)((0, utils_js_1.concatBytes)(...buffers), false);
+    }
+    /**
+     * Finds the checksum word of the given normalized mnemonic words.
+     *
+     * Monero hashes the unique prefixes of the words as they are written in its word list, composed (NFC)
+     * and with capital letters (German), not of the decomposed and lowercase words used for the lookup.
+     *
+     * @param {string[]} mnemonic - The normalized mnemonic words without the checksum word.
+     * @param {string} language - The language of the mnemonic.
+     * @returns {string} The checksum word, one of the given words.
+     */
+    static checksumWord(mnemonic, language) {
+        const wordsList = this.getWordsListByLanguage(language, this.wordLists);
+        const normalizedWordsList = this.normalize(wordsList);
+        const originalWords = new Map(normalizedWordsList.map((word, index) => [word, wordsList[index]]));
+        const uniquePrefixLength = this.languageUniquePrefixLengths[language];
+        const prefixes = mnemonic.map(word => {
+            const originalWord = originalWords.get(word);
+            if (originalWord === undefined) {
+                throw new exceptions_js_1.MnemonicError(`Unknown word '${word}'`);
+            }
+            // Slice code points, not UTF-16 code units, like Python
+            return Array.from(originalWord.normalize('NFC')).slice(0, uniquePrefixLength).join('');
+        }).join('');
+        const index = (0, utils_js_1.bytesToInteger)((0, crypto_js_1.crc32)(prefixes)) % BigInt(mnemonic.length);
+        return mnemonic[Number(index)];
     }
     /**
      * Normalizes mnemonic input into a lowercase word array.

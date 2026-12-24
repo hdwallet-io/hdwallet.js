@@ -6,6 +6,7 @@ import { SeedOptionsInterface } from '../interfaces.js';
  * from a valid BIP39 mnemonic phrase using PBKDF2 with HMAC-SHA512.
  */
 export declare class BIP39Seed extends Seed {
+    static lengths: number[];
     static seedSaltModifier: string;
     static seedPbkdf2Rounds: number;
     /**

@@ -19,7 +19,7 @@ class Mainnet extends cryptocurrency_js_1.Network {
         P2SH: 0x0488b21e
     });
     static MESSAGE_PREFIX = null;
-    static WIF_PREFIX = 0x80;
+    static WIF_PREFIX = 0xb4;
 }
 exports.Mainnet = Mainnet;
 class Namecoin extends cryptocurrency_js_1.Cryptocurrency {

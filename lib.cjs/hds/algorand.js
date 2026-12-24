@@ -37,7 +37,9 @@ class AlgorandHD extends bip32_js_1.BIP32HD {
      * @returns {this} The initialized AlgorandHD instance.
      */
     fromSeed(seed) {
-        const rawSeed = (0, utils_js_1.getBytes)(seed.getSeed?.() ?? seed);
+        const rawSeed = this.getSeedBytes(seed.getSeed?.() ?? seed);
+        this.reset();
+        this.seed = rawSeed;
         if (rawSeed.length < 16) {
             throw new exceptions_js_1.SeedError('Invalid seed length: expected >= 16 bytes');
         }
@@ -57,7 +59,6 @@ class AlgorandHD extends bip32_js_1.BIP32HD {
         }
         kL = new Uint8Array(clampKL(kL));
         const chainCode = (0, crypto_js_1.sha256)(Uint8Array.from([0x01, ...rawSeed]));
-        this.seed = rawSeed;
         this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(new Uint8Array([...kL, ...kR]));
         this.rootChainCode = chainCode;
         this.privateKey = this.rootPrivateKey;

@@ -15,6 +15,7 @@ const exceptions_js_1 = require("../../exceptions.js");
  * using SHA-256 to derive the final Electrum-V1 seed.
  */
 class ElectrumV1Seed extends seed_js_1.Seed {
+    static lengths = [64];
     static hashIterationNumber = 10 ** 5;
     /**
      * Returns the name of this seed type.

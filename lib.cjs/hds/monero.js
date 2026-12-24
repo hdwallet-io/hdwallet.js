@@ -41,11 +41,13 @@ class MoneroHD extends hd_js_1.HD {
         minor: 1, major: 0
     }) {
         super({ ecc: index_js_3.SLIP10Ed25519MoneroECC, ...options });
-        const network = (0, utils_js_1.ensureTypeMatch)(options.network, cryptocurrency_js_1.Network, { otherTypes: ['string'] });
-        const networkType = network.isValid ? network.value.NAME : options.network;
+        // Mainnet by default, like python-hdwallet
+        const networkOption = options.network ?? index_js_2.Monero.NETWORKS.MAINNET;
+        const network = (0, utils_js_1.ensureTypeMatch)(networkOption, cryptocurrency_js_1.Network, { otherTypes: ['string'] });
+        const networkType = network.isValid ? network.value.NAME : networkOption;
         if (!index_js_2.Monero.NETWORKS.isNetwork(networkType)) {
             throw new exceptions_js_1.NetworkError(`Wrong Monero network`, {
-                expected: index_js_2.Monero.NETWORKS.getNetworks(), got: options.network
+                expected: index_js_2.Monero.NETWORKS.getNetworks(), got: networkOption
             });
         }
         this.paymentID = options.paymentID;
@@ -275,7 +277,14 @@ class MoneroHD extends hd_js_1.HD {
      * @param major Major index
      * @returns {string} Encoded subaddress
      */
-    getSubAddress(minor = this.derivation.getMinor(), major = this.derivation.getMajor()) {
+    getSubAddress(minor, major) {
+        if (minor === undefined && major === undefined) {
+            minor = this.derivation.getMinor();
+            major = this.derivation.getMajor();
+        }
+        else if (minor === undefined || major === undefined) {
+            throw new exceptions_js_1.DerivationError('Both minor and major indexes are required');
+        }
         if (minor === 0 && major === 0) {
             return this.getPrimaryAddress();
         }

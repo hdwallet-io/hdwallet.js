@@ -15,6 +15,7 @@ const exceptions_js_1 = require("../exceptions.js");
  * (either as plain strings or `Mnemonic` instances) into seed bytes.
  */
 class AlgorandSeed extends seed_js_1.Seed {
+    static lengths = [64];
     /**
      * Returns the name identifier for this seed type.
      *

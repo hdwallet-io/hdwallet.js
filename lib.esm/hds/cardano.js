@@ -7,7 +7,7 @@ import { pbkdf2HmacSha512, hmacSha512, hmacSha256, sha512 } from '../crypto.js';
 import { getBytes, bytesToString, resetBits, setBits, getHmac, areBitsSet, concatBytes, toBuffer, multiplyScalarNoCarry, integerToBytes, bytesToInteger, addNoCarry } from '../utils.js';
 import { CardanoAddress } from '../addresses/index.js';
 import { Seed } from '../seeds/index.js';
-import { BaseError, AddressError, SeedError, PrivateKeyError, PublicKeyError, DerivationError } from '../exceptions.js';
+import { BaseError, AddressError, PrivateKeyError, PublicKeyError, DerivationError } from '../exceptions.js';
 import { PUBLIC_KEY_TYPES } from '../consts.js';
 /**
  * Implements hierarchical deterministic (HD) wallet logic for Cardano.
@@ -53,12 +53,9 @@ export class CardanoHD extends BIP32HD {
      * @throws {SeedError|BaseError} If seed data or length is invalid
      */
     fromSeed(seed, passphrase) {
-        try {
-            this.seed = getBytes(seed instanceof Seed ? seed.getSeed() : seed);
-        }
-        catch {
-            throw new SeedError('Invalid seed data');
-        }
+        const seedBytes = this.getSeedBytes(seed instanceof Seed ? seed.getSeed() : seed);
+        this.reset();
+        this.seed = seedBytes;
         const digestSize = 64;
         const hmacHalfLength = digestSize / 2;
         const tweakMasterKeyBits = (data) => {
@@ -136,7 +133,9 @@ export class CardanoHD extends BIP32HD {
             throw new BaseError(`From private key not supported for ${this.cardanoType}`);
         }
         try {
-            this.privateKey = this.ecc.PRIVATE_KEY.fromBytes(getBytes(privateKey));
+            const newPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(getBytes(privateKey));
+            this.reset();
+            this.privateKey = newPrivateKey;
             this.publicKey = this.privateKey.getPublicKey();
             this.strict = null;
             return this;
@@ -156,7 +155,9 @@ export class CardanoHD extends BIP32HD {
             throw new BaseError(`From public key not supported for ${this.cardanoType}`);
         }
         try {
-            this.publicKey = this.ecc.PUBLIC_KEY.fromBytes(getBytes(publicKey));
+            const newPublicKey = this.ecc.PUBLIC_KEY.fromBytes(getBytes(publicKey));
+            this.reset();
+            this.publicKey = newPublicKey;
             this.strict = null;
             return this;
         }

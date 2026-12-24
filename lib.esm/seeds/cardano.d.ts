@@ -7,6 +7,8 @@ import { Mnemonic } from '../mnemonics/index.js';
  * and Shelley (Icarus, Ledger).
  */
 export declare class CardanoSeed extends Seed {
+    static lengths: number[];
+    static icarusLengths: number[];
     /**
      * Creates a new instance of CardanoSeed.
      *
@@ -21,6 +23,15 @@ export declare class CardanoSeed extends Seed {
      * @returns {string} The string `"Cardano"`.
      */
     static getName(): string;
+    /**
+     * Checks if the given seed is valid.
+     *
+     * @param {string} seed - Hex string representing seed.
+     * @param {string} [cardanoType=Cardano.TYPES.BYRON_ICARUS] - The type of Cardano seed.
+     * @returns {boolean} True if is valid, false otherwise.
+     * @throws {SeedError} If the Cardano type is invalid.
+     */
+    static isValid(seed: string, cardanoType?: string): boolean;
     /**
      * Returns the current Cardano type assigned to this seed instance.
      *

@@ -131,7 +131,7 @@ class HDWallet {
                 throw new exceptions_js_1.HDError(`Invalid ${hdName} legacy`, { expected: 'boolean', got: typeof options.legacy });
             }
             this.legacy = options.legacy ?? false;
-            this.publicKeyType = options.publicKeyType ?? consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED;
+            this.publicKeyType = options.publicKeyType ?? (this.mode === consts_js_1.MODES.SEGWIT ? consts_js_1.PUBLIC_KEY_TYPES.COMPRESSED : consts_js_1.PUBLIC_KEY_TYPES.UNCOMPRESSED);
         }
         else if (hdName === 'Monero') {
             this.checksum = options.checksum ?? false;
@@ -266,7 +266,7 @@ class HDWallet {
             throw new exceptions_js_1.XPrivateKeyError('Invalid XPrivate-Key data');
         }
         const [version, , , , ,] = (0, keys_js_1.deserialize)(xprivateKey, encoded);
-        const decodedLen = encoded ? (0, base58_js_1.checkDecode)(xprivateKey).length : xprivateKey.length;
+        const decodedLen = encoded ? (0, base58_js_1.checkDecode)(xprivateKey).length : (0, utils_js_1.getBytes)(xprivateKey).length;
         if (!this.network.XPRIVATE_KEY_VERSIONS.isVersion(version) || ![78, 110].includes(decodedLen)) {
             throw new exceptions_js_1.XPrivateKeyError(`Invalid XPrivate-Key for ${this.cryptocurrency.NAME}`);
         }
@@ -291,7 +291,7 @@ class HDWallet {
             throw new exceptions_js_1.XPublicKeyError("Invalid XPublic-Key data");
         }
         const [version, , , , ,] = (0, keys_js_1.deserialize)(xpublicKey, encoded);
-        const decodedLen = encoded ? (0, base58_js_1.checkDecode)(xpublicKey).length : xpublicKey.length;
+        const decodedLen = encoded ? (0, base58_js_1.checkDecode)(xpublicKey).length : (0, utils_js_1.getBytes)(xpublicKey).length;
         if (!this.network.XPUBLIC_KEY_VERSIONS.isVersion(version) || ![78, 110].includes(decodedLen)) {
             throw new exceptions_js_1.XPublicKeyError(`Invalid XPublic-Key for ${this.cryptocurrency.NAME}`);
         }

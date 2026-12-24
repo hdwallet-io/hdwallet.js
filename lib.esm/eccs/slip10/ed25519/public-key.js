@@ -4,6 +4,7 @@ import { PublicKey } from '../../public-key.js';
 import { SLIP10_ED25519_CONST } from '../../../consts.js';
 import { SLIP10Ed25519Point } from './point.js';
 import { concatBytes } from '../../../utils.js';
+import { pointIsValid } from '../../../libs/ed25519-utils.js';
 /**
  * Represents a public key for the SLIP10-Ed25519 elliptic curve.
  * Provides encoding, compressed/uncompressed bytes, and point access.
@@ -29,6 +30,9 @@ export class SLIP10Ed25519PublicKey extends PublicKey {
         }
         if (data.length !== SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH) {
             throw new Error('Invalid key bytes length');
+        }
+        if (!pointIsValid(data)) {
+            throw new Error('Invalid public key bytes');
         }
         try {
             const pt = ed25519.Point.fromHex(data);

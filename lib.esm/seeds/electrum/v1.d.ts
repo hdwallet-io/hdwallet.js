@@ -8,6 +8,7 @@ import { Mnemonic } from '../../mnemonics/index.js';
  * using SHA-256 to derive the final Electrum-V1 seed.
  */
 export declare class ElectrumV1Seed extends Seed {
+    static lengths: number[];
     static hashIterationNumber: number;
     /**
      * Returns the name of this seed type.

@@ -14,6 +14,10 @@ const seed_js_1 = require("./seed.js");
  * Each Monero seed follows the Monero-specific encoding and decoding scheme.
  */
 class MoneroSeed extends seed_js_1.Seed {
+    static lengths = [
+        32, // 12 and 13 words
+        64 // 24 and 25 words
+    ];
     /**
      * Returns the name of the seed type.
      *

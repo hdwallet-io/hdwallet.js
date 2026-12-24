@@ -10,6 +10,7 @@ import { Mnemonic } from '../mnemonics/index.js';
  * (either as plain strings or `Mnemonic` instances) into seed bytes.
  */
 export declare class AlgorandSeed extends Seed {
+    static lengths: number[];
     /**
      * Returns the name identifier for this seed type.
      *

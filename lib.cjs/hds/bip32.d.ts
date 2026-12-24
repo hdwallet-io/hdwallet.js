@@ -22,6 +22,7 @@ export declare class BIP32HD extends HD {
     protected wifPrefix?: number;
     protected fingerprint?: Uint8Array;
     protected parentFingerprint?: Uint8Array;
+    protected rootParentFingerprint: Uint8Array;
     protected strict?: boolean | null;
     protected rootDepth: number;
     protected rootIndex: number;
@@ -37,6 +38,18 @@ export declare class BIP32HD extends HD {
      * @returns {string} 'BIP32'
      */
     static getName(): string;
+    /**
+     * Forgets the seed and all keys of the previously loaded wallet, so that nothing of it is mixed
+     * with the data the instance is initialized from next.
+     */
+    protected reset(): void;
+    /**
+     * Converts seed data to bytes, a string must be hex (like Python's bytes.fromhex).
+     * @param seed Seed as Uint8Array or hex string
+     * @returns {Uint8Array} The seed bytes
+     * @throws {SeedError} If the seed data is invalid
+     */
+    protected getSeedBytes(seed: Uint8Array | string): Uint8Array;
     /**
      * Initialize HD wallet from a seed.
      * @param seed Seed as Uint8Array, string, or Seed object
@@ -106,7 +119,7 @@ export declare class BIP32HD extends HD {
      * @returns {this} The current HD instance
      * @throws {DerivationError} If derivation fails
      */
-    drive(index: number): this | null | undefined;
+    drive(index: number): this | undefined;
     /**
      * Returns the seed as a string.
      * @returns {string | null} Seed or null if not set

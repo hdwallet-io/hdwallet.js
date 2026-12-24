@@ -14,6 +14,7 @@ const exceptions_js_1 = require("../../exceptions.js");
  * plus an optional passphrase. Compatible with Standard, Segwit, and 2FA mnemonic types.
  */
 class ElectrumV2Seed extends seed_js_1.Seed {
+    static lengths = [128];
     static seedSaltModifier = 'electrum';
     static seedPbkdf2Rounds = 2048;
     /**

@@ -116,7 +116,11 @@ class ElectrumV1HD extends hd_js_1.HD {
      */
     fromPublicKey(key) {
         try {
-            this.masterPublicKey = index_js_3.SLIP10Secp256k1PublicKey.fromBytes((0, utils_js_1.getBytes)(key));
+            const masterPublicKey = index_js_3.SLIP10Secp256k1PublicKey.fromBytes((0, utils_js_1.getBytes)(key));
+            this.seed = undefined;
+            this.masterPrivateKey = undefined;
+            this.privateKey = undefined;
+            this.masterPublicKey = masterPublicKey;
             this.fromDerivation(this.derivation);
             return this;
         }

@@ -9,6 +9,7 @@ import { MnemonicError } from '../exceptions.js';
  * from a valid BIP39 mnemonic phrase using PBKDF2 with HMAC-SHA512.
  */
 export class BIP39Seed extends Seed {
+    static lengths = [128];
     static seedSaltModifier = 'mnemonic';
     static seedPbkdf2Rounds = 2048;
     /**

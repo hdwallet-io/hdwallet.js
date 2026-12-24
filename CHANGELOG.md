@@ -1,13 +1,43 @@
 # Changelog
 
-## [Unreleased](https://github.com/hdwallet-io/hdwallet.js/tree/master)
+## [1.1.0](https://github.com/hdwallet-io/hdwallet.js/tree/1.1.0) (2026-12-24)
+
+[Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.0.0...1.1.0)
+
+**New Additions:**
+
+- Add: `isValid` of every seed class (`BIP39Seed`, `CardanoSeed`, `MoneroSeed`, ...), like python-hdwallet. [@meherett](https://github.com/meherett)
+- Add: browser builds (`dist/`) are tested in CI, ESM and UMD. [@meherett](https://github.com/meherett)
 
 **Enhancements:**
 
+- Update: Triangles supports BIP38, like python-hdwallet v3.8.1. [@meherett](https://github.com/meherett)
+- Update: `MoneroHD` defaults to the mainnet network, like python-hdwallet. [@meherett](https://github.com/meherett)
 - Change: move `@hdwallet/bip38` into its own repository, [bip38.js](https://github.com/hdwallet-io/bip38.js), with its own version and releases; hdwallet.js publishes `@hdwallet/core` only. [@meherett](https://github.com/meherett)
 - Update: release notes mention contributors as plain `@username`, which GitHub links by itself. [@meherett](https://github.com/meherett)
 - Update: supported cryptocurrencies link to `https://hdwallet.io/#cryptocurrencies` in the README & documentation. [@meherett](https://github.com/meherett)
 - Drop: the "still under development and not ready for production use" note from the README, as 1.0.0 is stable. [@meherett](https://github.com/meherett)
+- Drop: the `@hdwallet/bip38` note from the README. [@meherett](https://github.com/meherett)
+- Update: Node.js 22 or later in `engines` and a Node.js version badge in the README, like bip38.js; the tests run on Node.js 22, 24 and 26. [@meherett](https://github.com/meherett)
+
+**Fix Bugs:**
+
+- Fix: P2TR (Taproot) addresses of public keys whose x coordinate starts with a zero byte, which lost that byte, and `BIP32HD` uses the witness version of the address type, so P2TR gives a `bc1p` address. P2TR addresses made by 1.0.0 and earlier should be compared with this version (GHSA-66v6-5xph-wcp5 of python-hdwallet). [@marco8154](https://github.com/marco8154) [@meherett](https://github.com/meherett)
+- Fix: Ethereum address decode enforces the lower case letters of the EIP-55 checksum too (GHSA-hpg3-2g87-c3rf of python-hdwallet). [@oxihash](https://github.com/oxihash) [@meherett](https://github.com/meherett)
+- Fix: Ed25519 public keys and points must be canonical, not of small order and in the prime-order subgroup; other keys (e.g. Sr25519) now raise an error (GHSA-qrmp-pv6x-chv5 of python-hdwallet). [@arpitjain099](https://github.com/arpitjain099) [@meherett](https://github.com/meherett)
+- Fix: `generatePassphrase` picks every character with the same probability (was biased by `byte % length`). [@RahilSahu](https://github.com/RahilSahu) [@meherett](https://github.com/meherett)
+- Fix: WIF decode verifies the checksum, so a mistyped WIF throws `WIFError` instead of importing another private key, and the compressed suffix must be `0x01`. [@marco8154](https://github.com/marco8154)
+- Fix: Dogecoin mainnet WIF prefix is `0x9e` (was `0xf1`, the testnet prefix) and Namecoin WIF prefix is `0xb4` (was `0x80`); WIFs of earlier versions are still read with the `testnet` network (Dogecoin) or as Bitcoin (Namecoin). [@ahmetenesdur](https://github.com/ahmetenesdur)
+- Fix: Qtum SegWit addresses use the `qc` / `tq` prefix (were invalid `qc11...` / `tq11...` addresses). [@ahmetenesdur](https://github.com/ahmetenesdur)
+- Fix: Electrum-V2 `segwit` mode uses compressed public keys by default, like Electrum, so its addresses match Electrum's; pass `publicKeyType: 'uncompressed'` for the addresses of earlier versions. [@marco8154](https://github.com/marco8154)
+- Fix: SLIP-0010 nist256p1 derivation retries with `0x01 || I_R || index` when a child key is invalid, instead of silently skipping the level; secp256k1 throws `DerivationError` for such an index. [@marco8154](https://github.com/marco8154)
+- Fix: a reused `HDWallet` or BIP32 HD no longer mixes the keys of the previous wallet into the next one, and imported non-root extended keys keep their depth, index and parent fingerprint after `cleanDerivation`. [@marco8154](https://github.com/marco8154)
+- Fix: `fromXPrivateKey` and `fromXPublicKey` of `HDWallet` accept hex extended keys with `encoded: false`. [@marco8154](https://github.com/marco8154)
+- Fix: Monero checksum word of German, Japanese, Russian and Spanish mnemonics matches the Monero wallet, and 15 cut-off German words are corrected (e.g. `Anba` -> `Anbau`). German and Japanese 13 and 25 word mnemonics made by earlier versions can have another checksum word. [@marco8154](https://github.com/marco8154)
+- Fix: Monero integrated addresses decode, and `MoneroHD.getSubAddress` requires both `minor` and `major`. [@marco8154](https://github.com/marco8154)
+- Fix: the Base32 decode of Filecoin, Algorand, Nano, Stellar and Internet-Computer addresses rejects non-canonical (mistyped) addresses. [@gtsmmst](https://github.com/gtsmmst)
+- Fix: `INFO` of every cryptocurrency (`SOURCE_CODE`, `WHITEPAPER`, `WEBSITES`) was empty, overwritten by class field initializers, and `WEBSITES` is an array again. [@meherett](https://github.com/meherett)
+- Fix: UMD build name in the README & installation docs (`hdwallet.umd.min.js`, was `hdwallet.udm.min.js`). [@meherett](https://github.com/meherett)
 
 ## [1.0.0](https://github.com/hdwallet-io/hdwallet.js/tree/1.0.0) (2026-12-22)
 

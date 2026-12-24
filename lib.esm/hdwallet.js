@@ -6,7 +6,7 @@ import { HD, HDS } from './hds/index.js';
 import { PUBLIC_KEY_TYPES, SEMANTICS, MODES } from './consts.js';
 import { Cryptocurrency, Network } from './cryptocurrencies/cryptocurrency.js';
 import { deserialize, isValidKey } from './keys.js';
-import { excludeKeys, ensureTypeMatch, toCamelCase } from './utils.js';
+import { excludeKeys, ensureTypeMatch, getBytes, toCamelCase } from './utils.js';
 import { NetworkError, AddressError, CryptocurrencyError, HDError, XPrivateKeyError, XPublicKeyError, PrivateKeyError, PublicKeyError, EntropyError, WIFError } from './exceptions.js';
 import { DERIVATIONS } from './derivations/index.js';
 import { Address, ADDRESSES } from './addresses/index.js';
@@ -128,7 +128,7 @@ export class HDWallet {
                 throw new HDError(`Invalid ${hdName} legacy`, { expected: 'boolean', got: typeof options.legacy });
             }
             this.legacy = options.legacy ?? false;
-            this.publicKeyType = options.publicKeyType ?? PUBLIC_KEY_TYPES.UNCOMPRESSED;
+            this.publicKeyType = options.publicKeyType ?? (this.mode === MODES.SEGWIT ? PUBLIC_KEY_TYPES.COMPRESSED : PUBLIC_KEY_TYPES.UNCOMPRESSED);
         }
         else if (hdName === 'Monero') {
             this.checksum = options.checksum ?? false;
@@ -263,7 +263,7 @@ export class HDWallet {
             throw new XPrivateKeyError('Invalid XPrivate-Key data');
         }
         const [version, , , , ,] = deserialize(xprivateKey, encoded);
-        const decodedLen = encoded ? checkDecode(xprivateKey).length : xprivateKey.length;
+        const decodedLen = encoded ? checkDecode(xprivateKey).length : getBytes(xprivateKey).length;
         if (!this.network.XPRIVATE_KEY_VERSIONS.isVersion(version) || ![78, 110].includes(decodedLen)) {
             throw new XPrivateKeyError(`Invalid XPrivate-Key for ${this.cryptocurrency.NAME}`);
         }
@@ -288,7 +288,7 @@ export class HDWallet {
             throw new XPublicKeyError("Invalid XPublic-Key data");
         }
         const [version, , , , ,] = deserialize(xpublicKey, encoded);
-        const decodedLen = encoded ? checkDecode(xpublicKey).length : xpublicKey.length;
+        const decodedLen = encoded ? checkDecode(xpublicKey).length : getBytes(xpublicKey).length;
         if (!this.network.XPUBLIC_KEY_VERSIONS.isVersion(version) || ![78, 110].includes(decodedLen)) {
             throw new XPublicKeyError(`Invalid XPublic-Key for ${this.cryptocurrency.NAME}`);
         }

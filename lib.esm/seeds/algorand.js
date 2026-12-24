@@ -12,6 +12,7 @@ import { MnemonicError } from '../exceptions.js';
  * (either as plain strings or `Mnemonic` instances) into seed bytes.
  */
 export class AlgorandSeed extends Seed {
+    static lengths = [64];
     /**
      * Returns the name identifier for this seed type.
      *

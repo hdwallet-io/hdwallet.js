@@ -400,10 +400,18 @@ export function isAllEqual(...inputs) {
  * @returns Randomly generated passphrase string.
  */
 export function generatePassphrase(length = 32, chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789') {
-    const bytes = randomBytes(length);
+    if (chars.length === 0 || chars.length > 256) {
+        throw new Error('Invalid passphrase characters length');
+    }
+    // Rejection sampling from the CSPRNG, so every character is equally likely (like Python's secrets.choice)
+    const limit = 256 - (256 % chars.length);
     let result = '';
-    for (let i = 0; i < length; i++) {
-        result += chars[bytes[i] % chars.length];
+    while (result.length < length) {
+        for (const byte of randomBytes(length - result.length)) {
+            if (byte < limit && result.length < length) {
+                result += chars[byte % chars.length];
+            }
+        }
     }
     return result;
 }

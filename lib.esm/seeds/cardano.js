@@ -3,6 +3,7 @@ import { encode } from 'cbor2';
 import { Seed } from './seed.js';
 import { BIP39Seed } from './bip39.js';
 import { Cardano } from '../cryptocurrencies/index.js';
+import { BIP39Entropy } from '../entropies/index.js';
 import { BIP39Mnemonic } from '../mnemonics/index.js';
 import { blake2b256 } from '../crypto.js';
 import { bytesToString, hexToBytes } from '../utils.js';
@@ -13,6 +14,12 @@ import { MnemonicError, SeedError } from '../exceptions.js';
  * and Shelley (Icarus, Ledger).
  */
 export class CardanoSeed extends Seed {
+    static lengths = [
+        32, // Byron-Icarus and Shelly-Icarus
+        128, // Byron-Ledger and Shelly-Ledger
+        64 // Byron-Legacy
+    ];
+    static icarusLengths = BIP39Entropy.strengths.map((strength) => strength / 4);
     /**
      * Creates a new instance of CardanoSeed.
      *
@@ -37,6 +44,32 @@ export class CardanoSeed extends Seed {
      */
     static getName() {
         return 'Cardano';
+    }
+    /**
+     * Checks if the given seed is valid.
+     *
+     * @param {string} seed - Hex string representing seed.
+     * @param {string} [cardanoType=Cardano.TYPES.BYRON_ICARUS] - The type of Cardano seed.
+     * @returns {boolean} True if is valid, false otherwise.
+     * @throws {SeedError} If the Cardano type is invalid.
+     */
+    static isValid(seed, cardanoType = Cardano.TYPES.BYRON_ICARUS) {
+        if (typeof seed !== 'string' || !/^[0-9a-fA-F]+$/.test(seed)) {
+            return false;
+        }
+        if (cardanoType === Cardano.TYPES.BYRON_ICARUS || cardanoType === Cardano.TYPES.SHELLEY_ICARUS) {
+            // The seed is the BIP39 entropy, its length depends on the number of mnemonic words
+            return this.icarusLengths.includes(seed.length);
+        }
+        else if (cardanoType === Cardano.TYPES.BYRON_LEDGER || cardanoType === Cardano.TYPES.SHELLEY_LEDGER) {
+            return seed.length === this.lengths[1];
+        }
+        else if (cardanoType === Cardano.TYPES.BYRON_LEGACY) {
+            return seed.length === this.lengths[2];
+        }
+        throw new SeedError('Invalid Cardano type', {
+            expected: Cardano.TYPES.getCardanoTypes(), got: cardanoType
+        });
     }
     /**
      * Returns the current Cardano type assigned to this seed instance.

@@ -12,6 +12,7 @@ const exceptions_js_1 = require("../exceptions.js");
  * from a valid BIP39 mnemonic phrase using PBKDF2 with HMAC-SHA512.
  */
 class BIP39Seed extends seed_js_1.Seed {
+    static lengths = [128];
     static seedSaltModifier = 'mnemonic';
     static seedPbkdf2Rounds = 2048;
     /**

@@ -22,7 +22,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     // SPDX-License-Identifier: MIT
     const __name__ = 'hdwallet';
-    const __version__ = '1.0.0';
+    const __version__ = '1.1.0';
     const __license__ = 'MIT';
     const __author__ = 'Meheret Tesfaye Batu';
     const __email__ = 'meherett.batu@gmail.com';
@@ -677,10 +677,18 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @returns Randomly generated passphrase string.
      */
     function generatePassphrase(length = 32, chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789') {
-        const bytes = randomBytes$1(length);
+        if (chars.length === 0 || chars.length > 256) {
+            throw new Error('Invalid passphrase characters length');
+        }
+        // Rejection sampling from the CSPRNG, so every character is equally likely (like Python's secrets.choice)
+        const limit = 256 - (256 % chars.length);
         let result = '';
-        for (let i = 0; i < length; i++) {
-            result += chars[bytes[i] % chars.length];
+        while (result.length < length) {
+            for (const byte of randomBytes$1(length - result.length)) {
+                if (byte < limit && result.length < length) {
+                    result += chars[byte % chars.length];
+                }
+            }
         }
         return result;
     }
@@ -1127,6 +1135,17 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     // SPDX-License-Identifier: MIT
     /**
+     * Checks for a plain object (a dict in Python): arrays, byte arrays and class instances are kept as values.
+     * @param {any} value - Value to check.
+     * @returns {boolean} True if the value is a plain object.
+     */
+    function isPlainObject(value) {
+        if (value === null || typeof value !== 'object')
+            return false;
+        const prototype = Object.getPrototypeOf(value);
+        return prototype === Object.prototype || prototype === null;
+    }
+    /**
      * Represents a nested namespace allowing dynamic hierarchical property access.
      * @param {Set<string> | any[] | Record<string, any>} data - Data to initialize the namespace with.
      */
@@ -1141,9 +1160,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 data.forEach(item => {
                     if (item != null && typeof item === 'object' && !Array.isArray(item)) {
                         Object.entries(item).forEach(([key, value]) => {
-                            this[key] = (value != null && typeof value === 'object')
-                                ? new NestedNamespace(value)
-                                : value;
+                            this[key] = isPlainObject(value) ? new NestedNamespace(value) : value;
                         });
                     }
                     else {
@@ -1153,9 +1170,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             else {
                 Object.entries(data).forEach(([key, value]) => {
-                    this[key] = (value != null && typeof value === 'object')
-                        ? new NestedNamespace(value)
-                        : value;
+                    this[key] = isPlainObject(value) ? new NestedNamespace(value) : value;
                 });
             }
         }
@@ -1187,9 +1202,6 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @param {Record<string, any>} data - Metadata values.
      */
     class Info extends NestedNamespace {
-        SOURCE_CODE;
-        WHITEPAPER;
-        WEBSITES;
         constructor(data) {
             super(data);
         }
@@ -7294,6 +7306,66 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     _RistrettoPoint.Fn = 
     /* @__PURE__ */ (() => Fn)();
 
+    /**
+     * Deprecated module: moved from curves/abstract/utils.js to curves/utils.js
+     * @module
+     */
+    /** @deprecated moved to `@noble/curves/utils.js` */
+    const bytesToNumberBE = bytesToNumberBE$1;
+    /** @deprecated moved to `@noble/curves/utils.js` */
+    const bytesToNumberLE = bytesToNumberLE$1;
+    /** @deprecated moved to `@noble/curves/utils.js` */
+    const numberToBytesBE = numberToBytesBE$1;
+
+    // SPDX-License-Identifier: MIT
+    const COORD_LEN = 32;
+    const CURVE = ed25519.CURVE;
+    const L = CURVE.n; // group order
+    function intDecode(le) {
+        return bytesToInteger(le, true); // little-endian
+    }
+    function intEncode(x) {
+        return integerToBytes(x, COORD_LEN, 'little');
+    }
+    function scalar32(input) {
+        if (input instanceof Uint8Array) {
+            if (input.length !== COORD_LEN)
+                throw new Error('scalar must be 32 bytes');
+            return input;
+        }
+        return intEncode(BigInt(input));
+    }
+    function encodePoint(P) {
+        return P.toRawBytes();
+    }
+    function pointScalarMulBase(k) {
+        const scalar = bytesToNumberLE(scalar32(k)) % L; // <- reduce scalar
+        return encodePoint(ed25519.Point.BASE.multiply(scalar));
+    }
+    function scalarReduce(s) {
+        const scalar = bytesToNumberLE(s instanceof Uint8Array ? s : intEncode(BigInt(s)));
+        const r = scalar % L;
+        return intEncode(r);
+    }
+    /**
+     * Checks that encoded point bytes are a valid Ed25519 public key: canonical, on the curve,
+     * in the prime-order subgroup and not of small order (libsodium crypto_core_ed25519_is_valid_point).
+     * @param point - 32-byte encoded point.
+     * @returns True if the point is valid.
+     */
+    function pointIsValid(point) {
+        if (point.length !== COORD_LEN)
+            return false;
+        try {
+            // strict (non-ZIP215) decoding rejects non-canonical encodings
+            const P = ed25519.Point.fromHex(point, false);
+            return !P.isSmallOrder() && P.isTorsionFree();
+        }
+        catch {
+            return false;
+        }
+    }
+
     // SPDX-License-Identifier: MIT
     /**
      * Represents a point on the SLIP10-Ed25519 elliptic curve.
@@ -7314,6 +7386,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static fromBytes(point) {
             if (point.length !== SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH) {
                 throw new Error('Invalid point bytes length');
+            }
+            if (!pointIsValid(point)) {
+                throw new Error('Invalid point bytes');
             }
             try {
                 const pt = ed25519.Point.fromHex(point);
@@ -7408,6 +7483,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             if (data.length !== SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH) {
                 throw new Error('Invalid key bytes length');
+            }
+            if (!pointIsValid(data)) {
+                throw new Error('Invalid public key bytes');
             }
             try {
                 const pt = ed25519.Point.fromHex(data);
@@ -10153,48 +10231,6 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         getPoint() {
             return new SLIP10Ed25519MoneroPoint(this.publicKey);
         }
-    }
-
-    /**
-     * Deprecated module: moved from curves/abstract/utils.js to curves/utils.js
-     * @module
-     */
-    /** @deprecated moved to `@noble/curves/utils.js` */
-    const bytesToNumberBE = bytesToNumberBE$1;
-    /** @deprecated moved to `@noble/curves/utils.js` */
-    const bytesToNumberLE = bytesToNumberLE$1;
-    /** @deprecated moved to `@noble/curves/utils.js` */
-    const numberToBytesBE = numberToBytesBE$1;
-
-    // SPDX-License-Identifier: MIT
-    const COORD_LEN = 32;
-    const CURVE = ed25519.CURVE;
-    const L = CURVE.n; // group order
-    function intDecode(le) {
-        return bytesToInteger(le, true); // little-endian
-    }
-    function intEncode(x) {
-        return integerToBytes(x, COORD_LEN, 'little');
-    }
-    function scalar32(input) {
-        if (input instanceof Uint8Array) {
-            if (input.length !== COORD_LEN)
-                throw new Error('scalar must be 32 bytes');
-            return input;
-        }
-        return intEncode(BigInt(input));
-    }
-    function encodePoint(P) {
-        return P.toRawBytes();
-    }
-    function pointScalarMulBase(k) {
-        const scalar = bytesToNumberLE(scalar32(k)) % L; // <- reduce scalar
-        return encodePoint(ed25519.Point.BASE.multiply(scalar));
-    }
-    function scalarReduce(s) {
-        const scalar = bytesToNumberLE(s instanceof Uint8Array ? s : intEncode(BigInt(s)));
-        const r = scalar % L;
-        return intEncode(r);
     }
 
     // SPDX-License-Identifier: MIT
@@ -16235,7 +16271,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             P2WPKH_IN_P2SH: 0x049d7cb2
         });
         static MESSAGE_PREFIX = '\x19Dogecoin Signed Message:\n';
-        static WIF_PREFIX = 0xf1;
+        static WIF_PREFIX = 0x9e;
     }
     class Testnet$n extends Network {
         static NAME = 'testnet';
@@ -20300,7 +20336,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             P2SH: 0x0488b21e
         });
         static MESSAGE_PREFIX = null;
-        static WIF_PREFIX = 0x80;
+        static WIF_PREFIX = 0xb4;
     }
     class Namecoin extends Cryptocurrency {
         static NAME = 'Namecoin';
@@ -22289,7 +22325,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static NAME = 'mainnet';
         static SCRIPT_ADDRESS_PREFIX = 0x32;
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x3a;
-        static HRP = 'qc1';
+        static HRP = 'qc';
         static WITNESS_VERSIONS = new WitnessVersions({
             P2TR: 0x01,
             P2WPKH: 0x00,
@@ -22318,7 +22354,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static NAME = 'testnet';
         static SCRIPT_ADDRESS_PREFIX = 0x6e;
         static PUBLIC_KEY_ADDRESS_PREFIX = 0x78;
-        static HRP = 'tq1';
+        static HRP = 'tq';
         static WITNESS_VERSIONS = new WitnessVersions({
             P2TR: 0x01,
             P2WPKH: 0x00,
@@ -24297,7 +24333,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static ECC = SLIP10Secp256k1ECC;
         static COIN_TYPE = CoinTypes.Triangles;
-        static SUPPORT_BIP38 = false;
+        static SUPPORT_BIP38 = true;
         static NETWORKS = new Networks({
             MAINNET: Mainnet$n
         });
@@ -71504,7 +71540,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'Ananas',
         'Anarchie',
         'Anatomie',
-        'Anba',
+        'Anbau',
         'Anbeginn',
         'anbieten',
         'Anblick',
@@ -71773,7 +71809,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'daddeln',
         'daliegen',
         'Dame',
-        'Dammba',
+        'Dammbau',
         'Dämon',
         'Dampflok',
         'Dank',
@@ -71852,7 +71888,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'Edelweiß',
         'Eden',
         'Edition',
-        'Efe',
+        'Efeu',
         'Effekte',
         'Egoismus',
         'Ehre',
@@ -71949,7 +71985,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'Eruption',
         'erwarten',
         'erwidern',
-        'Erzba',
+        'Erzbau',
         'Erzeuger',
         'erziehen',
         'Esel',
@@ -72039,7 +72075,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'Fixpunkt',
         'Fixstern',
         'Fjord',
-        'Flachba',
+        'Flachbau',
         'Flagge',
         'Flamenco',
         'Flanke',
@@ -72123,7 +72159,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'Gazelle',
         'Gebäck',
         'Gebirge',
-        'Gebrä',
+        'Gebräu',
         'Geburt',
         'Gedanke',
         'Gedeck',
@@ -72343,11 +72379,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'kämmen',
         'Kampagne',
         'Kanal',
-        'Kängur',
+        'Känguru',
         'Kanister',
         'Kanone',
         'Kante',
-        'Kan',
+        'Kanu',
         'kapern',
         'Kapitän',
         'Kapuze',
@@ -72523,7 +72559,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'Mastkorb',
         'Material',
         'Matratze',
-        'Mauerba',
+        'Mauerbau',
         'Maulkorb',
         'Mäuschen',
         'Mäzen',
@@ -72597,9 +72633,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'Neptun',
         'Nerz',
         'Nessel',
-        'Nestba',
+        'Nestbau',
         'Netz',
-        'Neuba',
+        'Neubau',
         'Neuerung',
         'Neugier',
         'nicken',
@@ -72673,7 +72709,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'Perle',
         'Person',
         'Pfad',
-        'Pfa',
+        'Pfau',
         'Pferd',
         'Pfleger',
         'Physik',
@@ -72803,7 +72839,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'Sardine',
         'Satire',
         'Sattel',
-        'Satzba',
+        'Satzbau',
         'Sauerei',
         'Saum',
         'Säure',
@@ -72870,7 +72906,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'surfen',
         'Tabak',
         'Tafel',
-        'Tageba',
+        'Tagebau',
         'takeln',
         'Taktung',
         'Talsohle',
@@ -72931,7 +72967,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         'Ufer',
         'Uhrwerk',
         'umarmen',
-        'Umba',
+        'Umbau',
         'Umfeld',
         'Umgang',
         'Umsturz',
@@ -81244,7 +81280,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [MONERO_MNEMONIC_LANGUAGES.FRENCH]: 4,
             [MONERO_MNEMONIC_LANGUAGES.GERMAN]: 4,
             [MONERO_MNEMONIC_LANGUAGES.ITALIAN]: 4,
-            [MONERO_MNEMONIC_LANGUAGES.JAPANESE]: 4,
+            [MONERO_MNEMONIC_LANGUAGES.JAPANESE]: 3,
             [MONERO_MNEMONIC_LANGUAGES.PORTUGUESE]: 4,
             [MONERO_MNEMONIC_LANGUAGES.RUSSIAN]: 4,
             [MONERO_MNEMONIC_LANGUAGES.SPANISH]: 4,
@@ -81335,12 +81371,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 mnemonic.push(...bytesChunkToWords(chunk, wordList, 'little'));
             }
             if (options.checksum) {
-                const prefixLen = this.languageUniquePrefixLengths[language];
-                const prefixes = mnemonic.map(w => w.slice(0, prefixLen)).join('');
-                const lenBig = BigInt(mnemonic.length);
-                const idxBig = bytesToInteger(crc32(prefixes)) % lenBig;
-                const idx = Number(idxBig);
-                mnemonic.push(mnemonic[idx]);
+                mnemonic.push(this.checksumWord(mnemonic, language));
             }
             return this.normalize(mnemonic).join(' ');
         }
@@ -81366,12 +81397,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const phraseWords = [...words];
             if (this.checksumWordCounts.includes(count)) {
                 const last = phraseWords.pop();
-                const prefixLen = this.languageUniquePrefixLengths[language];
-                const prefixes = phraseWords.map(w => w.slice(0, prefixLen)).join('');
-                const lenBig = BigInt(phraseWords.length);
-                const idxBig = bytesToInteger(crc32(prefixes)) % lenBig;
-                const idx = Number(idxBig);
-                const expected = phraseWords[idx];
+                const expected = this.checksumWord(phraseWords, language);
                 if (last !== expected) {
                     throw new ChecksumError('Invalid checksum', { expected, got: last });
                 }
@@ -81383,6 +81409,32 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 buffers.push(getBytes(chunk));
             }
             return bytesToHex$1(concatBytes$1(...buffers), false);
+        }
+        /**
+         * Finds the checksum word of the given normalized mnemonic words.
+         *
+         * Monero hashes the unique prefixes of the words as they are written in its word list, composed (NFC)
+         * and with capital letters (German), not of the decomposed and lowercase words used for the lookup.
+         *
+         * @param {string[]} mnemonic - The normalized mnemonic words without the checksum word.
+         * @param {string} language - The language of the mnemonic.
+         * @returns {string} The checksum word, one of the given words.
+         */
+        static checksumWord(mnemonic, language) {
+            const wordsList = this.getWordsListByLanguage(language, this.wordLists);
+            const normalizedWordsList = this.normalize(wordsList);
+            const originalWords = new Map(normalizedWordsList.map((word, index) => [word, wordsList[index]]));
+            const uniquePrefixLength = this.languageUniquePrefixLengths[language];
+            const prefixes = mnemonic.map(word => {
+                const originalWord = originalWords.get(word);
+                if (originalWord === undefined) {
+                    throw new MnemonicError(`Unknown word '${word}'`);
+                }
+                // Slice code points, not UTF-16 code units, like Python
+                return Array.from(originalWord.normalize('NFC')).slice(0, uniquePrefixLength).join('');
+            }).join('');
+            const index = bytesToInteger(crc32(prefixes)) % BigInt(mnemonic.length);
+            return mnemonic[Number(index)];
         }
         /**
          * Normalizes mnemonic input into a lowercase word array.
@@ -81481,6 +81533,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     // SPDX-License-Identifier: MIT
     class Seed {
+        // Valid lengths of the hex seed (`length` is reserved on classes)
+        static lengths = [];
         seed;
         options;
         constructor(seed, options = {}) {
@@ -81495,6 +81549,15 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
         getSeed() {
             return this.seed;
+        }
+        /**
+         * Checks if the given seed is valid.
+         *
+         * @param seed - Hex string representing seed.
+         * @returns {boolean} True if is valid, false otherwise.
+         */
+        static isValid(seed) {
+            return typeof seed === 'string' && /^[0-9a-fA-F]+$/.test(seed) && this.lengths.includes(seed.length);
         }
         static fromMnemonic(mnemonic, options = {}) {
             throw new Error("Must override fromMnemonic()");
@@ -81512,6 +81575,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * (either as plain strings or `Mnemonic` instances) into seed bytes.
      */
     class AlgorandSeed extends Seed {
+        static lengths = [64];
         /**
          * Returns the name identifier for this seed type.
          *
@@ -81545,6 +81609,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * from a valid BIP39 mnemonic phrase using PBKDF2 with HMAC-SHA512.
      */
     class BIP39Seed extends Seed {
+        static lengths = [128];
         static seedSaltModifier = 'mnemonic';
         static seedPbkdf2Rounds = 2048;
         /**
@@ -85338,6 +85403,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * and Shelley (Icarus, Ledger).
      */
     class CardanoSeed extends Seed {
+        static lengths = [
+            32, // Byron-Icarus and Shelly-Icarus
+            128, // Byron-Ledger and Shelly-Ledger
+            64 // Byron-Legacy
+        ];
+        static icarusLengths = BIP39Entropy.strengths.map((strength) => strength / 4);
         /**
          * Creates a new instance of CardanoSeed.
          *
@@ -85362,6 +85433,32 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          */
         static getName() {
             return 'Cardano';
+        }
+        /**
+         * Checks if the given seed is valid.
+         *
+         * @param {string} seed - Hex string representing seed.
+         * @param {string} [cardanoType=Cardano.TYPES.BYRON_ICARUS] - The type of Cardano seed.
+         * @returns {boolean} True if is valid, false otherwise.
+         * @throws {SeedError} If the Cardano type is invalid.
+         */
+        static isValid(seed, cardanoType = Cardano.TYPES.BYRON_ICARUS) {
+            if (typeof seed !== 'string' || !/^[0-9a-fA-F]+$/.test(seed)) {
+                return false;
+            }
+            if (cardanoType === Cardano.TYPES.BYRON_ICARUS || cardanoType === Cardano.TYPES.SHELLEY_ICARUS) {
+                // The seed is the BIP39 entropy, its length depends on the number of mnemonic words
+                return this.icarusLengths.includes(seed.length);
+            }
+            else if (cardanoType === Cardano.TYPES.BYRON_LEDGER || cardanoType === Cardano.TYPES.SHELLEY_LEDGER) {
+                return seed.length === this.lengths[1];
+            }
+            else if (cardanoType === Cardano.TYPES.BYRON_LEGACY) {
+                return seed.length === this.lengths[2];
+            }
+            throw new SeedError('Invalid Cardano type', {
+                expected: Cardano.TYPES.getCardanoTypes(), got: cardanoType
+            });
         }
         /**
          * Returns the current Cardano type assigned to this seed instance.
@@ -85477,6 +85574,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * using SHA-256 to derive the final Electrum-V1 seed.
      */
     class ElectrumV1Seed extends Seed {
+        static lengths = [64];
         static hashIterationNumber = 10 ** 5;
         /**
          * Returns the name of this seed type.
@@ -85520,6 +85618,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * plus an optional passphrase. Compatible with Standard, Segwit, and 2FA mnemonic types.
      */
     class ElectrumV2Seed extends Seed {
+        static lengths = [128];
         static seedSaltModifier = 'electrum';
         static seedPbkdf2Rounds = 2048;
         /**
@@ -85589,6 +85688,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * Each Monero seed follows the Monero-specific encoding and decoding scheme.
      */
     class MoneroSeed extends Seed {
+        static lengths = [
+            32, // 12 and 13 words
+            64 // 24 and 25 words
+        ];
         /**
          * Returns the name of the seed type.
          *
@@ -87721,7 +87824,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          */
         static hashTapTweak(pubKey) {
             const x = BigInt(pubKey.getPoint().getX());
-            return this.taggedHash(this.tapTweakTagHash, integerToBytes(x));
+            // BIP340 x-only keys are always 32 bytes, leading zero bytes included
+            return this.taggedHash(this.tapTweakTagHash, integerToBytes(x, SLIP10_SECP256K1_CONST.POINT_COORDINATE_BYTE_LENGTH));
         }
         /**
          * Lifts an X-coordinate to a secp256k1 point on the curve.
@@ -87752,7 +87856,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const tweak = BigInt(bytesToInteger(this.hashTapTweak(pubKey)));
             const lifted = this.liftX(pubKey);
             const tweaked = lifted.add(SLIP10Secp256k1ECC.GENERATOR.multiply(tweak));
-            return integerToBytes(BigInt(tweaked.getX()));
+            return integerToBytes(BigInt(tweaked.getX()), SLIP10_SECP256K1_CONST.POINT_COORDINATE_BYTE_LENGTH);
         }
         /**
          * Encodes a public key into a P2TR Bech32 address.
@@ -88327,7 +88431,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             for (let i = 0; i < address.length; i++) {
                 output += parseInt(addressHash[i], 16) >= 8
                     ? address[i].toUpperCase()
-                    : address[i];
+                    : address[i].toLowerCase();
             }
             return output;
         }
@@ -88984,6 +89088,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
     const encodeNoPadding = (hex, alpha) => encode(hex, alpha).replace(/=+$/, '');
     function decode(data, customAlphabet) {
+        let decoded;
         try {
             let inp = pad(data);
             if (customAlphabet) {
@@ -88991,11 +89096,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             const dec = new base32.Decoder({ type: 'rfc4648', alphabet: ALPHABET });
             const bytes = dec.write(inp).finalize();
-            return bytesToHex$1(bytes);
+            decoded = bytesToHex$1(bytes);
         }
         catch {
             throw new Error('Invalid Base32 string');
         }
+        // Characters outside the custom alphabet and non-zero trailing bits are not errors for the decoder
+        if (data.replace(/=+$/, '') !== encodeNoPadding(decoded, customAlphabet)) {
+            throw new Error('Invalid Base32 string');
+        }
+        return decoded;
     }
 
     // SPDX-License-Identifier: MIT
@@ -90182,30 +90292,28 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             const payload = payloadWithPrefix.subarray(version.length);
             const pubkeyLen = SLIP10Ed25519MoneroPublicKey.getCompressedLength();
-            let spend;
-            let view;
-            if (payload.length === 2 * pubkeyLen) {
-                spend = payload.subarray(0, pubkeyLen);
-                view = payload.subarray(pubkeyLen);
+            let expectedLength = pubkeyLen * 2;
+            if (addressType === Monero.ADDRESS_TYPES.INTEGRATED) {
+                expectedLength += this.paymentIDLength;
             }
-            else if (payload.length === 2 * pubkeyLen + this.paymentIDLength) {
+            if (payload.length !== expectedLength) {
+                throw new AddressError('Invalid length', {
+                    expected: expectedLength, got: payload.length
+                });
+            }
+            if (addressType === Monero.ADDRESS_TYPES.INTEGRATED) {
                 if (!paymentID || paymentID.length !== this.paymentIDLength) {
-                    throw new BaseError('Missing or invalid payment ID');
+                    throw new BaseError('Invalid payment ID');
                 }
                 const paymentIDGot = payload.subarray(-this.paymentIDLength);
                 if (!equalBytes$1(paymentID, paymentIDGot)) {
-                    throw new BaseError('Payment ID mismatch', {
-                        expected: bytesToString(paymentIDGot), got: bytesToString(paymentID)
+                    throw new BaseError('Invalid payment ID', {
+                        expected: bytesToString(paymentID), got: bytesToString(paymentIDGot)
                     });
                 }
-                spend = payload.subarray(0, pubkeyLen);
-                view = payload.subarray(pubkeyLen, pubkeyLen * 2);
             }
-            else {
-                throw new AddressError('Invalid payload length', {
-                    expected: 2 * pubkeyLen, got: payload.length
-                });
-            }
+            const spend = payload.subarray(0, pubkeyLen);
+            const view = payload.subarray(pubkeyLen, pubkeyLen * 2);
             if (!SLIP10Ed25519MoneroPublicKey.isValidBytes(spend)) {
                 throw new BaseError('Invalid spend public key');
             }
@@ -91162,15 +91270,22 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         const checksum = rawWithoutPrefix.subarray(-4);
         let privateKey = rawWithoutPrefix.subarray(0, -4);
         let wifType = 'wif';
-        if (privateKey.length === 33) {
-            const compressedPrefix = integerToBytes(SLIP10_SECP256K1_CONST.PRIVATE_KEY_COMPRESSED_PREFIX, 1);
-            if (equalBytes$1(privateKey.subarray(-1), compressedPrefix)) {
-                privateKey = privateKey.subarray(0, -1);
-                wifType = 'wif-compressed';
-            }
+        const checksumExpected = getChecksum(raw.subarray(0, -4));
+        if (!equalBytes$1(checksum, checksumExpected)) {
+            throw new WIFError('Invalid WIF checksum', {
+                expected: bytesToString(checksumExpected), got: bytesToString(checksum)
+            });
         }
-        else if (privateKey.length !== 32) {
-            throw new WIFError('Invalid WIF length');
+        if (privateKey.length !== 33 && privateKey.length !== 32) {
+            throw new WIFError('Invalid Wallet Import Format (WIF)');
+        }
+        else if (privateKey.length === 33) {
+            const compressedPrefix = integerToBytes(SLIP10_SECP256K1_CONST.PRIVATE_KEY_COMPRESSED_PREFIX, 1);
+            if (!equalBytes$1(privateKey.subarray(-1), compressedPrefix)) {
+                throw new WIFError('Invalid Wallet Import Format (WIF)');
+            }
+            privateKey = privateKey.subarray(0, -1);
+            wifType = 'wif-compressed';
         }
         return [privateKey, wifType, checksum];
     }
@@ -91272,6 +91387,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         wifPrefix;
         fingerprint;
         parentFingerprint;
+        rootParentFingerprint = integerToBytes(0x00, 4);
         strict;
         rootDepth = 0;
         rootIndex = 0;
@@ -91310,18 +91426,53 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             return 'BIP32';
         }
         /**
+         * Forgets the seed and all keys of the previously loaded wallet, so that nothing of it is mixed
+         * with the data the instance is initialized from next.
+         */
+        reset() {
+            this.seed = undefined;
+            this.strict = undefined;
+            this.rootPrivateKey = undefined;
+            this.rootPublicKey = undefined;
+            this.rootChainCode = undefined;
+            this.privateKey = undefined;
+            this.publicKey = undefined;
+            this.chainCode = undefined;
+            this.rootParentFingerprint = integerToBytes(0x00, 4);
+            this.parentFingerprint = undefined;
+            this.fingerprint = undefined;
+            this.rootDepth = 0;
+            this.rootIndex = 0;
+            this.depth = 0;
+            this.index = 0;
+        }
+        /**
+         * Converts seed data to bytes, a string must be hex (like Python's bytes.fromhex).
+         * @param seed Seed as Uint8Array or hex string
+         * @returns {Uint8Array} The seed bytes
+         * @throws {SeedError} If the seed data is invalid
+         */
+        getSeedBytes(seed) {
+            if (typeof seed === 'string' && !/^(0x)?([0-9a-fA-F]{2})*$/.test(seed)) {
+                throw new SeedError('Invalid seed data');
+            }
+            try {
+                return getBytes(seed);
+            }
+            catch {
+                throw new SeedError('Invalid seed data');
+            }
+        }
+        /**
          * Initialize HD wallet from a seed.
          * @param seed Seed as Uint8Array, string, or Seed object
          * @returns {this} The current HD instance
          * @throws {SeedError} If the seed is invalid
          */
         fromSeed(seed) {
-            try {
-                this.seed = getBytes(seed instanceof Seed ? seed.getSeed() : seed);
-            }
-            catch {
-                throw new SeedError('Invalid seed data');
-            }
+            const seedBytes = this.getSeedBytes(seed instanceof Seed ? seed.getSeed() : seed);
+            this.reset();
+            this.seed = seedBytes;
             if (this.seed.length < 16) {
                 throw new BaseError('Invalid seed length', {
                     expected: '< 16',
@@ -91402,11 +91553,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             if (depth === 0 && (parentFingerprint.some((byte) => byte !== 0) || index !== 0)) {
                 throw new XPrivateKeyError('Invalid extended(x) private key, zero depth with non-zero parent fingerprint or index');
             }
+            this.reset();
             this.rootChainCode = chainCode;
             this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(key.slice(1));
             this.rootPublicKey = this.rootPrivateKey.getPublicKey();
             this.rootDepth = depth;
-            this.parentFingerprint = parentFingerprint;
+            this.rootParentFingerprint = parentFingerprint;
+            this.parentFingerprint = this.rootParentFingerprint;
             this.rootIndex = index;
             this.chainCode = this.rootChainCode;
             this.privateKey = this.rootPrivateKey;
@@ -91440,10 +91593,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             if (depth === 0 && (parentFingerprint.some((byte) => byte !== 0) || index !== 0)) {
                 throw new XPublicKeyError('Invalid extended(x) public key, zero depth with non-zero parent fingerprint or index');
             }
+            this.reset();
             this.rootChainCode = chainCode;
             this.rootPublicKey = this.ecc.PUBLIC_KEY.fromBytes(key);
             this.rootDepth = depth;
-            this.parentFingerprint = parentFingerprint;
+            this.rootParentFingerprint = parentFingerprint;
+            this.parentFingerprint = this.rootParentFingerprint;
             this.rootIndex = index;
             this.chainCode = this.rootChainCode;
             this.publicKey = this.rootPublicKey;
@@ -91486,7 +91641,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         fromPrivateKey(privateKey) {
             try {
                 const bytes = getBytes(privateKey);
-                this.privateKey = this.ecc.PRIVATE_KEY.fromBytes(bytes);
+                const newPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(bytes);
+                this.reset();
+                this.privateKey = newPrivateKey;
                 this.publicKey = this.privateKey.getPublicKey();
                 this.strict = null;
                 return this;
@@ -91504,7 +91661,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         fromPublicKey(publicKey) {
             try {
                 const bytes = getBytes(publicKey);
-                this.publicKey = this.ecc.PUBLIC_KEY.fromBytes(bytes);
+                const newPublicKey = this.ecc.PUBLIC_KEY.fromBytes(bytes);
+                this.reset();
+                this.publicKey = newPublicKey;
                 this.strict = null;
                 return this;
             }
@@ -91542,17 +91701,19 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             if (this.rootPrivateKey) {
                 this.privateKey = this.rootPrivateKey;
                 this.chainCode = this.rootChainCode;
-                this.parentFingerprint = integerToBytes(0, 4);
+                this.parentFingerprint = this.rootParentFingerprint;
                 this.publicKey = this.privateKey.getPublicKey();
                 this.derivation.clean();
-                this.depth = 0;
+                this.depth = this.rootDepth;
+                this.index = this.rootIndex;
             }
             else if (this.rootPublicKey) {
                 this.publicKey = this.rootPublicKey;
                 this.chainCode = this.rootChainCode;
-                this.parentFingerprint = integerToBytes(0, 4);
+                this.parentFingerprint = this.rootParentFingerprint;
                 this.derivation.clean();
-                this.depth = 0;
+                this.depth = this.rootDepth;
+                this.index = this.rootIndex;
             }
             return this;
         }
@@ -91662,19 +91823,36 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 else {
                     data = concatBytes$1(this.publicKey.getRawCompressed(), indexBytes);
                 }
-                const hmac = hmacSha512(this.chainCode, data);
-                const hmacL = hmac.slice(0, hmacHalfLength);
-                const hmacR = hmac.slice(hmacHalfLength);
-                const hmacLInt = bytesToInteger(hmacL);
-                if (hmacLInt > this.ecc.ORDER) {
-                    return null;
+                const order = this.ecc.ORDER;
+                let hmacL;
+                let hmacR;
+                let hmacLInt;
+                let keyInt = BigInt(0);
+                while (true) {
+                    const hmac = hmacSha512(this.chainCode, data);
+                    hmacL = hmac.slice(0, hmacHalfLength);
+                    hmacR = hmac.slice(hmacHalfLength);
+                    hmacLInt = bytesToInteger(hmacL);
+                    if (hmacLInt < order) {
+                        if (this.privateKey) {
+                            const privInt = bytesToInteger(this.privateKey.getRaw());
+                            keyInt = (hmacLInt + privInt) % order;
+                            if (keyInt !== BigInt(0)) {
+                                break;
+                            }
+                        }
+                        else {
+                            break;
+                        }
+                    }
+                    if (this.ecc.NAME !== 'SLIP10-Nist256p1') {
+                        // BIP32 defines no key for this index, the next index has to be used instead
+                        throw new DerivationError(`Computed child key is not valid for index ${index}, use the next index`);
+                    }
+                    // SLIP-0010 retries with the right half until the key is valid
+                    data = concatBytes$1(integerToBytes(0x01, 1), hmacR, indexBytes);
                 }
                 if (this.privateKey) {
-                    const privInt = bytesToInteger(this.privateKey.getRaw());
-                    const keyInt = (hmacLInt + privInt) % this.ecc.ORDER;
-                    if (keyInt === BigInt(0)) {
-                        return null;
-                    }
                     const newPriv = this.ecc.PRIVATE_KEY.fromBytes(integerToBytes(keyInt, 32));
                     this.parentFingerprint = getBytes(this.getFingerprint());
                     this.privateKey = newPriv;
@@ -91682,7 +91860,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     this.publicKey = newPriv.getPublicKey();
                 }
                 else {
-                    const tweak = bytesToInteger(hmacL);
+                    const tweak = hmacLInt;
                     const newPoint = this.publicKey.getPoint().add(this.ecc.GENERATOR.multiply(tweak));
                     const newPub = this.ecc.PUBLIC_KEY.fromPoint(newPoint);
                     this.parentFingerprint = getBytes(this.getFingerprint());
@@ -91705,12 +91883,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         getRootXPrivateKey(version = Bitcoin.NETWORKS.MAINNET.XPRIVATE_KEY_VERSIONS.P2PKH, encoded = true) {
             if (!this.getRootPrivateKey() || !this.getRootChainCode())
                 return null;
-            return serialize(typeof version === 'number' ? integerToBytes(version) : version, this.rootDepth, new Uint8Array(4), this.rootIndex, this.getRootChainCode(), '00' + this.getRootPrivateKey(), encoded);
+            return serialize(typeof version === 'number' ? integerToBytes(version) : version, this.rootDepth, this.rootParentFingerprint, this.rootIndex, this.getRootChainCode(), '00' + this.getRootPrivateKey(), encoded);
         }
         getRootXPublicKey(version = Bitcoin.NETWORKS.MAINNET.XPUBLIC_KEY_VERSIONS.P2PKH, encoded = true) {
             if (!this.getRootChainCode())
                 return null;
-            return serialize(typeof version === 'number' ? integerToBytes(version) : version, this.rootDepth, new Uint8Array(4), this.rootIndex, this.getRootChainCode(), this.getRootPublicKey(PUBLIC_KEY_TYPES.COMPRESSED), encoded);
+            return serialize(typeof version === 'number' ? integerToBytes(version) : version, this.rootDepth, this.rootParentFingerprint, this.rootIndex, this.getRootChainCode(), this.getRootPublicKey(PUBLIC_KEY_TYPES.COMPRESSED), encoded);
         }
         getRootPrivateKey() {
             return this.rootPrivateKey ? bytesToString(this.rootPrivateKey.getRaw()) : null;
@@ -91828,14 +92006,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             address: Bitcoin.ADDRESSES.P2PKH,
             publicKeyAddressPrefix: Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX,
             scriptAddressPrefix: Bitcoin.NETWORKS.MAINNET.SCRIPT_ADDRESS_PREFIX,
-            hrp: Bitcoin.NETWORKS.MAINNET.HRP,
-            witnessVersion: Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH
+            hrp: Bitcoin.NETWORKS.MAINNET.HRP
         }) {
             const address = options.address ?? Bitcoin.ADDRESSES.P2PKH;
             const publicKeyAddressPrefix = options.publicKeyAddressPrefix ?? Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX;
             const scriptAddressPrefix = options.scriptAddressPrefix ?? Bitcoin.NETWORKS.MAINNET.SCRIPT_ADDRESS_PREFIX;
             const hrp = options.hrp ?? Bitcoin.NETWORKS.MAINNET.HRP;
-            const witnessVersion = options.witnessVersion ?? Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH;
+            // Defaults to the Bitcoin mainnet witness version of the address type (P2TR is version 1)
+            const witnessVersion = options.witnessVersion ?? Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.getWitnessVersion(address);
             if (address === P2PKHAddress.getName()) {
                 return P2PKHAddress.encode(this.publicKey, {
                     publicKeyAddressPrefix: publicKeyAddressPrefix,
@@ -91925,7 +92103,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * @returns {this} The initialized AlgorandHD instance.
          */
         fromSeed(seed) {
-            const rawSeed = getBytes(seed.getSeed?.() ?? seed);
+            const rawSeed = this.getSeedBytes(seed.getSeed?.() ?? seed);
+            this.reset();
+            this.seed = rawSeed;
             if (rawSeed.length < 16) {
                 throw new SeedError('Invalid seed length: expected >= 16 bytes');
             }
@@ -91945,7 +92125,6 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             kL = new Uint8Array(clampKL(kL));
             const chainCode = sha256$1(Uint8Array.from([0x01, ...rawSeed]));
-            this.seed = rawSeed;
             this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(new Uint8Array([...kL, ...kR]));
             this.rootChainCode = chainCode;
             this.privateKey = this.rootPrivateKey;
@@ -92719,12 +92898,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * @throws {SeedError|BaseError} If seed data or length is invalid
          */
         fromSeed(seed, passphrase) {
-            try {
-                this.seed = getBytes(seed instanceof Seed ? seed.getSeed() : seed);
-            }
-            catch {
-                throw new SeedError('Invalid seed data');
-            }
+            const seedBytes = this.getSeedBytes(seed instanceof Seed ? seed.getSeed() : seed);
+            this.reset();
+            this.seed = seedBytes;
             const digestSize = 64;
             const hmacHalfLength = digestSize / 2;
             const tweakMasterKeyBits = (data) => {
@@ -92802,7 +92978,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new BaseError(`From private key not supported for ${this.cardanoType}`);
             }
             try {
-                this.privateKey = this.ecc.PRIVATE_KEY.fromBytes(getBytes(privateKey));
+                const newPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(getBytes(privateKey));
+                this.reset();
+                this.privateKey = newPrivateKey;
                 this.publicKey = this.privateKey.getPublicKey();
                 this.strict = null;
                 return this;
@@ -92822,7 +93000,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new BaseError(`From public key not supported for ${this.cardanoType}`);
             }
             try {
-                this.publicKey = this.ecc.PUBLIC_KEY.fromBytes(getBytes(publicKey));
+                const newPublicKey = this.ecc.PUBLIC_KEY.fromBytes(getBytes(publicKey));
+                this.reset();
+                this.publicKey = newPublicKey;
                 this.strict = null;
                 return this;
             }
@@ -93092,7 +93272,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          */
         fromPublicKey(key) {
             try {
-                this.masterPublicKey = SLIP10Secp256k1PublicKey.fromBytes(getBytes(key));
+                const masterPublicKey = SLIP10Secp256k1PublicKey.fromBytes(getBytes(key));
+                this.seed = undefined;
+                this.masterPrivateKey = undefined;
+                this.privateKey = undefined;
+                this.masterPublicKey = masterPublicKey;
                 this.fromDerivation(this.derivation);
                 return this;
             }
@@ -93284,7 +93468,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         /**
          * Constructs a new ElectrumV2HD instance.
          * @param options Configuration options
-         * @param options.publicKeyType Type of public key ('compressed' or 'uncompressed')
+         * @param options.publicKeyType Type of public key ('compressed' or 'uncompressed'), defaults to
+         *   'compressed' in segwit mode and to 'uncompressed' in standard mode
          * @param options.mode Wallet mode ('standard' or 'segwit')
          * @param options.wifPrefix Optional WIF prefix
          * @param options.change Optional derivation change index
@@ -93292,7 +93477,6 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * @throws {BaseError} If mode or public key type is invalid
          */
         constructor(options = {
-            publicKeyType: PUBLIC_KEY_TYPES.UNCOMPRESSED,
             mode: MODES.STANDARD
         }) {
             super({ ecc: SLIP10Secp256k1ECC, ...options });
@@ -93303,7 +93487,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     got: this.mode
                 });
             }
-            this.publicKeyType = options.publicKeyType ?? PUBLIC_KEY_TYPES.UNCOMPRESSED;
+            // SegWit outputs of uncompressed public keys are non-standard, nodes don't relay the spending transaction
+            this.publicKeyType = options.publicKeyType ?? (this.mode === MODES.SEGWIT ? PUBLIC_KEY_TYPES.COMPRESSED : PUBLIC_KEY_TYPES.UNCOMPRESSED);
             if (this.publicKeyType === PUBLIC_KEY_TYPES.UNCOMPRESSED) {
                 this.wifType = WIF_TYPES.WIF;
             }
@@ -93545,11 +93730,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             minor: 1, major: 0
         }) {
             super({ ecc: SLIP10Ed25519MoneroECC, ...options });
-            const network = ensureTypeMatch(options.network, Network, { otherTypes: ['string'] });
-            const networkType = network.isValid ? network.value.NAME : options.network;
+            // Mainnet by default, like python-hdwallet
+            const networkOption = options.network ?? Monero.NETWORKS.MAINNET;
+            const network = ensureTypeMatch(networkOption, Network, { otherTypes: ['string'] });
+            const networkType = network.isValid ? network.value.NAME : networkOption;
             if (!Monero.NETWORKS.isNetwork(networkType)) {
                 throw new NetworkError(`Wrong Monero network`, {
-                    expected: Monero.NETWORKS.getNetworks(), got: options.network
+                    expected: Monero.NETWORKS.getNetworks(), got: networkOption
                 });
             }
             this.paymentID = options.paymentID;
@@ -93779,7 +93966,14 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * @param major Major index
          * @returns {string} Encoded subaddress
          */
-        getSubAddress(minor = this.derivation.getMinor(), major = this.derivation.getMajor()) {
+        getSubAddress(minor, major) {
+            if (minor === undefined && major === undefined) {
+                minor = this.derivation.getMinor();
+                major = this.derivation.getMajor();
+            }
+            else if (minor === undefined || major === undefined) {
+                throw new DerivationError('Both minor and major indexes are required');
+            }
             if (minor === 0 && major === 0) {
                 return this.getPrimaryAddress();
             }
@@ -94010,7 +94204,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     throw new HDError(`Invalid ${hdName} legacy`, { expected: 'boolean', got: typeof options.legacy });
                 }
                 this.legacy = options.legacy ?? false;
-                this.publicKeyType = options.publicKeyType ?? PUBLIC_KEY_TYPES.UNCOMPRESSED;
+                this.publicKeyType = options.publicKeyType ?? (this.mode === MODES.SEGWIT ? PUBLIC_KEY_TYPES.COMPRESSED : PUBLIC_KEY_TYPES.UNCOMPRESSED);
             }
             else if (hdName === 'Monero') {
                 this.checksum = options.checksum ?? false;
@@ -94145,7 +94339,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new XPrivateKeyError('Invalid XPrivate-Key data');
             }
             const [version, , , , ,] = deserialize(xprivateKey, encoded);
-            const decodedLen = encoded ? checkDecode(xprivateKey).length : xprivateKey.length;
+            const decodedLen = encoded ? checkDecode(xprivateKey).length : getBytes(xprivateKey).length;
             if (!this.network.XPRIVATE_KEY_VERSIONS.isVersion(version) || ![78, 110].includes(decodedLen)) {
                 throw new XPrivateKeyError(`Invalid XPrivate-Key for ${this.cryptocurrency.NAME}`);
             }
@@ -94170,7 +94364,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new XPublicKeyError("Invalid XPublic-Key data");
             }
             const [version, , , , ,] = deserialize(xpublicKey, encoded);
-            const decodedLen = encoded ? checkDecode(xpublicKey).length : xpublicKey.length;
+            const decodedLen = encoded ? checkDecode(xpublicKey).length : getBytes(xpublicKey).length;
             if (!this.network.XPUBLIC_KEY_VERSIONS.isVersion(version) || ![78, 110].includes(decodedLen)) {
                 throw new XPublicKeyError(`Invalid XPublic-Key for ${this.cryptocurrency.NAME}`);
             }

@@ -7,6 +7,7 @@ exports.pointAdd = pointAdd;
 exports.pointScalarMul = pointScalarMul;
 exports.pointScalarMulBase = pointScalarMulBase;
 exports.scalarReduce = scalarReduce;
+exports.pointIsValid = pointIsValid;
 const ed25519_1 = require("@noble/curves/ed25519");
 const utils_1 = require("@noble/curves/abstract/utils");
 const utils_js_1 = require("../utils.js");
@@ -53,5 +54,23 @@ function scalarReduce(s) {
     const scalar = (0, utils_1.bytesToNumberLE)(s instanceof Uint8Array ? s : intEncode(BigInt(s)));
     const r = scalar % L;
     return intEncode(r);
+}
+/**
+ * Checks that encoded point bytes are a valid Ed25519 public key: canonical, on the curve,
+ * in the prime-order subgroup and not of small order (libsodium crypto_core_ed25519_is_valid_point).
+ * @param point - 32-byte encoded point.
+ * @returns True if the point is valid.
+ */
+function pointIsValid(point) {
+    if (point.length !== COORD_LEN)
+        return false;
+    try {
+        // strict (non-ZIP215) decoding rejects non-canonical encodings
+        const P = ed25519_1.ed25519.Point.fromHex(point, false);
+        return !P.isSmallOrder() && P.isTorsionFree();
+    }
+    catch {
+        return false;
+    }
 }
 //# sourceMappingURL=ed25519-utils.js.map

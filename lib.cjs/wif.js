@@ -37,15 +37,22 @@ function decodeWIF(wif, wifPrefix = index_js_1.Bitcoin.NETWORKS.MAINNET.WIF_PREF
     const checksum = rawWithoutPrefix.subarray(-4);
     let privateKey = rawWithoutPrefix.subarray(0, -4);
     let wifType = 'wif';
-    if (privateKey.length === 33) {
-        const compressedPrefix = (0, utils_js_1.integerToBytes)(consts_js_1.SLIP10_SECP256K1_CONST.PRIVATE_KEY_COMPRESSED_PREFIX, 1);
-        if ((0, utils_js_1.equalBytes)(privateKey.subarray(-1), compressedPrefix)) {
-            privateKey = privateKey.subarray(0, -1);
-            wifType = 'wif-compressed';
-        }
+    const checksumExpected = (0, crypto_js_1.getChecksum)(raw.subarray(0, -4));
+    if (!(0, utils_js_1.equalBytes)(checksum, checksumExpected)) {
+        throw new exceptions_js_1.WIFError('Invalid WIF checksum', {
+            expected: (0, utils_js_1.bytesToString)(checksumExpected), got: (0, utils_js_1.bytesToString)(checksum)
+        });
     }
-    else if (privateKey.length !== 32) {
-        throw new exceptions_js_1.WIFError('Invalid WIF length');
+    if (privateKey.length !== 33 && privateKey.length !== 32) {
+        throw new exceptions_js_1.WIFError('Invalid Wallet Import Format (WIF)');
+    }
+    else if (privateKey.length === 33) {
+        const compressedPrefix = (0, utils_js_1.integerToBytes)(consts_js_1.SLIP10_SECP256K1_CONST.PRIVATE_KEY_COMPRESSED_PREFIX, 1);
+        if (!(0, utils_js_1.equalBytes)(privateKey.subarray(-1), compressedPrefix)) {
+            throw new exceptions_js_1.WIFError('Invalid Wallet Import Format (WIF)');
+        }
+        privateKey = privateKey.subarray(0, -1);
+        wifType = 'wif-compressed';
     }
     return [privateKey, wifType, checksum];
 }

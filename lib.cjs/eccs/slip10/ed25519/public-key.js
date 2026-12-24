@@ -7,6 +7,7 @@ const public_key_js_1 = require("../../public-key.js");
 const consts_js_1 = require("../../../consts.js");
 const point_js_1 = require("./point.js");
 const utils_js_1 = require("../../../utils.js");
+const ed25519_utils_js_1 = require("../../../libs/ed25519-utils.js");
 /**
  * Represents a public key for the SLIP10-Ed25519 elliptic curve.
  * Provides encoding, compressed/uncompressed bytes, and point access.
@@ -32,6 +33,9 @@ class SLIP10Ed25519PublicKey extends public_key_js_1.PublicKey {
         }
         if (data.length !== consts_js_1.SLIP10_ED25519_CONST.PUBLIC_KEY_BYTE_LENGTH) {
             throw new Error('Invalid key bytes length');
+        }
+        if (!(0, ed25519_utils_js_1.pointIsValid)(data)) {
+            throw new Error('Invalid public key bytes');
         }
         try {
             const pt = ed25519_1.ed25519.Point.fromHex(data);

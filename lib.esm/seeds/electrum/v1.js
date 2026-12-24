@@ -12,6 +12,7 @@ import { MnemonicError } from '../../exceptions.js';
  * using SHA-256 to derive the final Electrum-V1 seed.
  */
 export class ElectrumV1Seed extends Seed {
+    static lengths = [64];
     static hashIterationNumber = 10 ** 5;
     /**
      * Returns the name of this seed type.

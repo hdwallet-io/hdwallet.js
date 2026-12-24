@@ -2,6 +2,17 @@
 import { NetworkError } from './exceptions.js';
 import { integerToBytes, bytesToInteger } from './utils.js';
 /**
+ * Checks for a plain object (a dict in Python): arrays, byte arrays and class instances are kept as values.
+ * @param {any} value - Value to check.
+ * @returns {boolean} True if the value is a plain object.
+ */
+function isPlainObject(value) {
+    if (value === null || typeof value !== 'object')
+        return false;
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+}
+/**
  * Represents a nested namespace allowing dynamic hierarchical property access.
  * @param {Set<string> | any[] | Record<string, any>} data - Data to initialize the namespace with.
  */
@@ -16,9 +27,7 @@ export class NestedNamespace {
             data.forEach(item => {
                 if (item != null && typeof item === 'object' && !Array.isArray(item)) {
                     Object.entries(item).forEach(([key, value]) => {
-                        this[key] = (value != null && typeof value === 'object')
-                            ? new NestedNamespace(value)
-                            : value;
+                        this[key] = isPlainObject(value) ? new NestedNamespace(value) : value;
                     });
                 }
                 else {
@@ -28,9 +37,7 @@ export class NestedNamespace {
         }
         else {
             Object.entries(data).forEach(([key, value]) => {
-                this[key] = (value != null && typeof value === 'object')
-                    ? new NestedNamespace(value)
-                    : value;
+                this[key] = isPlainObject(value) ? new NestedNamespace(value) : value;
             });
         }
     }
@@ -62,9 +69,6 @@ export const SLIP10_SECP256K1_CONST = {
  * @param {Record<string, any>} data - Metadata values.
  */
 export class Info extends NestedNamespace {
-    SOURCE_CODE;
-    WHITEPAPER;
-    WEBSITES;
     constructor(data) {
         super(data);
     }

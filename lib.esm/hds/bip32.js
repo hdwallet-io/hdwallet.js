@@ -31,6 +31,7 @@ export class BIP32HD extends HD {
     wifPrefix;
     fingerprint;
     parentFingerprint;
+    rootParentFingerprint = integerToBytes(0x00, 4);
     strict;
     rootDepth = 0;
     rootIndex = 0;
@@ -69,18 +70,53 @@ export class BIP32HD extends HD {
         return 'BIP32';
     }
     /**
+     * Forgets the seed and all keys of the previously loaded wallet, so that nothing of it is mixed
+     * with the data the instance is initialized from next.
+     */
+    reset() {
+        this.seed = undefined;
+        this.strict = undefined;
+        this.rootPrivateKey = undefined;
+        this.rootPublicKey = undefined;
+        this.rootChainCode = undefined;
+        this.privateKey = undefined;
+        this.publicKey = undefined;
+        this.chainCode = undefined;
+        this.rootParentFingerprint = integerToBytes(0x00, 4);
+        this.parentFingerprint = undefined;
+        this.fingerprint = undefined;
+        this.rootDepth = 0;
+        this.rootIndex = 0;
+        this.depth = 0;
+        this.index = 0;
+    }
+    /**
+     * Converts seed data to bytes, a string must be hex (like Python's bytes.fromhex).
+     * @param seed Seed as Uint8Array or hex string
+     * @returns {Uint8Array} The seed bytes
+     * @throws {SeedError} If the seed data is invalid
+     */
+    getSeedBytes(seed) {
+        if (typeof seed === 'string' && !/^(0x)?([0-9a-fA-F]{2})*$/.test(seed)) {
+            throw new SeedError('Invalid seed data');
+        }
+        try {
+            return getBytes(seed);
+        }
+        catch {
+            throw new SeedError('Invalid seed data');
+        }
+    }
+    /**
      * Initialize HD wallet from a seed.
      * @param seed Seed as Uint8Array, string, or Seed object
      * @returns {this} The current HD instance
      * @throws {SeedError} If the seed is invalid
      */
     fromSeed(seed) {
-        try {
-            this.seed = getBytes(seed instanceof Seed ? seed.getSeed() : seed);
-        }
-        catch {
-            throw new SeedError('Invalid seed data');
-        }
+        const seedBytes = this.getSeedBytes(seed instanceof Seed ? seed.getSeed() : seed);
+        this.reset();
+        this.seed = seedBytes;
         if (this.seed.length < 16) {
             throw new BaseError('Invalid seed length', {
                 expected: '< 16',
@@ -161,11 +197,13 @@ export class BIP32HD extends HD {
         if (depth === 0 && (parentFingerprint.some((byte) => byte !== 0) || index !== 0)) {
             throw new XPrivateKeyError('Invalid extended(x) private key, zero depth with non-zero parent fingerprint or index');
         }
+        this.reset();
         this.rootChainCode = chainCode;
         this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(key.slice(1));
         this.rootPublicKey = this.rootPrivateKey.getPublicKey();
         this.rootDepth = depth;
-        this.parentFingerprint = parentFingerprint;
+        this.rootParentFingerprint = parentFingerprint;
+        this.parentFingerprint = this.rootParentFingerprint;
         this.rootIndex = index;
         this.chainCode = this.rootChainCode;
         this.privateKey = this.rootPrivateKey;
@@ -199,10 +237,12 @@ export class BIP32HD extends HD {
         if (depth === 0 && (parentFingerprint.some((byte) => byte !== 0) || index !== 0)) {
             throw new XPublicKeyError('Invalid extended(x) public key, zero depth with non-zero parent fingerprint or index');
         }
+        this.reset();
         this.rootChainCode = chainCode;
         this.rootPublicKey = this.ecc.PUBLIC_KEY.fromBytes(key);
         this.rootDepth = depth;
-        this.parentFingerprint = parentFingerprint;
+        this.rootParentFingerprint = parentFingerprint;
+        this.parentFingerprint = this.rootParentFingerprint;
         this.rootIndex = index;
         this.chainCode = this.rootChainCode;
         this.publicKey = this.rootPublicKey;
@@ -245,7 +285,9 @@ export class BIP32HD extends HD {
     fromPrivateKey(privateKey) {
         try {
             const bytes = getBytes(privateKey);
-            this.privateKey = this.ecc.PRIVATE_KEY.fromBytes(bytes);
+            const newPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(bytes);
+            this.reset();
+            this.privateKey = newPrivateKey;
             this.publicKey = this.privateKey.getPublicKey();
             this.strict = null;
             return this;
@@ -263,7 +305,9 @@ export class BIP32HD extends HD {
     fromPublicKey(publicKey) {
         try {
             const bytes = getBytes(publicKey);
-            this.publicKey = this.ecc.PUBLIC_KEY.fromBytes(bytes);
+            const newPublicKey = this.ecc.PUBLIC_KEY.fromBytes(bytes);
+            this.reset();
+            this.publicKey = newPublicKey;
             this.strict = null;
             return this;
         }
@@ -301,17 +345,19 @@ export class BIP32HD extends HD {
         if (this.rootPrivateKey) {
             this.privateKey = this.rootPrivateKey;
             this.chainCode = this.rootChainCode;
-            this.parentFingerprint = integerToBytes(0, 4);
+            this.parentFingerprint = this.rootParentFingerprint;
             this.publicKey = this.privateKey.getPublicKey();
             this.derivation.clean();
-            this.depth = 0;
+            this.depth = this.rootDepth;
+            this.index = this.rootIndex;
         }
         else if (this.rootPublicKey) {
             this.publicKey = this.rootPublicKey;
             this.chainCode = this.rootChainCode;
-            this.parentFingerprint = integerToBytes(0, 4);
+            this.parentFingerprint = this.rootParentFingerprint;
             this.derivation.clean();
-            this.depth = 0;
+            this.depth = this.rootDepth;
+            this.index = this.rootIndex;
         }
         return this;
     }
@@ -421,19 +467,36 @@ export class BIP32HD extends HD {
             else {
                 data = concatBytes(this.publicKey.getRawCompressed(), indexBytes);
             }
-            const hmac = hmacSha512(this.chainCode, data);
-            const hmacL = hmac.slice(0, hmacHalfLength);
-            const hmacR = hmac.slice(hmacHalfLength);
-            const hmacLInt = bytesToInteger(hmacL);
-            if (hmacLInt > this.ecc.ORDER) {
-                return null;
+            const order = this.ecc.ORDER;
+            let hmacL;
+            let hmacR;
+            let hmacLInt;
+            let keyInt = BigInt(0);
+            while (true) {
+                const hmac = hmacSha512(this.chainCode, data);
+                hmacL = hmac.slice(0, hmacHalfLength);
+                hmacR = hmac.slice(hmacHalfLength);
+                hmacLInt = bytesToInteger(hmacL);
+                if (hmacLInt < order) {
+                    if (this.privateKey) {
+                        const privInt = bytesToInteger(this.privateKey.getRaw());
+                        keyInt = (hmacLInt + privInt) % order;
+                        if (keyInt !== BigInt(0)) {
+                            break;
+                        }
+                    }
+                    else {
+                        break;
+                    }
+                }
+                if (this.ecc.NAME !== 'SLIP10-Nist256p1') {
+                    // BIP32 defines no key for this index, the next index has to be used instead
+                    throw new DerivationError(`Computed child key is not valid for index ${index}, use the next index`);
+                }
+                // SLIP-0010 retries with the right half until the key is valid
+                data = concatBytes(integerToBytes(0x01, 1), hmacR, indexBytes);
             }
             if (this.privateKey) {
-                const privInt = bytesToInteger(this.privateKey.getRaw());
-                const keyInt = (hmacLInt + privInt) % this.ecc.ORDER;
-                if (keyInt === BigInt(0)) {
-                    return null;
-                }
                 const newPriv = this.ecc.PRIVATE_KEY.fromBytes(integerToBytes(keyInt, 32));
                 this.parentFingerprint = getBytes(this.getFingerprint());
                 this.privateKey = newPriv;
@@ -441,7 +504,7 @@ export class BIP32HD extends HD {
                 this.publicKey = newPriv.getPublicKey();
             }
             else {
-                const tweak = bytesToInteger(hmacL);
+                const tweak = hmacLInt;
                 const newPoint = this.publicKey.getPoint().add(this.ecc.GENERATOR.multiply(tweak));
                 const newPub = this.ecc.PUBLIC_KEY.fromPoint(newPoint);
                 this.parentFingerprint = getBytes(this.getFingerprint());
@@ -464,12 +527,12 @@ export class BIP32HD extends HD {
     getRootXPrivateKey(version = Bitcoin.NETWORKS.MAINNET.XPRIVATE_KEY_VERSIONS.P2PKH, encoded = true) {
         if (!this.getRootPrivateKey() || !this.getRootChainCode())
             return null;
-        return serialize(typeof version === 'number' ? integerToBytes(version) : version, this.rootDepth, new Uint8Array(4), this.rootIndex, this.getRootChainCode(), '00' + this.getRootPrivateKey(), encoded);
+        return serialize(typeof version === 'number' ? integerToBytes(version) : version, this.rootDepth, this.rootParentFingerprint, this.rootIndex, this.getRootChainCode(), '00' + this.getRootPrivateKey(), encoded);
     }
     getRootXPublicKey(version = Bitcoin.NETWORKS.MAINNET.XPUBLIC_KEY_VERSIONS.P2PKH, encoded = true) {
         if (!this.getRootChainCode())
             return null;
-        return serialize(typeof version === 'number' ? integerToBytes(version) : version, this.rootDepth, new Uint8Array(4), this.rootIndex, this.getRootChainCode(), this.getRootPublicKey(PUBLIC_KEY_TYPES.COMPRESSED), encoded);
+        return serialize(typeof version === 'number' ? integerToBytes(version) : version, this.rootDepth, this.rootParentFingerprint, this.rootIndex, this.getRootChainCode(), this.getRootPublicKey(PUBLIC_KEY_TYPES.COMPRESSED), encoded);
     }
     getRootPrivateKey() {
         return this.rootPrivateKey ? bytesToString(this.rootPrivateKey.getRaw()) : null;
@@ -587,14 +650,14 @@ export class BIP32HD extends HD {
         address: Bitcoin.ADDRESSES.P2PKH,
         publicKeyAddressPrefix: Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX,
         scriptAddressPrefix: Bitcoin.NETWORKS.MAINNET.SCRIPT_ADDRESS_PREFIX,
-        hrp: Bitcoin.NETWORKS.MAINNET.HRP,
-        witnessVersion: Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH
+        hrp: Bitcoin.NETWORKS.MAINNET.HRP
     }) {
         const address = options.address ?? Bitcoin.ADDRESSES.P2PKH;
         const publicKeyAddressPrefix = options.publicKeyAddressPrefix ?? Bitcoin.NETWORKS.MAINNET.PUBLIC_KEY_ADDRESS_PREFIX;
         const scriptAddressPrefix = options.scriptAddressPrefix ?? Bitcoin.NETWORKS.MAINNET.SCRIPT_ADDRESS_PREFIX;
         const hrp = options.hrp ?? Bitcoin.NETWORKS.MAINNET.HRP;
-        const witnessVersion = options.witnessVersion ?? Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.P2WPKH;
+        // Defaults to the Bitcoin mainnet witness version of the address type (P2TR is version 1)
+        const witnessVersion = options.witnessVersion ?? Bitcoin.NETWORKS.MAINNET.WITNESS_VERSIONS.getWitnessVersion(address);
         if (address === P2PKHAddress.getName()) {
             return P2PKHAddress.encode(this.publicKey, {
                 publicKeyAddressPrefix: publicKeyAddressPrefix,
