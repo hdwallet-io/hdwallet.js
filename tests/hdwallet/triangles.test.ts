@@ -21,6 +21,7 @@ describe('Triangles', () => {
     expect(getCryptocurrency(TRI)).toBe(Triangles);
     expect(CRYPTOCURRENCIES.getCryptocurrencyClass('Triangles')).toBe(Triangles);
     expect(Triangles.COIN_TYPE).toBe(2223);
+    expect(Triangles.SUPPORT_BIP38).toBe(true);
   });
 
   it.each(WALLET_VECTORS)('derives the address with passphrase %j at index %d', (passphrase, index, address, wif) => {

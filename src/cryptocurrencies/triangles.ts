@@ -39,7 +39,7 @@ export class Triangles extends Cryptocurrency {
   });
   static ECC = SLIP10Secp256k1ECC;
   static COIN_TYPE = CoinTypes.Triangles;
-  static SUPPORT_BIP38 = false;
+  static SUPPORT_BIP38 = true;
   static NETWORKS = new Networks({
     MAINNET: Mainnet
   });
