@@ -124,7 +124,11 @@ export class ElectrumV1HD extends HD {
    */
   fromPublicKey(key: Uint8Array | string): this {
     try {
-      this.masterPublicKey = SLIP10Secp256k1PublicKey.fromBytes(getBytes(key));
+      const masterPublicKey = SLIP10Secp256k1PublicKey.fromBytes(getBytes(key));
+      this.seed = undefined;
+      this.masterPrivateKey = undefined;
+      this.privateKey = undefined;
+      this.masterPublicKey = masterPublicKey;
       this.fromDerivation(this.derivation);
       return this;
     } catch {

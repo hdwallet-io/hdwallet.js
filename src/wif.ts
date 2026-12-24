@@ -45,16 +45,24 @@ export function decodeWIF(
   let privateKey = rawWithoutPrefix.subarray(0, -4);
   let wifType = 'wif';
 
-  if (privateKey.length === 33) {
+  const checksumExpected = getChecksum(raw.subarray(0, -4));
+  if (!equalBytes(checksum, checksumExpected)) {
+    throw new WIFError('Invalid WIF checksum', {
+      expected: bytesToString(checksumExpected), got: bytesToString(checksum)
+    });
+  }
+
+  if (privateKey.length !== 33 && privateKey.length !== 32) {
+    throw new WIFError('Invalid Wallet Import Format (WIF)');
+  } else if (privateKey.length === 33) {
     const compressedPrefix = integerToBytes(
       SLIP10_SECP256K1_CONST.PRIVATE_KEY_COMPRESSED_PREFIX, 1
     );
-    if (equalBytes(privateKey.subarray(-1), compressedPrefix)) {
-      privateKey = privateKey.subarray(0, -1);
-      wifType = 'wif-compressed';
+    if (!equalBytes(privateKey.subarray(-1), compressedPrefix)) {
+      throw new WIFError('Invalid Wallet Import Format (WIF)');
     }
-  } else if (privateKey.length !== 32) {
-    throw new WIFError('Invalid WIF length');
+    privateKey = privateKey.subarray(0, -1);
+    wifType = 'wif-compressed';
   }
 
   return [privateKey, wifType, checksum];

@@ -67,13 +67,11 @@ export class CardanoHD extends BIP32HD {
    * @throws {SeedError|BaseError} If seed data or length is invalid
    */
   fromSeed(seed: string | Seed, passphrase?: string): this {
-    try {
-      this.seed = getBytes(
-        seed instanceof Seed ? seed.getSeed() : seed
-      );
-    } catch {
-      throw new SeedError('Invalid seed data');
-    }
+    const seedBytes = this.getSeedBytes(
+      seed instanceof Seed ? seed.getSeed() : seed
+    );
+    this.reset();
+    this.seed = seedBytes;
 
     const digestSize = 64;
     const hmacHalfLength = digestSize / 2;
@@ -165,7 +163,9 @@ export class CardanoHD extends BIP32HD {
       throw new BaseError(`From private key not supported for ${this.cardanoType}`);
     }
     try {
-      this.privateKey = (this.ecc as typeof EllipticCurveCryptography).PRIVATE_KEY.fromBytes(getBytes(privateKey));
+      const newPrivateKey = (this.ecc as typeof EllipticCurveCryptography).PRIVATE_KEY.fromBytes(getBytes(privateKey));
+      this.reset();
+      this.privateKey = newPrivateKey;
       this.publicKey = this.privateKey.getPublicKey();
       this.strict = null;
       return this;
@@ -185,7 +185,9 @@ export class CardanoHD extends BIP32HD {
       throw new BaseError(`From public key not supported for ${this.cardanoType}`);
     }
     try {
-      this.publicKey = (this.ecc as typeof EllipticCurveCryptography).PUBLIC_KEY.fromBytes(getBytes(publicKey));
+      const newPublicKey = (this.ecc as typeof EllipticCurveCryptography).PUBLIC_KEY.fromBytes(getBytes(publicKey));
+      this.reset();
+      this.publicKey = newPublicKey;
       this.strict = null;
       return this;
     } catch {
