@@ -4,6 +4,17 @@ import { NetworkError } from './exceptions.js';
 import { integerToBytes, bytesToInteger } from './utils.js';
 
 /**
+ * Checks for a plain object (a dict in Python): arrays, byte arrays and class instances are kept as values.
+ * @param {any} value - Value to check.
+ * @returns {boolean} True if the value is a plain object.
+ */
+function isPlainObject(value: any): boolean {
+  if (value === null || typeof value !== 'object') return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+/**
  * Represents a nested namespace allowing dynamic hierarchical property access.
  * @param {Set<string> | any[] | Record<string, any>} data - Data to initialize the namespace with.
  */
@@ -20,9 +31,7 @@ export class NestedNamespace {
       data.forEach(item => {
         if (item != null && typeof item === 'object' && !Array.isArray(item)) {
           Object.entries(item).forEach(([key, value]) => {
-            this[key] = (value != null && typeof value === 'object')
-              ? new NestedNamespace(value)
-              : value;
+            this[key] = isPlainObject(value) ? new NestedNamespace(value as Record<string, any>) : value;
           });
         } else {
           this[item] = item;
@@ -30,9 +39,7 @@ export class NestedNamespace {
       });
     } else {
       Object.entries(data).forEach(([key, value]) => {
-        this[key] = (value != null && typeof value === 'object')
-          ? new NestedNamespace(value)
-          : value;
+        this[key] = isPlainObject(value) ? new NestedNamespace(value as Record<string, any>) : value;
       });
     }
   }
@@ -68,9 +75,10 @@ export const SLIP10_SECP256K1_CONST: Record<string, any> = {
  * @param {Record<string, any>} data - Metadata values.
  */
 export class Info extends NestedNamespace {
-  SOURCE_CODE?: string;
-  WHITEPAPER?: string;
-  WEBSITES!: string[];
+  // declare: type-only fields, so no class field initializer overwrites the values set by super()
+  declare SOURCE_CODE?: string;
+  declare WHITEPAPER?: string;
+  declare WEBSITES: string[];
   constructor(data: Record<string, any>) {
     super(data);
   }

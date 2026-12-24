@@ -41,7 +41,7 @@ export class Mainnet extends Network {
     P2WPKH_IN_P2SH: 0x049d7cb2
   });
   static MESSAGE_PREFIX = '\x19Dogecoin Signed Message:\n';
-  static WIF_PREFIX = 0xf1;
+  static WIF_PREFIX = 0x9e;
 }
 
 export class Testnet extends Network {
