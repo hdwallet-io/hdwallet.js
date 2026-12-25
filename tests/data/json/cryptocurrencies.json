@@ -1266,8 +1266,8 @@
     "symbol": "SOL",
     "coin-type": 501,
     "default-path": "m/44'/501'/0'/0'",
-    "path": "m/44'/501'/0'/0/0",
-    "address": "3EJBvTB2Nj3GpT3gwoRavrrhn5AfCe7XLEC6qzrxXGUQ"
+    "path": "m/",
+    "address": "GiAiwXD6TQUqsf4pvRLtPPmVma7oGmRusLvo58SBNn1e"
   },
   "Solarcoin": {
     "symbol": "SLR",
