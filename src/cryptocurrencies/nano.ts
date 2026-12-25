@@ -61,8 +61,8 @@ export class Nano extends Cryptocurrency {
     'BIP32',
     'BIP44'
   ]);
-  static DEFAULT_HD = Nano.HDS.BIP44;
-  static DEFAULT_PATH = `m/44'/${Nano.COIN_TYPE}'/0'/0/0`;
+  static DEFAULT_HD = Nano.HDS.BIP32;
+  static DEFAULT_PATH = `m/44'/${Nano.COIN_TYPE}'/0'`;
   static ADDRESSES = new Addresses({
     NANO: 'Nano'
   });

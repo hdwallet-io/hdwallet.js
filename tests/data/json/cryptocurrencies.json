@@ -915,9 +915,9 @@
   "Nano": {
     "symbol": "XNO",
     "coin-type": 165,
-    "default-path": "m/44'/165'/0'/0/0",
-    "path": "m/44'/165'/0'/0/0",
-    "address": "nano_154i31h1rwuiot9urj4fn3uodirykizhuftf6xrnmgc4ao4hhrrn5u9urgtd"
+    "default-path": "m/44'/165'/0'",
+    "path": "m/",
+    "address": "nano_3d7ansdd8ys9bbsw94nx8s9kbaakadx7izntm91ydng6bcoid4i34pxinefe"
   },
   "Navcoin": {
     "symbol": "NAV",
