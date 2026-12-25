@@ -50,13 +50,16 @@ export class Defcoin extends Cryptocurrency {
   });
   static DEFAULT_NETWORK = Defcoin.NETWORKS.MAINNET;
   static ENTROPIES = new Entropies([
-    'BIP39'
+    'BIP39',
+    'SLIP39'
   ]);
   static MNEMONICS = new Mnemonics([
-    'BIP39'
+    'BIP39',
+    'SLIP39'
   ]);
   static SEEDS = new Seeds([
-    'BIP39'
+    'BIP39',
+    'SLIP39'
   ]);
   static HDS = new HDs([
     'BIP32',

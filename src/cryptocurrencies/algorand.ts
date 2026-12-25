@@ -48,15 +48,18 @@ export class Algorand extends Cryptocurrency {
   static DEFAULT_NETWORK = Algorand.NETWORKS.MAINNET;
   static ENTROPIES = new Entropies([
     { ALGORAND: 'Algorand' },
-    'BIP39'
+    'BIP39',
+    'SLIP39'
   ]);
   static MNEMONICS = new Mnemonics([
     { ALGORAND: 'Algorand' },
-    'BIP39'
+    'BIP39',
+    'SLIP39'
   ]);
   static SEEDS = new Seeds([
     { ALGORAND: 'Algorand' },
-    'BIP39'
+    'BIP39',
+    'SLIP39'
   ]);
   static HDS = new HDs([
     { ALGORAND: 'Algorand' },

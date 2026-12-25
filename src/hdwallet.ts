@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 
 import { Entropy, ENTROPIES } from './entropies/index.js';
-import { Mnemonic, ElectrumV2Mnemonic, MoneroMnemonic, ELECTRUM_V2_MNEMONIC_TYPES, MNEMONICS } from './mnemonics/index.js';
-import { Seed, BIP39Seed, CardanoSeed, ElectrumV2Seed, SEEDS } from './seeds/index.js';
+import {
+  Mnemonic, ElectrumV2Mnemonic, MoneroMnemonic, SLIP39Mnemonic, ELECTRUM_V2_MNEMONIC_TYPES, MNEMONICS
+} from './mnemonics/index.js';
+import { Seed, BIP39Seed, CardanoSeed, ElectrumV2Seed, SLIP39Seed, SEEDS } from './seeds/index.js';
 import { HD, HDS } from './hds/index.js';
 import { EllipticCurveCryptography } from './eccs/index.js';
 import { PUBLIC_KEY_TYPES, SEMANTICS, MODES } from './consts.js';
@@ -192,6 +194,11 @@ export class HDWallet {
       mnemonic = MoneroMnemonic.fromEntropy(
         this.entropy.getEntropy(), this.language, { checksum: this.checksum }
       );
+    } else if (this.entropy.getName() === 'SLIP39') {
+      // One (1-of-1) share, encrypted with the passphrase, so it recovers this entropy
+      mnemonic = SLIP39Mnemonic.fromEntropy(
+        this.entropy.getEntropy(), this.language, { passphrase: this.passphrase ?? '' }
+      );
     } else {
       mnemonic = MNEMONICS.getMnemonicClass(this.entropy.getName()).fromEntropy(
         this.entropy.getEntropy(), this.language
@@ -232,6 +239,13 @@ export class HDWallet {
       );
       const entropyClass = ENTROPIES.getEntropyClass(this.mnemonic.getName());
       this.entropy = new entropyClass(entropyBytes);
+    } else if (this.mnemonic.getName() === 'SLIP39') {
+      // The SLIP39 passphrase decrypts the master secret, so the entropy depends on it
+      const entropyBytes = SLIP39Mnemonic.decode(
+        this.mnemonic.getMnemonic(), { passphrase: this.passphrase ?? '' }
+      );
+      const entropyClass = ENTROPIES.getEntropyClass(this.mnemonic.getName());
+      this.entropy = new entropyClass(entropyBytes);
     } else {
       const entropyBytes = MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(
         this.mnemonic.getMnemonic()
@@ -256,6 +270,10 @@ export class HDWallet {
         passphrase: this.passphrase!,
         mnemonicType: this.mnemonicType!,
         legacy: this.legacy
+      });
+    } else if (this.mnemonic.getName() === SLIP39Seed.getName()) {
+      seed = SLIP39Seed.fromMnemonic(this.mnemonic.getMnemonic(), {
+        passphrase: this.passphrase
       });
     } else {
       seed = SEEDS.getSeedClass(this.mnemonic.getName()).fromMnemonic(

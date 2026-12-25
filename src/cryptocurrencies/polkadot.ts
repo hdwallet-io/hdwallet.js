@@ -47,13 +47,16 @@ export class Polkadot extends Cryptocurrency {
   });
   static DEFAULT_NETWORK = Polkadot.NETWORKS.MAINNET;
   static ENTROPIES = new Entropies([
-    'BIP39'
+    'BIP39',
+    'SLIP39'
   ]);
   static MNEMONICS = new Mnemonics([
-    'BIP39'
+    'BIP39',
+    'SLIP39'
   ]);
   static SEEDS = new Seeds([
-    'BIP39'
+    'BIP39',
+    'SLIP39'
   ]);
   // SLIP-0010 Ed25519 only defines hardened derivation, and the change and address levels of the
   // BIP44 HD are never hardened, so it would derive addresses that no other wallet can restore.
