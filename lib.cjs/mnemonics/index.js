@@ -1,7 +1,7 @@
 "use strict";
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MONERO_MNEMONIC_LANGUAGES = exports.MONERO_MNEMONIC_WORDS = exports.MoneroMnemonic = exports.ELECTRUM_V2_MNEMONIC_TYPES = exports.ELECTRUM_V2_MNEMONIC_LANGUAGES = exports.ELECTRUM_V2_MNEMONIC_WORDS = exports.ElectrumV2Mnemonic = exports.ELECTRUM_V1_MNEMONIC_LANGUAGES = exports.ELECTRUM_V1_MNEMONIC_WORDS = exports.ElectrumV1Mnemonic = exports.BIP39_MNEMONIC_LANGUAGES = exports.BIP39_MNEMONIC_WORDS = exports.BIP39Mnemonic = exports.ALGORAND_MNEMONIC_LANGUAGES = exports.ALGORAND_MNEMONIC_WORDS = exports.AlgorandMnemonic = exports.Mnemonic = exports.MNEMONICS = void 0;
+exports.SLIP39_MNEMONIC_LANGUAGES = exports.SLIP39_MNEMONIC_WORDS = exports.SLIP39Mnemonic = exports.MONERO_MNEMONIC_LANGUAGES = exports.MONERO_MNEMONIC_WORDS = exports.MoneroMnemonic = exports.ELECTRUM_V2_MNEMONIC_TYPES = exports.ELECTRUM_V2_MNEMONIC_LANGUAGES = exports.ELECTRUM_V2_MNEMONIC_WORDS = exports.ElectrumV2Mnemonic = exports.ELECTRUM_V1_MNEMONIC_LANGUAGES = exports.ELECTRUM_V1_MNEMONIC_WORDS = exports.ElectrumV1Mnemonic = exports.BIP39_MNEMONIC_LANGUAGES = exports.BIP39_MNEMONIC_WORDS = exports.BIP39Mnemonic = exports.ALGORAND_MNEMONIC_LANGUAGES = exports.ALGORAND_MNEMONIC_WORDS = exports.AlgorandMnemonic = exports.Mnemonic = exports.MNEMONICS = void 0;
 const mnemonic_js_1 = require("./mnemonic.js");
 Object.defineProperty(exports, "Mnemonic", { enumerable: true, get: function () { return mnemonic_js_1.Mnemonic; } });
 const mnemonic_js_2 = require("./algorand/mnemonic.js");
@@ -25,6 +25,10 @@ const mnemonic_js_6 = require("./monero/mnemonic.js");
 Object.defineProperty(exports, "MoneroMnemonic", { enumerable: true, get: function () { return mnemonic_js_6.MoneroMnemonic; } });
 Object.defineProperty(exports, "MONERO_MNEMONIC_WORDS", { enumerable: true, get: function () { return mnemonic_js_6.MONERO_MNEMONIC_WORDS; } });
 Object.defineProperty(exports, "MONERO_MNEMONIC_LANGUAGES", { enumerable: true, get: function () { return mnemonic_js_6.MONERO_MNEMONIC_LANGUAGES; } });
+const mnemonic_js_7 = require("./slip39/mnemonic.js");
+Object.defineProperty(exports, "SLIP39Mnemonic", { enumerable: true, get: function () { return mnemonic_js_7.SLIP39Mnemonic; } });
+Object.defineProperty(exports, "SLIP39_MNEMONIC_WORDS", { enumerable: true, get: function () { return mnemonic_js_7.SLIP39_MNEMONIC_WORDS; } });
+Object.defineProperty(exports, "SLIP39_MNEMONIC_LANGUAGES", { enumerable: true, get: function () { return mnemonic_js_7.SLIP39_MNEMONIC_LANGUAGES; } });
 const exceptions_js_1 = require("../exceptions.js");
 /**
  * Registry for all supported mnemonic schemes.
@@ -44,12 +48,13 @@ class MNEMONICS {
         [mnemonic_js_3.BIP39Mnemonic.getName()]: mnemonic_js_3.BIP39Mnemonic,
         [mnemonic_js_4.ElectrumV1Mnemonic.getName()]: mnemonic_js_4.ElectrumV1Mnemonic,
         [mnemonic_js_5.ElectrumV2Mnemonic.getName()]: mnemonic_js_5.ElectrumV2Mnemonic,
-        [mnemonic_js_6.MoneroMnemonic.getName()]: mnemonic_js_6.MoneroMnemonic
+        [mnemonic_js_6.MoneroMnemonic.getName()]: mnemonic_js_6.MoneroMnemonic,
+        [mnemonic_js_7.SLIP39Mnemonic.getName()]: mnemonic_js_7.SLIP39Mnemonic
     };
     /**
      * Get the list of all supported mnemonic names.
      *
-     * @returns {string[]} Array of mnemonic names, e.g. `["Algorand", "BIP39", "Electrum-V1", "Electrum-V2", "Monero"]`.
+     * @returns {string[]} Array of mnemonic names, e.g. `["Algorand", "BIP39", "Electrum-V1", "Electrum-V2", "Monero", "SLIP39"]`.
      */
     static getNames() {
         return Object.keys(this.dictionary);

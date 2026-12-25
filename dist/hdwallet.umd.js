@@ -22,7 +22,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     // SPDX-License-Identifier: MIT
     const __name__ = 'hdwallet';
-    const __version__ = '1.1.0';
+    const __version__ = '1.2.0';
     const __license__ = 'MIT';
     const __author__ = 'Meheret Tesfaye Batu';
     const __email__ = 'meherett.batu@gmail.com';
@@ -468,7 +468,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @param b - Second array.
      * @returns true if arrays are equal, false otherwise.
      */
-    function equalBytes$1(a, b) {
+    function equalBytes$2(a, b) {
         if (a.length !== b.length)
             return false;
         for (let i = 0; i < a.length; i++) {
@@ -905,7 +905,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @returns New Uint8Array resulting from XOR
      * @throws DerivationError if lengths mismatch
      */
-    function xor(a, b) {
+    function xor$1(a, b) {
         if (a.length !== b.length)
             throw new DerivationError('Uint8Arrays must match length for XOR');
         return getBytes(a.map((x, i) => x ^ b[i]));
@@ -1098,7 +1098,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         bytesToInteger: bytesToInteger,
         ensureString: ensureString,
         stringToInteger: stringToInteger,
-        equalBytes: equalBytes$1,
+        equalBytes: equalBytes$2,
         integerToBytes: integerToBytes,
         concatBytes: concatBytes$1,
         bytesToBinaryString: bytesToBinaryString,
@@ -1116,7 +1116,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         indexTupleToInteger: indexTupleToInteger,
         indexTupleToString: indexTupleToString,
         indexStringToTuple: indexStringToTuple,
-        xor: xor,
+        xor: xor$1,
         addNoCarry: addNoCarry,
         multiplyScalarNoCarry: multiplyScalarNoCarry,
         isBitsSet: isBitsSet,
@@ -2124,7 +2124,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * To break sha256 using birthday attack, attackers need to try 2^128 hashes.
      * BTC network is doing 2^70 hashes/sec (2^95 hashes/year) as per 2025.
      */
-    const sha256$2 = /* @__PURE__ */ createHasher$1(() => new SHA256$1());
+    const sha256$3 = /* @__PURE__ */ createHasher$1(() => new SHA256$1());
     /** SHA2-224 hash function from RFC 4634 */
     const sha224$1 = /* @__PURE__ */ createHasher$1(() => new SHA224());
     /** SHA2-512 hash function from RFC 4634. */
@@ -3921,7 +3921,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @returns HMAC-SHA256 digest as Uint8Array.
      */
     function hmacSha256(key, data) {
-        const mac = hmac$1(sha256$2, toBuffer(key), toBuffer(data)); // ← key first!
+        const mac = hmac$1(sha256$3, toBuffer(key), toBuffer(data)); // ← key first!
         return getBytes(mac);
     }
     /**
@@ -4051,15 +4051,15 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * @param data - Data to hash.
      * @returns SHA-256 digest as Uint8Array.
      */
-    function sha256$1(data) {
+    function sha256$2(data) {
         const bytes = getBytes(data);
-        const digestBytes = sha256$2(bytes);
+        const digestBytes = sha256$3(bytes);
         return getBytes(digestBytes);
     }
     /**
      * Computes double SHA-256 hash (SHA-256 of SHA-256).
      */
-    const doubleSha256 = (d) => sha256$1(sha256$1(d));
+    const doubleSha256 = (d) => sha256$2(sha256$2(d));
     /**
      * Computes SHA-512 hash.
      */
@@ -4103,7 +4103,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * Computes HASH160 (RIPEMD-160 of SHA-256).
      */
     function hash160(data) {
-        const sha = sha256$1(data);
+        const sha = sha256$2(data);
         return ripemd160(sha);
     }
     /**
@@ -4155,7 +4155,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         chacha20Poly1305Encrypt: chacha20Poly1305Encrypt,
         chacha20Poly1305Decrypt: chacha20Poly1305Decrypt,
         sha224: sha224,
-        sha256: sha256$1,
+        sha256: sha256$2,
         doubleSha256: doubleSha256,
         sha512: sha512$1,
         sha512_256: sha512_256,
@@ -5318,7 +5318,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * To break sha256 using birthday attack, attackers need to try 2^128 hashes.
      * BTC network is doing 2^70 hashes/sec (2^95 hashes/year) as per 2025.
      */
-    const sha256 = /* @__PURE__ */ createHasher(() => new SHA256());
+    const sha256$1 = /* @__PURE__ */ createHasher(() => new SHA256());
     /** SHA2-512 hash function from RFC 4634. */
     const sha512 = /* @__PURE__ */ createHasher(() => new SHA512());
     /** SHA2-384 hash function from RFC 4634. */
@@ -5409,7 +5409,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         return res;
     }
     // Compares 2 u8a-s in kinda constant time
-    function equalBytes(a, b) {
+    function equalBytes$1(a, b) {
         if (a.length !== b.length)
             return false;
         let diff = 0;
@@ -7208,7 +7208,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const s = bytes255ToNumberLE(bytes);
             // 1. Check that s_bytes is the canonical encoding of a field element, or else abort.
             // 3. Check that s is non-negative, or else abort
-            if (!equalBytes(Fp.toBytes(s), bytes) || isNegativeLE(s, P))
+            if (!equalBytes$1(Fp.toBytes(s), bytes) || isNegativeLE(s, P))
                 throw new Error('invalid ristretto255 encoding 1');
             const s2 = mod(s * s);
             const u1 = mod(_1n$1 + a * s2); // 4 (a is -1)
@@ -11654,7 +11654,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     const Fp384 = Field(p384_CURVE.p);
     const Fp521 = Field(p521_CURVE.p);
     /** NIST P256 (aka secp256r1, prime256v1) curve, ECDSA and ECDH methods. */
-    const p256$1 = createCurve({ ...p256_CURVE, Fp: Fp256, lowS: false }, sha256);
+    const p256$1 = createCurve({ ...p256_CURVE, Fp: Fp256, lowS: false }, sha256$1);
     // export const p256_oprf: OPRF = createORPF({
     //   name: 'P256-SHA256',
     //   Point: p256.Point,
@@ -12022,7 +12022,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
      * const isValid = secp256k1.verify(sig, msg, publicKey) === true;
      * ```
      */
-    const secp256k1 = createCurve({ ...secp256k1_CURVE, Fp: Fpk1, lowS: true, endo: secp256k1_ENDO }, sha256);
+    const secp256k1 = createCurve({ ...secp256k1_CURVE, Fp: Fpk1, lowS: true, endo: secp256k1_ENDO }, sha256$1);
 
     // SPDX-License-Identifier: MIT
     /**
@@ -12557,13 +12557,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Adcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -12609,13 +12612,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = AkashNetwork.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -12661,15 +12667,18 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static DEFAULT_NETWORK = Algorand.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
             { ALGORAND: 'Algorand' },
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
             { ALGORAND: 'Algorand' },
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
             { ALGORAND: 'Algorand' },
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             { ALGORAND: 'Algorand' },
@@ -12723,13 +12732,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Anon.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -12774,13 +12786,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Aptos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -12829,13 +12844,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Arbitrum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -12884,13 +12902,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Argoneum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -12940,13 +12961,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Artax.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -12996,13 +13020,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Aryacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13051,13 +13078,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Asiacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13107,13 +13137,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Auroracoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13161,13 +13194,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Avalanche.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13243,13 +13279,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Avian.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13303,13 +13342,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Axe.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13357,13 +13399,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Axelar.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13409,13 +13454,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BandProtocol.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13460,13 +13508,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Base.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13517,13 +13568,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Bata.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13573,13 +13627,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BeetleCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13630,13 +13687,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BelaCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13683,13 +13743,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Binance.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13752,13 +13815,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Bismuth.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13808,13 +13874,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitCloud.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -13920,17 +13989,20 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         static ENTROPIES = new Entropies([
             'BIP39',
             { ELECTRUM_V1: 'Electrum-V1' },
-            { ELECTRUM_V2: 'Electrum-V2' }
+            { ELECTRUM_V2: 'Electrum-V2' },
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
             'BIP39',
             { ELECTRUM_V1: 'Electrum-V1' },
-            { ELECTRUM_V2: 'Electrum-V2' }
+            { ELECTRUM_V2: 'Electrum-V2' },
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
             'BIP39',
             { ELECTRUM_V1: 'Electrum-V1' },
-            { ELECTRUM_V2: 'Electrum-V2' }
+            { ELECTRUM_V2: 'Electrum-V2' },
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14005,13 +14077,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitcoinAtom.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14092,13 +14167,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitcoinCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14175,13 +14253,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitcoinCashSLP.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14251,13 +14332,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitcoinGold.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14311,13 +14395,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitcoinGreen.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14368,13 +14455,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitcoinPlus.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14441,13 +14531,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitcoinPrivate.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14497,13 +14590,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitcoinSV.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14554,13 +14650,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitcoinZ.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14620,13 +14719,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Bitcore.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14680,13 +14782,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BitSend.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14738,13 +14843,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Blackcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14810,13 +14918,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Blocknode.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14876,13 +14987,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BlockStamp.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14934,13 +15048,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Bolivarcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -14990,13 +15107,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = BritCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15046,13 +15166,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = CanadaECoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15103,13 +15226,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Cannacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15249,13 +15375,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Celo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15300,13 +15429,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Chihuahua.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15355,13 +15487,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Clams.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15411,13 +15546,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = ClubCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15466,13 +15604,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Compcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15519,13 +15660,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Cosmos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15584,13 +15728,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = CPUChain.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15651,13 +15798,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = CranePay.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15710,13 +15860,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Crave.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15784,13 +15937,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Dash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15850,13 +16006,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = DeepOnion.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15908,13 +16067,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Defcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -15965,13 +16127,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Denarius.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16022,13 +16187,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Diamond.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16089,13 +16257,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = DigiByte.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16149,13 +16320,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Digitalcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16223,13 +16397,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Divi.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16318,13 +16495,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Dogecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16372,13 +16552,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = dYdX.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16447,13 +16630,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = eCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16509,13 +16695,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = ECoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16566,13 +16755,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = EDRCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16622,13 +16814,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = eGulden.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16679,13 +16874,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Einsteinium.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16737,13 +16935,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Elastos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16795,13 +16996,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Energi.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16847,13 +17051,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = EOS$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16915,13 +17122,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Ergo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -16979,13 +17189,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Ethereum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17038,13 +17251,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = EuropeCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17137,13 +17353,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Evrmore.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17197,13 +17416,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = ExclusiveCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17249,13 +17471,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Fantom.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17305,13 +17530,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Feathercoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17359,13 +17587,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = FetchAI.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17410,13 +17641,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Filecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17478,13 +17712,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Firo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17534,13 +17771,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Firstcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17606,13 +17846,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = FIX$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17663,13 +17906,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Flashcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17721,13 +17967,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Flux.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17819,13 +18068,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Foxdcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17889,13 +18141,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = FujiCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -17947,13 +18202,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = GameCredits.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18002,13 +18260,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = GCRCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18059,13 +18320,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = GoByte.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18116,13 +18380,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Gridcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18207,13 +18474,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = GroestlCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18265,13 +18535,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Gulden.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18319,13 +18592,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Harmony.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18376,13 +18652,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Helleniccoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18433,13 +18712,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Hempcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18491,13 +18773,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Horizen.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18542,13 +18827,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = HuobiToken.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18599,13 +18887,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Hush.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18652,13 +18943,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Icon.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18708,13 +19002,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Injective.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18764,13 +19061,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = InsaneCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18816,13 +19116,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = InternetComputer.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18885,13 +19188,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = InternetOfPeople.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18938,13 +19244,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = IRISnet.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -18994,13 +19303,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = IXCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19049,13 +19361,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Jumbucks.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19103,13 +19418,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Kava.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19159,13 +19477,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Kobocoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19216,13 +19537,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Komodo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19271,13 +19595,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Landcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19329,13 +19656,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = LBRYCredits.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19386,13 +19716,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Linx.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19484,13 +19817,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Litecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19546,13 +19882,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = LitecoinCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19603,13 +19942,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = LitecoinZ.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19660,13 +20002,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Lkrcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19716,13 +20061,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Lynx.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19814,13 +20162,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Mazacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19876,13 +20227,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Megacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19928,13 +20282,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Metis.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -19984,13 +20341,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Minexcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20050,13 +20410,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Monacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20189,13 +20552,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Monk.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20244,13 +20610,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = MultiversX.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20299,13 +20668,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Myriadcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20356,13 +20728,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Namecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20407,13 +20782,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Nano.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20470,13 +20848,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Navcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20521,13 +20902,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Near.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20577,13 +20961,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Neblio.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20628,13 +21015,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Neo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20689,13 +21079,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Neoscoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20745,13 +21138,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Neurocoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20798,13 +21194,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Neutron.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20854,13 +21253,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = NewYorkCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20906,13 +21308,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = NineChronicles.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -20972,13 +21377,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = NIX$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21032,13 +21440,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Novacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21089,13 +21500,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = NuBits.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21146,13 +21560,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = NuShares.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21203,13 +21620,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = OKCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21256,13 +21676,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = OKTChain.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21328,13 +21751,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Omni.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21384,13 +21810,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Onix.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21435,13 +21864,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Ontology.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21488,13 +21920,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Optimism.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21539,13 +21974,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Osmosis.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21601,13 +22039,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Particl.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21658,13 +22099,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Peercoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21714,13 +22158,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Pesobit.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21771,13 +22218,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Phore.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21822,13 +22272,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = PiNetwork.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21890,13 +22343,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Pinkcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -21963,13 +22419,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Pivx.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22015,13 +22474,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Polkadot.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         // SLIP-0010 Ed25519 only defines hardened derivation, and the change and address levels of the
         // BIP44 HD are never hardened, so it would derive addresses that no other wallet can restore.
@@ -22073,13 +22535,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Polygon.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22127,13 +22592,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = PoSWCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22184,13 +22652,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Potcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22240,13 +22711,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = ProjectCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22297,13 +22771,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Putincoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22399,13 +22876,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Qtum.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22465,13 +22945,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Rapids.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22565,13 +23048,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Ravencoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22627,13 +23113,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Reddcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22684,13 +23173,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Ripple.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22743,13 +23235,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Ritocoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22816,13 +23311,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = RSK.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22872,13 +23370,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Rubycoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22929,13 +23430,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Safecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -22986,13 +23490,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Saluscoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23042,13 +23549,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Scribe.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23095,13 +23605,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Secret.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23167,13 +23680,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = ShadowCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23220,13 +23736,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Shentu.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23292,13 +23811,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Slimcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23349,13 +23871,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Smileycoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23400,13 +23925,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Solana.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23459,13 +23987,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Solarcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23512,13 +24043,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Stafi.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23585,13 +24119,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Stash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23636,13 +24173,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Stellar.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23720,13 +24260,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Stratis.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23811,13 +24354,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Sugarchain.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23864,13 +24410,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Sui.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23933,13 +24482,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Syscoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -23988,13 +24540,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Terra.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24038,13 +24593,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Tezos.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24111,13 +24669,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = TheOpenNetwork.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24175,13 +24736,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Theta.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24231,13 +24795,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = ThoughtAI.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24288,13 +24855,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = TOACoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24339,13 +24909,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Triangles.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24396,13 +24969,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Tron.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24470,13 +25046,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = TWINS$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24527,13 +25106,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = UltimateSecureCash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24583,13 +25165,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Unobtanium.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24639,13 +25224,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Vcash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24692,13 +25280,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = VeChain.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24748,13 +25339,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Verge.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24814,13 +25408,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Vertcoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24907,13 +25504,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Viacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -24966,13 +25566,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Vivo.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25022,13 +25625,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Voxels.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25078,13 +25684,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = VPNCoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25134,13 +25743,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Wagerr.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25192,13 +25804,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Whitecoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25249,13 +25864,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Wincoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25302,13 +25920,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = XinFin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25361,13 +25982,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = XUEZ$1.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25418,13 +26042,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Ycash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25491,13 +26118,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Zcash.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25548,13 +26178,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = ZClassic.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25604,13 +26237,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Zetacoin.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25657,13 +26293,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = Zilliqa.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -25719,13 +26358,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         });
         static DEFAULT_NETWORK = ZooBC.NETWORKS.MAINNET;
         static ENTROPIES = new Entropies([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static MNEMONICS = new Mnemonics([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static SEEDS = new Seeds([
-            'BIP39'
+            'BIP39',
+            'SLIP39'
         ]);
         static HDS = new HDs([
             'BIP32',
@@ -27207,6 +27849,53 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     // SPDX-License-Identifier: MIT
     /**
+     * Constants representing the entropy (master secret) strengths for SLIP39.
+     * @readonly
+     * @enum {number}
+     */
+    const SLIP39_ENTROPY_STRENGTHS = {
+        ONE_HUNDRED_TWENTY_EIGHT: 128,
+        ONE_HUNDRED_SIXTY: 160,
+        ONE_HUNDRED_NINETY_TWO: 192,
+        TWO_HUNDRED_TWENTY_FOUR: 224,
+        TWO_HUNDRED_FIFTY_SIX: 256,
+        FIVE_HUNDRED_TWELVE: 512
+    };
+    /**
+     * SLIP39Entropy class for the master secret that SLIP39 splits into Shamir shares
+     * (20, 23, 27, 30, 33 or 59 words each). The recovered master secret is used directly
+     * as the BIP32 seed.
+     *
+     * The 128 to 256-bit strengths match the BIP39 entropy strengths, so a BIP39 mnemonic
+     * can be backed up as SLIP39 shares (see `SLIP39Mnemonic.fromBIP39`).
+     *
+     * This class inherits from the `Entropy` base class, so all base functionality
+     * (entropy validation, generation, etc.) is available.
+     */
+    class SLIP39Entropy extends Entropy {
+        /**
+         * Supported entropy strengths for SLIP39.
+         * @type {number[]}
+         */
+        static strengths = [
+            SLIP39_ENTROPY_STRENGTHS.ONE_HUNDRED_TWENTY_EIGHT,
+            SLIP39_ENTROPY_STRENGTHS.ONE_HUNDRED_SIXTY,
+            SLIP39_ENTROPY_STRENGTHS.ONE_HUNDRED_NINETY_TWO,
+            SLIP39_ENTROPY_STRENGTHS.TWO_HUNDRED_TWENTY_FOUR,
+            SLIP39_ENTROPY_STRENGTHS.TWO_HUNDRED_FIFTY_SIX,
+            SLIP39_ENTROPY_STRENGTHS.FIVE_HUNDRED_TWELVE
+        ];
+        /**
+         * Returns the name of the entropy class.
+         * @returns {string} The name of the entropy class.
+         */
+        static getName() {
+            return 'SLIP39';
+        }
+    }
+
+    // SPDX-License-Identifier: MIT
+    /**
      * A class containing all supported entropy types.
      * @class
      */
@@ -27220,7 +27909,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [BIP39Entropy.getName()]: BIP39Entropy,
             [ElectrumV1Entropy.getName()]: ElectrumV1Entropy,
             [ElectrumV2Entropy.getName()]: ElectrumV2Entropy,
-            [MoneroEntropy.getName()]: MoneroEntropy
+            [MoneroEntropy.getName()]: MoneroEntropy,
+            [SLIP39Entropy.getName()]: SLIP39Entropy
         };
         /**
          * Return all entropy names.
@@ -27271,7 +27961,9 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         ElectrumV2Entropy: ElectrumV2Entropy,
         ELECTRUM_V2_ENTROPY_STRENGTHS: ELECTRUM_V2_ENTROPY_STRENGTHS,
         MoneroEntropy: MoneroEntropy,
-        MONERO_ENTROPY_STRENGTHS: MONERO_ENTROPY_STRENGTHS
+        MONERO_ENTROPY_STRENGTHS: MONERO_ENTROPY_STRENGTHS,
+        SLIP39Entropy: SLIP39Entropy,
+        SLIP39_ENTROPY_STRENGTHS: SLIP39_ENTROPY_STRENGTHS
     });
 
     // SPDX-License-Identifier: MIT
@@ -27500,7 +28192,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$r = [
+    const WORDLIST$s = [
         'abandon',
         'ability',
         'able',
@@ -29579,7 +30271,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         };
         static languages = Object.values(ALGORAND_MNEMONIC_LANGUAGES);
         static wordLists = {
-            [ALGORAND_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST$r
+            [ALGORAND_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST$s
         };
         /**
          * Returns the name of this mnemonic type.
@@ -29698,7 +30390,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$q = [
+    const WORDLIST$r = [
         '的',
         '一',
         '是',
@@ -31750,7 +32442,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$p = [
+    const WORDLIST$q = [
         '的',
         '一',
         '是',
@@ -33802,7 +34494,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$o = [
+    const WORDLIST$p = [
         'abdikace',
         'abeceda',
         'adresa',
@@ -35854,7 +36546,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$n = [
+    const WORDLIST$o = [
         'abandon',
         'ability',
         'able',
@@ -37906,7 +38598,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$m = [
+    const WORDLIST$n = [
         'abaisser',
         'abandon',
         'abdiquer',
@@ -39958,7 +40650,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$l = [
+    const WORDLIST$m = [
         'abaco',
         'abbaglio',
         'abbinato',
@@ -42010,7 +42702,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$k = [
+    const WORDLIST$l = [
         'あいこくしん',
         'あいさつ',
         'あいだ',
@@ -44062,7 +44754,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$j = [
+    const WORDLIST$k = [
         '가격',
         '가끔',
         '가난',
@@ -46114,7 +46806,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$i = [
+    const WORDLIST$j = [
         'abacate',
         'abaixo',
         'abalar',
@@ -48166,7 +48858,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$h = [
+    const WORDLIST$i = [
         'абзац',
         'абонент',
         'абсурд',
@@ -50218,7 +50910,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$g = [
+    const WORDLIST$h = [
         'ábaco',
         'abdomen',
         'abeja',
@@ -52270,7 +52962,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$f = [
+    const WORDLIST$g = [
         'abajur',
         'abaküs',
         'abartı',
@@ -54378,18 +55070,18 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         };
         static languages = Object.values(BIP39_MNEMONIC_LANGUAGES);
         static wordLists = {
-            [BIP39_MNEMONIC_LANGUAGES.CHINESE_SIMPLIFIED]: WORDLIST$q,
-            [BIP39_MNEMONIC_LANGUAGES.CHINESE_TRADITIONAL]: WORDLIST$p,
-            [BIP39_MNEMONIC_LANGUAGES.CZECH]: WORDLIST$o,
-            [BIP39_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST$n,
-            [BIP39_MNEMONIC_LANGUAGES.FRENCH]: WORDLIST$m,
-            [BIP39_MNEMONIC_LANGUAGES.ITALIAN]: WORDLIST$l,
-            [BIP39_MNEMONIC_LANGUAGES.JAPANESE]: WORDLIST$k,
-            [BIP39_MNEMONIC_LANGUAGES.KOREAN]: WORDLIST$j,
-            [BIP39_MNEMONIC_LANGUAGES.PORTUGUESE]: WORDLIST$i,
-            [BIP39_MNEMONIC_LANGUAGES.RUSSIAN]: WORDLIST$h,
-            [BIP39_MNEMONIC_LANGUAGES.SPANISH]: WORDLIST$g,
-            [BIP39_MNEMONIC_LANGUAGES.TURKISH]: WORDLIST$f
+            [BIP39_MNEMONIC_LANGUAGES.CHINESE_SIMPLIFIED]: WORDLIST$r,
+            [BIP39_MNEMONIC_LANGUAGES.CHINESE_TRADITIONAL]: WORDLIST$q,
+            [BIP39_MNEMONIC_LANGUAGES.CZECH]: WORDLIST$p,
+            [BIP39_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST$o,
+            [BIP39_MNEMONIC_LANGUAGES.FRENCH]: WORDLIST$n,
+            [BIP39_MNEMONIC_LANGUAGES.ITALIAN]: WORDLIST$m,
+            [BIP39_MNEMONIC_LANGUAGES.JAPANESE]: WORDLIST$l,
+            [BIP39_MNEMONIC_LANGUAGES.KOREAN]: WORDLIST$k,
+            [BIP39_MNEMONIC_LANGUAGES.PORTUGUESE]: WORDLIST$j,
+            [BIP39_MNEMONIC_LANGUAGES.RUSSIAN]: WORDLIST$i,
+            [BIP39_MNEMONIC_LANGUAGES.SPANISH]: WORDLIST$h,
+            [BIP39_MNEMONIC_LANGUAGES.TURKISH]: WORDLIST$g
         };
         /**
          * Get the human-readable name of this mnemonic standard.
@@ -54453,7 +55145,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             if (!Object.values(this.wordsToEntropyStrength).includes(bitLen)) {
                 throw new EntropyError(`Unsupported entropy length ${bitLen}`);
             }
-            const hash = sha256$1(entropyBytes);
+            const hash = sha256$2(entropyBytes);
             const csLen = bitLen / 32;
             const entBits = bytesToBinaryString(entropyBytes, bitLen);
             const hashBits = bytesToBinaryString(hash, 256).slice(0, csLen);
@@ -54505,7 +55197,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const entropyBits = bits.slice(0, -checksumLen);
             const givenChecksum = bits.slice(-checksumLen);
             const entropyBytes = binaryStringToBytes(entropyBits);
-            const hash = sha256$1(entropyBytes);
+            const hash = sha256$2(entropyBytes);
             const hashBits = bytesToBinaryString(hash, 256).slice(0, checksumLen);
             if (givenChecksum !== hashBits) {
                 throw new ChecksumError('Checksum mismatch', { expected: givenChecksum, got: hashBits });
@@ -54532,7 +55224,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$e = [
+    const WORDLIST$f = [
         'like',
         'just',
         'love',
@@ -56184,7 +56876,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         };
         static languages = Object.values(ELECTRUM_V1_MNEMONIC_LANGUAGES);
         static wordLists = {
-            [ELECTRUM_V1_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST$e
+            [ELECTRUM_V1_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST$f
         };
         /**
          * Get the name of this mnemonic type.
@@ -56331,7 +57023,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$d = [
+    const WORDLIST$e = [
         '的',
         '一',
         '是',
@@ -58383,7 +59075,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$c = [
+    const WORDLIST$d = [
         'abandon',
         'ability',
         'able',
@@ -60435,7 +61127,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$b = [
+    const WORDLIST$c = [
         'abacate',
         'abaixo',
         'abalar',
@@ -62487,7 +63179,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$a = [
+    const WORDLIST$b = [
         'ábaco',
         'abdomen',
         'abeja',
@@ -64668,10 +65360,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         };
         static languages = Object.values(ELECTRUM_V2_MNEMONIC_LANGUAGES);
         static wordLists = {
-            [ELECTRUM_V2_MNEMONIC_LANGUAGES.CHINESE_SIMPLIFIED]: WORDLIST$d,
-            [ELECTRUM_V2_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST$c,
-            [ELECTRUM_V2_MNEMONIC_LANGUAGES.PORTUGUESE]: WORDLIST$b,
-            [ELECTRUM_V2_MNEMONIC_LANGUAGES.SPANISH]: WORDLIST$a
+            [ELECTRUM_V2_MNEMONIC_LANGUAGES.CHINESE_SIMPLIFIED]: WORDLIST$e,
+            [ELECTRUM_V2_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST$d,
+            [ELECTRUM_V2_MNEMONIC_LANGUAGES.PORTUGUESE]: WORDLIST$c,
+            [ELECTRUM_V2_MNEMONIC_LANGUAGES.SPANISH]: WORDLIST$b
         };
         static mnemonicTypes = {
             [ELECTRUM_V2_MNEMONIC_TYPES.STANDARD]: '01',
@@ -64929,7 +65621,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$9 = [
+    const WORDLIST$a = [
         '的',
         '一',
         '是',
@@ -66559,7 +67251,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$8 = [
+    const WORDLIST$9 = [
         'aalglad',
         'aalscholver',
         'aambeeld',
@@ -68189,7 +68881,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$7 = [
+    const WORDLIST$8 = [
         'abbey',
         'abducts',
         'ability',
@@ -69819,7 +70511,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$6 = [
+    const WORDLIST$7 = [
         'abandon',
         'abattre',
         'aboi',
@@ -71449,7 +72141,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$5 = [
+    const WORDLIST$6 = [
         'Abakus',
         'Abart',
         'abbilden',
@@ -73079,7 +73771,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$4 = [
+    const WORDLIST$5 = [
         'abbinare',
         'abbonato',
         'abisso',
@@ -74709,7 +75401,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$3 = [
+    const WORDLIST$4 = [
         'あいこくしん',
         'あいさつ',
         'あいだ',
@@ -76339,7 +77031,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$2 = [
+    const WORDLIST$3 = [
         'abaular',
         'abdominal',
         'abeto',
@@ -77969,7 +78661,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST$1 = [
+    const WORDLIST$2 = [
         'абажур',
         'абзац',
         'абонент',
@@ -79599,7 +80291,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     ];
 
     // SPDX-License-Identifier: MIT
-    const WORDLIST = [
+    const WORDLIST$1 = [
         'ábaco',
         'abdomen',
         'abeja',
@@ -81286,16 +81978,16 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [MONERO_MNEMONIC_LANGUAGES.SPANISH]: 4,
         };
         static wordLists = {
-            [MONERO_MNEMONIC_LANGUAGES.CHINESE_SIMPLIFIED]: WORDLIST$9,
-            [MONERO_MNEMONIC_LANGUAGES.DUTCH]: WORDLIST$8,
-            [MONERO_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST$7,
-            [MONERO_MNEMONIC_LANGUAGES.FRENCH]: WORDLIST$6,
-            [MONERO_MNEMONIC_LANGUAGES.GERMAN]: WORDLIST$5,
-            [MONERO_MNEMONIC_LANGUAGES.ITALIAN]: WORDLIST$4,
-            [MONERO_MNEMONIC_LANGUAGES.JAPANESE]: WORDLIST$3,
-            [MONERO_MNEMONIC_LANGUAGES.PORTUGUESE]: WORDLIST$2,
-            [MONERO_MNEMONIC_LANGUAGES.RUSSIAN]: WORDLIST$1,
-            [MONERO_MNEMONIC_LANGUAGES.SPANISH]: WORDLIST
+            [MONERO_MNEMONIC_LANGUAGES.CHINESE_SIMPLIFIED]: WORDLIST$a,
+            [MONERO_MNEMONIC_LANGUAGES.DUTCH]: WORDLIST$9,
+            [MONERO_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST$8,
+            [MONERO_MNEMONIC_LANGUAGES.FRENCH]: WORDLIST$7,
+            [MONERO_MNEMONIC_LANGUAGES.GERMAN]: WORDLIST$6,
+            [MONERO_MNEMONIC_LANGUAGES.ITALIAN]: WORDLIST$5,
+            [MONERO_MNEMONIC_LANGUAGES.JAPANESE]: WORDLIST$4,
+            [MONERO_MNEMONIC_LANGUAGES.PORTUGUESE]: WORDLIST$3,
+            [MONERO_MNEMONIC_LANGUAGES.RUSSIAN]: WORDLIST$2,
+            [MONERO_MNEMONIC_LANGUAGES.SPANISH]: WORDLIST$1
         };
         /**
          * Returns the name of this mnemonic type.
@@ -81448,6 +82140,1855 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
     }
 
+    /**
+     * SHA2-256 a.k.a. sha256. In JS, it is the fastest hash, even faster than Blake3.
+     *
+     * To break sha256 using birthday attack, attackers need to try 2^128 hashes.
+     * BTC network is doing 2^70 hashes/sec (2^95 hashes/year) as per 2025.
+     *
+     * Check out [FIPS 180-4](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf).
+     * @module
+     * @deprecated
+     */
+    /** @deprecated Use import from `noble/hashes/sha2` module */
+    const sha256 = sha256$3;
+
+    // SPDX-License-Identifier: MIT
+    const WORDLIST = [
+        'academic',
+        'acid',
+        'acne',
+        'acquire',
+        'acrobat',
+        'activity',
+        'actress',
+        'adapt',
+        'adequate',
+        'adjust',
+        'admit',
+        'adorn',
+        'adult',
+        'advance',
+        'advocate',
+        'afraid',
+        'again',
+        'agency',
+        'agree',
+        'aide',
+        'aircraft',
+        'airline',
+        'airport',
+        'ajar',
+        'alarm',
+        'album',
+        'alcohol',
+        'alien',
+        'alive',
+        'alpha',
+        'already',
+        'alto',
+        'aluminum',
+        'always',
+        'amazing',
+        'ambition',
+        'amount',
+        'amuse',
+        'analysis',
+        'anatomy',
+        'ancestor',
+        'ancient',
+        'angel',
+        'angry',
+        'animal',
+        'answer',
+        'antenna',
+        'anxiety',
+        'apart',
+        'aquatic',
+        'arcade',
+        'arena',
+        'argue',
+        'armed',
+        'artist',
+        'artwork',
+        'aspect',
+        'auction',
+        'august',
+        'aunt',
+        'average',
+        'aviation',
+        'avoid',
+        'award',
+        'away',
+        'axis',
+        'axle',
+        'beam',
+        'beard',
+        'beaver',
+        'become',
+        'bedroom',
+        'behavior',
+        'being',
+        'believe',
+        'belong',
+        'benefit',
+        'best',
+        'beyond',
+        'bike',
+        'biology',
+        'birthday',
+        'bishop',
+        'black',
+        'blanket',
+        'blessing',
+        'blimp',
+        'blind',
+        'blue',
+        'body',
+        'bolt',
+        'boring',
+        'born',
+        'both',
+        'boundary',
+        'bracelet',
+        'branch',
+        'brave',
+        'breathe',
+        'briefing',
+        'broken',
+        'brother',
+        'browser',
+        'bucket',
+        'budget',
+        'building',
+        'bulb',
+        'bulge',
+        'bumpy',
+        'bundle',
+        'burden',
+        'burning',
+        'busy',
+        'buyer',
+        'cage',
+        'calcium',
+        'camera',
+        'campus',
+        'canyon',
+        'capacity',
+        'capital',
+        'capture',
+        'carbon',
+        'cards',
+        'careful',
+        'cargo',
+        'carpet',
+        'carve',
+        'category',
+        'cause',
+        'ceiling',
+        'center',
+        'ceramic',
+        'champion',
+        'change',
+        'charity',
+        'check',
+        'chemical',
+        'chest',
+        'chew',
+        'chubby',
+        'cinema',
+        'civil',
+        'class',
+        'clay',
+        'cleanup',
+        'client',
+        'climate',
+        'clinic',
+        'clock',
+        'clogs',
+        'closet',
+        'clothes',
+        'club',
+        'cluster',
+        'coal',
+        'coastal',
+        'coding',
+        'column',
+        'company',
+        'corner',
+        'costume',
+        'counter',
+        'course',
+        'cover',
+        'cowboy',
+        'cradle',
+        'craft',
+        'crazy',
+        'credit',
+        'cricket',
+        'criminal',
+        'crisis',
+        'critical',
+        'crowd',
+        'crucial',
+        'crunch',
+        'crush',
+        'crystal',
+        'cubic',
+        'cultural',
+        'curious',
+        'curly',
+        'custody',
+        'cylinder',
+        'daisy',
+        'damage',
+        'dance',
+        'darkness',
+        'database',
+        'daughter',
+        'deadline',
+        'deal',
+        'debris',
+        'debut',
+        'decent',
+        'decision',
+        'declare',
+        'decorate',
+        'decrease',
+        'deliver',
+        'demand',
+        'density',
+        'deny',
+        'depart',
+        'depend',
+        'depict',
+        'deploy',
+        'describe',
+        'desert',
+        'desire',
+        'desktop',
+        'destroy',
+        'detailed',
+        'detect',
+        'device',
+        'devote',
+        'diagnose',
+        'dictate',
+        'diet',
+        'dilemma',
+        'diminish',
+        'dining',
+        'diploma',
+        'disaster',
+        'discuss',
+        'disease',
+        'dish',
+        'dismiss',
+        'display',
+        'distance',
+        'dive',
+        'divorce',
+        'document',
+        'domain',
+        'domestic',
+        'dominant',
+        'dough',
+        'downtown',
+        'dragon',
+        'dramatic',
+        'dream',
+        'dress',
+        'drift',
+        'drink',
+        'drove',
+        'drug',
+        'dryer',
+        'duckling',
+        'duke',
+        'duration',
+        'dwarf',
+        'dynamic',
+        'early',
+        'earth',
+        'easel',
+        'easy',
+        'echo',
+        'eclipse',
+        'ecology',
+        'edge',
+        'editor',
+        'educate',
+        'either',
+        'elbow',
+        'elder',
+        'election',
+        'elegant',
+        'element',
+        'elephant',
+        'elevator',
+        'elite',
+        'else',
+        'email',
+        'emerald',
+        'emission',
+        'emperor',
+        'emphasis',
+        'employer',
+        'empty',
+        'ending',
+        'endless',
+        'endorse',
+        'enemy',
+        'energy',
+        'enforce',
+        'engage',
+        'enjoy',
+        'enlarge',
+        'entrance',
+        'envelope',
+        'envy',
+        'epidemic',
+        'episode',
+        'equation',
+        'equip',
+        'eraser',
+        'erode',
+        'escape',
+        'estate',
+        'estimate',
+        'evaluate',
+        'evening',
+        'evidence',
+        'evil',
+        'evoke',
+        'exact',
+        'example',
+        'exceed',
+        'exchange',
+        'exclude',
+        'excuse',
+        'execute',
+        'exercise',
+        'exhaust',
+        'exotic',
+        'expand',
+        'expect',
+        'explain',
+        'express',
+        'extend',
+        'extra',
+        'eyebrow',
+        'facility',
+        'fact',
+        'failure',
+        'faint',
+        'fake',
+        'false',
+        'family',
+        'famous',
+        'fancy',
+        'fangs',
+        'fantasy',
+        'fatal',
+        'fatigue',
+        'favorite',
+        'fawn',
+        'fiber',
+        'fiction',
+        'filter',
+        'finance',
+        'findings',
+        'finger',
+        'firefly',
+        'firm',
+        'fiscal',
+        'fishing',
+        'fitness',
+        'flame',
+        'flash',
+        'flavor',
+        'flea',
+        'flexible',
+        'flip',
+        'float',
+        'floral',
+        'fluff',
+        'focus',
+        'forbid',
+        'force',
+        'forecast',
+        'forget',
+        'formal',
+        'fortune',
+        'forward',
+        'founder',
+        'fraction',
+        'fragment',
+        'frequent',
+        'freshman',
+        'friar',
+        'fridge',
+        'friendly',
+        'frost',
+        'froth',
+        'frozen',
+        'fumes',
+        'funding',
+        'furl',
+        'fused',
+        'galaxy',
+        'game',
+        'garbage',
+        'garden',
+        'garlic',
+        'gasoline',
+        'gather',
+        'general',
+        'genius',
+        'genre',
+        'genuine',
+        'geology',
+        'gesture',
+        'glad',
+        'glance',
+        'glasses',
+        'glen',
+        'glimpse',
+        'goat',
+        'golden',
+        'graduate',
+        'grant',
+        'grasp',
+        'gravity',
+        'gray',
+        'greatest',
+        'grief',
+        'grill',
+        'grin',
+        'grocery',
+        'gross',
+        'group',
+        'grownup',
+        'grumpy',
+        'guard',
+        'guest',
+        'guilt',
+        'guitar',
+        'gums',
+        'hairy',
+        'hamster',
+        'hand',
+        'hanger',
+        'harvest',
+        'have',
+        'havoc',
+        'hawk',
+        'hazard',
+        'headset',
+        'health',
+        'hearing',
+        'heat',
+        'helpful',
+        'herald',
+        'herd',
+        'hesitate',
+        'hobo',
+        'holiday',
+        'holy',
+        'home',
+        'hormone',
+        'hospital',
+        'hour',
+        'huge',
+        'human',
+        'humidity',
+        'hunting',
+        'husband',
+        'hush',
+        'husky',
+        'hybrid',
+        'idea',
+        'identify',
+        'idle',
+        'image',
+        'impact',
+        'imply',
+        'improve',
+        'impulse',
+        'include',
+        'income',
+        'increase',
+        'index',
+        'indicate',
+        'industry',
+        'infant',
+        'inform',
+        'inherit',
+        'injury',
+        'inmate',
+        'insect',
+        'inside',
+        'install',
+        'intend',
+        'intimate',
+        'invasion',
+        'involve',
+        'iris',
+        'island',
+        'isolate',
+        'item',
+        'ivory',
+        'jacket',
+        'jerky',
+        'jewelry',
+        'join',
+        'judicial',
+        'juice',
+        'jump',
+        'junction',
+        'junior',
+        'junk',
+        'jury',
+        'justice',
+        'kernel',
+        'keyboard',
+        'kidney',
+        'kind',
+        'kitchen',
+        'knife',
+        'knit',
+        'laden',
+        'ladle',
+        'ladybug',
+        'lair',
+        'lamp',
+        'language',
+        'large',
+        'laser',
+        'laundry',
+        'lawsuit',
+        'leader',
+        'leaf',
+        'learn',
+        'leaves',
+        'lecture',
+        'legal',
+        'legend',
+        'legs',
+        'lend',
+        'length',
+        'level',
+        'liberty',
+        'library',
+        'license',
+        'lift',
+        'likely',
+        'lilac',
+        'lily',
+        'lips',
+        'liquid',
+        'listen',
+        'literary',
+        'living',
+        'lizard',
+        'loan',
+        'lobe',
+        'location',
+        'losing',
+        'loud',
+        'loyalty',
+        'luck',
+        'lunar',
+        'lunch',
+        'lungs',
+        'luxury',
+        'lying',
+        'lyrics',
+        'machine',
+        'magazine',
+        'maiden',
+        'mailman',
+        'main',
+        'makeup',
+        'making',
+        'mama',
+        'manager',
+        'mandate',
+        'mansion',
+        'manual',
+        'marathon',
+        'march',
+        'market',
+        'marvel',
+        'mason',
+        'material',
+        'math',
+        'maximum',
+        'mayor',
+        'meaning',
+        'medal',
+        'medical',
+        'member',
+        'memory',
+        'mental',
+        'merchant',
+        'merit',
+        'method',
+        'metric',
+        'midst',
+        'mild',
+        'military',
+        'mineral',
+        'minister',
+        'miracle',
+        'mixed',
+        'mixture',
+        'mobile',
+        'modern',
+        'modify',
+        'moisture',
+        'moment',
+        'morning',
+        'mortgage',
+        'mother',
+        'mountain',
+        'mouse',
+        'move',
+        'much',
+        'mule',
+        'multiple',
+        'muscle',
+        'museum',
+        'music',
+        'mustang',
+        'nail',
+        'national',
+        'necklace',
+        'negative',
+        'nervous',
+        'network',
+        'news',
+        'nuclear',
+        'numb',
+        'numerous',
+        'nylon',
+        'oasis',
+        'obesity',
+        'object',
+        'observe',
+        'obtain',
+        'ocean',
+        'often',
+        'olympic',
+        'omit',
+        'oral',
+        'orange',
+        'orbit',
+        'order',
+        'ordinary',
+        'organize',
+        'ounce',
+        'oven',
+        'overall',
+        'owner',
+        'paces',
+        'pacific',
+        'package',
+        'paid',
+        'painting',
+        'pajamas',
+        'pancake',
+        'pants',
+        'papa',
+        'paper',
+        'parcel',
+        'parking',
+        'party',
+        'patent',
+        'patrol',
+        'payment',
+        'payroll',
+        'peaceful',
+        'peanut',
+        'peasant',
+        'pecan',
+        'penalty',
+        'pencil',
+        'percent',
+        'perfect',
+        'permit',
+        'petition',
+        'phantom',
+        'pharmacy',
+        'photo',
+        'phrase',
+        'physics',
+        'pickup',
+        'picture',
+        'piece',
+        'pile',
+        'pink',
+        'pipeline',
+        'pistol',
+        'pitch',
+        'plains',
+        'plan',
+        'plastic',
+        'platform',
+        'playoff',
+        'pleasure',
+        'plot',
+        'plunge',
+        'practice',
+        'prayer',
+        'preach',
+        'predator',
+        'pregnant',
+        'premium',
+        'prepare',
+        'presence',
+        'prevent',
+        'priest',
+        'primary',
+        'priority',
+        'prisoner',
+        'privacy',
+        'prize',
+        'problem',
+        'process',
+        'profile',
+        'program',
+        'promise',
+        'prospect',
+        'provide',
+        'prune',
+        'public',
+        'pulse',
+        'pumps',
+        'punish',
+        'puny',
+        'pupal',
+        'purchase',
+        'purple',
+        'python',
+        'quantity',
+        'quarter',
+        'quick',
+        'quiet',
+        'race',
+        'racism',
+        'radar',
+        'railroad',
+        'rainbow',
+        'raisin',
+        'random',
+        'ranked',
+        'rapids',
+        'raspy',
+        'reaction',
+        'realize',
+        'rebound',
+        'rebuild',
+        'recall',
+        'receiver',
+        'recover',
+        'regret',
+        'regular',
+        'reject',
+        'relate',
+        'remember',
+        'remind',
+        'remove',
+        'render',
+        'repair',
+        'repeat',
+        'replace',
+        'require',
+        'rescue',
+        'research',
+        'resident',
+        'response',
+        'result',
+        'retailer',
+        'retreat',
+        'reunion',
+        'revenue',
+        'review',
+        'reward',
+        'rhyme',
+        'rhythm',
+        'rich',
+        'rival',
+        'river',
+        'robin',
+        'rocky',
+        'romantic',
+        'romp',
+        'roster',
+        'round',
+        'royal',
+        'ruin',
+        'ruler',
+        'rumor',
+        'sack',
+        'safari',
+        'salary',
+        'salon',
+        'salt',
+        'satisfy',
+        'satoshi',
+        'saver',
+        'says',
+        'scandal',
+        'scared',
+        'scatter',
+        'scene',
+        'scholar',
+        'science',
+        'scout',
+        'scramble',
+        'screw',
+        'script',
+        'scroll',
+        'seafood',
+        'season',
+        'secret',
+        'security',
+        'segment',
+        'senior',
+        'shadow',
+        'shaft',
+        'shame',
+        'shaped',
+        'sharp',
+        'shelter',
+        'sheriff',
+        'short',
+        'should',
+        'shrimp',
+        'sidewalk',
+        'silent',
+        'silver',
+        'similar',
+        'simple',
+        'single',
+        'sister',
+        'skin',
+        'skunk',
+        'slap',
+        'slavery',
+        'sled',
+        'slice',
+        'slim',
+        'slow',
+        'slush',
+        'smart',
+        'smear',
+        'smell',
+        'smirk',
+        'smith',
+        'smoking',
+        'smug',
+        'snake',
+        'snapshot',
+        'sniff',
+        'society',
+        'software',
+        'soldier',
+        'solution',
+        'soul',
+        'source',
+        'space',
+        'spark',
+        'speak',
+        'species',
+        'spelling',
+        'spend',
+        'spew',
+        'spider',
+        'spill',
+        'spine',
+        'spirit',
+        'spit',
+        'spray',
+        'sprinkle',
+        'square',
+        'squeeze',
+        'stadium',
+        'staff',
+        'standard',
+        'starting',
+        'station',
+        'stay',
+        'steady',
+        'step',
+        'stick',
+        'stilt',
+        'story',
+        'strategy',
+        'strike',
+        'style',
+        'subject',
+        'submit',
+        'sugar',
+        'suitable',
+        'sunlight',
+        'superior',
+        'surface',
+        'surprise',
+        'survive',
+        'sweater',
+        'swimming',
+        'swing',
+        'switch',
+        'symbolic',
+        'sympathy',
+        'syndrome',
+        'system',
+        'tackle',
+        'tactics',
+        'tadpole',
+        'talent',
+        'task',
+        'taste',
+        'taught',
+        'taxi',
+        'teacher',
+        'teammate',
+        'teaspoon',
+        'temple',
+        'tenant',
+        'tendency',
+        'tension',
+        'terminal',
+        'testify',
+        'texture',
+        'thank',
+        'that',
+        'theater',
+        'theory',
+        'therapy',
+        'thorn',
+        'threaten',
+        'thumb',
+        'thunder',
+        'ticket',
+        'tidy',
+        'timber',
+        'timely',
+        'ting',
+        'tofu',
+        'together',
+        'tolerate',
+        'total',
+        'toxic',
+        'tracks',
+        'traffic',
+        'training',
+        'transfer',
+        'trash',
+        'traveler',
+        'treat',
+        'trend',
+        'trial',
+        'tricycle',
+        'trip',
+        'triumph',
+        'trouble',
+        'true',
+        'trust',
+        'twice',
+        'twin',
+        'type',
+        'typical',
+        'ugly',
+        'ultimate',
+        'umbrella',
+        'uncover',
+        'undergo',
+        'unfair',
+        'unfold',
+        'unhappy',
+        'union',
+        'universe',
+        'unkind',
+        'unknown',
+        'unusual',
+        'unwrap',
+        'upgrade',
+        'upstairs',
+        'username',
+        'usher',
+        'usual',
+        'valid',
+        'valuable',
+        'vampire',
+        'vanish',
+        'various',
+        'vegan',
+        'velvet',
+        'venture',
+        'verdict',
+        'verify',
+        'very',
+        'veteran',
+        'vexed',
+        'victim',
+        'video',
+        'view',
+        'vintage',
+        'violence',
+        'viral',
+        'visitor',
+        'visual',
+        'vitamins',
+        'vocal',
+        'voice',
+        'volume',
+        'voter',
+        'voting',
+        'walnut',
+        'warmth',
+        'warn',
+        'watch',
+        'wavy',
+        'wealthy',
+        'weapon',
+        'webcam',
+        'welcome',
+        'welfare',
+        'western',
+        'width',
+        'wildlife',
+        'window',
+        'wine',
+        'wireless',
+        'wisdom',
+        'withdraw',
+        'wits',
+        'wolf',
+        'woman',
+        'work',
+        'worthy',
+        'wrap',
+        'wrist',
+        'writing',
+        'wrote',
+        'year',
+        'yelp',
+        'yield',
+        'yoga',
+        'zero'
+    ];
+
+    // SPDX-License-Identifier: MIT
+    const RADIX_BITS = 10;
+    const RADIX = 2 ** RADIX_BITS;
+    const ID_LENGTH_BITS = 15;
+    const EXTENDABLE_FLAG_LENGTH_BITS = 1;
+    const ITERATION_EXP_LENGTH_BITS = 4;
+    const ID_EXP_LENGTH_WORDS = bitsToWords(ID_LENGTH_BITS + EXTENDABLE_FLAG_LENGTH_BITS + ITERATION_EXP_LENGTH_BITS);
+    const MAX_SHARE_COUNT = 16;
+    const CHECKSUM_LENGTH_WORDS = 3;
+    const DIGEST_LENGTH_BYTES = 4;
+    const CUSTOMIZATION_STRING_ORIG = new TextEncoder().encode('shamir');
+    const CUSTOMIZATION_STRING_EXTENDABLE = new TextEncoder().encode('shamir_extendable');
+    const GROUP_PREFIX_LENGTH_WORDS = ID_EXP_LENGTH_WORDS + 1;
+    const METADATA_LENGTH_WORDS = ID_EXP_LENGTH_WORDS + 2 + CHECKSUM_LENGTH_WORDS;
+    const MIN_STRENGTH_BITS = 128;
+    const MIN_MNEMONIC_LENGTH_WORDS = METADATA_LENGTH_WORDS + bitsToWords(MIN_STRENGTH_BITS);
+    const BASE_ITERATION_COUNT = 10000;
+    const ROUND_COUNT = 4;
+    const SECRET_INDEX = 255;
+    const DIGEST_INDEX = 254;
+    class ShamirMnemonicError extends Error {
+        constructor(message) {
+            super(message);
+            this.name = 'ShamirMnemonicError';
+        }
+    }
+    /** Source of random bytes; can be replaced for deterministic tests. */
+    let RANDOM_BYTES = (length) => randomBytes$2(length);
+    // ---------------------------------------------------------------------------------------
+    // Utils
+    function roundBits(n, radixBits) {
+        return Math.floor((n + radixBits - 1) / radixBits);
+    }
+    function bitsToBytes(n) {
+        return roundBits(n, 8);
+    }
+    function bitsToWords(n) {
+        return roundBits(n, RADIX_BITS);
+    }
+    function intToIndices(value, length, radixBits) {
+        const mask = (1n << BigInt(radixBits)) - 1n;
+        const indices = [];
+        for (let i = length - 1; i >= 0; i--) {
+            indices.push(Number((value >> BigInt(i * radixBits)) & mask));
+        }
+        return indices;
+    }
+    function intFromIndices(indices) {
+        let value = 0n;
+        for (const index of indices) {
+            value = value * BigInt(RADIX) + BigInt(index);
+        }
+        return value;
+    }
+    function bytesToBigInt(bytes) {
+        let value = 0n;
+        for (const byte of bytes) {
+            value = (value << 8n) | BigInt(byte);
+        }
+        return value;
+    }
+    function bigIntToBytes(value, length) {
+        if (value >> BigInt(length * 8) !== 0n) {
+            throw new RangeError('int too big to convert');
+        }
+        const bytes = new Uint8Array(length);
+        for (let i = length - 1; i >= 0; i--) {
+            bytes[i] = Number(value & 0xffn);
+            value >>= 8n;
+        }
+        return bytes;
+    }
+    function concat(...chunks) {
+        const out = new Uint8Array(chunks.reduce((total, chunk) => total + chunk.length, 0));
+        let offset = 0;
+        for (const chunk of chunks) {
+            out.set(chunk, offset);
+            offset += chunk.length;
+        }
+        return out;
+    }
+    function equalBytes(a, b) {
+        if (a.length !== b.length)
+            return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++)
+            diff |= a[i] ^ b[i];
+        return diff === 0;
+    }
+    // ---------------------------------------------------------------------------------------
+    // Word list
+    const WORD_INDEX_MAP = new Map(WORDLIST.map((word, index) => [word, index]));
+    function mnemonicToIndices(mnemonic) {
+        return mnemonic.trim().split(/\s+/).filter((word) => word.length > 0).map((word) => {
+            const index = WORD_INDEX_MAP.get(word.toLowerCase());
+            if (index === undefined) {
+                throw new ShamirMnemonicError(`Invalid mnemonic word '${word}'.`);
+            }
+            return index;
+        });
+    }
+    // ---------------------------------------------------------------------------------------
+    // RS1024 checksum
+    function polymod(values) {
+        const GEN = [
+            0xE0E040, 0x1C1C080, 0x3838100, 0x7070200, 0xE0E0009,
+            0x1C0C2412, 0x38086C24, 0x3090FC48, 0x21B1F890, 0x3F3F120
+        ];
+        let chk = 1;
+        for (const v of values) {
+            const b = chk >>> 20;
+            chk = (((chk & 0xFFFFF) << 10) ^ v) >>> 0;
+            for (let i = 0; i < 10; i++) {
+                if ((b >>> i) & 1)
+                    chk = (chk ^ GEN[i]) >>> 0;
+            }
+        }
+        return chk;
+    }
+    function createChecksum(data, customizationString) {
+        const values = [...customizationString, ...data, ...new Array(CHECKSUM_LENGTH_WORDS).fill(0)];
+        const mod = polymod(values) ^ 1;
+        const checksum = [];
+        for (let i = CHECKSUM_LENGTH_WORDS - 1; i >= 0; i--) {
+            checksum.push((mod >>> (10 * i)) & 1023);
+        }
+        return checksum;
+    }
+    function verifyChecksum(data, customizationString) {
+        return polymod([...customizationString, ...data]) === 1;
+    }
+    // ---------------------------------------------------------------------------------------
+    // Feistel cipher
+    function xor(a, b) {
+        const out = new Uint8Array(Math.min(a.length, b.length));
+        for (let i = 0; i < out.length; i++)
+            out[i] = a[i] ^ b[i];
+        return out;
+    }
+    function roundFunction(i, passphrase, e, salt, r) {
+        return pbkdf2(sha256, concat(new Uint8Array([i]), passphrase), concat(salt, r), {
+            c: Math.floor((BASE_ITERATION_COUNT << e) / ROUND_COUNT), dkLen: r.length
+        });
+    }
+    function getSalt(identifier, extendable) {
+        if (extendable)
+            return new Uint8Array(0);
+        return concat(CUSTOMIZATION_STRING_ORIG, bigIntToBytes(BigInt(identifier), bitsToBytes(ID_LENGTH_BITS)));
+    }
+    function encrypt(masterSecret, passphrase, iterationExponent, identifier, extendable) {
+        if (masterSecret.length % 2 !== 0) {
+            throw new RangeError('The length of the master secret in bytes must be an even number.');
+        }
+        let l = masterSecret.slice(0, masterSecret.length / 2);
+        let r = masterSecret.slice(masterSecret.length / 2);
+        const salt = getSalt(identifier, extendable);
+        for (let i = 0; i < ROUND_COUNT; i++) {
+            const f = roundFunction(i, passphrase, iterationExponent, salt, r);
+            [l, r] = [r, xor(l, f)];
+        }
+        return concat(r, l);
+    }
+    function decrypt(encryptedMasterSecret, passphrase, iterationExponent, identifier, extendable) {
+        if (encryptedMasterSecret.length % 2 !== 0) {
+            throw new RangeError('The length of the encrypted master secret in bytes must be an even number.');
+        }
+        let l = encryptedMasterSecret.slice(0, encryptedMasterSecret.length / 2);
+        let r = encryptedMasterSecret.slice(encryptedMasterSecret.length / 2);
+        const salt = getSalt(identifier, extendable);
+        for (let i = ROUND_COUNT - 1; i >= 0; i--) {
+            const f = roundFunction(i, passphrase, iterationExponent, salt, r);
+            [l, r] = [r, xor(l, f)];
+        }
+        return concat(r, l);
+    }
+    // ---------------------------------------------------------------------------------------
+    // Share
+    function customizationString(extendable) {
+        return extendable ? CUSTOMIZATION_STRING_EXTENDABLE : CUSTOMIZATION_STRING_ORIG;
+    }
+    class Share {
+        identifier;
+        extendable;
+        iterationExponent;
+        groupIndex;
+        groupThreshold;
+        groupCount;
+        index;
+        memberThreshold;
+        value;
+        constructor(identifier, extendable, iterationExponent, groupIndex, groupThreshold, groupCount, index, memberThreshold, value) {
+            this.identifier = identifier;
+            this.extendable = extendable;
+            this.iterationExponent = iterationExponent;
+            this.groupIndex = groupIndex;
+            this.groupThreshold = groupThreshold;
+            this.groupCount = groupCount;
+            this.index = index;
+            this.memberThreshold = memberThreshold;
+            this.value = value;
+        }
+        /** Values that uniquely identify a matching set of shares. */
+        commonParameters() {
+            return [this.identifier, this.extendable, this.iterationExponent, this.groupThreshold, this.groupCount].join(':');
+        }
+        /** Values that uniquely identify shares belonging to the same group. */
+        groupParameters() {
+            return [
+                this.identifier, this.extendable, this.iterationExponent, this.groupIndex,
+                this.groupThreshold, this.groupCount, this.memberThreshold
+            ].join(':');
+        }
+        /** A key that is equal for equal shares (like Python's frozen dataclass equality). */
+        key() {
+            return `${this.groupParameters()}:${this.index}:${Array.from(this.value).join(',')}`;
+        }
+        encodeIdExp() {
+            let idExp = BigInt(this.identifier) << BigInt(ITERATION_EXP_LENGTH_BITS + EXTENDABLE_FLAG_LENGTH_BITS);
+            idExp += BigInt(this.extendable ? 1 : 0) << BigInt(ITERATION_EXP_LENGTH_BITS);
+            idExp += BigInt(this.iterationExponent);
+            return intToIndices(idExp, ID_EXP_LENGTH_WORDS, RADIX_BITS);
+        }
+        encodeShareParams() {
+            let val = BigInt(this.groupIndex);
+            val = (val << 4n) + BigInt(this.groupThreshold - 1);
+            val = (val << 4n) + BigInt(this.groupCount - 1);
+            val = (val << 4n) + BigInt(this.index);
+            val = (val << 4n) + BigInt(this.memberThreshold - 1);
+            return intToIndices(val, 2, RADIX_BITS);
+        }
+        words() {
+            const valueWordCount = bitsToWords(this.value.length * 8);
+            const valueData = intToIndices(bytesToBigInt(this.value), valueWordCount, RADIX_BITS);
+            const shareData = [...this.encodeIdExp(), ...this.encodeShareParams(), ...valueData];
+            const checksum = createChecksum(shareData, customizationString(this.extendable));
+            return [...shareData, ...checksum].map((index) => WORDLIST[index]);
+        }
+        mnemonic() {
+            return this.words().join(' ');
+        }
+        static fromMnemonic(mnemonic) {
+            const mnemonicData = mnemonicToIndices(mnemonic);
+            const prefix = () => mnemonic.trim().split(/\s+/).slice(0, ID_EXP_LENGTH_WORDS + 2).join(' ');
+            if (mnemonicData.length < MIN_MNEMONIC_LENGTH_WORDS) {
+                throw new ShamirMnemonicError(`Invalid mnemonic length. The length of each mnemonic must be at least ${MIN_MNEMONIC_LENGTH_WORDS} words.`);
+            }
+            const paddingLength = (RADIX_BITS * (mnemonicData.length - METADATA_LENGTH_WORDS)) % 16;
+            if (paddingLength > 8) {
+                throw new ShamirMnemonicError('Invalid mnemonic length.');
+            }
+            const idExp = intFromIndices(mnemonicData.slice(0, ID_EXP_LENGTH_WORDS));
+            const identifier = Number(idExp >> BigInt(EXTENDABLE_FLAG_LENGTH_BITS + ITERATION_EXP_LENGTH_BITS));
+            const extendable = ((idExp >> BigInt(ITERATION_EXP_LENGTH_BITS)) & 1n) === 1n;
+            const iterationExponent = Number(idExp & ((1n << BigInt(ITERATION_EXP_LENGTH_BITS)) - 1n));
+            if (!verifyChecksum(mnemonicData, customizationString(extendable))) {
+                throw new ShamirMnemonicError(`Invalid mnemonic checksum for "${prefix()} ...".`);
+            }
+            const shareParams = intToIndices(intFromIndices(mnemonicData.slice(ID_EXP_LENGTH_WORDS, ID_EXP_LENGTH_WORDS + 2)), 5, 4);
+            const [groupIndex, groupThreshold, groupCount, index, memberThreshold] = shareParams;
+            if (groupCount < groupThreshold) {
+                throw new ShamirMnemonicError(`Invalid mnemonic "${prefix()} ...". Group threshold cannot be greater than group count.`);
+            }
+            const valueData = mnemonicData.slice(ID_EXP_LENGTH_WORDS + 2, mnemonicData.length - CHECKSUM_LENGTH_WORDS);
+            const valueByteCount = bitsToBytes(RADIX_BITS * valueData.length - paddingLength);
+            let value;
+            try {
+                value = bigIntToBytes(intFromIndices(valueData), valueByteCount);
+            }
+            catch {
+                throw new ShamirMnemonicError(`Invalid mnemonic padding for "${prefix()} ...".`);
+            }
+            return new Share(identifier, extendable, iterationExponent, groupIndex, groupThreshold + 1, groupCount + 1, index, memberThreshold + 1, value);
+        }
+    }
+    class ShareGroup {
+        shares = new Map();
+        get size() {
+            return this.shares.size;
+        }
+        values() {
+            return Array.from(this.shares.values());
+        }
+        add(share) {
+            const first = this.values()[0];
+            if (first && first.groupParameters() !== share.groupParameters()) {
+                const names = [
+                    'identifier', 'extendable', 'iteration_exponent', 'group_index',
+                    'group_threshold', 'group_count', 'member_threshold'
+                ];
+                const a = first.groupParameters().split(':');
+                const b = share.groupParameters().split(':');
+                const mismatch = names[a.findIndex((value, i) => value !== b[i])];
+                throw new ShamirMnemonicError(`Invalid set of mnemonics. The ${mismatch} parameters don't match.`);
+            }
+            this.shares.set(share.key(), share);
+        }
+        toRawShares() {
+            return this.values().map((share) => ({ x: share.index, data: share.value }));
+        }
+        memberThreshold() {
+            return this.values()[0].memberThreshold;
+        }
+    }
+    function precomputeExpLog() {
+        const exp = new Array(255).fill(0);
+        const log = new Array(256).fill(0);
+        let poly = 1;
+        for (let i = 0; i < 255; i++) {
+            exp[i] = poly;
+            log[poly] = i;
+            poly = (poly << 1) ^ poly;
+            if (poly & 0x100)
+                poly ^= 0x11B;
+        }
+        return [exp, log];
+    }
+    const [EXP_TABLE, LOG_TABLE] = precomputeExpLog();
+    function interpolate(shares, x) {
+        const xCoordinates = new Set(shares.map((share) => share.x));
+        if (xCoordinates.size !== shares.length) {
+            throw new ShamirMnemonicError('Invalid set of shares. Share indices must be unique.');
+        }
+        const lengths = new Set(shares.map((share) => share.data.length));
+        if (lengths.size !== 1) {
+            throw new ShamirMnemonicError('Invalid set of shares. All share values must have the same length.');
+        }
+        if (xCoordinates.has(x)) {
+            return shares.find((share) => share.x === x).data;
+        }
+        const logProd = shares.reduce((sum, share) => sum + LOG_TABLE[share.x ^ x], 0);
+        let result = new Uint8Array(shares[0].data.length);
+        for (const share of shares) {
+            const logBasisEval = ((logProd - LOG_TABLE[share.x ^ x] - shares.reduce((sum, other) => sum + LOG_TABLE[share.x ^ other.x], 0))
+                % 255 + 255) % 255;
+            result = result.map((intermediate, i) => {
+                const shareValue = share.data[i];
+                return intermediate ^ (shareValue !== 0 ? EXP_TABLE[(LOG_TABLE[shareValue] + logBasisEval) % 255] : 0);
+            });
+        }
+        return result;
+    }
+    function createDigest(randomData, sharedSecret) {
+        return hmac$1(sha256, randomData, sharedSecret).slice(0, DIGEST_LENGTH_BYTES);
+    }
+    function splitSecret(threshold, shareCount, sharedSecret) {
+        if (threshold < 1) {
+            throw new RangeError('The requested threshold must be a positive integer.');
+        }
+        if (threshold > shareCount) {
+            throw new RangeError('The requested threshold must not exceed the number of shares.');
+        }
+        if (shareCount > MAX_SHARE_COUNT) {
+            throw new RangeError(`The requested number of shares must not exceed ${MAX_SHARE_COUNT}.`);
+        }
+        if (threshold === 1) {
+            return Array.from({ length: shareCount }, (_, i) => ({ x: i, data: sharedSecret }));
+        }
+        const randomShareCount = threshold - 2;
+        const shares = Array.from({ length: randomShareCount }, (_, i) => ({ x: i, data: RANDOM_BYTES(sharedSecret.length) }));
+        const randomPart = RANDOM_BYTES(sharedSecret.length - DIGEST_LENGTH_BYTES);
+        const digest = createDigest(randomPart, sharedSecret);
+        const baseShares = [
+            ...shares,
+            { x: DIGEST_INDEX, data: concat(digest, randomPart) },
+            { x: SECRET_INDEX, data: sharedSecret }
+        ];
+        for (let i = randomShareCount; i < shareCount; i++) {
+            shares.push({ x: i, data: interpolate(baseShares, i) });
+        }
+        return shares;
+    }
+    function recoverSecret(threshold, shares) {
+        if (threshold === 1)
+            return shares[0].data;
+        const sharedSecret = interpolate(shares, SECRET_INDEX);
+        const digestShare = interpolate(shares, DIGEST_INDEX);
+        const digest = digestShare.slice(0, DIGEST_LENGTH_BYTES);
+        const randomPart = digestShare.slice(DIGEST_LENGTH_BYTES);
+        if (!equalBytes(digest, createDigest(randomPart, sharedSecret))) {
+            throw new ShamirMnemonicError('Invalid digest of the shared secret.');
+        }
+        return sharedSecret;
+    }
+    function decodeMnemonics(mnemonics) {
+        const commonParams = new Set();
+        const groups = new Map();
+        for (const mnemonic of mnemonics) {
+            const share = Share.fromMnemonic(mnemonic);
+            commonParams.add(share.commonParameters());
+            if (!groups.has(share.groupIndex))
+                groups.set(share.groupIndex, new ShareGroup());
+            groups.get(share.groupIndex).add(share);
+        }
+        if (commonParams.size !== 1) {
+            throw new ShamirMnemonicError('Invalid set of mnemonics. ' +
+                `All mnemonics must begin with the same ${ID_EXP_LENGTH_WORDS} words, ` +
+                'must have the same group threshold and the same group count.');
+        }
+        return groups;
+    }
+    function randomIdentifier() {
+        const bytes = RANDOM_BYTES(bitsToBytes(ID_LENGTH_BITS));
+        return Number(bytesToBigInt(bytes) & ((1n << BigInt(ID_LENGTH_BITS)) - 1n));
+    }
+    /**
+     * Split a master secret into mnemonic shares, grouped by group.
+     *
+     * @param groupThreshold - The number of groups required to recover the master secret.
+     * @param groups - A list of [memberThreshold, memberCount] pairs, one per group.
+     * @param masterSecret - The master secret to split.
+     * @param passphrase - The passphrase that encrypts the master secret (printable ASCII).
+     * @param extendable - Whether the shares are an extendable backup.
+     * @param iterationExponent - The encryption iteration exponent.
+     */
+    function generateMnemonics(groupThreshold, groups, masterSecret, passphrase = new Uint8Array(0), extendable = true, iterationExponent = 1) {
+        if (!passphrase.every((c) => c >= 32 && c <= 126)) {
+            throw new RangeError('The passphrase must contain only printable ASCII characters (code points 32-126).');
+        }
+        if (masterSecret.length * 8 < MIN_STRENGTH_BITS) {
+            throw new RangeError(`The length of the master secret must be at least ${bitsToBytes(MIN_STRENGTH_BITS)} bytes.`);
+        }
+        if (groupThreshold > groups.length) {
+            throw new RangeError('The requested group threshold must not exceed the number of groups.');
+        }
+        if (groups.some(([memberThreshold, memberCount]) => memberThreshold === 1 && memberCount > 1)) {
+            throw new RangeError('Creating multiple member shares with member threshold 1 is not allowed. Use 1-of-1 member sharing instead.');
+        }
+        const identifier = randomIdentifier();
+        const ciphertext = encrypt(masterSecret, passphrase, iterationExponent, identifier, extendable);
+        const groupShares = splitSecret(groupThreshold, groups.length, ciphertext);
+        return groups.map(([memberThreshold, memberCount], position) => {
+            const { x: groupIndex, data: groupSecret } = groupShares[position];
+            return splitSecret(memberThreshold, memberCount, groupSecret).map(({ x: memberIndex, data: value }) => new Share(identifier, extendable, iterationExponent, groupIndex, groupThreshold, groups.length, memberIndex, memberThreshold, value).mnemonic());
+        });
+    }
+    /**
+     * Combine mnemonic shares to recover the master secret.
+     *
+     * @param mnemonics - Exactly the threshold number of shares of the threshold number of groups.
+     * @param passphrase - The passphrase used to encrypt the master secret.
+     */
+    function combineMnemonics(mnemonics, passphrase = new Uint8Array(0)) {
+        if (!mnemonics.length) {
+            throw new ShamirMnemonicError('The list of mnemonics is empty.');
+        }
+        const groups = decodeMnemonics(mnemonics);
+        if (!groups.size) {
+            throw new ShamirMnemonicError('The set of shares is empty.');
+        }
+        const params = groups.values().next().value.values()[0];
+        if (groups.size < params.groupThreshold) {
+            throw new ShamirMnemonicError(`Insufficient number of mnemonic groups. The required number of groups is ${params.groupThreshold}.`);
+        }
+        if (groups.size !== params.groupThreshold) {
+            throw new ShamirMnemonicError(`Wrong number of mnemonic groups. Expected ${params.groupThreshold} groups, but ${groups.size} were provided.`);
+        }
+        for (const group of groups.values()) {
+            if (group.size !== group.memberThreshold()) {
+                const prefix = group.values()[0].words().slice(0, GROUP_PREFIX_LENGTH_WORDS).join(' ');
+                throw new ShamirMnemonicError(`Wrong number of mnemonics. Expected ${group.memberThreshold()} mnemonics starting with "${prefix} ...", ` +
+                    `but ${group.size} were provided.`);
+            }
+        }
+        const groupShares = Array.from(groups.entries()).map(([groupIndex, group]) => ({
+            x: groupIndex, data: recoverSecret(group.memberThreshold(), group.toRawShares())
+        }));
+        const ciphertext = recoverSecret(params.groupThreshold, groupShares);
+        return decrypt(ciphertext, passphrase, params.iterationExponent, params.identifier, params.extendable);
+    }
+
+    // SPDX-License-Identifier: MIT
+    const SLIP39_MNEMONIC_WORDS = {
+        TWENTY: 20,
+        TWENTY_THREE: 23,
+        TWENTY_SEVEN: 27,
+        THIRTY: 30,
+        THIRTY_THREE: 33,
+        FIFTY_NINE: 59
+    };
+    const SLIP39_MNEMONIC_LANGUAGES = {
+        ENGLISH: 'english'
+    };
+    /**
+     * Implements SLIP39 (Shamir's Secret-Sharing for Mnemonic Codes): a master secret is split
+     * into shares, optionally in groups, and any threshold of them recovers it. The share maths
+     * is a port of Trezor's reference implementation, `shamir-mnemonic`, like python-hdwallet.
+     *
+     * A SLIP39 mnemonic holds one or more shares, one share per line. Enough shares must be
+     * given to recover the master secret, which is then used directly as the BIP32 seed, as
+     * Trezor and other SLIP39 wallets do.
+     *
+     * To back up an existing BIP39 mnemonic as SLIP39 shares instead, use `fromBIP39` and
+     * recover the same BIP39 words with `toBIP39`.
+     *
+     * Supported words per share: 20, 23, 27, 30, 33 or 59; supported language: english.
+     */
+    class SLIP39Mnemonic extends Mnemonic {
+        shares;
+        static wordsList = [
+            SLIP39_MNEMONIC_WORDS.TWENTY,
+            SLIP39_MNEMONIC_WORDS.TWENTY_THREE,
+            SLIP39_MNEMONIC_WORDS.TWENTY_SEVEN,
+            SLIP39_MNEMONIC_WORDS.THIRTY,
+            SLIP39_MNEMONIC_WORDS.THIRTY_THREE,
+            SLIP39_MNEMONIC_WORDS.FIFTY_NINE
+        ];
+        static wordsToEntropyStrength = {
+            [SLIP39_MNEMONIC_WORDS.TWENTY]: SLIP39_ENTROPY_STRENGTHS.ONE_HUNDRED_TWENTY_EIGHT,
+            [SLIP39_MNEMONIC_WORDS.TWENTY_THREE]: SLIP39_ENTROPY_STRENGTHS.ONE_HUNDRED_SIXTY,
+            [SLIP39_MNEMONIC_WORDS.TWENTY_SEVEN]: SLIP39_ENTROPY_STRENGTHS.ONE_HUNDRED_NINETY_TWO,
+            [SLIP39_MNEMONIC_WORDS.THIRTY]: SLIP39_ENTROPY_STRENGTHS.TWO_HUNDRED_TWENTY_FOUR,
+            [SLIP39_MNEMONIC_WORDS.THIRTY_THREE]: SLIP39_ENTROPY_STRENGTHS.TWO_HUNDRED_FIFTY_SIX,
+            [SLIP39_MNEMONIC_WORDS.FIFTY_NINE]: SLIP39_ENTROPY_STRENGTHS.FIVE_HUNDRED_TWELVE
+        };
+        static languages = Object.values(SLIP39_MNEMONIC_LANGUAGES);
+        static wordLists = {
+            [SLIP39_MNEMONIC_LANGUAGES.ENGLISH]: WORDLIST
+        };
+        /**
+         * Initialize a SLIP39 mnemonic from its shares.
+         *
+         * @param mnemonic - The shares, one per line (or separated by commas or semicolons), or a list of shares.
+         * @param options - `passphrase` used to recover the master secret.
+         */
+        constructor(mnemonic, options = {}) {
+            super(mnemonic, options);
+            this.shares = [...this.mnemonic];
+            this.words = this.shares[0].split(' ').length;
+            this.language = SLIP39_MNEMONIC_LANGUAGES.ENGLISH;
+        }
+        /**
+         * Get the name of the mnemonic class.
+         * @returns {string} `'SLIP39'`.
+         */
+        static getName() {
+            return 'SLIP39';
+        }
+        /**
+         * Get the shares, one share per line.
+         * @returns {string} The shares.
+         */
+        getMnemonic() {
+            return this.shares.join('\n');
+        }
+        /**
+         * Get the shares as a list.
+         * @returns {string[]} The shares.
+         */
+        getShares() {
+            return [...this.shares];
+        }
+        /**
+         * Generates a random master secret and splits it into SLIP39 shares with the given
+         * number of words each (a single 1-of-1 share by default).
+         *
+         * @param words - Words per share: 20, 23, 27, 30, 33 or 59.
+         * @param language - The language, `'english'`.
+         * @param options - `groupThreshold`, `groups`, `passphrase`, `extendable`, `iterationExponent` (see `encode`).
+         * @returns {string} The shares, one per line.
+         */
+        static fromWords(words, language = SLIP39_MNEMONIC_LANGUAGES.ENGLISH, options = {}) {
+            if (!this.wordsList.includes(words)) {
+                throw new MnemonicError('Invalid mnemonic words number', { expected: this.wordsList, got: words });
+            }
+            return this.fromEntropy(SLIP39Entropy.generate(this.wordsToEntropyStrength[words]), language, options);
+        }
+        /**
+         * Splits the entropy (master secret) into SLIP39 shares.
+         *
+         * @param entropy - The master secret as hex, bytes or a `SLIP39Entropy`.
+         * @param language - The language, `'english'`.
+         * @param options - `groupThreshold`, `groups`, `passphrase`, `extendable`, `iterationExponent` (see `encode`).
+         * @returns {string} The shares, one per line.
+         */
+        static fromEntropy(entropy, language = SLIP39_MNEMONIC_LANGUAGES.ENGLISH, options = {}) {
+            if (typeof entropy === 'string' || entropy instanceof Uint8Array) {
+                return this.encode(entropy, language, options);
+            }
+            else if (entropy instanceof SLIP39Entropy) {
+                return this.encode(entropy.getEntropy(), language, options);
+            }
+            throw new EntropyError('Invalid entropy instance', {
+                expected: ['string', 'Uint8Array', 'SLIP39Entropy'], got: typeof entropy
+            });
+        }
+        /**
+         * Parses SLIP39 groups into `[threshold, count]` pairs.
+         *
+         * Each group is a `[threshold, count]` pair or a `"threshold/count"` string, and a string
+         * of groups is separated by commas, like `"2/3,3/5"`.
+         *
+         * @param groups - The groups.
+         * @returns {[number, number][]} The parsed groups, e.g. `[[2, 3], [3, 5]]`.
+         */
+        static parseGroups(groups) {
+            const list = typeof groups === 'string' ? groups.split(',').filter((group) => group.trim()) : groups;
+            const parsed = [];
+            for (const group of list) {
+                let threshold, count;
+                if (typeof group === 'string') {
+                    const match = /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(group);
+                    if (!match) {
+                        throw new MnemonicError('Invalid SLIP39 group, expected threshold/count like 2/3', { got: group });
+                    }
+                    threshold = parseInt(match[1], 10);
+                    count = parseInt(match[2], 10);
+                }
+                else {
+                    threshold = Number(group[0]);
+                    count = Number(group[1]);
+                }
+                if (!(Number.isInteger(threshold) && Number.isInteger(count) && 1 <= threshold && threshold <= count)) {
+                    throw new MnemonicError('Invalid SLIP39 group threshold', {
+                        expected: `1 <= threshold <= ${count}`, got: threshold
+                    });
+                }
+                parsed.push([threshold, count]);
+            }
+            if (!parsed.length) {
+                throw new MnemonicError('SLIP39 needs at least one group');
+            }
+            return parsed;
+        }
+        /**
+         * Splits the entropy (master secret) into SLIP39 shares.
+         *
+         * @param entropy - The master secret as hex or bytes (128, 160, 192, 224, 256 or 512 bits).
+         * @param language - The language, `'english'`.
+         * @param options.groupThreshold - The number of groups needed to recover (default 1).
+         * @param options.groups - The groups (default `[[1, 1]]`, a single share).
+         * @param options.passphrase - The passphrase that encrypts the master secret (default `''`).
+         * @param options.extendable - Whether more shares can be made later for the same secret (default `true`).
+         * @param options.iterationExponent - The encryption iteration exponent (default 1).
+         * @returns {string} The shares, one per line, group by group.
+         */
+        static encode(entropy, language = SLIP39_MNEMONIC_LANGUAGES.ENGLISH, options = {}) {
+            if (!this.isValidLanguage(language)) {
+                throw new MnemonicError('Invalid language', { expected: this.languages, got: language });
+            }
+            let masterSecret;
+            try {
+                masterSecret = typeof entropy === 'string' ? hexToBytes$1(entropy) : entropy;
+            }
+            catch (error) {
+                throw new EntropyError('Invalid entropy data');
+            }
+            if (!SLIP39Entropy.isValidBytesStrength(masterSecret.length)) {
+                throw new EntropyError('Unsupported entropy strength', {
+                    expected: SLIP39Entropy.strengths, got: masterSecret.length * 8
+                });
+            }
+            const groups = this.parseGroups(options.groups ?? [[1, 1]]);
+            const groupThreshold = options.groupThreshold ?? 1;
+            if (!(Number.isInteger(groupThreshold) && 1 <= groupThreshold && groupThreshold <= groups.length)) {
+                throw new MnemonicError('Invalid SLIP39 group threshold', {
+                    expected: `1 <= group threshold <= ${groups.length}`, got: groupThreshold
+                });
+            }
+            let groupShares;
+            try {
+                groupShares = generateMnemonics(groupThreshold, groups, masterSecret, new TextEncoder().encode(options.passphrase ?? ''), options.extendable ?? true, options.iterationExponent ?? 1);
+            }
+            catch (error) {
+                throw new MnemonicError(`Unable to create SLIP39 shares: ${error.message}`);
+            }
+            return groupShares.flat().join('\n');
+        }
+        /**
+         * Recovers the entropy (master secret) from enough SLIP39 shares.
+         *
+         * The passphrase is not checked: every passphrase recovers a valid, different master
+         * secret, so the wrong passphrase opens a different wallet.
+         *
+         * @param mnemonic - The shares; more than the thresholds need is fine.
+         * @param options.passphrase - The passphrase used when the shares were made (default `''`).
+         * @returns {string} The master secret as hex.
+         */
+        static decode(mnemonic, options = {}) {
+            const shares = this.select(this.normalize(mnemonic));
+            try {
+                return bytesToHex$1(combineMnemonics(shares, new TextEncoder().encode(options.passphrase ?? '')));
+            }
+            catch (error) {
+                throw new MnemonicError(`Unable to recover SLIP39 shares: ${error.message}`);
+            }
+        }
+        /**
+         * Picks exactly enough shares to recover the master secret: the first `memberThreshold`
+         * shares of the first `groupThreshold` complete groups. Users can then pass every share
+         * they have, also more than the thresholds need. When the shares are not enough (or not
+         * readable), they are returned unchanged, so the recovery reports the real problem.
+         *
+         * @param shares - The normalized shares.
+         * @returns {string[]} The shares to combine.
+         */
+        static select(shares) {
+            let parsed;
+            try {
+                parsed = shares.map((share) => [share, Share.fromMnemonic(share)]);
+            }
+            catch {
+                return shares;
+            }
+            if (!parsed.length || new Set(parsed.map(([, info]) => info.commonParameters())).size !== 1) {
+                return shares;
+            }
+            const groups = new Map();
+            for (const [share, info] of parsed) {
+                if (!groups.has(info.groupIndex))
+                    groups.set(info.groupIndex, []);
+                const members = groups.get(info.groupIndex);
+                const same = members.filter(([, member]) => member.index === info.index).map(([known]) => known);
+                if (same.length && same[0] !== share) { // Same member index, different share
+                    return shares;
+                }
+                if (members.length && members[0][1].memberThreshold !== info.memberThreshold) {
+                    return shares;
+                }
+                if (!same.length) {
+                    members.push([share, info]);
+                }
+            }
+            const groupThreshold = parsed[0][1].groupThreshold;
+            const complete = Array.from(groups.values()).filter((members) => members.length >= members[0][1].memberThreshold);
+            if (complete.length < groupThreshold) {
+                return shares;
+            }
+            return complete.slice(0, groupThreshold).flatMap((members) => members.slice(0, members[0][1].memberThreshold).map(([share]) => share));
+        }
+        /**
+         * Backs up a BIP39 mnemonic as SLIP39 shares.
+         *
+         * The shares hold the BIP39 entropy, so `toBIP39` recovers the same BIP39 words, which
+         * then open the same wallet on every chain that accepts BIP39. These shares are a backup
+         * of the BIP39 words: used directly as SLIP39 shares, they open a different wallet.
+         *
+         * @param mnemonic - The BIP39 mnemonic words or a `BIP39Mnemonic`.
+         * @param options - `groupThreshold`, `groups`, `passphrase`, `extendable`, `iterationExponent` (see `encode`).
+         * @returns {string} The shares, one per line.
+         */
+        static fromBIP39(mnemonic, options = {}) {
+            const words = mnemonic instanceof BIP39Mnemonic ? mnemonic.getMnemonic() : mnemonic;
+            if (!BIP39Mnemonic.isValid(words)) {
+                throw new MnemonicError('Invalid BIP39 mnemonic words');
+            }
+            return this.encode(BIP39Mnemonic.decode(words), SLIP39_MNEMONIC_LANGUAGES.ENGLISH, options);
+        }
+        /**
+         * Recovers the BIP39 mnemonic backed up with `fromBIP39`.
+         *
+         * @param mnemonic - Enough shares, or a `SLIP39Mnemonic`.
+         * @param options - `passphrase` used when the shares were made.
+         * @param language - The BIP39 language of the recovered words (default `'english'`).
+         * @returns {string} The BIP39 mnemonic words.
+         */
+        static toBIP39(mnemonic, options = {}, language = 'english') {
+            const shares = mnemonic instanceof SLIP39Mnemonic ? mnemonic.getShares() : mnemonic;
+            const entropy = this.decode(shares, options);
+            try {
+                return BIP39Mnemonic.fromEntropy(entropy, language);
+            }
+            catch (error) {
+                if (error instanceof BaseError || error instanceof Error) {
+                    throw new MnemonicError('These SLIP39 shares do not hold a BIP39 backup', {
+                        detail: error.message
+                    });
+                }
+                throw error;
+            }
+        }
+        /**
+         * Checks if a single share is well formed, with a valid checksum.
+         *
+         * @param share - One share.
+         * @returns {boolean} `true` if the share is well formed.
+         */
+        static isValidShare(share) {
+            try {
+                Share.fromMnemonic(share.toLowerCase().trim().split(/\s+/).join(' '));
+                return true;
+            }
+            catch {
+                return false;
+            }
+        }
+        /**
+         * Finds the language of the shares, checking the words of every share.
+         *
+         * @param mnemonic - The normalized shares.
+         * @param wordLists - Optional word lists.
+         * @returns {[string[], string]} The word list and its language.
+         */
+        static findLanguage(mnemonic, wordLists) {
+            return super.findLanguage(mnemonic.flatMap((share) => share.split(' ')), wordLists);
+        }
+        /**
+         * Normalizes the shares: a string with one share per line (or shares separated by
+         * commas or semicolons), or a list of shares, each in lower case with single spaces.
+         *
+         * @param mnemonic - The shares.
+         * @returns {string[]} The normalized shares.
+         */
+        static normalize(mnemonic) {
+            const list = typeof mnemonic === 'string' ? mnemonic.split(/[\n\r,;]+/) : mnemonic;
+            return list.filter((share) => share.trim()).map((share) => share.toLowerCase().trim().split(/\s+/).join(' '));
+        }
+    }
+
     // SPDX-License-Identifier: MIT
     /**
      * Registry for all supported mnemonic schemes.
@@ -81467,12 +84008,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [BIP39Mnemonic.getName()]: BIP39Mnemonic,
             [ElectrumV1Mnemonic.getName()]: ElectrumV1Mnemonic,
             [ElectrumV2Mnemonic.getName()]: ElectrumV2Mnemonic,
-            [MoneroMnemonic.getName()]: MoneroMnemonic
+            [MoneroMnemonic.getName()]: MoneroMnemonic,
+            [SLIP39Mnemonic.getName()]: SLIP39Mnemonic
         };
         /**
          * Get the list of all supported mnemonic names.
          *
-         * @returns {string[]} Array of mnemonic names, e.g. `["Algorand", "BIP39", "Electrum-V1", "Electrum-V2", "Monero"]`.
+         * @returns {string[]} Array of mnemonic names, e.g. `["Algorand", "BIP39", "Electrum-V1", "Electrum-V2", "Monero", "SLIP39"]`.
          */
         static getNames() {
             return Object.keys(this.dictionary);
@@ -81528,7 +84070,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         ELECTRUM_V2_MNEMONIC_TYPES: ELECTRUM_V2_MNEMONIC_TYPES,
         MoneroMnemonic: MoneroMnemonic,
         MONERO_MNEMONIC_WORDS: MONERO_MNEMONIC_WORDS,
-        MONERO_MNEMONIC_LANGUAGES: MONERO_MNEMONIC_LANGUAGES
+        MONERO_MNEMONIC_LANGUAGES: MONERO_MNEMONIC_LANGUAGES,
+        SLIP39Mnemonic: SLIP39Mnemonic,
+        SLIP39_MNEMONIC_WORDS: SLIP39_MNEMONIC_WORDS,
+        SLIP39_MNEMONIC_LANGUAGES: SLIP39_MNEMONIC_LANGUAGES
     });
 
     // SPDX-License-Identifier: MIT
@@ -85604,7 +88149,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const entropyBuffer = toBuffer(entropy, 'utf8');
             let entropyHash = entropyBuffer;
             for (let i = 0; i < this.hashIterationNumber; i++) {
-                entropyHash = sha256$1(concatBytes$1(entropyHash, entropyBuffer));
+                entropyHash = sha256$2(concatBytes$1(entropyHash, entropyBuffer));
             }
             return bytesToString(entropyHash);
         }
@@ -85718,6 +88263,50 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
 
     // SPDX-License-Identifier: MIT
     /**
+     * SLIP39Seed class for the seed recovered from SLIP39 shares.
+     *
+     * The recovered master secret is used directly as the BIP32 seed, as Trezor and other
+     * SLIP39 wallets do, so it is 128, 160, 192, 224, 256 or 512 bits long.
+     */
+    class SLIP39Seed extends Seed {
+        /**
+         * Supported seed lengths in hex characters.
+         * @type {number[]}
+         */
+        static lengths = [32, 40, 48, 56, 64, 128];
+        /**
+         * Get the name of the seed class.
+         * @returns {string} `'SLIP39'`.
+         */
+        static getName() {
+            return 'SLIP39';
+        }
+        /**
+         * Recovers the seed from enough SLIP39 shares.
+         *
+         * @param mnemonic - The shares (one per line, or a list), or a `SLIP39Mnemonic`.
+         * @param options - `passphrase` used when the shares were made.
+         * @returns {string} The seed as hex.
+         */
+        static fromMnemonic(mnemonic, options = {}) {
+            let shares;
+            if (mnemonic instanceof Mnemonic) {
+                if (!(mnemonic instanceof SLIP39Mnemonic)) {
+                    throw new MnemonicError(`Invalid ${this.getName()} mnemonic`, {
+                        expected: 'SLIP39Mnemonic', got: mnemonic.getName()
+                    });
+                }
+                shares = mnemonic.getShares();
+            }
+            else {
+                shares = mnemonic;
+            }
+            return SLIP39Mnemonic.decode(shares, { passphrase: options.passphrase ?? '' });
+        }
+    }
+
+    // SPDX-License-Identifier: MIT
+    /**
      * The SEEDS class acts as a centralized registry for all supported seed types.
      *
      * It provides a unified interface for accessing, validating, and retrieving seed classes
@@ -85732,7 +88321,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             [CardanoSeed.getName()]: CardanoSeed,
             [ElectrumV1Seed.getName()]: ElectrumV1Seed,
             [ElectrumV2Seed.getName()]: ElectrumV2Seed,
-            [MoneroSeed.getName()]: MoneroSeed
+            [MoneroSeed.getName()]: MoneroSeed,
+            [SLIP39Seed.getName()]: SLIP39Seed
         };
         /**
          * Returns the names of all available seed classes.
@@ -85783,7 +88373,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         CardanoSeed: CardanoSeed,
         ElectrumV1Seed: ElectrumV1Seed,
         ElectrumV2Seed: ElectrumV2Seed,
-        MoneroSeed: MoneroSeed
+        MoneroSeed: MoneroSeed,
+        SLIP39Seed: SLIP39Seed
     });
 
     // SPDX-License-Identifier: MIT
@@ -87451,8 +90042,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     }
     function checkEncode(raw, alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz') {
         const buf = typeof raw === 'string' ? hexToBytes$1(raw) : raw;
-        const hash1 = sha256$1(buf);
-        const hash2 = sha256$1(hash1);
+        const hash1 = sha256$2(buf);
+        const hash2 = sha256$2(hash1);
         const chk = hash2.slice(0, 4); // first 4 bytes
         const payload = concatBytes$1(buf, chk);
         return encode$1(payload, alphabet);
@@ -87491,10 +90082,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
         const raw = full.slice(0, full.length - 4);
         const chk = full.slice(full.length - 4);
-        const hash1 = sha256$1(raw);
-        const hash2 = sha256$1(hash1);
+        const hash1 = sha256$2(raw);
+        const hash2 = sha256$2(hash1);
         const expected = hash2.slice(0, 4);
-        if (!equalBytes$1(chk, expected)) {
+        if (!equalBytes$2(chk, expected)) {
             throw new Error('Base58Check checksum failed');
         }
         return raw;
@@ -87608,7 +90199,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new AddressError('Invalid length', { expected: expectedLen, got: decoded.length });
             }
             const gotPrefix = decoded.slice(0, prefixBytes.length);
-            if (!equalBytes$1(prefixBytes, gotPrefix)) {
+            if (!equalBytes$2(prefixBytes, gotPrefix)) {
                 throw new AddressError('Invalid prefix', { expected: bytesToHex$1(prefixBytes), got: bytesToHex$1(gotPrefix) });
             }
             const pubKeyHash = decoded.slice(prefixBytes.length);
@@ -87683,7 +90274,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new AddressError('Invalid length', { expected: expectedLen, got: decoded.length });
             }
             const gotPrefix = decoded.slice(0, prefixBytes.length);
-            if (!equalBytes$1(prefixBytes, gotPrefix)) {
+            if (!equalBytes$2(prefixBytes, gotPrefix)) {
                 throw new AddressError('Invalid prefix', { expected: bytesToHex$1(prefixBytes), got: bytesToHex$1(gotPrefix) });
             }
             const scriptHash = decoded.slice(prefixBytes.length);
@@ -87814,8 +90405,8 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
          * @returns {Uint8Array} Resulting tagged hash.
          */
         static taggedHash(tag, data) {
-            const tagHash = typeof tag === 'string' ? sha256$1(tag) : tag;
-            return sha256$1(new Uint8Array([...tagHash, ...tagHash, ...data]));
+            const tagHash = typeof tag === 'string' ? sha256$2(tag) : tag;
+            return sha256$2(new Uint8Array([...tagHash, ...tagHash, ...data]));
         }
         /**
          * Computes the Taproot tweak for a given public key.
@@ -88054,7 +90645,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const rawPubBytes = options.publicKeyType === PUBLIC_KEY_TYPES.UNCOMPRESSED
                 ? pk.getRawUncompressed() : pk.getRawCompressed();
             const script = '5121' + bytesToString(rawPubBytes) + '51ae';
-            const scriptHash = sha256$1(getBytes(script));
+            const scriptHash = sha256$2(getBytes(script));
             const hrp = options.hrp ?? this.hrp;
             const version = options.witnessVersion ?? this.witnessVersion;
             return ensureString(segwitEncode(hrp, version, scriptHash));
@@ -88093,7 +90684,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const rawPubBytes = options.publicKeyType === PUBLIC_KEY_TYPES.UNCOMPRESSED
                 ? pk.getRawUncompressed() : pk.getRawCompressed();
             const redeemScript = getBytes('5121' + bytesToString(rawPubBytes) + '51ae');
-            const sha = sha256$1(redeemScript);
+            const sha = sha256$2(redeemScript);
             const witnessScript = getBytes('0020' + bytesToString(sha));
             const scriptHash = hash160(witnessScript);
             const alphabet = options.alphabet ?? this.alphabet;
@@ -88516,7 +91107,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             hrp: this.hrp
         }) {
             const pk = validateAndGetPublicKey(publicKey, SLIP10Secp256k1PublicKey);
-            const hash = ripemd160(sha256$1(pk.getRawCompressed()));
+            const hash = ripemd160(sha256$2(pk.getRawCompressed()));
             const hrp = options.hrp ?? this.hrp;
             const encoded = bech32Encode(hrp, hash);
             if (encoded === null) {
@@ -88622,7 +91213,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 });
             }
             const prefixGot = decoded.slice(0, prefixBytes.length);
-            if (!equalBytes$1(prefixGot, prefixBytes)) {
+            if (!equalBytes$2(prefixGot, prefixBytes)) {
                 throw new AddressError('Invalid prefix', {
                     expected: bytesToHex$1(prefixBytes), got: bytesToHex$1(prefixGot)
                 });
@@ -88706,11 +91297,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const data = addressDecode.slice(0, -this.checksumLength);
             const checksum = addressDecode.slice(-this.checksumLength);
             const checksumGot = this.computeChecksum(data);
-            if (!equalBytes$1(checksum, checksumGot)) {
+            if (!equalBytes$2(checksum, checksumGot)) {
                 throw new AddressError(`Invalid checksum (expected: ${bytesToString(checksumGot)}, got: ${bytesToString(checksum)})`);
             }
             const prefixGot = data.slice(0, prefix.length);
-            if (!equalBytes$1(prefix, prefixGot)) {
+            if (!equalBytes$2(prefix, prefixGot)) {
                 throw new AddressError(`Invalid prefix (expected: ${bytesToString(prefix)}, got: ${bytesToString(prefixGot)})`);
             }
             const publicKey = data.slice(prefix.length);
@@ -89213,7 +91804,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const publicKeyHash = payloadBytes.slice(0, 20);
             const checksum = payloadBytes.slice(20);
             const expectedChecksum = FilecoinAddress.computeChecksum(publicKeyHash, expectedType);
-            if (!equalBytes$1(checksum, expectedChecksum)) {
+            if (!equalBytes$2(checksum, expectedChecksum)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToHex$1(expectedChecksum), got: bytesToHex$1(checksum)
                 });
@@ -89367,7 +91958,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const publicKeyBytes = decoded.slice(0, -this.checksumLength);
             const checksum = decoded.slice(-this.checksumLength);
             const computedChecksum = this.computeChecksum(publicKeyBytes);
-            if (!equalBytes$1(checksum, computedChecksum)) {
+            if (!equalBytes$2(checksum, computedChecksum)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToHex$1(computedChecksum), got: bytesToHex$1(checksum)
                 });
@@ -89493,13 +92084,13 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const checksum = decoded.slice(-this.checksumLength);
             const payload = decoded.slice(0, -this.checksumLength);
             const checksumExpected = this.computeChecksum(payload);
-            if (!equalBytes$1(checksum, checksumExpected)) {
+            if (!equalBytes$2(checksum, checksumExpected)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToHex$1(checksumExpected), got: bytesToHex$1(checksum)
                 });
             }
             const prefixGot = payload.slice(0, prefix.length);
-            if (!equalBytes$1(prefix, prefixGot)) {
+            if (!equalBytes$2(prefix, prefixGot)) {
                 throw new AddressError('Invalid prefix', {
                     expected: bytesToHex$1(prefix), got: bytesToHex$1(prefixGot)
                 });
@@ -89668,7 +92259,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             hrp: this.hrp
         }) {
             const pk = validateAndGetPublicKey(publicKey, SLIP10Secp256k1PublicKey);
-            const hash = sha256$1(pk.getRawCompressed()).slice(-20);
+            const hash = sha256$2(pk.getRawCompressed()).slice(-20);
             const hrp = options.hrp ?? this.hrp;
             const encoded = bech32Encode(hrp, hash);
             if (!encoded) {
@@ -89854,7 +92445,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 const addressDecode = getBytes(address);
                 const checksum = addressDecode.slice(0, 4);
                 const checksumGot = crc32(addressDecode.slice(4));
-                if (!equalBytes$1(checksum, checksumGot)) {
+                if (!equalBytes$2(checksum, checksumGot)) {
                     throw new AddressError(`Invalid checksum (expected: ${bytesToString(checksumGot)}, got: ${bytesToString(checksum)})`);
                 }
                 return bytesToString(addressDecode.slice(4));
@@ -89876,7 +92467,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const checksum = addressDecode.slice(0, 4);
             const principal = addressDecode.slice(4);
             const checksumGot = crc32(principal);
-            if (!equalBytes$1(checksum, checksumGot)) {
+            if (!equalBytes$2(checksum, checksumGot)) {
                 throw new AddressError(`Invalid checksum (expected: ${bytesToString(checksumGot)}, got: ${bytesToString(checksum)})`);
             }
             if (principal[principal.length - 1] !== this.selfAuthenticatingTag) {
@@ -90136,7 +92727,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new AddressError('Invalid length', { expected: 57, got: data?.length });
             }
             const prefix = integerToBytes((this.prefixTypes['payment'] << 4) + this.networkTypes[network]);
-            if (!equalBytes$1(data.slice(0, 1), prefix)) {
+            if (!equalBytes$2(data.slice(0, 1), prefix)) {
                 throw new AddressError('Invalid prefix');
             }
             return bytesToString(data.slice(1));
@@ -90166,7 +92757,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 throw new AddressError('Invalid length', { expected: 29, got: data?.length });
             }
             const prefix = integerToBytes((this.prefixTypes['reward'] << 4) + this.networkTypes[network]);
-            if (!equalBytes$1(data.slice(0, 1), prefix)) {
+            if (!equalBytes$2(data.slice(0, 1), prefix)) {
                 throw new AddressError('Invalid prefix');
             }
             return bytesToString(data.slice(1));
@@ -90277,7 +92868,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const checksum = decoded.subarray(-this.checksumLength);
             const payloadWithPrefix = decoded.subarray(0, -this.checksumLength);
             const computedChecksum = this.computeChecksum(payloadWithPrefix);
-            if (!equalBytes$1(checksum, computedChecksum)) {
+            if (!equalBytes$2(checksum, computedChecksum)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToString(checksum), got: bytesToString(computedChecksum)
                 });
@@ -90287,7 +92878,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const networkName = resolvedNetwork.isValid ? resolvedNetwork.value.NAME : network;
             const version = integerToBytes(this.networks[networkName].addressTypes[addressType]);
             const versionGot = payloadWithPrefix.subarray(0, version.length);
-            if (!equalBytes$1(versionGot, version)) {
+            if (!equalBytes$2(versionGot, version)) {
                 throw new AddressError('Invalid version', { expected: version, got: versionGot });
             }
             const payload = payloadWithPrefix.subarray(version.length);
@@ -90306,7 +92897,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     throw new BaseError('Invalid payment ID');
                 }
                 const paymentIDGot = payload.subarray(-this.paymentIDLength);
-                if (!equalBytes$1(paymentID, paymentIDGot)) {
+                if (!equalBytes$2(paymentID, paymentIDGot)) {
                     throw new BaseError('Invalid payment ID', {
                         expected: bytesToString(paymentID), got: bytesToString(paymentIDGot)
                     });
@@ -90397,7 +92988,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             }
             // The first character only carries 1 bit of the public key; its 4 high bits must be zero
             const paddingGot = decoded.subarray(0, this.payloadPaddingDecoded.length);
-            if (!equalBytes$1(paddingGot, this.payloadPaddingDecoded)) {
+            if (!equalBytes$2(paddingGot, this.payloadPaddingDecoded)) {
                 throw new AddressError('Invalid padding', {
                     expected: bytesToString(this.payloadPaddingDecoded), got: bytesToString(paddingGot)
                 });
@@ -90406,7 +92997,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const pubkey = data.subarray(0, data.length - 5);
             const checksum = data.subarray(-5);
             const gotChecksum = this.computeChecksum(pubkey);
-            if (!equalBytes$1(checksum, gotChecksum)) {
+            if (!equalBytes$2(checksum, gotChecksum)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToString(checksum), got: bytesToString(gotChecksum)
                 });
@@ -90474,7 +93065,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 });
             }
             const versionGot = decoded.subarray(0, version.length);
-            if (!equalBytes$1(version, versionGot)) {
+            if (!equalBytes$2(version, versionGot)) {
                 throw new AddressError('Invalid address version', {
                     expected: bytesToString(version), got: bytesToString(versionGot)
                 });
@@ -90539,7 +93130,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const pubkey = decoded.subarray(0, decoded.length - this.checksumLength);
             const checksum = decoded.subarray(-this.checksumLength);
             const gotChecksum = this.computeChecksum(pubkey);
-            if (!equalBytes$1(checksum, gotChecksum)) {
+            if (!equalBytes$2(checksum, gotChecksum)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToString(checksum), got: bytesToString(gotChecksum)
                 });
@@ -90730,7 +93321,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 });
             }
             const checksumGot = this.computeChecksum(payload);
-            if (!equalBytes$1(checksum, checksumGot)) {
+            if (!equalBytes$2(checksum, checksumGot)) {
                 throw new AddressError('Invalid checksum', {
                     expected: bytesToString(checksum),
                     got: bytesToString(checksumGot)
@@ -90813,7 +93404,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 });
             }
             const prefixGot = decoded.subarray(0, prefix.length);
-            if (!equalBytes$1(prefixGot, prefix)) {
+            if (!equalBytes$2(prefixGot, prefix)) {
                 throw new AddressError('Invalid prefix', {
                     expected: bytesToString(prefix), got: bytesToString(prefixGot)
                 });
@@ -90853,7 +93444,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         for (let i = 0; i < data.length; i++) {
             data[i] = parseInt(bits.slice(i * 8, i * 8 + 8), 2);
         }
-        return sha256$1(concatBytes$1(descriptors, data, ...refs.map(([, depth]) => integerToBytes(depth, 2)), ...refs.map(([hash]) => hash)));
+        return sha256$2(concatBytes$1(descriptors, data, ...refs.map(([, depth]) => integerToBytes(depth, 2)), ...refs.map(([hash]) => hash)));
     }
     /**
      * Class representing a The-Open-Network (TON) user-friendly wallet address.
@@ -90952,7 +93543,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             const data = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
             const payload = data.slice(0, 34);
             const checksum = data.slice(34);
-            if (!equalBytes$1(xmodemCrc(payload), checksum)) {
+            if (!equalBytes$2(xmodemCrc(payload), checksum)) {
                 throw new AddressError('Invalid checksum');
             }
             const tag = payload[0];
@@ -91263,7 +93854,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
     function decodeWIF(wif, wifPrefix = Bitcoin.NETWORKS.MAINNET.WIF_PREFIX) {
         const raw = decode$1(wif);
         const prefix = integerToBytes(wifPrefix, 1);
-        if (!equalBytes$1(raw.subarray(0, prefix.length), prefix)) {
+        if (!equalBytes$2(raw.subarray(0, prefix.length), prefix)) {
             throw new WIFError('Invalid Wallet Import Format (WIF) prefix');
         }
         const rawWithoutPrefix = raw.subarray(prefix.length);
@@ -91271,7 +93862,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         let privateKey = rawWithoutPrefix.subarray(0, -4);
         let wifType = 'wif';
         const checksumExpected = getChecksum(raw.subarray(0, -4));
-        if (!equalBytes$1(checksum, checksumExpected)) {
+        if (!equalBytes$2(checksum, checksumExpected)) {
             throw new WIFError('Invalid WIF checksum', {
                 expected: bytesToString(checksumExpected), got: bytesToString(checksum)
             });
@@ -91281,7 +93872,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         }
         else if (privateKey.length === 33) {
             const compressedPrefix = integerToBytes(SLIP10_SECP256K1_CONST.PRIVATE_KEY_COMPRESSED_PREFIX, 1);
-            if (!equalBytes$1(privateKey.subarray(-1), compressedPrefix)) {
+            if (!equalBytes$2(privateKey.subarray(-1), compressedPrefix)) {
                 throw new WIFError('Invalid Wallet Import Format (WIF)');
             }
             privateKey = privateKey.subarray(0, -1);
@@ -91364,7 +93955,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
         const [_, depth, parentFingerprint, index] = deserialize(key, encoded);
         // Check that depth === 0, parentFingerprint is all zero bytes, and index === 0
         const zeroFingerprint = new Uint8Array(4); // [0,0,0,0]
-        return depth === 0 && equalBytes$1(parentFingerprint, zeroFingerprint) && index === 0;
+        return depth === 0 && equalBytes$2(parentFingerprint, zeroFingerprint) && index === 0;
     }
 
     // SPDX-License-Identifier: MIT
@@ -91972,7 +94563,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             return bytesToString(this.publicKey.getRawUncompressed());
         }
         getHash() {
-            return bytesToString(ripemd160(sha256$1(this.getPublicKey())));
+            return bytesToString(ripemd160(sha256$2(this.getPublicKey())));
         }
         getFingerprint() {
             return this.getHash().slice(0, 8);
@@ -92124,7 +94715,7 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 kR = updated.slice(32, 64);
             }
             kL = new Uint8Array(clampKL(kL));
-            const chainCode = sha256$1(Uint8Array.from([0x01, ...rawSeed]));
+            const chainCode = sha256$2(Uint8Array.from([0x01, ...rawSeed]));
             this.rootPrivateKey = this.ecc.PRIVATE_KEY.fromBytes(new Uint8Array([...kL, ...kR]));
             this.rootChainCode = chainCode;
             this.privateKey = this.rootPrivateKey;
@@ -94244,6 +96835,10 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
             else if (this.entropy.getName() === 'Monero') {
                 mnemonic = MoneroMnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { checksum: this.checksum });
             }
+            else if (this.entropy.getName() === 'SLIP39') {
+                // One (1-of-1) share, encrypted with the passphrase, so it recovers this entropy
+                mnemonic = SLIP39Mnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { passphrase: this.passphrase ?? '' });
+            }
             else {
                 mnemonic = MNEMONICS.getMnemonicClass(this.entropy.getName()).fromEntropy(this.entropy.getEntropy(), this.language);
             }
@@ -94273,6 +96868,12 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                 const entropyClass = ENTROPIES.getEntropyClass(this.mnemonic.getName());
                 this.entropy = new entropyClass(entropyBytes);
             }
+            else if (this.mnemonic.getName() === 'SLIP39') {
+                // The SLIP39 passphrase decrypts the master secret, so the entropy depends on it
+                const entropyBytes = SLIP39Mnemonic.decode(this.mnemonic.getMnemonic(), { passphrase: this.passphrase ?? '' });
+                const entropyClass = ENTROPIES.getEntropyClass(this.mnemonic.getName());
+                this.entropy = new entropyClass(entropyBytes);
+            }
             else {
                 const entropyBytes = MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(this.mnemonic.getMnemonic());
                 const entropyClass = ENTROPIES.getEntropyClass(this.mnemonic.getName());
@@ -94295,6 +96896,11 @@ const __$G = (typeof globalThis !== 'undefined' ? globalThis: typeof window !== 
                     passphrase: this.passphrase,
                     mnemonicType: this.mnemonicType,
                     legacy: this.legacy
+                });
+            }
+            else if (this.mnemonic.getName() === SLIP39Seed.getName()) {
+                seed = SLIP39Seed.fromMnemonic(this.mnemonic.getMnemonic(), {
+                    passphrase: this.passphrase
                 });
             }
             else {

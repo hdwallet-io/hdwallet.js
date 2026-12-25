@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/hdwallet-io/hdwallet.js/tree/1.2.0) (2026-12-26)
+
+[Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.1.0...1.2.0)
+
+**New Additions:**
+
+- Add: SLIP39 (Shamir's Secret-Sharing for Mnemonic Codes) entropy, mnemonic and seed, like python-hdwallet v3.9.0: split a master secret into shares with groups, thresholds and a passphrase, recovered with any threshold of shares and used directly as the BIP32 seed, the same as Trezor ([python-hdwallet#120](https://github.com/hdwallet-io/python-hdwallet/pull/120)). [@pjkundert](https://github.com/pjkundert) [@meherett](https://github.com/meherett)
+- Add: `SLIP39Mnemonic.fromBIP39` and `SLIP39Mnemonic.toBIP39` to back up a BIP39 mnemonic as SLIP39 shares and recover the same words. [@meherett](https://github.com/meherett)
+- Add: SLIP39 to the 214 BIP32 cryptocurrencies, and SLIP39 options in `HDWallet` (`fromEntropy`, `fromMnemonic` and `fromSeed` with the wallet passphrase). [@meherett](https://github.com/meherett)
+- Add: `src/libs/shamir.ts`, a TypeScript port of Trezor's `shamir-mnemonic` 0.3.0, tested with all 45 Trezor test vectors. [@meherett](https://github.com/meherett)
+- Add: SLIP39 docs and examples, the same as python-hdwallet, and the `slip39` and `shamir` npm keywords. [@meherett](https://github.com/meherett)
+
 ## [1.1.0](https://github.com/hdwallet-io/hdwallet.js/tree/1.1.0) (2026-12-24)
 
 [Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.0.0...1.1.0)

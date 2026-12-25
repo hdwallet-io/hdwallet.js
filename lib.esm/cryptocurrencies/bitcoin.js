@@ -91,17 +91,20 @@ export class Bitcoin extends Cryptocurrency {
     static ENTROPIES = new Entropies([
         'BIP39',
         { ELECTRUM_V1: 'Electrum-V1' },
-        { ELECTRUM_V2: 'Electrum-V2' }
+        { ELECTRUM_V2: 'Electrum-V2' },
+        'SLIP39'
     ]);
     static MNEMONICS = new Mnemonics([
         'BIP39',
         { ELECTRUM_V1: 'Electrum-V1' },
-        { ELECTRUM_V2: 'Electrum-V2' }
+        { ELECTRUM_V2: 'Electrum-V2' },
+        'SLIP39'
     ]);
     static SEEDS = new Seeds([
         'BIP39',
         { ELECTRUM_V1: 'Electrum-V1' },
-        { ELECTRUM_V2: 'Electrum-V2' }
+        { ELECTRUM_V2: 'Electrum-V2' },
+        'SLIP39'
     ]);
     static HDS = new HDs([
         'BIP32',

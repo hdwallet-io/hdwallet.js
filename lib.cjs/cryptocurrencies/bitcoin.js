@@ -97,17 +97,20 @@ class Bitcoin extends cryptocurrency_js_1.Cryptocurrency {
     static ENTROPIES = new consts_js_1.Entropies([
         'BIP39',
         { ELECTRUM_V1: 'Electrum-V1' },
-        { ELECTRUM_V2: 'Electrum-V2' }
+        { ELECTRUM_V2: 'Electrum-V2' },
+        'SLIP39'
     ]);
     static MNEMONICS = new consts_js_1.Mnemonics([
         'BIP39',
         { ELECTRUM_V1: 'Electrum-V1' },
-        { ELECTRUM_V2: 'Electrum-V2' }
+        { ELECTRUM_V2: 'Electrum-V2' },
+        'SLIP39'
     ]);
     static SEEDS = new consts_js_1.Seeds([
         'BIP39',
         { ELECTRUM_V1: 'Electrum-V1' },
-        { ELECTRUM_V2: 'Electrum-V2' }
+        { ELECTRUM_V2: 'Electrum-V2' },
+        'SLIP39'
     ]);
     static HDS = new consts_js_1.HDs([
         'BIP32',

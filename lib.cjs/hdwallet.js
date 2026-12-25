@@ -171,6 +171,10 @@ class HDWallet {
         else if (this.entropy.getName() === 'Monero') {
             mnemonic = index_js_2.MoneroMnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { checksum: this.checksum });
         }
+        else if (this.entropy.getName() === 'SLIP39') {
+            // One (1-of-1) share, encrypted with the passphrase, so it recovers this entropy
+            mnemonic = index_js_2.SLIP39Mnemonic.fromEntropy(this.entropy.getEntropy(), this.language, { passphrase: this.passphrase ?? '' });
+        }
         else {
             mnemonic = index_js_2.MNEMONICS.getMnemonicClass(this.entropy.getName()).fromEntropy(this.entropy.getEntropy(), this.language);
         }
@@ -200,6 +204,12 @@ class HDWallet {
             const entropyClass = index_js_1.ENTROPIES.getEntropyClass(this.mnemonic.getName());
             this.entropy = new entropyClass(entropyBytes);
         }
+        else if (this.mnemonic.getName() === 'SLIP39') {
+            // The SLIP39 passphrase decrypts the master secret, so the entropy depends on it
+            const entropyBytes = index_js_2.SLIP39Mnemonic.decode(this.mnemonic.getMnemonic(), { passphrase: this.passphrase ?? '' });
+            const entropyClass = index_js_1.ENTROPIES.getEntropyClass(this.mnemonic.getName());
+            this.entropy = new entropyClass(entropyBytes);
+        }
         else {
             const entropyBytes = index_js_2.MNEMONICS.getMnemonicClass(this.mnemonic.getName()).decode(this.mnemonic.getMnemonic());
             const entropyClass = index_js_1.ENTROPIES.getEntropyClass(this.mnemonic.getName());
@@ -222,6 +232,11 @@ class HDWallet {
                 passphrase: this.passphrase,
                 mnemonicType: this.mnemonicType,
                 legacy: this.legacy
+            });
+        }
+        else if (this.mnemonic.getName() === index_js_3.SLIP39Seed.getName()) {
+            seed = index_js_3.SLIP39Seed.fromMnemonic(this.mnemonic.getMnemonic(), {
+                passphrase: this.passphrase
             });
         }
         else {

@@ -1,6 +1,6 @@
 {
   "name": "@hdwallet/core",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A complete Hierarchical Deterministic (HD) Wallet generator for 200+ cryptocurrencies, built with TypeScript.",
   "author": "Meheret Tesfaye Batu",
   "email": "meherett.batu@gmail.com",
@@ -144,6 +144,8 @@
     "mnemonic",
     "seed",
     "bip39",
+    "slip39",
+    "shamir",
     "algorand",
     "electrum",
     "cryptocurrencies",

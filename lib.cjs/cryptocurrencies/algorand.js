@@ -36,15 +36,18 @@ class Algorand extends cryptocurrency_js_1.Cryptocurrency {
     static DEFAULT_NETWORK = Algorand.NETWORKS.MAINNET;
     static ENTROPIES = new consts_js_1.Entropies([
         { ALGORAND: 'Algorand' },
-        'BIP39'
+        'BIP39',
+        'SLIP39'
     ]);
     static MNEMONICS = new consts_js_1.Mnemonics([
         { ALGORAND: 'Algorand' },
-        'BIP39'
+        'BIP39',
+        'SLIP39'
     ]);
     static SEEDS = new consts_js_1.Seeds([
         { ALGORAND: 'Algorand' },
-        'BIP39'
+        'BIP39',
+        'SLIP39'
     ]);
     static HDS = new consts_js_1.HDs([
         { ALGORAND: 'Algorand' },

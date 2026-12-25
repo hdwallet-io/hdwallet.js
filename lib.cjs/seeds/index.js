@@ -1,7 +1,7 @@
 "use strict";
 // SPDX-License-Identifier: MIT
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MoneroSeed = exports.ElectrumV2Seed = exports.ElectrumV1Seed = exports.CardanoSeed = exports.BIP39Seed = exports.AlgorandSeed = exports.Seed = exports.SEEDS = void 0;
+exports.SLIP39Seed = exports.MoneroSeed = exports.ElectrumV2Seed = exports.ElectrumV1Seed = exports.CardanoSeed = exports.BIP39Seed = exports.AlgorandSeed = exports.Seed = exports.SEEDS = void 0;
 const seed_js_1 = require("./seed.js");
 Object.defineProperty(exports, "Seed", { enumerable: true, get: function () { return seed_js_1.Seed; } });
 const exceptions_js_1 = require("../exceptions.js");
@@ -16,6 +16,8 @@ Object.defineProperty(exports, "ElectrumV1Seed", { enumerable: true, get: functi
 Object.defineProperty(exports, "ElectrumV2Seed", { enumerable: true, get: function () { return index_js_1.ElectrumV2Seed; } });
 const monero_js_1 = require("./monero.js");
 Object.defineProperty(exports, "MoneroSeed", { enumerable: true, get: function () { return monero_js_1.MoneroSeed; } });
+const slip39_js_1 = require("./slip39.js");
+Object.defineProperty(exports, "SLIP39Seed", { enumerable: true, get: function () { return slip39_js_1.SLIP39Seed; } });
 /**
  * The SEEDS class acts as a centralized registry for all supported seed types.
  *
@@ -31,7 +33,8 @@ class SEEDS {
         [cardano_js_1.CardanoSeed.getName()]: cardano_js_1.CardanoSeed,
         [index_js_1.ElectrumV1Seed.getName()]: index_js_1.ElectrumV1Seed,
         [index_js_1.ElectrumV2Seed.getName()]: index_js_1.ElectrumV2Seed,
-        [monero_js_1.MoneroSeed.getName()]: monero_js_1.MoneroSeed
+        [monero_js_1.MoneroSeed.getName()]: monero_js_1.MoneroSeed,
+        [slip39_js_1.SLIP39Seed.getName()]: slip39_js_1.SLIP39Seed
     };
     /**
      * Returns the names of all available seed classes.

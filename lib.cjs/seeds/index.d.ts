@@ -4,6 +4,7 @@ import { BIP39Seed } from './bip39.js';
 import { CardanoSeed } from './cardano.js';
 import { ElectrumV1Seed, ElectrumV2Seed } from './electrum/index.js';
 import { MoneroSeed } from './monero.js';
+import { SLIP39Seed } from './slip39.js';
 /**
  * The SEEDS class acts as a centralized registry for all supported seed types.
  *
@@ -42,5 +43,5 @@ export declare class SEEDS {
      */
     static isSeed(name: string): boolean;
 }
-export { Seed, AlgorandSeed, BIP39Seed, CardanoSeed, ElectrumV1Seed, ElectrumV2Seed, MoneroSeed };
+export { Seed, AlgorandSeed, BIP39Seed, CardanoSeed, ElectrumV1Seed, ElectrumV2Seed, MoneroSeed, SLIP39Seed };
 //# sourceMappingURL=index.d.ts.map

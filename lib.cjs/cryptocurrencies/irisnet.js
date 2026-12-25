@@ -36,13 +36,16 @@ class IRISnet extends cryptocurrency_js_1.Cryptocurrency {
     });
     static DEFAULT_NETWORK = IRISnet.NETWORKS.MAINNET;
     static ENTROPIES = new consts_js_1.Entropies([
-        'BIP39'
+        'BIP39',
+        'SLIP39'
     ]);
     static MNEMONICS = new consts_js_1.Mnemonics([
-        'BIP39'
+        'BIP39',
+        'SLIP39'
     ]);
     static SEEDS = new consts_js_1.Seeds([
-        'BIP39'
+        'BIP39',
+        'SLIP39'
     ]);
     static HDS = new consts_js_1.HDs([
         'BIP32',
