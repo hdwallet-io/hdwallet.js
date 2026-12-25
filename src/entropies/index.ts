@@ -6,6 +6,7 @@ import { BIP39Entropy, BIP39_ENTROPY_STRENGTHS } from './bip39.js';
 import { ElectrumV1Entropy, ELECTRUM_V1_ENTROPY_STRENGTHS } from './electrum/v1.js';
 import { ElectrumV2Entropy, ELECTRUM_V2_ENTROPY_STRENGTHS } from './electrum/v2.js';
 import { MoneroEntropy, MONERO_ENTROPY_STRENGTHS } from './monero.js';
+import { SLIP39Entropy, SLIP39_ENTROPY_STRENGTHS } from './slip39.js';
 import { EntropyError } from '../exceptions.js';
 
 /**
@@ -23,7 +24,8 @@ export class ENTROPIES {
     [BIP39Entropy.getName()]: BIP39Entropy,
     [ElectrumV1Entropy.getName()]: ElectrumV1Entropy,
     [ElectrumV2Entropy.getName()]: ElectrumV2Entropy,
-    [MoneroEntropy.getName()]: MoneroEntropy
+    [MoneroEntropy.getName()]: MoneroEntropy,
+    [SLIP39Entropy.getName()]: SLIP39Entropy
   };
 
   /**
@@ -73,5 +75,6 @@ export {
   BIP39Entropy, BIP39_ENTROPY_STRENGTHS,
   ElectrumV1Entropy, ELECTRUM_V1_ENTROPY_STRENGTHS,
   ElectrumV2Entropy, ELECTRUM_V2_ENTROPY_STRENGTHS,
-  MoneroEntropy, MONERO_ENTROPY_STRENGTHS
+  MoneroEntropy, MONERO_ENTROPY_STRENGTHS,
+  SLIP39Entropy, SLIP39_ENTROPY_STRENGTHS
 }

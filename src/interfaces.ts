@@ -22,6 +22,11 @@ export interface MnemonicOptionsInterface {
   ev1List?: string[];
   ev1Index?: Record<string, number>;
   legacy?: boolean;
+  groupThreshold?: number;
+  groups?: string | (string | [number, number])[];
+  passphrase?: string | null;
+  extendable?: boolean;
+  iterationExponent?: number;
 }
 
 export interface AlgorandMnemonicWordsInterface {
@@ -80,6 +85,19 @@ export interface ElectrumV2MnemonicTypesInterface {
   SEGWIT: string;
   STANDARD_2FA:string;
   SEGWIT_2FA: string;
+}
+
+export interface SLIP39MnemonicWordsInterface {
+  TWENTY: number;
+  TWENTY_THREE: number;
+  TWENTY_SEVEN: number;
+  THIRTY: number;
+  THIRTY_THREE: number;
+  FIFTY_NINE: number;
+}
+
+export interface SLIP39MnemonicLanguagesInterface {
+  ENGLISH: string;
 }
 
 export interface MoneroMnemonicWordsInterface {
