@@ -20,6 +20,8 @@ Entropies
         - :js:class:`electrum.v2.ElectrumV2Entropy`
       * - Monero
         - :js:class:`monero.MoneroEntropy`
+      * - SLIP39
+        - :js:class:`slip39.SLIP39Entropy`
 
 .. js:autoclass:: entropy.Entropy
    :members:
@@ -175,3 +177,20 @@ Entropies
    ElectrumV2Entropy.getName()
    console.log(ElectrumV2Entropy.getName());
    // Output: 'Electrum-V2'
+
+
+.. js:autoclass:: slip39.SLIP39Entropy
+   :members:
+
+.. code-block:: javascript
+
+   const { ENTROPIES, SLIP39Entropy, SLIP39_ENTROPY_STRENGTHS } = await import('./src/entropies/index.js');
+   console.log(ENTROPIES.getEntropyClass("SLIP39") === SLIP39Entropy);
+   // Output: true
+   console.log(SLIP39Entropy.strengths);
+   // Output: [128, 160, 192, 224, 256, 512]
+   console.log(SLIP39_ENTROPY_STRENGTHS.FIVE_HUNDRED_TWELVE);
+   // Output: 512
+   const entropy = new SLIP39Entropy(SLIP39Entropy.generate(SLIP39_ENTROPY_STRENGTHS.ONE_HUNDRED_TWENTY_EIGHT));
+   console.log(entropy.getStrength());
+   // Output: 128

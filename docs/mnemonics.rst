@@ -20,6 +20,8 @@ Mnemonics
         - :js:class:`electrum.v2.mnemonic.ElectrumV2Mnemonic`
       * - Monero
         - :js:class:`monero.mnemonic.MoneroMnemonic`
+      * - SLIP39
+        - :js:class:`slip39.mnemonic.SLIP39Mnemonic`
 
 .. js:autoclass:: mnemonic.Mnemonic
    :members:
@@ -183,3 +185,26 @@ earlier, which were normalized with NFKD only, can be opened with ``legacy: true
     // Output: 256
 
 
+.. js:autoclass:: slip39/mnemonic.SLIP39Mnemonic
+   :members:
+
+.. code-block:: javascript
+
+    const { MNEMONICS, SLIP39Mnemonic } = await import('./src/mnemonics/index.js');
+    console.log(MNEMONICS.getMnemonicClass("SLIP39") === SLIP39Mnemonic);
+    // Output: true
+
+    // Split a master secret into 3 shares, any 2 of them recover it
+    const shares = SLIP39Mnemonic.fromEntropy('ff'.repeat(16), 'english', {
+      groupThreshold: 1, groups: '2/3', passphrase: 'hdwallet'
+    }).split('\n');
+    console.log(shares.length);
+    // Output: 3
+    console.log(SLIP39Mnemonic.decode([shares[0], shares[2]], { passphrase: 'hdwallet' }));
+    // Output: 'ffffffffffffffffffffffffffffffff'
+
+    // Back up BIP39 words as shares, then recover the same words
+    const words = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+    const backup = SLIP39Mnemonic.fromBIP39(words, { groups: '2/3' }).split('\n');
+    console.log(SLIP39Mnemonic.toBIP39(backup.slice(1)) === words);
+    // Output: true

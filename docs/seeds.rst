@@ -22,6 +22,8 @@ Seeds
         - :js:class:`electrum.v2.ElectrumV2Seed`
       * - Monero
         - :js:class:`monero.MoneroSeed`
+      * - SLIP39
+        - :js:class:`slip39.SLIP39Seed`
 
 .. js:autoclass:: seed.Seed
    :members:
@@ -211,3 +213,19 @@ Seeds
    console.log('instance.getMnemonicType()');
    console.log(instance.getMnemonicType());
    // Output: 'segwit'
+
+
+.. js:autoclass:: slip39.SLIP39Seed
+   :members:
+
+.. code-block:: javascript
+
+   const { SEEDS, SLIP39Seed } = await import('./src/seeds/index.js');
+   console.log(SEEDS.getSeedClass("SLIP39") === SLIP39Seed);
+   // Output: true
+   const shares = [
+     'change industry academic acid cowboy duration alpha center kitchen alien mountain educate herd glen elephant shadow craft vegan flip ending',
+     'change industry academic agency blessing endless medical evaluate adult building agree home acid squeeze satisfy umbrella beam bedroom should strategy'
+   ];
+   console.log(SLIP39Seed.fromMnemonic(shares, { passphrase: 'hdwallet' }));
+   // Output: 'ffffffffffffffffffffffffffffffff'

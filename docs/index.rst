@@ -34,11 +34,11 @@ A complete Hierarchical Deterministic (HD) Wallet generator for 200+ cryptocurre
    * - Cryptocurrencies
      - `#supported-cryptocurrencies <https://hdwallet.io/#cryptocurrencies>`_
    * - Entropies
-     - ``Algorand``, ``BIP39``, ``Electrum-V1``, ``Electrum-V2``, ``Monero``
+     - ``Algorand``, ``BIP39``, ``Electrum-V1``, ``Electrum-V2``, ``Monero``, ``SLIP39``
    * - Mnemonics
-     - ``Algorand``, ``BIP39``, ``Electrum-V1``, ``Electrum-V2``, ``Monero``
+     - ``Algorand``, ``BIP39``, ``Electrum-V1``, ``Electrum-V2``, ``Monero``, ``SLIP39``
    * - Seeds
-     - ``Algorand``, ``BIP39``, ``Cardano``, ``Electrum-V1``, ``Electrum-V2``, ``Monero``
+     - ``Algorand``, ``BIP39``, ``Cardano``, ``Electrum-V1``, ``Electrum-V2``, ``Monero``, ``SLIP39``
    * - Elliptic Curve Cryptography's
      - ``Kholaw-Ed25519``, ``SLIP10-Ed25519``, ``SLIP10-Ed25519-Blake2b``, ``SLIP10-Ed25519-Monero``, ``SLIP10-Nist256p1``, ``SLIP10-Secp256k1``
    * - Hierarchical Deterministic's
