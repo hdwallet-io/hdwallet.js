@@ -32,7 +32,7 @@ export class AptosAddress extends Address {
         const raw = pk.getRawCompressed().subarray(1);
         const payload = new Uint8Array([...raw, ...this.suffix]);
         const hash = sha3_256(payload);
-        return this.addressPrefix + bytesToString(hash).replace(/^0+/, '');
+        return this.addressPrefix + bytesToString(hash);
     }
     /**
      * Decodes an Aptos address back into its raw public key hash.

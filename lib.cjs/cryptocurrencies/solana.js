@@ -49,7 +49,7 @@ class Solana extends cryptocurrency_js_1.Cryptocurrency {
         'BIP32',
         'BIP44'
     ]);
-    static DEFAULT_HD = Solana.HDS.BIP44;
+    static DEFAULT_HD = Solana.HDS.BIP32;
     static DEFAULT_PATH = `m/44'/${Solana.COIN_TYPE}'/0'/0'`;
     static ADDRESSES = new consts_js_1.Addresses({
         SOLANA: 'Solana'

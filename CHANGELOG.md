@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.1](https://github.com/hdwallet-io/hdwallet.js/tree/1.2.1) (2026-12-28)
+
+[Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.2.0...1.2.1)
+
+**Enhancements:**
+
+- Update: Solana default HD is `BIP32` (was `BIP44`), like python-hdwallet v3.9.1; the default path `m/44'/501'/0'/0'` and addresses are unchanged. [@meherett](https://github.com/meherett)
+
+**Fix Bugs:**
+
+- Fix: Nano default HD is `BIP32` with path `m/44'/165'/0'`, the path Nano wallets (Ledger, Nault, Natrium) use (was `BIP44` with `m/44'/165'/0'/0/0`). Pass `m/44'/165'/0'/0/0` explicitly to reach the account of earlier versions (#6). [@dhyabi2](https://github.com/dhyabi2) [@meherett](https://github.com/meherett)
+- Fix: Aptos addresses keep their leading zeros, so every address is `0x` + 64 hex characters as AIP-40 and the official SDK require; short addresses of earlier versions still decode ([python-hdwallet#164](https://github.com/hdwallet-io/python-hdwallet/pull/164)). [@gtsmmst](https://github.com/gtsmmst)
+- Fix: derivation paths reject indexes outside `0` to `2^31 - 1` and malformed segments such as `m////0`, `m/m/0` or `0'1` with `DerivationError`, so `m/0/2147483648` no longer silently derives the hardened child `m/0/0'` ([python-hdwallet#166](https://github.com/hdwallet-io/python-hdwallet/pull/166)). [@Paramveersingh-S](https://github.com/Paramveersingh-S)
+
+**Closed issues:**
+
+- [[#6](https://github.com/hdwallet-io/hdwallet.js/issues/6)] Nano: default derivation path m/44'/165'/0'/0/0 does not match Nano wallets (m/44'/165'/0')
+
 ## [1.2.0](https://github.com/hdwallet-io/hdwallet.js/tree/1.2.0) (2026-12-26)
 
 [Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.1.0...1.2.0)

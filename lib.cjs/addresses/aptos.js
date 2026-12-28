@@ -35,7 +35,7 @@ class AptosAddress extends address_js_1.Address {
         const raw = pk.getRawCompressed().subarray(1);
         const payload = new Uint8Array([...raw, ...this.suffix]);
         const hash = (0, crypto_js_1.sha3_256)(payload);
-        return this.addressPrefix + (0, utils_js_1.bytesToString)(hash).replace(/^0+/, '');
+        return this.addressPrefix + (0, utils_js_1.bytesToString)(hash);
     }
     /**
      * Decodes an Aptos address back into its raw public key hash.

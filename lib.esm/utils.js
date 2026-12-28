@@ -468,6 +468,25 @@ export function excludeKeys(nested, keys) {
  * @returns Array of numeric indexes.
  * @throws DerivationError on invalid path.
  */
+const MAX_BIP32_INDEX = 0x7FFFFFFF;
+/**
+ * Parses one derivation path index (without the hardened mark) and checks
+ * it is a non-negative integer in the BIP32 range 0 to 2^31 - 1.
+ * @param value - The index text.
+ * @param depth - The depth of the index in the path, for the error message.
+ * @returns The parsed index.
+ * @throws DerivationError on a non-numeric or out-of-range index.
+ */
+function parsePathIndex(value, depth) {
+    if (!/^[0-9]+$/.test(value)) {
+        throw new DerivationError(`On ${depth} depth, invalid index '${value}', expected non-negative integer`);
+    }
+    const parsed = Number(value);
+    if (parsed > MAX_BIP32_INDEX) {
+        throw new DerivationError(`On ${depth} depth, index ${value} out of BIP32 range, expected 0 <= index <= ${MAX_BIP32_INDEX}`);
+    }
+    return parsed;
+}
 export function pathToIndexes(path) {
     if (path === 'm' || path === 'm/')
         return [];
@@ -477,9 +496,11 @@ export function pathToIndexes(path) {
     return path
         .slice(2)
         .split('/')
-        .map(i => i.endsWith("'")
-        ? parseInt(i.slice(0, -1), 10) + 0x80000000
-        : parseInt(i, 10));
+        .map((i, depth) => {
+        const hardened = i.endsWith("'");
+        const parsed = parsePathIndex(hardened ? i.slice(0, -1) : i, depth);
+        return hardened ? parsed + 0x80000000 : parsed;
+    });
 }
 /**
  * Converts array of indexes to a derivation path string.
@@ -487,6 +508,11 @@ export function pathToIndexes(path) {
  * @returns Derivation path string.
  */
 export function indexesToPath(indexes) {
+    indexes.forEach((i, depth) => {
+        if (!Number.isInteger(i) || i < 0 || i > 0xFFFFFFFF) {
+            throw new DerivationError(`On ${depth} depth, index ${i} out of BIP32 uint32 range, expected 0 <= index <= 4294967295`);
+        }
+    });
     return ('m' +
         indexes
             .map(i => i & 0x80000000
@@ -559,14 +585,18 @@ export function normalizeDerivation(path, indexes) {
     if (!path.startsWith('m/')) {
         throw new DerivationError(`Bad path format, got '${path}'`);
     }
-    for (const seg of path.slice(2).split('/')) {
+    for (const [depth, seg] of path.slice(2).split('/').entries()) {
         const hardened = seg.endsWith("'");
         const core = hardened ? seg.slice(0, -1) : seg;
-        const parts = core.split('-').map(x => parseInt(x, 10));
+        const texts = core.split('-');
+        if (texts.length > 2) {
+            throw new DerivationError(`On ${depth} depth, invalid index range '${seg}', expected {start}-{end}`);
+        }
+        const parts = texts.map(x => parsePathIndex(x, depth));
         if (parts.length === 2) {
             const [from, to] = parts;
-            if (from > to) {
-                throw new DerivationError(`Range start ${from} > end ${to}`);
+            if (from >= to) {
+                throw new DerivationError(`On ${depth} depth, the starting ${from} must be less than the ending ${to} index`);
             }
             _deriv.push([from, to, hardened]);
             _indexes.push(to + (hardened ? 0x80000000 : 0));

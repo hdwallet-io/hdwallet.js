@@ -136,12 +136,6 @@ export declare function getHmac(eccName: string): Uint8Array;
  * @returns New object excluding specified keys.
  */
 export declare function excludeKeys(nested: Record<string, any>, keys: string[]): Record<string, any>;
-/**
- * Converts derivation path string to an array of indexes.
- * @param path - Derivation path (e.g., "m/44'/0'/0'").
- * @returns Array of numeric indexes.
- * @throws DerivationError on invalid path.
- */
 export declare function pathToIndexes(path: string): number[];
 /**
  * Converts array of indexes to a derivation path string.
