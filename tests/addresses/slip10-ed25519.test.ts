@@ -186,6 +186,18 @@ describe("SLIP10-Ed25519 based address encoders", () => {
       expect((RegistryClass as any).encode(pub)).toBe(Aptos.encode);
       expect((RegistryClass as any).decode(Aptos.encode)).toBe(Aptos.decode);
     });
+
+    it("keeps the leading zeros, like the official aptos-sdk", () => {
+      for (const [publicKey, address] of [
+        ['42a7cbe55b06f2e541aa9c5238fa61b858135156335deb057f1e45972d065b4a', '0x0561a326d10def25bf9baa06475eaea10a8091d6f17236a7d5eb7356d988a069'],
+        ['7cd91bd3e94ce2cf4d5c6126be7934ce4cef6ea66b51387490642a36fc08fa6a', '0x0388810c20163f8744eb4407176efb9aadbee3b295a171a46feeb8251cb16d4b']
+      ]) {
+        expect(AptosAddress.encode(publicKey)).toBe(address);
+        expect(AptosAddress.decode(address)).toBe(address.slice(2));
+        // Addresses without the leading zeros, as in earlier versions
+        expect(AptosAddress.decode('0x' + address.slice(2).replace(/^0+/, ''))).toBe(address.slice(2));
+      }
+    });
   });
 
   // ---- Near ----
