@@ -57,23 +57,23 @@ export class Testnet extends Network {
     P2WSH: 0x00
   });
   static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
-    P2PKH: 0x0488ade4,
-    P2SH: 0x0488ade4,
-    P2WPKH: 0x04b2430c,
-    P2WPKH_IN_P2SH: 0x049d7878,
-    P2WSH: 0x02aa7a99,
-    P2WSH_IN_P2SH: 0x0295b005
+    P2PKH: 0x04358394,
+    P2SH: 0x04358394,
+    P2WPKH: 0x045f18bc,
+    P2WPKH_IN_P2SH: 0x044a4e28,
+    P2WSH: 0x02575048,
+    P2WSH_IN_P2SH: 0x024285b5
   });
   static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
-    P2PKH: 0x0488b21e,
-    P2SH: 0x0488b21e,
-    P2WPKH: 0x04b24746,
-    P2WPKH_IN_P2SH: 0x049d7cb2,
-    P2WSH: 0x02aa7ed3,
-    P2WSH_IN_P2SH: 0x0295b43f
+    P2PKH: 0x043587cf,
+    P2SH: 0x043587cf,
+    P2WPKH: 0x045f1cf6,
+    P2WPKH_IN_P2SH: 0x044a5262,
+    P2WSH: 0x02575483,
+    P2WSH_IN_P2SH: 0x024289ef
   });
   static MESSAGE_PREFIX = 'Raven Signed Message:\n';
-  static WIF_PREFIX = 0x80;
+  static WIF_PREFIX = 0xef;
 }
 
 export class Ravencoin extends Cryptocurrency {
