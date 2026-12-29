@@ -52,14 +52,7 @@ describe("Algorand.fromPrivateKey", () => {
     // Private key import yields a root-level node (no path metadata).
     delete dump['derivation']['at'];
 
-    // Align expected single-node fields with root material and computed outputs.
-    dump['derivation']['private-key'] = dumps['root-private-key'];
-    dump['derivation']['public-key'] = dumps['root-public-key'];
-    // Root fingerprint is the parent-fingerprint seen on child entries.
-    dump['derivation']['fingerprint'] = dumps['derivations'][0]['parent-fingerprint'];
-    // Hash/address are derived from the root public key; match runtime.
-    dump['derivation']['hash'] = hdwallet.getHash();
-    dump['derivation']['address'] = hdwallet.getAddress();
+    // The private key, public key, hash, fingerprint and address are the last derivation's own
 
     expect(hdwallet.getDump()).toEqual(dump);
 

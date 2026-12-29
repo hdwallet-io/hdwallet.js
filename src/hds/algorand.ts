@@ -156,14 +156,37 @@ export class AlgorandHD extends BIP32HD {
       const A = this.publicKey.getRawCompressed().slice(1);
       const z = hmacSha512(cc, Uint8Array.from([0x02, ...A, ...indexBytes]));
       const zL = trunc256MinusGBits(z.slice(0, 32), G);
+      const zR = z.slice(32);
       childCC = hmacSha512(cc, Uint8Array.from([0x03, ...A, ...indexBytes])).slice(32);
-
-      const scalar = BigInt(8) * bytesToInteger(zL, true);
-      const point = this.publicKey.getPoint().add(
-        (this.ecc as typeof EllipticCurveCryptography).GENERATOR.multiply(scalar)
-      );
       this.parentFingerprint = getBytes(this.getFingerprint());
-      this.publicKey = (this.ecc as typeof EllipticCurveCryptography).PUBLIC_KEY.fromPoint(point);
+
+      if (this.privateKey) {
+        // Derive the child private key too, so it matches the child public key and address
+        const rawKey = this.privateKey.getRaw();
+        const kL = rawKey.slice(0, 32);
+        const kR = rawKey.slice(32);
+        const newKLInt = bytesToInteger(kL, true) + BigInt(8) * bytesToInteger(zL, true);
+
+        if (newKLInt >= BigInt(2) ** BigInt(255)) {
+          throw new DerivationError('zL * 8 + kL exceeds Ed25519 scalar limit');
+        }
+
+        const newKL = integerToBytes(newKLInt, 32, 'little');
+        const newKR = integerToBytes(
+          (bytesToInteger(kR, true) + bytesToInteger(zR, true)) % BigInt(2 ** 256), 32, 'little'
+        );
+        const childKey = (this.ecc as typeof EllipticCurveCryptography).PRIVATE_KEY.fromBytes(
+          new Uint8Array([...newKL, ...newKR])
+        );
+        this.privateKey = childKey;
+        this.publicKey = childKey.getPublicKey();
+      } else {
+        const scalar = BigInt(8) * bytesToInteger(zL, true);
+        const point = this.publicKey.getPoint().add(
+          (this.ecc as typeof EllipticCurveCryptography).GENERATOR.multiply(scalar)
+        );
+        this.publicKey = (this.ecc as typeof EllipticCurveCryptography).PUBLIC_KEY.fromPoint(point);
+      }
     }
 
     this.chainCode = childCC;
