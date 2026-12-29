@@ -219,3 +219,26 @@ describe("SLIP10-Ed25519 based address encoders", () => {
     });
   });
 });
+
+describe('Sui and Aptos decode reject invalid addresses', () => {
+  it.each([
+    '0x' + 'z'.repeat(64),
+    '0x' + 'g'.repeat(64),
+    '0xdff86ae2063acd23c139b94598d8b4b7347bd9794c301bbaeeea12fe6b33017!'
+  ])('Sui rejects %s', (address) => {
+    expect(() => SuiAddress.decode(address)).toThrow();
+  });
+
+  it.each([
+    '0x',
+    '0xzz',
+    '0x007d39ce271d420c8ae8fe93c07a2fbbfa733eec1c6d1fa4899058cbd48c433z',
+    '0x' + '0'.repeat(65)
+  ])('Aptos rejects %s', (address) => {
+    expect(() => AptosAddress.decode(address)).toThrow();
+  });
+
+  it('Aptos still decodes the short form 0x1', () => {
+    expect(AptosAddress.decode('0x1')).toBe('0'.repeat(63) + '1');
+  });
+});

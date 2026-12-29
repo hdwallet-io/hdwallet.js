@@ -56,7 +56,12 @@ export class AptosAddress extends Address {
       });
     }
 
-    const body = address.slice(this.addressPrefix.length).padStart(64, '0');
+    const addressNoPrefix = address.slice(this.addressPrefix.length);
+    if (!/^[0-9a-fA-F]+$/.test(addressNoPrefix)) {
+      throw new AddressError('Invalid address, it must contain only hexadecimal characters');
+    }
+    // Short addresses (without leading zeros) are padded to 64 hexadecimal characters
+    const body = addressNoPrefix.padStart(64, '0');
     if (body.length !== 64) {
       throw new AddressError('Invalid address length', {
         expected: 64, got: body.length

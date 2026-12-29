@@ -58,6 +58,9 @@ export class SuiAddress extends Address {
         expected: 64, got: body.length
       });
     }
+    if (!/^[0-9a-fA-F]+$/.test(body)) {
+      throw new AddressError('Invalid address, it must contain only hexadecimal characters');
+    }
     return body;
   }
 }
