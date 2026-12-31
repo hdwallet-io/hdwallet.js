@@ -43,6 +43,10 @@ export class NearAddress extends Address {
    */
   static decode(address: string): string {
 
+    if (!/^[0-9a-fA-F]+$/.test(address)) {
+    throw new AddressError('Invalid address, it must contain only hexadecimal characters');
+    }
+
     const bytes = getBytes(address);
     const expectedLength = 32;
     if (bytes.length !== expectedLength) {

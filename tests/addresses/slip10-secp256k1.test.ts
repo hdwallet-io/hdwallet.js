@@ -962,3 +962,29 @@ describe("SLIP10-Secp256k1 based address encoders", () => {
     });
   });
 });
+
+describe('Ethereum, XinFin and Icon decode reject non-hex addresses', () => {
+  const vectors = require('../data/json/addresses.json');
+  const ICON: string = vectors['SLIP10-Secp256k1'].addresses.Icon.compressed.encode;
+
+  // Non-hex addresses must fail even when their letters are cased as a valid EIP-55 checksum
+  it.each([
+    EthereumAddress.checksumEncode('g'.repeat(40)),
+    EthereumAddress.checksumEncode('z'.repeat(40)),
+    '!'.repeat(40),
+    EthereumAddress.checksumEncode('d0922970a0d10b34833d306246258260cc51ffb' + 'g')
+  ])('rejects 0x%s', (body) => {
+    expect(() => EthereumAddress.decode('0x' + body)).toThrow();
+    expect(() => EthereumAddress.decode('0x' + body, { skipChecksumEncode: true })).toThrow();
+    expect(() => XinFinAddress.decode('xdc' + body)).toThrow();
+  });
+
+  it.each([' ', '\n', '\t'])('Icon rejects whitespace %j', (ws) => {
+    expect(() => IconAddress.decode(ICON + ws)).toThrow();
+    expect(() => IconAddress.decode(ICON.slice(0, 4) + ws + ICON.slice(4))).toThrow();
+  });
+
+  it('Icon rejects non-hex characters', () => {
+    expect(() => IconAddress.decode(ICON.slice(0, -2) + 'zz')).toThrow();
+  });
+});

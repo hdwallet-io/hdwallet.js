@@ -242,3 +242,17 @@ describe('Sui and Aptos decode reject invalid addresses', () => {
     expect(AptosAddress.decode('0x1')).toBe('0'.repeat(63) + '1');
   });
 });
+
+describe('Near decode rejects non-hex addresses', () => {
+  const vectors = require('../data/json/addresses.json');
+  const NEAR: string = vectors['SLIP10-Ed25519'].addresses.Near.encode;
+
+  it.each([' ', '\n', '\t'])('rejects whitespace %j', (ws) => {
+    expect(() => NearAddress.decode(NEAR + ws)).toThrow();
+    expect(() => NearAddress.decode(NEAR.slice(0, 2) + ws + NEAR.slice(2))).toThrow();
+  });
+
+  it('rejects non-hex characters', () => {
+    expect(() => NearAddress.decode(NEAR.slice(0, -2) + 'zz')).toThrow();
+  });
+});

@@ -102,6 +102,10 @@ export class EthereumAddress extends Address {
       });
     }
 
+    if (!/^[0-9a-fA-F]+$/.test(addressPart)) {
+    throw new AddressError('Invalid address, it must contain only hexadecimal characters');
+    }
+
     if (!options.skipChecksumEncode && addressPart !== this.checksumEncode(addressPart)) {
       throw new AddressError('Invalid checksum encode', {
         expected: this.checksumEncode(addressPart),

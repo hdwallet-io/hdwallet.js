@@ -52,6 +52,9 @@ export class IconAddress extends Address {
     }
 
     const withoutPrefix = address.slice(prefix.length);
+    if (!/^[0-9a-fA-F]+$/.test(withoutPrefix)) {
+    throw new AddressError('Invalid address, it must contain only hexadecimal characters');
+    }
     const keyHash = getBytes(withoutPrefix);
 
     if (keyHash.length !== this.keyHashLength) {
