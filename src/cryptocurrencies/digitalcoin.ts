@@ -25,8 +25,8 @@ export class Mainnet extends Network {
     P2SH: 0x0488ade4
   });
   static XPUBLIC_KEY_VERSIONS = new XPublicKeyVersions({
-    P2PKH: 0x9e0488b2,
-    P2SH: 0x9e0488b2
+    P2PKH: 0x0488b21e,
+    P2SH: 0x0488b21e
   });
   static MESSAGE_PREFIX = '\x18Digitalcoin Signed Message:\n';
   static WIF_PREFIX = 0x9e;

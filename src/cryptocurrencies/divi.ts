@@ -35,8 +35,8 @@ export class Mainnet extends Network {
 export class Testnet extends Network {
 
   static NAME = 'testnet';
-  static PUBLIC_KEY_ADDRESS_PREFIX = 0x1e;
-  static SCRIPT_ADDRESS_PREFIX = 0x0d;
+  static PUBLIC_KEY_ADDRESS_PREFIX = 0x8b;
+  static SCRIPT_ADDRESS_PREFIX = 0x13;
   static XPRIVATE_KEY_VERSIONS = new XPrivateKeyVersions({
     P2PKH: 0x3a805837,
     P2SH: 0x3a805837
@@ -46,7 +46,7 @@ export class Testnet extends Network {
     P2SH: 0x3a8061a0
   });
   static MESSAGE_PREFIX = '\x19Divi Signed Message:\n';
-  static WIF_PREFIX = 0xd4;
+  static WIF_PREFIX = 0xef;
 }
 
 export class Divi extends Cryptocurrency {

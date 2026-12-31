@@ -21,7 +21,7 @@ export class Mainnet extends Network {
   static NAME = 'mainnet';
   static PUBLIC_KEY_ADDRESS_PREFIX = 0x03;
   static SCRIPT_ADDRESS_PREFIX = 0x7d;
-  static HRP = 'bitcore';
+  static HRP = 'btx';
   static WITNESS_VERSIONS = new WitnessVersions({
     P2WPKH: 0x00,
     P2WSH: 0x00
