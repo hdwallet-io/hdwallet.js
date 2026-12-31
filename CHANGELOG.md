@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.2.3](https://github.com/hdwallet-io/hdwallet.js/tree/1.2.3) (2027-01-01)
+
+[Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.2.2...1.2.3)
+
+**Enhancements:**
+
+- Update: `BIP38` in the README and docs features table and the cryptocurrencies table links to [bip38.js](https://github.com/hdwallet-io/bip38.js), and the Others features are in alphabetical order. [@meherett](https://github.com/meherett)
+
+**Fix Bugs:**
+
+- Fix: Ethereum and XinFin address decode reject non-hexadecimal characters, so values like `0x` + 40 `g` or `!` with a matching EIP-55 checksum case are no longer accepted as addresses, like python-hdwallet v3.9.3 ([GHSA-34mm-p2q9-7cqf](https://github.com/hdwallet-io/python-hdwallet/security/advisories/GHSA-34mm-p2q9-7cqf)). [@Tenguu0](https://github.com/Tenguu0) [@meherett](https://github.com/meherett)
+- Fix: Near and Icon address decode reject non-hexadecimal characters and whitespace; before, invalid characters were silently turned into bytes ([python-hdwallet#170](https://github.com/hdwallet-io/python-hdwallet/pull/170)). [@itzzdev09](https://github.com/itzzdev09) [@meherett](https://github.com/meherett)
+- Fix: Shentu addresses use the `shentu` prefix the chain has required since 2023 (was `certik`) ([python-hdwallet#169](https://github.com/hdwallet-io/python-hdwallet/pull/169)). [@takinanton](https://github.com/takinanton)
+- Fix: Artax and BitcoinGreen P2SH prefixes, the Bitcore bech32 HRP `btx`, the Divi testnet address and WIF prefixes, and the Digitalcoin xpub version `0x0488b21e` match each node's `chainparams.cpp`; Digitalcoin xpubs from earlier versions must be exported again ([python-hdwallet#172](https://github.com/hdwallet-io/python-hdwallet/pull/172)). [@takinanton](https://github.com/takinanton)
+
 ## [1.2.2](https://github.com/hdwallet-io/hdwallet.js/tree/1.2.2) (2026-12-30)
 
 [Full Changelog](https://github.com/hdwallet-io/hdwallet.js/compare/1.2.1...1.2.2)
